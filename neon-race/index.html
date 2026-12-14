@@ -9,8 +9,8 @@
   "features": ["🎁 아이템 시스템", "🧭 인터랙티브 미니맵"],
   "color": "pink",
   "badge": "NEW",
-  "version": "1.9.0",
-  "updated": "2026-11-24",
+  "version": "2.0.0",
+  "updated": "2026-12-14",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -65,12 +65,12 @@
     <style>
         :root {
             --bg-dark: #020617;
-            --bg-card: rgba(15, 23, 42, 0.95);
+            --bg-card: linear-gradient(168deg,#15152f,#0b0c20 65%);
             --glass-bg: rgba(255, 255, 255, 0.03);
             --glass-border: rgba(255, 255, 255, 0.08);
             --text-primary: #f1f5f9;
-            --text-secondary: #64748b;
-            --accent-pink: #ff007f;
+            --text-secondary: #a5a7c5;
+            --accent-pink: #ff238b;
             --accent-cyan: #00f2ff;
             --accent-purple: #bc13fe;
             --accent-gold: #ffd700;
@@ -87,92 +87,57 @@
             touch-action: manipulation;
         }
 
-        .container { display: flex; height: 100vh; width: 100%; }
-
-        /* Sidebar */
+        .container { display: flex; height: 100dvh; }
+        button { font: inherit; color: inherit; cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+        [hidden] { display: none !important; }
         .sidebar {
-            width: 336px; min-width: 336px;
-            background: var(--bg-card);
-            border-right: 1px solid var(--glass-border);
-            display: flex; flex-direction: column; z-index: 10;
+            width: 346px; flex: none; display: flex; flex-direction: column;
+            background: var(--bg-card); border-right: 1px solid #353455; z-index: 10;
         }
-
-        .sidebar-header { 
-            padding: 15px; border-bottom: 1px solid var(--glass-border); flex-shrink: 0;
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        .sidebar-header, .field-head, .slider-header, .ranking-header, .map-head, .hud {
+            display: flex; justify-content: space-between; align-items: center;
         }
-        .header-btns { display: flex; gap: 8px; flex-shrink: 0; }
-        .logo-row { display: flex; justify-content: space-between; align-items: center; }
-        .logo {
-            font-family: 'Noto Sans KR', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            white-space: nowrap;
-            letter-spacing: -0.8px;
+        .sidebar-header { padding: 19px; border-bottom: 1px solid var(--glass-border); }
+        .logo, .header-btns, .section-title, .btn, .map-head button, .hud > div {
+            display: flex; align-items: center; gap: 8px;
         }
-
-        .logo .title-emoji {
-            filter: drop-shadow(0 0 5px rgba(255, 0, 127, 0.5));
-            -webkit-text-fill-color: initial;
-            background: none;
-        }
-
-        .logo .title-text {
-            /* 프리미엄 금속 광택 효과 */
-            background: linear-gradient(
-                to right, 
-                var(--accent-pink) 0%, 
-                #fff 45%, 
-                #fff 55%, 
-                var(--accent-pink) 100%
-            );
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 5s linear infinite;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
-        }
-
-        @keyframes shine {
-            to { background-position: 200% center; }
-        }
-
+        .logo { font-size: 1.38rem; font-weight: 900; letter-spacing: -.05em; white-space: nowrap; }
+        .brand { width: 38px; height: 38px; filter: drop-shadow(0 0 9px #ff008050); }
         .help-btn, .sound-btn {
-            background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border); color: var(--text-secondary);
-            width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s, visibility 0.2s;
-            display: flex; align-items: center; justify-content: center;
+            display: grid; place-items: center; width: 36px; height: 36px;
+            border-radius: 10px; background: #ffffff09; border: 1px solid #ffffff20; color: #d6d7f1;
         }
-        .help-btn:hover, .sound-btn:hover { background: rgba(255, 255, 255, 0.2); color: var(--text-primary); transform: translateY(-2px); }
-
-        .sidebar-content { padding: 15px; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-        .section { margin-bottom: 15px; flex-shrink: 0; }
-        .section-title { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-
-        .participants-input {
-            width: 100%; height: 100px; background: var(--glass-bg); border: 1px solid var(--glass-border);
-            border-radius: 8px; color: #fff; padding: 10px; font-size: 0.85rem; resize: none; font-family: inherit;
+        .sound-btn[aria-pressed="true"] .mute, .sound-btn[aria-pressed="false"] .waves { display: none; }
+        .sidebar-content { padding: 18px 19px 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+        .section { flex: none; }
+        .section-title { font-size: .88rem; font-weight: 700; }
+        .section-title svg { color: #ff56aa; }
+        .field-head, .ranking-header { margin-bottom: 10px; }
+        #participantCount { font-size: .75rem; color: #65edff; font-weight: 700; }
+        #participantCount.invalid { color: #ff88a6; }
+        .participants-input, #seed {
+            display: block; width: 100%; height: 80px; background: #08091b; border: 1px solid #393955;
+            border-radius: 10px; color: #fff; padding: 11px 13px; font: inherit; font-size: .88rem; line-height: 1.6; resize: none;
         }
-        .participants-input:focus { outline: none; border-color: var(--accent-pink); }
-
-        .slider-group { margin-bottom: 12px; }
-        .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .slider-label { font-size: 0.8rem; color: var(--text-secondary); }
-        .slider-value { font-size: 0.9rem; font-weight: bold; color: var(--accent-pink); }
-
-        input[type="range"] { width: 100%; height: 4px; border-radius: 2px; background: var(--glass-border); -webkit-appearance: none; cursor: pointer; }
-        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-pink); cursor: pointer; }
-
-        .participants-input:disabled, input:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .btn-group { display: flex; gap: 8px; margin-top: 15px; flex-shrink: 0; }
-        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s, visibility 0.2s; }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
-            color: #fff;
+        .participants-input:focus, #seed:focus { outline: none; border-color: var(--accent-pink); }
+        .field-note { margin-top: 6px; color: var(--text-secondary); font-size: .72rem; }
+        .settings-card { display: grid; gap: 8px; }
+        .slider-label { font-size: .84rem; color: #e6e5f8; font-weight: bold; }
+        .slider-value { font-size: .84rem; font-weight: bold; color: #ff69b6; }
+        input[type="range"] {
+            display: block; width: 100%; height: 24px; appearance: none; cursor: pointer;
+            background: linear-gradient(90deg, #ae48ff, #ff268b var(--fill), #343450 var(--fill)) center / 100% 5px no-repeat;
         }
+        input[type="range"]::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border-radius: 50%; background: white; border: 3px solid #ff3697; box-shadow: 0 0 10px #ff238b99; }
+        input[type="range"]::-moz-range-thumb { background: white; border: 3px solid #ff3697; }
+        .participants-input:disabled, input:disabled { opacity: .6; cursor: not-allowed; }
+        .btn-group { display: flex; gap: 8px; }
+        .btn { justify-content: center; min-height: 46px; border: none; border-radius: 10px; font-size: .92rem; font-weight: 700; transition: .18s; }
+        .btn-primary { background: linear-gradient(105deg, #ff187a, #dc10a6 65%, #ad22eb); box-shadow: 0 5px 20px #ff00802b; color: white; }
+        .btn-group .btn-primary { flex: 1; }
+        #resetBtn, #finishBtn { width: 48px; }
+        #finishBtn { color: #ff829f; }
 
         .btn-primary:hover {
             transform: translateY(-2px);
@@ -186,26 +151,24 @@
         }
         .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-        .ranking-section {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 8px;
-            padding: 12px;
-            flex: 1;
-            overflow-y: auto;
-            min-height: 150px;
-            display: flex;
-            flex-direction: column;
+        .ranking-section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .ranking-header { border-top: 1px solid #ffffff16; padding-top: 15px; }
+        #rankState { font: 700 .68rem ui-monospace, monospace; letter-spacing: .08em; color: #69ebfa; }
+        #rankingList { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
+        .ranking-item {
+            display: flex; align-items: center; padding: 9px 12px; margin-bottom: 5px; border-radius: 7px;
+            background: linear-gradient(90deg, color-mix(in srgb, var(--car) 12%, transparent) var(--progress), transparent var(--progress)), #ffffff08;
+            font-size: .85rem; gap: 9px;
         }
-        .ranking-item { display: flex; align-items: center; padding: 8px; border-radius: 6px; margin-bottom: 4px; background: rgba(255, 255, 255, 0.02); font-size: 0.8rem; transition: color 0.3s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s, opacity 0.3s, transform 0.3s, visibility 0.3s; }
-        .ranking-rank { width: 24px; font-weight: bold; color: var(--accent-cyan); }
+        .ranking-rank { order: -1; font: italic 800 .82rem ui-monospace, monospace; color: #acaccb; }
         .ranking-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ranking-time { font-size: 0.7rem; font-family: monospace; color: var(--text-secondary); margin-left: 8px; }
-        .ranking-item-icon { margin-left: 8px; font-size: 1rem; }
-
+        .ranking-time { font-size: .74rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+        .ranking-item:first-child .ranking-time { color: #6ceeff; }
+        .ranking-item::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--car); box-shadow: 0 0 8px var(--car); }
+        .icon-btn:disabled { opacity: .45; }
         .sidebar-footer { padding: 15px; border-top: 1px solid var(--glass-border); display: flex; justify-content: center; gap: 10px; flex-shrink: 0; }
         .icon-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s, visibility 0.2s; text-decoration: none; }
-        .icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); transform: translateY(-2px); }
+        .help-btn:hover, .sound-btn:hover, .btn-secondary:hover, .icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); transform: translateY(-2px); }
 
         [data-tooltip] { position: relative; }
         [data-tooltip]:hover::after {
@@ -223,29 +186,35 @@
             margin-bottom: 5px;
         }
 
-        .game-area { flex: 1; position: relative; background: #000; overflow: hidden; }
-        #gameCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
-
-        .game-timer {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Black Han Sans', sans-serif;
-            font-size: 1.8rem;
-            color: #ff4fa8;
-            background: linear-gradient(180deg, rgba(30, 8, 50, 0.78), rgba(5, 3, 18, 0.78));
-            padding: 5px 22px;
-            border-radius: 15px;
-            border: 1px solid rgba(255, 45, 149, 0.45);
-            box-shadow: 0 0 18px rgba(255, 0, 127, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            text-shadow: 0 0 12px rgba(255, 0, 127, 0.6);
-            font-variant-numeric: tabular-nums;
-            backdrop-filter: blur(10px);
-            z-index: 5;
-            pointer-events: none;
+        .game-area { flex: 1; min-width: 0; position: relative; overflow: hidden; container-type: inline-size; }
+        #gameCanvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+        .hud, .map-head { position: absolute; inset-inline: 24px; pointer-events: none; }
+        .hud { top: 22px; }
+        .hud > div {
+            border: 1px solid #c5b7ff45; background: #09071ed9; border-radius: 10px;
+            height: 44px; padding: 0 15px; font-weight: bold; font-size: .86rem;
         }
-
+        #statusDot { width: 8px; height: 8px; border-radius: 50%; background: #47f8e6; box-shadow: 0 0 10px #00ffec; }
+        .hud .timer { color: #ff59ac; }
+        #gameTimer { font: 900 1.35rem ui-monospace, monospace; color: #fff; letter-spacing: -.03em; }
+        .map-head { bottom: 57px; height: 32px; gap: 8px; }
+        .map-head strong { font: 900 italic .78rem Arial,sans-serif; letter-spacing: .08em; color: #e0deff; }
+        .map-head button { pointer-events: auto; font-size: .74rem; border: none; background: none; height: 32px; }
+        #seedButton { margin-left: auto; font: 700 .72rem ui-monospace, monospace; color: #b1b0d2; }
+        #followBtn { color: #59ebfc; border-radius: 8px; padding: 0 9px; gap: 5px; background: #34d7ff12; }
+        #followBtn[aria-pressed="false"] { color: #fff; background: #9b2985; }
+        .map-head button:hover { color: white !important; }
+        .intro, #countdown {
+            position: absolute; inset: var(--top) 0 96px 0; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .intro { left: 174px; background: radial-gradient(ellipse closest-side, #39094d7a, transparent); }
+        .wordmark { width: min(55cqw, 580px, 79vh); height: auto; filter: drop-shadow(0 5px 0 #380e55) drop-shadow(0 0 22px #ff118441); }
+        .legend { display: flex; align-items: center; gap: 22px; margin-top: 24px; }
+        .legend span { display: flex; align-items: center; font-size: .88rem; font-weight: bold; text-shadow: 0 1px 5px #000; }
+        .legend canvas { width: 46px; height: 46px; margin-right: 2px; }
+        #countdown { font: italic 900 clamp(42px,10cqw,106px) Arial,sans-serif; text-shadow: 0 5px 0 #ed008f, 0 0 24px #ff1688; }
+        #countdown.paused { font-size: 2rem; background: #05011a88; }
         .race-phase {
             position: absolute; top: 76px; left: 50%; z-index: 6;
             transform: translateX(-50%); display: none;
@@ -257,23 +226,21 @@
         .race-phase.show { display: block; }
         @keyframes phasePulse { to { transform: translateX(-50%) scale(1.04); box-shadow: 0 0 22px rgba(255,0,127,0.45); } }
 
-        .copyright { position: absolute; bottom: 10px; right: 15px; font-size: 0.7rem; color: rgba(255, 255, 255, 0.25); pointer-events: none; user-select: none; }
-
         .winner-overlay { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(10px);
+            background: #08051bd9; backdrop-filter: blur(20px);
             display: none; flex-direction: column; align-items: center; justify-content: flex-start; 
             padding: 40px 20px; z-index: 1000; overflow-y: auto;
         }
         .winner-overlay.show { display: flex; animation: fadeIn 0.5s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .result-header { text-align: center; margin-bottom: 20px; }
+        .result-header { max-width: 95%; text-align: center; margin-bottom: 8px; }
         .winner-label { font-size: 1.2rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 10px; }
 
         .winner-title { 
             font-family: 'Black Han Sans', sans-serif; 
-            font-size: 4rem; 
+            font-size: clamp(2rem, 8vw, 4rem);
             color: var(--accent-pink); 
             margin-bottom: 5px; 
             text-shadow: 0 0 30px var(--accent-pink);
@@ -290,7 +257,7 @@
         }
 
         .winner-name { 
-            font-size: 2.8rem; 
+            font-size: clamp(1.6rem, 5vw, 2.8rem); overflow-wrap: anywhere;
             color: #fff; 
             margin-bottom: 30px; 
             animation: namePulse 1.5s infinite ease-in-out;
@@ -303,7 +270,7 @@
 
         .final-rankings {
             width: 100%; max-width: 480px;
-            max-height: 45vh;
+            max-height: 50dvh; min-height: 110px;
             overflow-y: auto;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--glass-border);
@@ -318,7 +285,7 @@
         
         .final-ranking-item {
             display: flex; align-items: center; gap: 15px;
-            padding: 12px 16px; border-radius: 12px; margin-bottom: 8px;
+            padding: 9px 16px; border-radius: 12px; margin-bottom: 7px;
             background: rgba(255, 255, 255, 0.02);
             animation: resultSlideIn 0.4s ease forwards; opacity: 0;
         }
@@ -336,11 +303,11 @@
         .rank-2 .final-position { background: linear-gradient(135deg, #e0e0e0, #a0a0a0); color: #000; }
         .rank-3 .final-position { background: linear-gradient(135deg, #cd7f32, #8b4513); color: #fff; }
 
-        .final-name { flex: 1; font-weight: 600; font-size: 1.1rem; }
+        .final-name { overflow-wrap: anywhere; flex: 1; font-weight: 600; font-size: 1.1rem; }
         .final-time { font-size: 0.85rem; color: var(--text-secondary); font-family: monospace; }
 
         .result-buttons { display: flex; gap: 12px; justify-content: center; width: 100%; max-width: 480px; }
-        .winner-btn { flex: 1; padding: 15px; font-size: 1.1rem; border-radius: 12px; height: auto; }
+        .winner-btn { flex: 1; padding: 9px 3px; font-size: .88rem; border-radius: 12px; height: auto; }
 
         /* Confetti */
         .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
@@ -373,31 +340,59 @@
 
         :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; }
 
+        #seedDialog { margin: auto; color: white; }
+        #seedDialog::backdrop { background: #020316c9; }
+        #seed { height: 46px; margin: 16px 0; }
+        #seedDialog button { flex: 1; }
+        @media (min-width: 769px) and (max-height: 770px) {
+            .sidebar-content { gap: 10px; padding-top: 12px; }
+            .sidebar-header, .sidebar-footer { padding-block: 10px; }
+            .participants-input { height: 58px; }
+            .settings-card { gap: 2px; }
+            .ranking-header { padding-top: 8px; }
+        }
+        @media (min-width: 769px) and (max-height: 600px) {
+            .ranking-section { flex: 1 0 130px; }
+            .settings-card { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .legend { margin-top: 6px; }
+            .wordmark { max-height: 32vh; }
+        }
         @media (max-width: 768px) {
-            body { overflow-y: auto; height: auto; }
-            .container { flex-direction: column; height: auto; }
-            .sidebar { 
-                width: 100%; 
-                min-width: unset; 
-                height: auto;
-                max-height: none; 
-                border-right: none; 
-                border-top: 1px solid var(--glass-border); 
-            }
-            .sidebar-content {
-                overflow-y: visible;
-            }
-            .game-area { 
-                flex: none; 
-                width: 100%;
-                height: 75vh; 
-                min-height: 500px; 
-            }
-            .ranking-section {
-                min-height: 200px;
-                max-height: 300px;
-            }
-            .race-phase { top: 68px; }
+            body { overflow-y: auto; }
+            .container { flex-direction: column; height: auto; background: var(--bg-card); }
+            .sidebar, .sidebar-content { display: contents; }
+            .sidebar-header { order: 0; padding: 10px 15px; }
+            .logo { font-size: 1.22rem; }
+            .brand { width: 32px; height: 32px; }
+            .game-area { order: 1; flex: none; width: 100%; height: clamp(410px, 56svh, 570px); }
+            .section, .ranking-section { order: 3; margin: 14px 16px 0; }
+            .btn-group.section { order: 2; }
+            .racing .ranking-section { order: 2; }
+            .ranking-section { flex: none; max-height: 252px; }
+            .sidebar-footer { order: 4; }
+            .participants-input { font-size: 1rem; height: 64px; padding: 7px 11px; }
+            .settings-card { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+            .field-head { margin-bottom: 6px; }
+            .winner-overlay { padding: 24px 14px; }
+            .result-buttons { gap: 6px; }
+            .final-rankings { padding: 12px; }
+            .final-ranking-item { gap: 8px; padding: 8px; }
+            .final-name { font-size: .92rem; }
+        }
+        @container (max-width: 680px) {
+            .hud, .map-head { inset-inline: 12px; }
+            .hud { top: 12px; }
+            .hud > div { height: 34px; padding: 0 10px; font-size: .74rem; }
+            #gameTimer { font-size: 1rem; }
+            .timer svg { width: 16px; }
+            .map-head strong { font-size: .66rem; }
+            #seedButton { font-size: .65rem; }
+            .intro { left: 142px; }
+            .wordmark { width: 94%; }
+            .legend { gap: 7px; margin-top: 12px; }
+            .legend span { flex-direction: column; font-size: .74rem; }
+            .legend canvas { width: 38px; height: 38px; margin: 0; }
+            .race-phase { top: 51px; white-space: nowrap; font-size: .66rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -414,54 +409,60 @@
 <body>
     <div class="container">
         <aside class="sidebar">
-        <div class="sidebar-header">
-            <h1 class="logo"><span class="title-emoji">🏁</span> <span class="title-text">네온 레이스</span></h1>
-            <div class="header-btns">
-                <button class="sound-btn" id="soundToggle" type="button" title="소리 켜기/끄기" aria-label="소리 끄기" aria-pressed="true">🔊</button>
-                <button class="help-btn" id="helpBtn" type="button" aria-label="게임 도움말 열기">?</button>
+            <div class="sidebar-header">
+                <h1 class="logo">
+                    <svg class="brand" viewBox="0 0 40 40" aria-hidden="true">
+                        <path fill="#ff2689" d="M10 6h12L12 34H0zM26 6h12L28 34H16z"/>
+                        <path fill="#fff" d="M10 6h12l6 28H16z"/>
+                        <path fill="#59efff" d="M30 29h8l-2 5h-8z"/>
+                    </svg>
+                    네온 레이스
+                </h1>
+                <div class="header-btns">
+                    <button class="sound-btn" id="soundToggle" type="button" title="소리 켜기/끄기" aria-label="소리 끄기" aria-pressed="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/>
+                        </svg>
+                    </button>
+                    <button class="help-btn" id="helpBtn" type="button" title="게임 도움말" aria-label="게임 도움말 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></svg></button>
+                </div>
             </div>
-        </div>
             <div class="sidebar-content">
                 <div class="section">
-                    <label class="section-title" for="participants">참여자 명단 <small style="color:rgba(255,255,255,.55)">· 최대 60명</small></label>
-                    <textarea class="participants-input" id="participants" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)\n예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+                    <div class="field-head">
+                        <label class="section-title" for="participants"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1m0-16a4 4 0 0 1 0 8m2 3q3 1 3 5"/></svg>참여자 명단</label>
+                        <span id="participantCount" aria-live="polite"></span>
+                    </div>
+                    <textarea class="participants-input" id="participants" aria-describedby="inputHint participantCount" placeholder="예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+                    <p class="field-note" id="inputHint">쉼표 또는 줄바꿈으로 구분 · 영희*3은 3명으로 등록</p>
                 </div>
-
-                <div class="section">
-                    <div class="section-title">⚙️ 게임 설정</div>
-                    <div class="settings-card" style="background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:12px; padding:12px;">
-                        <div class="slider-group">
-                            <div class="slider-header">
-                                <label class="slider-label" for="raceLengthSlider">트랙 길이</label>
-                                <span class="slider-value" id="lengthValue">10000</span>
-                            </div>
-                            <input type="range" id="raceLengthSlider" min="3000" max="30000" step="500" value="10000">
+                <div class="section settings-card">
+                    <div>
+                        <div class="slider-header">
+                            <label class="slider-label" for="raceLengthSlider">트랙 길이</label>
+                            <span class="slider-value" id="lengthValue"></span>
                         </div>
-                        
-                        <div class="slider-group" style="margin-bottom:0;">
-                            <div class="slider-header">
-                                <label class="slider-label" for="densitySlider">장애물 밀도</label>
-                                <span class="slider-value" id="densityValue">많음</span>
-                            </div>
-                            <input type="range" id="densitySlider" min="20" max="100" step="10" value="60">
+                        <input type="range" id="raceLengthSlider" min="3000" max="30000" step="500" value="10000">
+                    </div>
+                    <div>
+                        <div class="slider-header">
+                            <label class="slider-label" for="densitySlider">장애물 밀도</label>
+                            <span class="slider-value" id="densityValue"></span>
                         </div>
+                        <input type="range" id="densitySlider" min="20" max="100" step="10" value="60">
                     </div>
                 </div>
-                
-                <div class="section">
-                    <div class="btn-group">
-                        <button class="btn btn-primary" id="startBtn" type="button" style="flex: 2;">🎮 시작</button>
-                        <button class="btn btn-secondary" id="resetBtn" type="button" style="flex: 1;" aria-label="게임 초기화">↺</button>
-                        <button class="btn btn-secondary" id="finishBtn" type="button" style="flex: 1; background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.3); color:#ff4444;">종료</button>
-                    </div>
+                <div class="btn-group section">
+                    <button class="btn btn-primary" id="startBtn" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M3 1L15 8 3 15Z"/></svg><span id="startLabel">레이스 시작</span></button>
+                    <button class="btn btn-secondary" id="resetBtn" type="button" title="레이스 초기화" aria-label="레이스 초기화"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+                    <button class="btn btn-secondary" id="finishBtn" type="button" title="현재 순위로 종료" aria-label="현재 순위로 종료">종료</button>
                 </div>
-                <div class="section" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
-                    <div class="ranking-section">
-                        <div class="section-title">📊 실시간 현황</div>
-                        <div id="rankingList">
-                            <div style="text-align:center; padding:20px; color:var(--text-secondary); font-size:0.8rem;">대기 중...</div>
-                        </div>
+                <div class="ranking-section">
+                    <div class="ranking-header">
+                        <h2 class="section-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10h6v10m0-10V4h6v16m0-7h6v7M2 20h20"/></svg><span id="rankTitle">출발 순서</span></h2>
+                        <span id="rankState">GRID</span>
                     </div>
+                    <div id="rankingList"></div>
                 </div>
             </div>
             <div class="sidebar-footer">
@@ -480,12 +481,59 @@
             </div>
         </aside>
         <main class="game-area">
-            <div class="game-timer" id="gameTimer">00:00.00</div>
-            <div class="race-phase" id="racePhase" role="status">⚡ HYPER DRIVE ⚡</div>
-            <canvas id="gameCanvas"></canvas>
-            <div class="copyright">© 2025 Euiyun Edwin Kim.</div>
+            <canvas id="gameCanvas" aria-label="네온 레이스 트랙과 미니맵"></canvas>
+            <div class="hud">
+                <div><span id="statusDot"></span><span id="raceStatus" role="status">출발 대기</span></div>
+                <div class="timer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14a8 8 0 1 1 16 0 8 8 0 0 1-16 0M13 14l3-4M10 2h6m-3 0v4m6 2 2-2"/></svg><span id="gameTimer">00:00.00</span></div>
+            </div>
+            <div class="intro" id="intro">
+                <svg class="wordmark" viewBox="0 0 548 202" role="img" aria-label="Neon Race">
+                    <defs>
+                        <linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".47" stop-color="#f6ffff"/><stop offset=".5" stop-color="#89dfff"/><stop offset="1" stop-color="#e1faff"/></linearGradient>
+                        <linearGradient id="hot" x2="0" y2="1"><stop stop-color="#ff87cd"/><stop offset=".48" stop-color="#ff309b"/><stop offset=".5" stop-color="#ff0984"/><stop offset="1" stop-color="#ee1a68"/></linearGradient>
+                        <path id="letterN" d="M0 84V0H30L66 48V0H93V84H64L27 36V84Z"/>
+                        <path id="letterE" d="M0 84V0H84V20H28V32H78V51H28V64H84V84Z"/>
+                        <pattern id="checks" width="30" height="30" patternUnits="userSpaceOnUse"><path fill="#ff3e9d" d="M0 0h15v15H0zm15 15h15v15H15z"/></pattern>
+                    </defs>
+                    <g transform="translate(74 8) skewX(-16)" stroke-linejoin="round" stroke-width="1.5" fill-rule="evenodd">
+                        <g fill="url(#chrome)" stroke="#fff">
+                            <use href="#letterN"/><use href="#letterE" x="102"/>
+                            <path d="M213 0H274L292 17V67L274 84H213L195 67V17ZM224 23V61H263V23Z"/>
+                            <use href="#letterN" x="301"/>
+                        </g>
+                        <path fill="#6ff7ff" d="M404 0H451L404 10ZM404 19H438L404 28ZM404 38H426L404 46Z"/>
+                        <path fill="#ff328e" d="M-28 128H42V140ZM-16 150H42V162ZM-2 172H42V184Z"/>
+                        <g transform="translate(50 100)" fill="url(#hot)" stroke="#ff86c8">
+                            <path d="M0 84V0H77L94 15V43L77 56L96 84H63L45 57H28V84ZM28 20V37H65V20Z"/>
+                            <path d="M98 84L132 0H176L210 84H178L173 70H134L129 84ZM141 50H166L154 17Z"/>
+                            <path d="M229 0H302V22H241V62H302V84H229L212 67V17Z"/>
+                            <use href="#letterE" x="311"/>
+                        </g>
+                        <path fill="url(#checks)" d="M450 105h45v45h-45z"/>
+                    </g>
+                </svg>
+                <div class="legend">
+                    <span><canvas id="boostIcon" width="100" height="100"></canvas>가속 패드</span>
+                    <span><canvas id="mineIcon" width="100" height="100"></canvas>감속 지뢰</span>
+                    <span><canvas id="itemIcon" width="100" height="100"></canvas>아이템</span>
+                </div>
+            </div>
+            <div id="countdown" hidden></div>
+            <div class="race-phase" id="racePhase" role="status"></div>
+            <div class="map-head">
+                <strong>TRACK MAP</strong>
+                <button id="seedButton" type="button" title="추첨 시드 설정" aria-label="추첨 시드 설정"></button>
+                <button id="followBtn" type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M12 12h.01"/></svg><span>선두 추적</span></button>
+            </div>
         </main>
     </div>
+
+    <dialog id="seedDialog" class="help-dialog" aria-labelledby="seedTitle">
+        <h2 id="seedTitle">추첨 시드</h2>
+        <p>시드, 참여자 명단과 순서, 트랙 설정이 같으면 같은 레이스가 펼쳐집니다. 비워 두면 매번 새로 추첨합니다.</p>
+        <input id="seed" aria-label="고정 시드" placeholder="자동 생성" maxlength="64" autocomplete="off">
+        <div class="btn-group"><button class="btn btn-secondary" id="autoSeed">자동 생성</button><button class="btn btn-primary" id="closeSeed">확인</button></div>
+    </dialog>
 
     <div class="winner-overlay" id="winnerOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="winnerTitle">
         <div class="confetti-container" id="confettiContainer"></div>
@@ -493,14 +541,16 @@
             <div class="winner-label">🏆 CHAMPION</div>
             <div class="winner-title" id="winnerTitle">NEON RACE</div>
             <div class="winner-name" id="winnerName">-</div>
+            <div class="result-proof" id="resultProof"></div>
         </div>
         <div class="final-rankings">
             <div class="final-rankings-title">🏁 최종 순위</div>
             <div id="finalRankingList"></div>
         </div>
         <div class="result-buttons">
-            <button class="btn btn-secondary winner-btn" id="copyResultOverlayBtn" type="button">📋 결과 복사</button>
-            <button class="btn btn-primary winner-btn" id="restartBtn" type="button">확인</button>
+            <button class="btn btn-secondary winner-btn" id="copyResultOverlayBtn" type="button">결과 복사</button>
+            <button class="btn btn-secondary winner-btn" id="replayBtn" type="button">다시 보기</button>
+            <button class="btn btn-primary winner-btn" id="restartBtn" type="button">새 레이스</button>
         </div>
     </div>
 
@@ -513,7 +563,9 @@
             <h3>아이템</h3>
             <p>🚀 니트로, 🛡️ 쉴드, 👻 고스트, 🌩️ 번개가 순위에 따라 차등 등장합니다. 뒤처진 참가자에게 더 강한 역전 기회가 주어집니다.</p>
             <h3>미니맵과 카메라</h3>
-            <p>하단 미니맵을 드래그해 원하는 구간을 볼 수 있습니다. 레이스 결과에는 영향을 주지 않습니다.</p>
+            <p>하단 미니맵을 드래그해 원하는 구간을 볼 수 있습니다. 선두 추적 버튼으로 돌아올 수 있습니다. HASH를 누르면 추첨 시드를 설정할 수 있습니다.</p>
+            <h3>경기 종료</h3>
+            <p>모두 완주하면 기록순으로 순위가 정해집니다. 종료를 누르면 그 시점의 순위와 진행률로 결과를 확정합니다.</p>
         </div>
     </div>
 
@@ -522,6 +574,36 @@
     <script>
         const MAX_PARTICIPANTS = 60;
         const FIXED_DT = 1 / 60;
+
+        const TRACK_HEIGHT = 600; // 화면 크기와 무관한 물리 좌표
+        const START_X = 100;
+        const byId = id => document.getElementById(id);
+
+        // xmur3 hashes the normalized draw inputs into four words for sfc32.
+        // Visual effects, playback speed and viewport size never consume this stream.
+        function hashWords(text) {
+          let h = 1779033703 ^ text.length;
+          for (let i = 0; i < text.length; i++) {
+            h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+            h = (h << 13) | (h >>> 19);
+          }
+          return Array.from({ length: 4 }, () => {
+            h = Math.imul(h ^ (h >>> 16), 2246822507);
+            h = Math.imul(h ^ (h >>> 13), 3266489909);
+            return (h ^= h >>> 16) >>> 0;
+          });
+        }
+        function randomStream([a, b, c, d]) {
+          return () => {
+            const t = (a + b + d) | 0;
+            d = (d + 1) | 0;
+            a = b ^ (b >>> 9);
+            b = (c + (c << 3)) | 0;
+            c = (((c << 21) | (c >>> 11)) + t) | 0;
+            return (t >>> 0) / 4294967296;
+          };
+        }
+        const hex = (n) => n.toString(16).padStart(8, '0').toUpperCase();
 
         // ===== 시각 전용 헬퍼 (게임 로직/난수와 무관) =====
         function makeCanvas(w, h) {
@@ -700,7 +782,7 @@
             syncToggleButton() {
                 const btn = document.getElementById('soundToggle');
                 if (!btn) return;
-                btn.textContent = this.enabled ? '🔊' : '🔇';
+                btn.title = this.enabled ? '소리 끄기' : '소리 켜기';
                 btn.setAttribute('aria-pressed', String(this.enabled));
                 btn.setAttribute('aria-label', this.enabled ? '사운드 끄기' : '사운드 켜기');
             }
@@ -839,11 +921,10 @@
                 this.lastUpdate = 0;
                 this.accumulator = 0;
                 this.simTime = 0;
-                this.rankingElapsed = 0;
                 this.resultTimer = null;
                 this.shake = 0;
-                this.physicsRandom = Math.random;
-                
+                this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
                 // 미니맵 관련
                 this.isDraggingMinimap = false;
                 this.isAutoTracking = true;
@@ -858,9 +939,6 @@
 
                 // Background elements
                 this.stars = [];
-                this.buildings = [];
-                this.gridOffset = 0;
-                this.initBackground();
                 this.items = [
                     { id: 'nitro', icon: '🚀', chance: 0.4 },
                     { id: 'shield', icon: '🛡️', chance: 0.3 },
@@ -874,46 +952,23 @@
 
             setupCanvas() {
                 const wrapper = this.canvas.parentElement;
-                const oldWidth = this.canvas.width;
-                const oldHeight = this.canvas.height;
-                const oldTrackTop = this.trackTop;
-                const oldTrackBottom = this.trackBottom;
-                const nextWidth = Math.max(320, wrapper.clientWidth);
-                const nextHeight = Math.max(420, wrapper.clientHeight);
-
-                this.canvas.width = nextWidth;
-                this.canvas.height = nextHeight;
-
-                const nextTrackTop = nextHeight * 0.22 + 15;
-                const nextTrackBottom = nextHeight - 75;
-                if (this.isRunning && oldWidth > 0 && oldHeight > 0 && oldTrackBottom > oldTrackTop) {
-                    const mapY = value => {
-                        const ratio = (value - oldTrackTop) / (oldTrackBottom - oldTrackTop);
-                        return nextTrackTop + Math.max(0, Math.min(1, ratio)) * (nextTrackBottom - nextTrackTop);
-                    };
-                    this.players.forEach(player => {
-                        player.y = mapY(player.y);
-                        player.baseY = mapY(player.baseY);
-                        player.trackTop = nextTrackTop;
-                        player.trackBottom = nextTrackBottom;
-                    });
-                    this.obstacles.forEach(obstacle => { obstacle.y = mapY(obstacle.y); });
-                    this.itemBoxes.forEach(box => { box.y = mapY(box.y); });
-                }
-                this.trackTop = nextTrackTop;
-                this.trackBottom = nextTrackBottom;
+                this.canvas.width = Math.max(300, wrapper.clientWidth);
+                this.canvas.height = Math.max(390, wrapper.clientHeight);
+                this.trackTop = Math.round(this.canvas.height * 0.24) + 14;
+                this.trackBottom = this.canvas.height - 102;
+                wrapper.style.setProperty('--top', this.trackTop + 'px');
 
                 // 축하용 캔버스 크기 (전체 화면)
                 this.celebCanvas.width = window.innerWidth;
                 this.celebCanvas.height = window.innerHeight;
 
-                const padding = 50;
+                const padding = this.canvas.width <= 680 ? 12 : 24;
                 this.minimapRect = {
-                    x: padding, y: this.canvas.height - 60,
+                    x: padding, y: this.canvas.height - 51,
                     w: this.canvas.width - padding * 2, h: 40
                 };
 
-                // Reinitialize background on resize
+                this.clampCamera();
                 this.initBackground();
             }
 
@@ -921,10 +976,9 @@
                 // 시각 전용 캐시 (물리/결과와 무관한 별도 시드 RNG 사용)
                 const w = this.canvas.width;
                 const h = this.canvas.height;
-                const horizon = Math.max(40, Math.round(h * 0.22));
+                const horizon = this.trackTop - 14;
                 const rng = makeVisualRng(0x5eed1234);
                 this.horizonY = horizon;
-                this.buildings = [];
                 this.stars = [];
                 for (let i = 0; i < 28; i++) {
                     this.stars.push({
@@ -947,12 +1001,12 @@
                 if (!this.sprites) this.sprites = this.buildSprites();
                 this.checkerPattern = this.ctx.createPattern(this.sprites.checker, 'repeat');
                 this.curbPink = this.ctx.createPattern(this.sprites.curbPink, 'repeat');
-                this.curbGold = this.ctx.createPattern(this.sprites.curbGold, 'repeat');
-                const tt = this.trackTop || h * 0.22 + 15;
-                const tb = this.trackBottom || h - 75;
+                this.curbCyan = this.ctx.createPattern(this.sprites.curbCyan, 'repeat');
+                const tt = this.trackTop;
+                const tb = this.trackBottom;
                 if (this.curbPink.setTransform) {
                     this.curbPink.setTransform(new DOMMatrix([1, 0, 0, 1, 0, tt - 8]));
-                    this.curbGold.setTransform(new DOMMatrix([1, 0, 0, 1, 0, tb]));
+                    this.curbCyan.setTransform(new DOMMatrix([1, 0, 0, 1, 0, tb]));
                 }
                 this.hazeGrad = this.ctx.createLinearGradient(0, horizon * 0.35, 0, horizon);
                 this.hazeGrad.addColorStop(0, 'rgba(255,60,160,0)');
@@ -989,12 +1043,12 @@
                 }
 
                 // 신스웨이브 태양
-                const sr = Math.min(H * 0.46, w * 0.15);
-                const sx = w * 0.7;
-                const sy = H * 0.66 + sr;
+                const sr = Math.min(H * 0.53, w * 0.17);
+                const sx = w * 0.53;
+                const sy = H * 0.65 + sr;
                 const glow = g.createRadialGradient(sx, sy - sr * 0.4, sr * 0.4, sx, sy - sr * 0.4, sr * 2.6);
-                glow.addColorStop(0, 'rgba(255,80,150,0.45)');
-                glow.addColorStop(0.45, 'rgba(255,40,140,0.14)');
+                glow.addColorStop(0, 'rgba(255,80,150,0.8)');
+                glow.addColorStop(0.45, 'rgba(255,40,140,0.33)');
                 glow.addColorStop(1, 'rgba(255,40,140,0)');
                 g.fillStyle = glow;
                 g.fillRect(0, 0, w, H);
@@ -1014,8 +1068,8 @@
                 sg.globalCompositeOperation = 'destination-out';
                 for (let i = 0; i < 7; i++) {
                     const t = i / 7;
-                    const yy = cx + sr * (0.05 + t * 0.95);
-                    sg.fillRect(0, yy, sr * 2 + 4, 1.2 + t * sr * 0.09);
+                    const yy = cx + sr * (-0.45 + t * 1.2);
+                    sg.fillRect(0, yy, sr * 2 + 4, 1.6 + t * sr * 0.085);
                 }
                 g.drawImage(sun, sx - cx, sy - sr - cx);
                 return c;
@@ -1035,7 +1089,9 @@
                 while (x < T) {
                     let bw = Math.round(cfg.minW + rng() * (cfg.maxW - cfg.minW));
                     if (T - x - bw < cfg.minW) bw = T - x;
-                    const bh = Math.round(H * (cfg.minH + rng() * (cfg.maxH - cfg.minH)));
+                    // 중앙의 일몰을 향해 건물이 낮아지는 스카이라인
+                    const edge = Math.min(1, Math.abs(x + bw / 2 - this.canvas.width * 0.53) / (H * 1.35));
+                    const bh = Math.round(H * (cfg.minH + rng() * (cfg.maxH - cfg.minH)) * (0.33 + 0.67 * edge));
                     const top = H - bh;
                     const grad = g.createLinearGradient(0, top, 0, H);
                     grad.addColorStop(0, cfg.top);
@@ -1151,8 +1207,8 @@
                 const H = h - horizon;
                 const c = makeCanvas(w, H);
                 const g = c.getContext('2d');
-                const trackTop = (this.trackTop || h * 0.22 + 15) - horizon;
-                const trackBottom = (this.trackBottom || h - 75) - horizon;
+                const trackTop = (this.trackTop) - horizon;
+                const trackBottom = (this.trackBottom) - horizon;
 
                 const base = g.createLinearGradient(0, 0, 0, H);
                 base.addColorStop(0, '#0a0420');
@@ -1232,8 +1288,8 @@
                     cg.fillStyle = 'rgba(0,0,0,0.3)'; cg.fillRect(0, 7, 72, 1);
                     return cc;
                 };
-                S.curbPink = curb('#ff2d95', '#f3e9ff');
-                S.curbGold = curb('#ffc400', '#1b1030');
+                S.curbPink = curb('#ff2d95', '#55184d');
+                S.curbCyan = curb('#37defd', '#163658');
 
                 // 부스트 패드 링 (단위 반지름 50, 회전)
                 const obsPad = 22;
@@ -1317,8 +1373,17 @@
                 const gloss = g.createLinearGradient(0, -bs / 2, 0, 0);
                 gloss.addColorStop(0, 'rgba(255,255,255,0.45)'); gloss.addColorStop(1, 'rgba(255,255,255,0.04)');
                 g.beginPath(); g.roundRect(-bs / 2 + 3, -bs / 2 + 3, bs - 6, bs / 2 - 3, 6); g.fillStyle = gloss; g.fill();
-                g.font = '22px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-                g.fillText('🎁', 0, 2);
+                // 폰트에 의존하지 않는 선물 상자 심벌
+                g.strokeStyle = '#fff';
+                g.lineWidth = 2.4;
+                g.lineJoin = 'round';
+                g.strokeRect(-11, -4, 22, 5);
+                g.strokeRect(-9, 1, 18, 10);
+                g.beginPath();
+                g.moveTo(0, 11); g.lineTo(0, -4);
+                g.bezierCurveTo(-16, -4, -6, -20, 0, -4);
+                g.bezierCurveTo(16, -4, 6, -20, 0, -4);
+                g.stroke();
 
                 // 쉴드 버블
                 S.shield = makeCanvas(96 * R, 96 * R);
@@ -1338,6 +1403,13 @@
                     S.cars[color] = buildCarSprite(color, R);
                     S.flames[color] = buildFlameSprite(color, R);
                 });
+                const boost = byId('boostIcon').getContext('2d');
+                boost.drawImage(S.boostRing, 0, 0, 100, 100);
+                boost.drawImage(S.boostCore, 19, 29, 62, 42);
+                const mine = byId('mineIcon').getContext('2d');
+                mine.drawImage(S.mineRing, 0, 0, 100, 100);
+                mine.drawImage(S.mineCore, 28, 28, 44, 44);
+                byId('itemIcon').getContext('2d').drawImage(S.itemBox, -5, -5, 110, 110);
                 return S;
             }
 
@@ -1355,18 +1427,26 @@
                 return sprite;
             }
 
-            getNameTag(p, leader) {
+            getNameTag(p, leader, maxWidth = 124) {
                 const fontKey = document.fonts ? document.fonts.status : 'x';
-                const key = `${p.name}|${leader ? 1 : 0}|${fontKey}`;
+                const key = `${p.name}|${leader ? 1 : 0}|${fontKey}|${maxWidth}`;
                 if (p._tagKey === key) return p._tag;
                 const R = 2;
-                const font = '700 12px "Noto Sans KR", sans-serif';
+                const font = '700 15px "Noto Sans KR", sans-serif';
                 const probe = this.ctx;
                 probe.save(); probe.font = font;
-                const tw = Math.ceil(probe.measureText(p.name).width);
+                let label = p.name;
+                if (probe.measureText(label).width > maxWidth) {
+                    const letters = [...label];
+                    do {
+                        letters.pop();
+                        label = letters.join('') + '…';
+                    } while (letters.length && probe.measureText(label).width > maxWidth);
+                }
+                const tw = Math.ceil(probe.measureText(label).width);
                 probe.restore();
                 const wTag = tw + 22;
-                const hTag = 19;
+                const hTag = 24;
                 const c = makeCanvas(wTag * R, hTag * R);
                 const g = c.getContext('2d');
                 g.scale(R, R);
@@ -1380,30 +1460,55 @@
                 g.beginPath(); g.arc(9, hTag / 2, 3, 0, Math.PI * 2); g.fill();
                 g.font = font; g.textBaseline = 'middle'; g.textAlign = 'left';
                 g.fillStyle = leader ? '#fff6c8' : '#ffffff';
-                g.fillText(p.name, 15, hTag / 2 + 0.5);
+                g.fillText(label, 15, hTag / 2 + 0.5);
                 p._tag = { canvas: c, w: wTag, h: hTag };
                 p._tagKey = key;
                 return p._tag;
             }
             bindEvents() {
-                window.addEventListener('resize', () => { this.setupCanvas(); this.draw(); });
-                const handlePointer = (e) => {
-                    const rect = this.canvas.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    if (y >= this.minimapRect.y && y <= this.minimapRect.y + this.minimapRect.h &&
-                        x >= this.minimapRect.x && x <= this.minimapRect.x + this.minimapRect.w) {
-                        this.isDraggingMinimap = true;
-                        this.isAutoTracking = false;
-                        const pct = (x - this.minimapRect.x) / this.minimapRect.w;
-                        this.cameraX = pct * this.raceLength - this.canvas.width / 2;
-                        this.clampCamera();
-                        this.draw();
-                    }
+                const resize = () => {
+                    this.setupCanvas();
+                    if (this.isAutoTracking) this.trackLeader(true);
+                    this.draw();
                 };
-                this.canvas.addEventListener('pointerdown', handlePointer);
-                this.canvas.addEventListener('pointermove', (e) => { if (this.isDraggingMinimap) handlePointer(e); });
-                window.addEventListener('pointerup', () => { this.isDraggingMinimap = false; });
+                new ResizeObserver(resize).observe(this.canvas.parentElement);
+                const seek = event => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const x = (event.clientX - rect.left) * this.canvas.width / rect.width;
+                    const y = (event.clientY - rect.top) * this.canvas.height / rect.height;
+                    const map = this.minimapRect;
+                    if (!this.isDraggingMinimap && (x < map.x || x > map.x + map.w || y < map.y || y > map.y + map.h)) return;
+                    this.canvas.setPointerCapture(event.pointerId);
+                    this.isDraggingMinimap = true;
+                    this.setTracking(false);
+                    this.cameraX = (x - map.x) / map.w * this.raceLength - this.canvas.width / 2;
+                    this.clampCamera();
+                    this.draw();
+                };
+                this.canvas.addEventListener('pointerdown', seek);
+                this.canvas.addEventListener('pointermove', event => { if (this.isDraggingMinimap) seek(event); });
+                this.canvas.addEventListener('lostpointercapture', () => { this.isDraggingMinimap = false; });
+                byId('followBtn').onclick = () => {
+                    this.setTracking(true);
+                    this.trackLeader(true);
+                    this.draw();
+                };
+            }
+
+            setTracking(active) {
+                this.isAutoTracking = active;
+                byId('followBtn').setAttribute('aria-pressed', String(active));
+                byId('followBtn').querySelector('span').textContent = active ? '선두 추적' : '선두 복귀';
+            }
+
+            trackLeader(immediate = false) {
+                let front = 0;
+                for (const player of this.players) {
+                    if (!player.finished) front = Math.max(front, player.x);
+                }
+                const target = (!this.ticks ? 0 : front || this.raceLength) - this.canvas.width * 0.42;
+                this.cameraX += (target - this.cameraX) * (immediate || this.reducedMotion ? 1 : 0.14);
+                this.clampCamera();
             }
 
             clampCamera() {
@@ -1411,22 +1516,34 @@
                 this.cameraX = Math.max(0, Math.min(this.cameraX, maxCamX));
             }
 
-            setControlsDisabled(disabled) {
-                ['participants', 'raceLengthSlider', 'densitySlider'].forEach(id => {
-                    const element = document.getElementById(id);
-                    if (element) element.disabled = disabled;
-                });
-                const startButton = document.getElementById('startBtn');
-                const finishButton = document.getElementById('finishBtn');
-                if (startButton) startButton.disabled = disabled;
-                if (finishButton) finishButton.disabled = !disabled;
+            syncControls() {
+                document.querySelector('.container').classList.toggle('racing', this.isRunning);
+                for (const id of ['participants', 'raceLengthSlider', 'densitySlider', 'seedButton']) {
+                    byId(id).disabled = this.isRunning;
+                }
+                byId('startBtn').disabled = !this.valid || !!this.resultTimer;
+                byId('finishBtn').disabled = !this.isRunning || !this.ticks || !!this.resultTimer;
+                byId('startLabel').textContent = !this.isRunning ? '레이스 시작' : this.paused ? '계속하기' : '일시정지';
+                byId('playIcon').setAttribute('d', this.isRunning && !this.paused ? 'M3 2h4v12H3zM10 2h4v12h-4z' : 'M3 1L15 8 3 15Z');
+                byId('rankTitle').textContent = this.isRunning ? '실시간 순위' : '출발 순서';
+                byId('rankState').textContent = !this.isRunning ? 'GRID' : this.paused ? 'PAUSED' : '● LIVE';
+                byId('countdown').classList.toggle('paused', this.paused);
+                byId('countdown').hidden = !this.paused && !this.countdown;
+                if (this.paused) byId('countdown').textContent = '일시정지';
+                byId('copyResultBtn').disabled = !this.lastResultText && !this.isRunning;
             }
 
-            prepare(names, raceLength, density, shouldShuffle = false) {
-                if (this.resultTimer) {
-                    clearTimeout(this.resultTimer);
-                    this.resultTimer = null;
-                }
+            prepare(names, raceLength, density, seed) {
+                clearTimeout(this.resultTimer);
+                clearTimeout(this.fireworkTimer);
+                cancelAnimationFrame(this.frame);
+                this.resultTimer = null;
+                this.seed = seed;
+                this.paused = false;
+                this.countdown = 0;
+                this.ticks = 0;
+                this.stopTick = null;
+                this.earlyFinish = false;
                 this.isRunning = false; // 게임 중단 상태로 설정
                 this.isCelebrating = false; // 축하 애니메이션 중단
                 this.raceLength = raceLength;
@@ -1434,24 +1551,18 @@
                 this.accumulator = 0;
                 this.lastUpdate = 0;
                 this.simTime = 0;
-                this.rankingElapsed = 0;
 
-                this.physicsRandom = Math.random;
-                const random = () => this.physicsRandom();
-
-                // 트랙 영역 계산 (빌딩 라인 아래)
-                const trackTop = this.canvas.height * 0.22 + 15; // 빌딩 라인 + 여유
-                const trackBottom = this.canvas.height - 75; // 미니맵 위
-                const trackHeight = trackBottom - trackTop;
-                const laneHeight = trackHeight / (names.length + 1);
+                const words = hashWords(JSON.stringify(['neon-2', seed, names, raceLength, density]));
+                this.hash = words.map(hex).join('').slice(0, 10);
+                byId('seedButton').textContent = (byId('seed').value.trim() ? '고정 ' : 'HASH ') + this.hash;
+                const random = this.physicsRandom = randomStream(words);
+                const laneHeight = TRACK_HEIGHT / Math.max(names.length, 1);
 
                 // 순서 셔플 로직
                 const displayNames = [...names];
-                if (shouldShuffle) {
-                    for (let index = displayNames.length - 1; index > 0; index--) {
-                        const swapIndex = Math.floor(random() * (index + 1));
-                        [displayNames[index], displayNames[swapIndex]] = [displayNames[swapIndex], displayNames[index]];
-                    }
+                for (let index = displayNames.length - 1; index > 0; index--) {
+                    const swapIndex = Math.floor(random() * (index + 1));
+                    [displayNames[index], displayNames[swapIndex]] = [displayNames[swapIndex], displayNames[index]];
                 }
 
                 this.players = displayNames.map((name, i) => ({
@@ -1459,25 +1570,22 @@
                     name,
                     emoji: this.emojis[Math.floor(random() * this.emojis.length)],
                     color: this.colors[i % this.colors.length],
-                    x: 100, y: trackTop + laneHeight * (i + 0.5),
-                    baseY: trackTop + laneHeight * (i + 0.5),
+                    x: START_X, y: laneHeight * (i + 0.5),
                     vx: 0, vy: 0,
                     speed: 4 + random() * 3,
                     accel: 0.15 + random() * 0.15,
                     trail: [], finished: false, finishTime: 0, rank: 0,
                     collisionTimer: 0, item: null, itemTimer: 0,
-                    isGhost: false, hasShield: false,
-                    trackTop: trackTop,
-                    trackBottom: trackBottom
+                    isGhost: false, hasShield: false
                 }));
 
                 this.obstacles = [];
                 const obstacleCount = Math.floor(density * (raceLength / 6000) * 0.8);
-                const yBucketSize = trackHeight / obstacleCount;
+                const yBucketSize = TRACK_HEIGHT / obstacleCount;
                 for (let i = 0; i < obstacleCount; i++) {
                     this.obstacles.push({
                         x: 800 + random() * (this.raceLength - 1500),
-                        y: trackTop + (i * yBucketSize) + random() * yBucketSize,
+                        y: (i * yBucketSize) + random() * yBucketSize,
                         type: random() > 0.6 ? 'boost' : 'slow',
                         size: 50 + random() * 30,
                         angle: random() * Math.PI * 2,
@@ -1489,45 +1597,54 @@
                 const boxCount = Math.floor(raceLength / 1200);
                 for (let i = 0; i < boxCount; i++) {
                     this.itemBoxes.push({
-                        x: 1500 + (i * 1200) + (random() * 400),
-                        y: trackTop + random() * trackHeight,
+                        x: 1000 + (i * 1200) + (random() * 180),
+                        y: 30 + random() * (TRACK_HEIGHT - 60),
                         size: 40, angle: 0, active: true
                     });
                 }
-
-                // 트랙 영역 저장
-                this.trackTop = trackTop;
-                this.trackBottom = trackBottom;
 
                 this.particles = [];
                 const confettiContainer = document.getElementById('confettiContainer');
                 if (confettiContainer) confettiContainer.replaceChildren();
                 
                 this.cameraX = 0;
-                this.isAutoTracking = true;
+                this.setTracking(true);
                 this.shake = 0;
                 document.getElementById('gameTimer').textContent = '00:00.00';
                 document.getElementById('racePhase').classList.remove('show');
                 const overlay = document.getElementById('winnerOverlay');
                 overlay.classList.remove('show');
                 overlay.setAttribute('aria-hidden', 'true');
-                this.setControlsDisabled(false);
+                document.querySelector('.container').inert = false;
+                this.syncControls();
                 this.updateRankingUI();
                 this.draw();
             }
 
-            async start(names, raceLength, density) {
-                if (this.isRunning || names.length < 2) return false;
+            start() {
+                if (this.isRunning || !this.valid) return;
                 this.sound.init();
-                this.setControlsDisabled(true);
-                this.prepare(names, raceLength, density, true);
-                this.setControlsDisabled(true);
+                this.setTracking(true);
+                this.cameraX = 0;
                 this.isRunning = true;
-                this.simTime = 0;
-                this.lastUpdate = 0;
-                this.accumulator = 0;
-                requestAnimationFrame((ts) => this.animate(ts));
-                return true;
+                this.countdown = 3 * 45;
+                byId('rankingList').scrollTop = 0;
+                this.syncControls();
+                byId('countdown').textContent = '3';
+                this.updateRankingUI();
+                this.frame = requestAnimationFrame(ts => this.animate(ts));
+            }
+
+            togglePause() {
+                if (!this.isRunning || this.resultTimer) return;
+                this.paused = !this.paused;
+                this.syncControls();
+                this.updateRankingUI();
+                if (this.paused) cancelAnimationFrame(this.frame);
+                else {
+                    this.lastUpdate = 0;
+                    this.frame = requestAnimationFrame(ts => this.animate(ts));
+                }
             }
 
             addParticles(x, y, color, count = 10) {
@@ -1554,29 +1671,19 @@
                 else if (item.id === 'lightning') {
                     this.shake = 15;
                     this.players.forEach(other => {
-                        if (other !== p && !other.hasShield) { other.vx -= 15; this.addParticles(other.x, other.y, '#ffd700', 10); }
+                        if (other !== p && !other.finished && !other.hasShield) { other.vx -= 15; this.addParticles(other.x, other.y, '#ffd700', 10); }
                     });
                 }
-                this.updateRankingUI();
             }
 
             forceFinish() {
-                if (!this.isRunning) return;
-                document.getElementById('finishBtn').disabled = true;
-                const remaining = this.players.filter(p => !p.finished);
-                // 거리순으로 정렬하여 완주 처리
-                remaining.sort((a, b) => (b.x - a.x) || (a.index - b.index));
-                remaining.forEach((p, i) => {
-                    p.finished = true;
-                    p.trail = [];
-                    p.finishTime = this.simTime + i * 0.001;
-                });
+                if (!this.isRunning || this.resultTimer || !this.ticks) return;
+                this.earlyFinish = this.players.some(p => !p.finished);
+                this.paused = false;
+                this.resultTimer = setTimeout(() => this.endGame(), 950);
+                this.syncControls();
                 this.updateRankingUI();
-                if (this.resultTimer) clearTimeout(this.resultTimer);
-                this.resultTimer = setTimeout(() => {
-                    this.resultTimer = null;
-                    this.endGame();
-                }, 950);
+                this.draw();
             }
 
             update(dt) {
@@ -1592,20 +1699,21 @@
                 this.particles = this.particles.filter(part => part.life > 0);
 
                 this.stars.forEach(star => { star.brightness += star.twinkleSpeed * dtScale; });
-                this.gridOffset += 0.5 * dtScale;
-                this.buildings.forEach(building => {
-                    building.windowStates.forEach(row => row.forEach(windowState => {
-                        windowState.nextToggle -= dtScale;
-                        if (windowState.nextToggle <= 0) {
-                            windowState.on = !windowState.on;
-                            windowState.nextToggle = Math.random() * 400 + 150;
-                        }
-                    }));
-                });
+                if (!this.isRunning || this.resultTimer) return;
+                if (this.countdown) {
+                    this.countdown--;
+                    const number = Math.ceil(this.countdown / 45);
+                    if (byId('countdown').textContent !== String(number)) byId('countdown').textContent = number;
+                    if (!number) {
+                        this.syncControls();
+                        this.updateRankingUI();
+                        this.sound.playCollect();
+                    }
+                    return;
+                }
 
-                if (!this.isRunning) return;
-
-                this.simTime += dt;
+                this.simTime = ++this.ticks * FIXED_DT;
+                if (this.ticks === 1) byId('finishBtn').disabled = false;
                 const elapsed = this.simTime;
                 const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
                 const s = Math.floor(elapsed % 60).toString().padStart(2, '0');
@@ -1613,10 +1721,10 @@
                 document.getElementById('gameTimer').textContent = `${m}:${s}.${ms}`;
 
                 const phase = document.getElementById('racePhase');
-                if (elapsed >= 35) {
+                if (this.ticks === 35 * 60) {
                     phase.textContent = '🔥 FINAL OVERDRIVE 🔥';
                     phase.classList.add('show');
-                } else if (elapsed >= 12) {
+                } else if (this.ticks === 12 * 60) {
                     phase.textContent = '⚡ HYPER DRIVE ⚡';
                     phase.classList.add('show');
                 }
@@ -1667,8 +1775,8 @@
 
                     // 탄성 높은 Bar 충돌 (트랙 상하 경계)
                     const bounceMargin = 18; // 캐릭터 반경
-                    const topBound = p.trackTop + bounceMargin;
-                    const bottomBound = p.trackBottom - bounceMargin;
+                    const topBound = bounceMargin;
+                    const bottomBound = TRACK_HEIGHT - bounceMargin;
 
                     if (p.y < topBound) {
                         p.y = topBound;
@@ -1720,9 +1828,9 @@
                             const safeDistance = Math.max(dist, 0.001);
                             const nx = dx / safeDistance; const ny = dy / safeDistance; const tx = -ny; const ty = nx;
                             const surfaceSpeed = (obs.size / 2) * obs.rotSpeed * 15;
-                            if (obs.type === 'boost') { p.vx += nx * 15 + tx * surfaceSpeed; p.vy += ny * 15 + ty * surfaceSpeed; this.addParticles(p.x, p.y, '#00f2ff', 8); this.sound.playBoost(); }
+                            if (obs.type === 'boost') { p.vx += 15 + Math.abs(tx * surfaceSpeed) * 0.35; p.vy += ny * 15 + ty * surfaceSpeed; this.addParticles(p.x, p.y, '#00f2ff', 8); this.sound.playBoost(); }
                             else if (!p.hasShield) {
-                                p.vx = nx * 5 + tx * surfaceSpeed * 0.5;
+                                p.vx = -p.speed * 0.8;
                                 const vDir = Math.abs(ny) < 0.1 ? (this.physicsRandom() > 0.5 ? 1 : -1) : Math.sign(ny);
                                 p.vy = vDir * Math.max(Math.abs(ny * 25), 18) + ty * surfaceSpeed;
                                 this.addParticles(p.x, p.y, '#ff4444', 5);
@@ -1738,7 +1846,7 @@
                         p.finished = true; p.trail = []; p.finishTime = (this.simTime - dt) + finishFraction * dt;
                         p.rank = this.players.filter(pl => pl.finished).length;
                         this.addParticles(p.x, p.y, p.color, 30);
-                        this.sound.playWin(); // Individual finish sound
+                        if (p.rank === 1) this.sound.playWin();
                     }
                 });
 
@@ -1789,99 +1897,63 @@
                     }
                 }
 
-                if (this.isAutoTracking && !this.isDraggingMinimap) {
-                    const activePlayers = this.players.filter(p => !p.finished);
-                    if (activePlayers.length > 0) {
-                        const maxX = Math.max(...activePlayers.map(p => p.x));
-                        let targetCameraX = Math.max(0, maxX - this.canvas.width * 0.35);
-                        if (targetCameraX > this.cameraX) this.cameraX += (targetCameraX - this.cameraX) * 0.1;
-                        this.clampCamera();
-                    }
-                }
-
-                this.rankingElapsed += dt;
-                if (this.rankingElapsed >= 0.1) {
-                    this.rankingElapsed = 0;
+                if (this.isAutoTracking) this.trackLeader();
+                if (this.ticks === this.stopTick || this.players.every(p => p.finished)) {
+                    this.forceFinish();
+                } else if (this.ticks % 6 === 0) {
                     this.updateRankingUI();
-                }
-
-                if (this.players.length > 0 && this.players.every(p => p.finished) && !this.resultTimer) {
-                    document.getElementById('finishBtn').disabled = true;
-                    this.resultTimer = setTimeout(() => {
-                        this.resultTimer = null;
-                        this.endGame();
-                    }, 950);
                 }
             }
 
-            updateRankingUI() {
-                const finished = this.players.filter(p => p.finished).sort((a, b) => (a.finishTime - b.finishTime) || (a.index - b.index));
-                const racing = this.players.filter(p => !p.finished).sort((a, b) => (b.x - a.x) || (a.index - b.index));
-                
-                const list = document.getElementById('rankingList');
-                list.replaceChildren();
+            progress(player) {
+                return Math.min(100, Math.max(0, Math.floor(100 * (player.x - START_X) / (this.raceLength - START_X))));
+            }
 
-                const getMedal = (rank) => {
-                    if (rank === 1) return "🥇 ";
-                    if (rank === 2) return "🥈 ";
-                    if (rank === 3) return "🥉 ";
-                    return "";
-                };
-
-                const appendRanking = (player, rank, value, isFinished) => {
-                    const item = document.createElement('div');
-                    item.className = 'ranking-item';
-                    item.style.borderLeft = `3px solid ${player.color}`;
-                    if (!isFinished) item.style.opacity = '0.85';
-
-                    const position = document.createElement('span');
-                    position.className = 'ranking-rank';
-                    position.textContent = String(rank);
-
-                    const name = document.createElement('span');
-                    name.className = 'ranking-name';
-                    name.textContent = `${player.emoji} ${player.name}`;
-                    if (player.item) {
-                        const icon = document.createElement('span');
-                        icon.className = 'ranking-item-icon';
-                        icon.textContent = ` ${player.item.icon}`;
-                        name.appendChild(icon);
-                    }
-
-                    const time = document.createElement('span');
-                    time.className = 'ranking-time';
-                    time.textContent = value;
-                    item.append(position, name, time);
-                    list.appendChild(item);
-                };
-
-                finished.forEach((player, index) => {
-                    const rank = index + 1;
-                    appendRanking(player, rank, `${getMedal(rank)}${player.finishTime.toFixed(3)}s`, true);
+            standings() {
+                return [...this.players].sort((a, b) => {
+                    if (a.finished !== b.finished) return a.finished ? -1 : 1;
+                    return (a.finished ? a.finishTime - b.finishTime : b.x - a.x) || a.index - b.index;
                 });
+            }
 
-                // 구분선 (레이싱 중인 사람이 있을 때만)
-                if (racing.length > 0) {
-                    if (finished.length > 0) {
-                        const separator = document.createElement('div');
-                        separator.style.cssText = 'text-align:center;font-size:.65rem;color:var(--text-secondary);margin:10px 0;letter-spacing:1px';
-                        separator.textContent = '— 레이싱 중 —';
-                        list.appendChild(separator);
+            updateRankingUI() {
+                const sorted = this.standings();
+                const list = byId('rankingList');
+                const ready = !this.isRunning || this.countdown > 0;
+                const finished = sorted.filter(p => p.finished).length;
+                const leaderName = [...(sorted[0]?.name || '')].slice(0, 4).join('');
+                byId('raceStatus').textContent = this.resultTimer ? '경기 종료' : this.paused ? '일시정지' :
+                    ready ? '출발 대기' : finished ? `완주 ${finished} / ${sorted.length}` : `선두 ${leaderName}  ${this.progress(sorted[0])}%`;
+                if (!sorted.length) {
+                    list.textContent = '참여자를 두 명 이상 입력해 주세요.';
+                    return;
+                }
+                // 순위 칸을 재사용해 스크롤 위치와 포커스 유지
+                if (list.childElementCount !== sorted.length) {
+                    list.replaceChildren(...sorted.map((_, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'ranking-item';
+                        for (const part of ['rank', 'name', 'time']) {
+                            const span = document.createElement('span');
+                            span.className = 'ranking-' + part;
+                            item.appendChild(span);
+                        }
+                        item.firstChild.textContent = String(index + 1).padStart(2, '0');
+                        return item;
+                    }));
+                }
+                sorted.forEach((player, index) => {
+                    const row = list.children[index];
+                    const name = `${player.emoji}  ${player.name}${player.item ? ' ' + player.item.icon : ''}`;
+                    if (row.children[1].textContent !== name) {
+                        row.children[1].textContent = name;
+                        row.title = player.name;
                     }
-                    
-                    racing.forEach((player, index) => {
-                        const rank = finished.length + index + 1;
-                        const progress = Math.max(0, Math.min(100, Math.floor((player.x / this.raceLength) * 100)));
-                        appendRanking(player, rank, `${progress}%`, false);
-                    });
-                }
-
-                if (!list.childElementCount) {
-                    const empty = document.createElement('div');
-                    empty.style.cssText = 'text-align:center;padding:20px;color:var(--text-secondary);font-size:.8rem';
-                    empty.textContent = '참가자를 두 명 이상 입력해 주세요.';
-                    list.appendChild(empty);
-                }
+                    row.style.setProperty('--car', player.color);
+                    row.style.setProperty('--progress', this.progress(player) + '%');
+                    const score = ready ? '대기' : player.finished ? player.finishTime.toFixed(3) + 's' : this.progress(player) + '%';
+                    if (row.lastChild.textContent !== score) row.lastChild.textContent = score;
+                });
             }
 
             createConfetti() {
@@ -1910,16 +1982,11 @@
                     clearTimeout(this.resultTimer);
                     this.resultTimer = null;
                 }
-                this.setControlsDisabled(false);
-                document.getElementById('finishBtn').disabled = true;
-                
-                const sorted = [...this.players].sort((a, b) => {
-                    if (a.finished && b.finished) return (a.finishTime - b.finishTime) || (a.index - b.index);
-                    if (a.finished) return -1;
-                    if (b.finished) return 1;
-                    return (b.x - a.x) || (a.index - b.index);
-                });
-                
+                const sorted = this.standings();
+                byId('resultProof').textContent = `${this.earlyFinish ? '중도 종료 · ' : ''}HASH ${this.hash}`;
+                document.querySelector('.container').inert = true;
+                byId('helpModal').classList.remove('show');
+                byId('helpModal').setAttribute('aria-hidden', 'true');
                 const winner = sorted[0];
                 if (!winner) return;
                 document.getElementById('winnerName').textContent = `${winner.emoji} ${winner.name}`;
@@ -1929,11 +1996,11 @@
                 sorted.forEach((player, index) => {
                     const rank = index + 1;
                     const medal = (rank === 1) ? "🥇 " : (rank === 2) ? "🥈 " : (rank === 3) ? "🥉 " : "";
-                    const progress = Math.max(0, Math.min(100, Math.floor((player.x / this.raceLength) * 100)));
+                    const progress = this.progress(player);
                     const timeText = player.finished ? `${medal}${player.finishTime.toFixed(3)}s` : `${progress}%`;
                     const item = document.createElement('div');
                     item.className = `final-ranking-item rank-${rank}`;
-                    item.style.animationDelay = `${index * 0.1}s`;
+                    item.style.animationDelay = `${Math.min(index, 6) * 0.06}s`;
 
                     const position = document.createElement('span');
                     position.className = 'final-position';
@@ -1950,13 +2017,23 @@
 
                 const winnerOverlay = document.getElementById('winnerOverlay');
                 winnerOverlay.classList.add('show');
+                winnerOverlay.scrollTop = 0;
+                finalRankingList.parentElement.scrollTop = 0;
                 winnerOverlay.setAttribute('aria-hidden', 'false');
                 document.getElementById('confettiContainer').replaceChildren();
-                this.createConfetti();
+                if (!this.reducedMotion) this.createConfetti();
                 
                 // 마지막 결과 텍스트 저장
                 this.lastResultText = this.getResultText();
-                setTimeout(() => document.getElementById('restartBtn').focus(), 100);
+                byId('restartBtn').focus({ preventScroll: true });
+                cancelAnimationFrame(this.frame);
+                this.lastUpdate = 0;
+                this.particles = [];
+                if (this.reducedMotion) {
+                    this.isCelebrating = false;
+                    return;
+                }
+                this.frame = requestAnimationFrame(ts => this.animate(ts));
 
                 // 축하 폭죽 연출 (성능 최적화 버전)
                 let count = 0;
@@ -1986,7 +2063,7 @@
 
                     this.shake = 10; // 흔들림 강도 완화
                     count++;
-                    setTimeout(firework, 400 + Math.random() * 400); // 간격 증가
+                    this.fireworkTimer = setTimeout(firework, 400 + Math.random() * 400); // 간격 증가
                 };
                 firework();
             }
@@ -2043,11 +2120,24 @@
 
                 // ===== 게임 요소 =====
                 ctx.save();
-                if (this.shake > 0.1) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+                if (!this.reducedMotion && this.shake > 0.1) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
 
-                const trackTop = this.trackTop || h * 0.22 + 15;
-                const trackBottom = this.trackBottom || h - 75;
+                const trackTop = this.trackTop;
+                const trackBottom = this.trackBottom;
                 const trackH = trackBottom - trackTop;
+                const screenY = y => trackTop + trackH * y / TRACK_HEIGHT;
+                const staging = !this.ticks && this.isAutoTracking;
+                const compact = w <= 680;
+                const gridLine = compact ? 131 : 156;
+                const rowHeight = trackH / Math.max(1, this.players.length);
+                const sideTags = staging && rowHeight < 75;
+                // 많은 참가자는 대기 화면에서 여러 열로 나누되 출발 거리는 동일하게 유지한다.
+                const columns = staging && rowHeight < 25 ? Math.min(5, Math.ceil(23 / rowHeight)) : 1;
+                const rows = Math.ceil(this.players.length / columns) || 1;
+                const gridScale = columns > 1 ? Math.min(gridLine / columns / 90, trackH / rows / 43)
+                    : Math.min(compact ? 0.78 : 1, rowHeight / 43);
+                const intro = !this.isRunning && staging;
+                byId('intro').hidden = !intro;
                 const x0 = this.cameraX - 80;
                 const x1 = this.cameraX + w + 80;
 
@@ -2073,14 +2163,15 @@
                 }
 
                 // 차선 (아래쪽일수록 두껍게 → 원근감)
-                const lanes = Math.max(3, Math.min(7, Math.round(trackH / 85)));
+                const lanes = staging && this.players.length > 1 && this.players.length <= 10
+                    ? this.players.length : Math.max(3, Math.min(7, Math.round(trackH / 85)));
                 for (let i = 1; i < lanes; i++) {
                     const ly = trackTop + trackH * i / lanes;
                     const depth = i / lanes;
-                    const lw = 1.2 + depth * 2.2;
+                    const lw = 1 + depth * 1.4;
                     const dashLen = 30 + depth * 34;
                     const step = dashLen + 44;
-                    ctx.fillStyle = `rgba(225,235,255,${0.1 + depth * 0.12})`;
+                    ctx.fillStyle = `rgba(225,235,255,${0.055 + depth * 0.07})`;
                     ctx.beginPath();
                     for (let dx = Math.floor(x0 / step) * step; dx < x1; dx += step) ctx.rect(dx, ly - lw / 2, dashLen, lw);
                     ctx.fill();
@@ -2092,19 +2183,34 @@
                 ctx.fillRect(x0, trackBottom - 9, x1 - x0, 1.5);
                 ctx.fillStyle = 'rgba(255,45,149,0.16)';
                 ctx.fillRect(x0, trackTop, x1 - x0, 5);
-                ctx.fillStyle = 'rgba(255,196,0,0.12)';
+                ctx.fillStyle = 'rgba(0,212,255,0.16)';
                 ctx.fillRect(x0, trackBottom - 5, x1 - x0, 5);
                 ctx.fillStyle = this.curbPink;
                 ctx.fillRect(x0, trackTop - 8, x1 - x0, 8);
-                ctx.fillStyle = this.curbGold;
+                ctx.fillStyle = this.curbCyan;
                 ctx.fillRect(x0, trackBottom, x1 - x0, 8);
 
                 // 출발선
                 if (x0 < 200) {
                     ctx.fillStyle = this.checkerPattern;
-                    ctx.fillRect(152, trackTop, 16, trackH);
+                    ctx.fillRect(gridLine, trackTop, 16, trackH);
                     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                    ctx.fillRect(150, trackTop, 2, trackH);
+                    ctx.fillRect(gridLine - 2, trackTop, 2, trackH);
+                    if (staging && !compact) {
+                        for (let lane = 0; lane < lanes; lane++) {
+                            const cy = trackTop + (lane + 0.5) * trackH / lanes;
+                            ctx.fillStyle = 'rgba(160,160,255,0.12)';
+                            for (const x of [gridLine + 47, w - 96]) {
+                                for (let n = 0; n < 3; n++) {
+                                    ctx.save();
+                                    ctx.translate(x + n * 20, cy);
+                                    ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(2, -13); ctx.lineTo(11, 0);
+                                    ctx.lineTo(2, 13); ctx.lineTo(-8, 13); ctx.lineTo(1, 0); ctx.fill();
+                                    ctx.restore();
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // 결승선
@@ -2133,10 +2239,10 @@
 
                 // 장애물
                 this.obstacles.forEach(obs => {
-                    if (obs.x < x0 - 60 || obs.x > x1 + 60) return;
+                    if (intro || obs.x < x0 - 60 || obs.x > x1 + 60) return;
                     const ds = obs.size * S.obsUnit;
                     ctx.save();
-                    ctx.translate(obs.x, obs.y);
+                    ctx.translate(obs.x, screenY(obs.y));
                     if (obs.type === 'boost') {
                         ctx.rotate(obs.angle);
                         ctx.drawImage(S.boostRing, -ds / 2, -ds / 2, ds, ds);
@@ -2156,10 +2262,10 @@
 
                 // 아이템 박스
                 this.itemBoxes.forEach(box => {
-                    if (!box.active || box.x < x0 - 60 || box.x > x1 + 60) return;
+                    if (intro || !box.active || box.x < x0 - 60 || box.x > x1 + 60) return;
                     const bsz = S.itemBoxSize * (box.size / 40);
                     ctx.save();
-                    ctx.translate(box.x, box.y + Math.sin(now * 3 + box.x * 0.01) * 3);
+                    ctx.translate(box.x, screenY(box.y) + Math.sin(now * 3 + box.x * 0.01) * 3);
                     ctx.rotate(Math.sin(box.angle) * 0.22);
                     ctx.drawImage(S.itemBox, -bsz / 2, -bsz / 2, bsz, bsz);
                     ctx.restore();
@@ -2167,7 +2273,7 @@
 
                 // 선두 (실시간 하이라이트용, 시각 전용)
                 let leader = null;
-                if (this.isRunning) {
+                if (this.ticks > 0) {
                     this.players.forEach(p => { if (!p.finished && (!leader || p.x > leader.x)) leader = p; });
                 }
 
@@ -2184,19 +2290,28 @@
                         ctx.globalAlpha = 0.1 + 0.14 * s;
                         ctx.lineWidth = 2 + s * 3;
                         ctx.beginPath();
-                        ctx.moveTo(p.trail[a].x - 30, p.trail[a].y);
-                        for (let k = a + 1; k <= b; k++) ctx.lineTo(p.trail[k].x - 30, p.trail[k].y);
+                        ctx.moveTo(p.trail[a].x - 30, screenY(p.trail[a].y));
+                        for (let k = a + 1; k <= b; k++) ctx.lineTo(p.trail[k].x - 30, screenY(p.trail[k].y));
                         ctx.stroke();
                     }
                 });
                 ctx.globalAlpha = 1;
                 ctx.globalCompositeOperation = 'source-over';
 
+                const carX = p => {
+                    if (!staging) return p.x;
+                    if (columns > 1) return gridLine * (p.index % columns + 0.5) / columns;
+                    return sideTags ? gridLine - 35 : gridLine / 2;
+                };
+                const carY = p => columns > 1 ? trackTop + trackH * (Math.floor(p.index / columns) + 0.5) / rows
+                    : screenY(p.y) + (staging && !sideTags ? 11 : 0);
+                const scale = staging ? gridScale : compact ? 0.76 : 1;
                 // 차량
                 this.players.forEach(p => {
                     if (p.x < x0 - 60 || p.x > x1 + 60) return;
                     ctx.save();
-                    ctx.translate(p.x, p.y);
+                    ctx.translate(carX(p), carY(p));
+                    ctx.scale(scale, scale);
                     ctx.rotate(Math.max(-0.22, Math.min(0.22, p.vy * 0.007)));
                     if (p.isGhost) ctx.globalAlpha = 0.32 + 0.12 * Math.sin(now * 18 + p.index);
                     if (p === leader) {
@@ -2229,18 +2344,38 @@
                         const t = p.collisionTimer / 15;
                         ctx.strokeStyle = `rgba(255,255,255,${t * 0.55})`;
                         ctx.lineWidth = 2;
-                        ctx.beginPath(); ctx.arc(p.x, p.y, 22 + (1 - t) * 24, 0, Math.PI * 2); ctx.stroke();
+                        ctx.beginPath(); ctx.arc(p.x, carY(p), 22 + (1 - t) * 24, 0, Math.PI * 2); ctx.stroke();
                     }
                 });
 
-                // 이름표 (항상 차량 위)
-                this.players.forEach(p => {
-                    if (p.x < x0 - 60 || p.x > x1 + 60) return;
-                    const tag = this.getNameTag(p, p === leader);
-                    if (p.isGhost) ctx.globalAlpha = 0.6;
-                    ctx.drawImage(tag.canvas, Math.round(p.x - tag.w / 2), Math.round(p.y - 46), tag.w, tag.h);
-                    ctx.globalAlpha = 1;
-                });
+                // 선두 이름표를 먼저 배치하고 겹치는 이름표는 생략한다.
+                const labels = [];
+                const visible = this.players.filter(p => p.x >= x0 && p.x <= x1 && !(p.finished && leader));
+                if (leader) visible.sort((a, b) => b.x - a.x);
+                for (const p of visible) {
+                    if (columns > 1) break;
+                    const tag = this.getNameTag(p, p === leader, sideTags ? gridLine - 99 : 124);
+                    const left = sideTags ? gridLine - 74 - tag.w : carX(p) - tag.w / 2;
+                    let x = Math.max(this.cameraX + 2, Math.min(left, this.cameraX + w - tag.w - 2));
+                    let y = Math.max(trackTop - 19, carY(p) - (sideTags ? tag.h / 2 : 21 * scale + tag.h));
+                    const overlapsLabel = () => labels.some(r => Math.abs(r.y - y) < tag.h && r.x < x + tag.w && r.right > x);
+                    if (!staging && (compact || overlapsLabel() || visible.some(other => other !== p &&
+                        Math.abs(carY(other) - y - tag.h / 2) < tag.h / 2 + 14 * scale &&
+                        Math.abs(other.x - x - tag.w / 2) < tag.w / 2 + 33 * scale))) {
+                        const behind = p.x - 42 * scale - tag.w;
+                        if (behind > this.cameraX) {
+                            const above = { x, y };
+                            x = behind;
+                            y = carY(p) - tag.h / 2;
+                            if (overlapsLabel()) ({ x, y } = above);
+                        }
+                    }
+                    if (overlapsLabel()) continue;
+                    labels.push({ x, y, right: x + tag.w });
+                    ctx.globalAlpha = p.isGhost ? 0.65 : 1;
+                    ctx.drawImage(tag.canvas, Math.round(x), Math.round(y), tag.w, tag.h);
+                }
+                ctx.globalAlpha = 1;
 
                 // 월드 파티클
                 ctx.globalCompositeOperation = 'lighter';
@@ -2249,7 +2384,7 @@
                     ctx.globalAlpha = Math.max(0, Math.min(1, part.life));
                     ctx.fillStyle = part.color;
                     const sz = part.size * (0.5 + part.life * 0.5);
-                    ctx.fillRect(part.x - sz / 2, part.y - sz / 2, sz, sz);
+                    ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz / 2, sz, sz);
                 });
                 ctx.globalAlpha = 1;
                 ctx.globalCompositeOperation = 'source-over';
@@ -2269,7 +2404,7 @@
                 }
 
                 // 번개 섬광
-                if (this.isRunning && this.shake > 4) {
+                if (this.isRunning && !this.reducedMotion && this.shake > 4) {
                     ctx.fillStyle = `rgba(255,236,170,${Math.min(0.2, (this.shake - 4) / 50)})`;
                     ctx.fillRect(0, horizon, w, h - horizon);
                 }
@@ -2311,15 +2446,14 @@
                 g.fillStyle = 'rgba(255,255,255,0.03)';
                 g.fillRect(4, 5, w - 8, h - 10);
                 g.fillStyle = 'rgba(255,45,149,0.55)'; g.fillRect(4, 4, w - 8, 1);
-                g.fillStyle = 'rgba(255,196,0,0.5)'; g.fillRect(4, h - 5, w - 8, 1);
+                g.fillStyle = 'rgba(0,212,255,0.5)'; g.fillRect(4, h - 5, w - 8, 1);
                 // 10% 눈금
                 g.fillStyle = 'rgba(255,255,255,0.07)';
                 for (let i = 1; i < 10; i++) g.fillRect(Math.round(w * i / 10), 5, 1, h - 10);
                 // 장애물
-                const tTop = this.trackTop, tH = Math.max(1, this.trackBottom - this.trackTop);
                 this.obstacles.forEach(obs => {
                     const mx = (obs.x / this.raceLength) * w;
-                    const my = 5 + Math.max(0, Math.min(1, (obs.y - tTop) / tH)) * (h - 10);
+                    const my = 5 + obs.y / TRACK_HEIGHT * (h - 10);
                     g.fillStyle = obs.type === 'boost' ? 'rgba(0,242,255,0.45)' : 'rgba(255,45,85,0.45)';
                     g.fillRect(mx - 1, my - 1, 2, 2);
                 });
@@ -2342,9 +2476,8 @@
                     this.minimapObs = this.obstacles;
                 }
                 ctx.drawImage(this.minimapCache, x - 4, y - 4);
-                const tTop = this.trackTop, tH = Math.max(1, this.trackBottom - this.trackTop);
                 const mapX = (wx) => x + Math.max(0, Math.min(1, wx / this.raceLength)) * w;
-                const mapY = (wy) => y + 5 + Math.max(0, Math.min(1, (wy - tTop) / tH)) * (h - 10);
+                const mapY = (wy) => y + 5 + Math.max(0, Math.min(1, wy / TRACK_HEIGHT)) * (h - 10);
 
                 // 아이템 박스
                 ctx.fillStyle = '#d58cff';
@@ -2357,7 +2490,7 @@
                 // 진행도 바
                 let maxX = 0;
                 this.players.forEach(p => { if (p.x > maxX) maxX = p.x; });
-                const prog = Math.max(0, Math.min(1, maxX / this.raceLength));
+                const prog = Math.max(0, Math.min(1, (maxX - START_X) / (this.raceLength - START_X)));
                 const pg = ctx.createLinearGradient(x, 0, x + w, 0);
                 pg.addColorStop(0, '#ff2d95'); pg.addColorStop(1, '#00f2ff');
                 ctx.fillStyle = pg;
@@ -2400,8 +2533,8 @@
                 if (steps === 6) this.accumulator = 0;
 
                 this.draw();
-                if (this.isRunning || this.particles.length > 0 || this.isDraggingMinimap || this.isCelebrating) {
-                    requestAnimationFrame((ts) => this.animate(ts));
+                if (this.isRunning || this.particles.length > 0 || this.isCelebrating) {
+                    this.frame = requestAnimationFrame(ts => this.animate(ts));
                 } else {
                     this.lastUpdate = 0;
                     this.accumulator = 0;
@@ -2416,13 +2549,7 @@
                     return this.lastResultText;
                 }
 
-                const sorted = [...this.players].sort((a, b) => {
-                    if (a.finished && b.finished) return a.finishTime - b.finishTime;
-                    if (a.finished) return -1;
-                    if (b.finished) return 1;
-                    return b.x - a.x;
-                });
-
+                const sorted = this.standings();
                 const getMedal = (rank) => {
                     if (rank === 1) return "🥇 ";
                     if (rank === 2) return "🥈 ";
@@ -2436,10 +2563,12 @@
                     if (p.finished) {
                         text += `${rank}등: ${p.emoji} ${p.name} (${getMedal(rank)}${p.finishTime.toFixed(3)}s)\n`;
                     } else {
-                        const progress = Math.max(0, Math.min(100, Math.floor((p.x / this.raceLength) * 100)));
-                        text += `${rank}등: ${p.emoji} ${p.name} (${progress}% 진행 중)\n`;
+                        const progress = this.progress(p);
+                        text += `${rank}등: ${p.emoji} ${p.name} (${progress}%)\n`;
                     }
                 });
+                text += `트랙 ${this.raceLength} · 장애물 밀도 ${this.obstacleDensity}\n시드 ${this.seed} · HASH ${this.hash}`;
+                if (this.earlyFinish) text += `\n중도 종료 (${this.simTime.toFixed(3)}s)`;
                 return text;
             }
         }
@@ -2491,46 +2620,56 @@
                 if (val < 40) return "적음"; if (val < 70) return "보통"; if (val < 90) return "많음"; return "매우 많음";
             }
 
-            function updateInit(shouldShuffle = false) {
-                const { names } = parseParticipants(participantsInput.value);
-                const length = Number.parseInt(raceLengthSlider.value, 10);
-                const density = Number.parseInt(densitySlider.value, 10);
-                game.prepare(names, length, density, shouldShuffle);
+            byId('seed').value = loadSetting('neon-race-seed') || '';
+            function updateInit(replaySeed) {
+                const { names, tooMany } = parseParticipants(participantsInput.value);
+                const length = raceLengthSlider.valueAsNumber;
+                const density = densitySlider.valueAsNumber;
+                game.valid = names.length >= 2 && !tooMany;
+                const count = byId('participantCount');
+                count.textContent = tooMany ? '최대 60명까지 등록 가능' : names.length < 2 ? '최소 2명 필요' : `${names.length} / 60명`;
+                count.classList.toggle('invalid', !game.valid);
+                participantsInput.setAttribute('aria-invalid', String(!game.valid));
+                raceLengthValue.textContent = length.toLocaleString('ko-KR');
+                densityValue.textContent = getDensityText(density);
+                for (const slider of [raceLengthSlider, densitySlider]) {
+                    slider.style.setProperty('--fill', (slider.value - slider.min) / (slider.max - slider.min) * 100 + '%');
+                }
+                const seed = replaySeed || byId('seed').value.trim() || Array.from(crypto.getRandomValues(new Uint32Array(2)), hex).join('');
+                game.prepare(names, length, density, seed);
                 saveSetting('neon-race-participants', participantsInput.value);
                 saveSetting('neon-race-length', String(length));
                 saveSetting('neon-race-density', String(density));
+                saveSetting('neon-race-seed', byId('seed').value);
             }
 
-            participantsInput.addEventListener('input', () => updateInit(false));
-            raceLengthSlider.addEventListener('input', (e) => { raceLengthValue.textContent = e.target.value; updateInit(false); });
-            densitySlider.addEventListener('input', (e) => { densityValue.textContent = getDensityText(e.target.value); updateInit(false); });
-            document.getElementById('startBtn').addEventListener('click', async () => {
-                if (game.isRunning) return; 
-                const parsed = parseParticipants(participantsInput.value);
-                if (parsed.tooMany) {
-                    alert(`참여자는 최대 ${MAX_PARTICIPANTS}명까지 등록할 수 있습니다.`);
-                    return;
+            for (const field of [participantsInput, raceLengthSlider, densitySlider, byId('seed')]) {
+                field.addEventListener('input', () => updateInit());
+            }
+            byId('seedButton').onclick = () => byId('seedDialog').showModal();
+            byId('closeSeed').onclick = () => byId('seedDialog').close();
+            byId('autoSeed').onclick = () => {
+                byId('seed').value = '';
+                updateInit();
+                byId('seedDialog').close();
+            };
+            function play() {
+                if (game.isRunning) return game.togglePause();
+                game.start();
+                if (window.innerWidth <= 768) {
+                    document.querySelector('.game-area').scrollIntoView({ behavior: game.reducedMotion ? 'instant' : 'smooth' });
                 }
-                if (parsed.names.length < 2) {
-                    alert('참여자를 두 명 이상 입력해 주세요.');
-                    participantsInput.focus();
-                    return;
-                }
-                try {
-                    const started = await game.start(parsed.names, Number.parseInt(raceLengthSlider.value, 10), Number.parseInt(densitySlider.value, 10));
-                    if (started && window.innerWidth <= 768) requestAnimationFrame(() => {
-                        document.querySelector('.game-area')?.scrollIntoView({
-                            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-                            block: 'start'
-                        });
-                    });
-                } catch (error) {
-                    game.setControlsDisabled(false);
-                    alert('레이스를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-                }
-            });
-            document.getElementById('resetBtn').addEventListener('click', () => { updateInit(true); });
-            document.getElementById('finishBtn').addEventListener('click', () => { game.forceFinish(); });
+            }
+            byId('startBtn').onclick = play;
+            byId('resetBtn').onclick = () => updateInit();
+            byId('finishBtn').onclick = () => game.forceFinish();
+            byId('replayBtn').onclick = () => {
+                const stopTick = game.earlyFinish ? game.ticks : null;
+                updateInit(game.seed);
+                game.stopTick = stopTick;
+                play();
+                byId('startBtn').focus({ preventScroll: true });
+            };
 
             const closeHelp = () => {
                 helpModal.classList.remove('show');
@@ -2549,7 +2688,7 @@
             document.getElementById('restartBtn').addEventListener('click', () => {
                 winnerOverlay.classList.remove('show');
                 winnerOverlay.setAttribute('aria-hidden', 'true');
-                updateInit(true);
+                updateInit();
                 document.getElementById('startBtn').focus();
             });
 
@@ -2595,10 +2734,10 @@
             const savedNames = loadSetting('neon-race-participants');
             if (savedNames !== null) participantsInput.value = savedNames;
             const savedLength = loadSetting('neon-race-length');
-            if (savedLength) { raceLengthSlider.value = savedLength; raceLengthValue.textContent = savedLength; }
+            if (savedLength) raceLengthSlider.value = savedLength;
             const savedDensity = loadSetting('neon-race-density');
-            if (savedDensity) { densitySlider.value = savedDensity; densityValue.textContent = getDensityText(savedDensity); }
-            updateInit(true);
+            if (savedDensity) densitySlider.value = savedDensity;
+            updateInit();
         });
     </script>
 </body>
