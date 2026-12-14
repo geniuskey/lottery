@@ -7,11 +7,11 @@
   "emoji": "💃",
   "category": "서바이벌",
   "description": "선생님이 수학 문제를 풀 때 몰래 춤을 추세요! 정답을 쓰고 뒤돌아볼 때 멈추지 못하면 탈락!",
-  "features": ["🏫 교실 테마", "🕺 댄스 애니메이션", "🔢 수학 문제 모드", "🎲 매회 랜덤 진행"],
+  "features": ["🏫 교실 테마", "🕺 댄스 애니메이션", "🔢 수학 문제 모드", "🎲 시드로 다시 보기"],
   "color": "mugunghwa",
   "badge": "NEW",
-  "version": "1.9.0",
-  "updated": "2026-11-24",
+  "version": "2.0.0",
+  "updated": "2026-12-14",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -62,1815 +62,608 @@
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#123b35">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
     :root {
-      --accent-cyan: #00d4ff;
-      --accent-gold: #ffd700;
-      --accent-pink: #ff6b9d;
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.7);
-      --glass-border: rgba(255, 255, 255, 0.1);
+      --panel: #191e37;
+      --line: #393f5a;
+      --soft: #abb4d2;
+      --sun: #ffda58;
+      --mint: #62edc8;
+      --ink: #30324b;
     }
-
-    html,
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #575e80 transparent }
     body {
-      min-height: 100%;
+      margin: 0; color: #f8f9ff; background: var(--panel);
+      font: 500 14px/1.5 Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      letter-spacing: -.025em;
+      display: grid; grid-template-columns: clamp(316px, 24vw, 380px) minmax(0, 1fr);
     }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-      height: 100vh;
-      display: flex;
-      padding: 0; /* 제거: 20px -> 0 */
-      gap: 0;    /* 제거: 20px -> 0 */
-      overflow: hidden;
-      touch-action: manipulation;
+    h1, h2, p { margin: 0 }
+    button, textarea, input { font: inherit; letter-spacing: inherit; color: inherit }
+    button, a {
+      display: inline-flex; justify-content: center; align-items: center; gap: 7px; flex: none;
+      background: transparent; border: none; color: inherit; padding: 0;
+      cursor: pointer; touch-action: manipulation; font-weight: 800; text-decoration: none;
     }
-
-    .container {
-      display: flex;
-      height: 100vh;
-      width: 100%;
+    button, a, textarea { transition: background-color .15s, border-color .15s }
+    button:enabled:hover, a:hover { filter: brightness(1.08) }
+    button:enabled:active, a:active { transform: translateY(1px) }
+    :focus-visible { outline: 3px solid #8895ff; outline-offset: 2px }
+    button:disabled, input:disabled, textarea:disabled { cursor: default; opacity: .65 }
+    [hidden] { display: none !important }
+    .icon, .icon-btn svg {
+      width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none;
+      stroke-linecap: round; stroke-linejoin: round; flex: none;
     }
-
-    /* Sidebar Standard Styles */
     .sidebar {
-      width: 320px; /* 확장: 300px -> 320px */
-      min-width: 280px;
-      max-width: 320px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      border-radius: 0; /* 제거: 24px -> 0 */
-      border: none;
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      z-index: 1000;
+      height: 100dvh; padding: 24px 21px 16px; display: flex; flex-direction: column;
+      background: linear-gradient(165deg, #222844, var(--panel) 65%); overflow-y: auto;
+      box-shadow: 4px 0 16px #30253621; z-index: 2;
     }
-
-        .sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 5px;
-            flex-shrink: 0;
-            gap: 10px;
-        }
-
-        .header-btns {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .help-btn, .sound-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--accent-cyan);
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: color 0.3s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s, opacity 0.3s, transform 0.3s, visibility 0.3s;
-        }
-
-        .help-btn:hover, .sound-btn:hover {
-            background: rgba(0, 212, 255, 0.1);
-            border-color: var(--accent-cyan);
-            transform: translateY(-2px);
-        }
-
-        .sidebar-header h1 {
-            font-family: 'Noto Sans KR', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            white-space: nowrap;
-            letter-spacing: -0.8px;
-        }
-
-        @keyframes shine {
-            to { background-position: 200% center; }
-        }
-
-        .sidebar-header h1 .title-emoji {
-            filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.5));
-            -webkit-text-fill-color: initial;
-            background: none;
-        }
-
-        .sidebar-header h1 .title-text {
-            /* 프리미엄 금속 광택 효과 - 가시성 향상 */
-            background: linear-gradient(
-                to right, 
-                var(--accent-cyan) 0%, 
-                #fff 40%, 
-                #fff 60%, 
-                var(--accent-cyan) 100%
-            );
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 5s linear infinite;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-        }
-
-    .sidebar label {
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .setup, .sidebar-footer, .ranking-heading { flex-shrink: 0 }
+    .row, .sidebar-footer, .ranking-item, .toolbar { display: flex; align-items: center; gap: 8px }
+    .spread { justify-content: space-between }
+    h1 { font-size: 1.31rem; font-weight: 900; letter-spacing: -.055em }
+    .logo {
+      background: var(--sun); color: #272445; display: grid; place-items: center;
+      border-radius: 13px; width: 43px; height: 43px; box-shadow: inset 0 -3px #f8b93f;
+      transform: rotate(-6deg); margin-right: 3px;
     }
-
-    .sidebar textarea {
-      width: 100%;
-      height: 80px;
-      padding: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      resize: none;
-      font-size: 0.95rem;
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-      flex-shrink: 0;
-    }
-
-    .sidebar textarea:focus {
-      border-color: #ff4b2b;
-      outline: none;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .settings-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .slider-container {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .slider-container input[type="range"] {
-      flex: 1;
-      height: 6px;
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
-      outline: none;
-    }
-
-    .slider-container input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      background: linear-gradient(135deg, #ff4b2b 0%, #ff416c 100%);
-      border-radius: 50%;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(255, 75, 43, 0.4);
-    }
-
-    .slider-value {
-      min-width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      color: #ff4b2b;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-    }
-
-    .btn-start {
-      background: linear-gradient(135deg, #ff4b2b 0%, #ff416c 100%);
-      color: #fff;
-    }
-
-    .btn-start:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 30px rgba(255, 75, 43, 0.4);
-    }
-
-    .btn-start:disabled {
-      background: rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.3);
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .btn-reset {
-      background: rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.7);
-      flex: 0 0 54px;
-    }
-
-    .ranking-board {
-      flex: 1;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 16px;
-      padding: 12px;
-      overflow-y: auto;
-      min-height: 0;
-    }
-
-    .ranking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ranking-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #fff;
-    }
-
-    .ranking-item.winner {
-      background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 179, 71, 0.3) 100%);
-      border: 1px solid rgba(255, 215, 0, 0.5);
-    }
-
-    .ranking-item.eliminated {
-      background: rgba(255, 107, 107, 0.15);
-      color: #ff8a8a;
-      justify-content: space-between;
-    }
-
-    .ranking-item .reason-text {
-      font-size: 0.7rem;
-      opacity: 0.8;
-      white-space: nowrap;
-    }
-
-    /* Footer Standard Styles */
-    .sidebar-footer {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      flex-shrink: 0;
-    }
-
+    .logo svg { width: 32px; height: 32px }
     .icon-btn {
-      width: 44px;
-      height: 44px;
-      border: none;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.6);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-      text-decoration: none;
-      position: relative;
+      width: 37px; height: 37px; color: #dae0fb; border: 1px solid #ffffff24; border-radius: 11px;
+      background: #ffffff08; position: relative;
     }
-
-    .icon-btn:hover {
-      background: rgba(255, 75, 43, 0.3);
-      color: #ff4b2b;
-      transform: translateY(-2px);
+    .icon-btn:enabled:hover, a.icon-btn:hover { background: #ffffff14; color: white }
+    .field { margin-top: 24px }
+    label, .ranking-heading { font-weight: 800; font-size: .89rem }
+    #count { color: var(--sun); font-size: .8rem; font-weight: 800 }
+    textarea, #seed {
+      width: 100%; display: block; resize: vertical; margin: 9px 0 6px; padding: 12px;
+      border: 1px solid #474e6e; border-radius: 12px; line-height: 1.65;
+      background: #11162d99; font-size: .89rem; font-weight: 600;
     }
-
-    .icon-btn[data-tooltip]:hover::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.9);
-      color: white;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      white-space: nowrap;
-      margin-bottom: 8px;
+    textarea { height: 88px; min-height: 62px; max-height: 26vh }
+    textarea::placeholder, input::placeholder, .hint { color: var(--soft) }
+    .hint { font-size: .74rem }
+    #hint.error { color: #ffac9f; font-weight: 750 }
+    .stepper { background: #10152f8a; border: 1px solid var(--line); border-radius: 10px; gap: 2px }
+    .stepper button { width: 33px; height: 32px; color: #ced4f3 }
+    .stepper button:disabled { opacity: .32 }
+    .stepper .icon { width: 16px }
+    #winnerValue { min-width: 40px; font-weight: 900; color: var(--sun); text-align: center; font-size: .94rem }
+    #winnerCount {
+      appearance: none; cursor: pointer; width: 100%; margin: 5px 0 0; height: 25px;
+      background: linear-gradient(to right, var(--sun) var(--progress), #434a6a var(--progress)) center/100% 6px no-repeat;
     }
-
-    /* Game Area Styles */
-    .game-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
+    #winnerCount::-webkit-slider-thumb {
+      appearance: none; width: 18px; height: 18px; background: var(--sun);
+      border-radius: 50%; box-shadow: 0 0 0 4px #ffda581e, 0 2px 5px #0003;
     }
-
+    #winnerCount::-moz-range-thumb { width: 18px; height: 18px; background: var(--sun); border-radius: 50%; border: none }
+    .actions { margin-top: 15px; gap: 10px }
+    .primary, .secondary {
+      min-height: 46px; padding: 0 14px; border-radius: 13px;
+      background: var(--sun); color: #25253f; font-weight: 900; box-shadow: inset 0 -3px #f5b839;
+    }
+    .secondary { background: #303652; color: white; box-shadow: inset 0 0 0 1px #ffffff20 }
+    .secondary:hover { background: #424969 }
+    #startBtn { flex: 1; font-size: 1rem }
+    #startBtn, #resetBtn { height: 52px }
+    #resetBtn .icon { width: 22px; height: 22px }
+    .ranking-board { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 24px }
+    .ranking-heading { padding: 17px 0 12px; border-top: 1px solid var(--line) }
+    .ranking-heading .icon { color: var(--sun) }
+    #rankSummary { font-size: .76rem; color: var(--soft) }
+    .ranking-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+    .ranking-item {
+      background: #ffffff0a; border: 1px solid #ffffff08; border-radius: 11px;
+      padding: 7px 12px; gap: 10px; margin-bottom: 5px;
+    }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none }
+    .rank-name { font-weight: 750; overflow-wrap: anywhere; line-height: 1.3 }
+    .reason { margin-left: auto; font-size: .74rem; font-weight: 750; color: var(--mint); white-space: nowrap }
+    .alive .reason::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin: 0 6px 2px 0 }
+    .out { background: #14192e; color: var(--soft) }
+    .out .avatar { filter: grayscale(.95); opacity: .68 }
+    .out .reason { color: #f5a8a8 }
+    .winner { background: #f0bc3517; border-color: #feda573d }
+    .winner .reason { color: var(--sun) }
+    .sidebar-footer { justify-content: space-evenly; border-top: 1px solid var(--line); padding: 15px 4% 0; margin-top: 12px }
+    .sidebar-footer .icon-btn { width: 42px; height: 40px; color: #c3cbe6 }
+    .sidebar-footer [fill="currentColor"] { fill: currentColor; stroke: none }
+    [data-tooltip]:is(:hover,:focus-visible)::after {
+      content: attr(data-tooltip); position: absolute; bottom: calc(100% + 6px); z-index: 3; white-space: nowrap;
+      color: white; background: #090d21; padding: 6px 8px; border-radius: 7px; font-size: .72rem;
+    }
+    .game-area { height: 100dvh; min-height: 490px; display: flex; flex-direction: column; color: var(--ink) }
+    .toolbar {
+      padding: 0 clamp(16px, 2vw, 36px); background: #fffbef; height: 64px; flex: none;
+      box-shadow: 0 2px 0 #7b421129, 0 4px 14px #854f1812; z-index: 1;
+      gap: clamp(12px, 1.6vw, 26px); font-weight: 750; font-size: .9rem;
+    }
+    .toolbar .row { gap: 6px; white-space: nowrap }
+    .toolbar strong { font-size: 1rem; font-weight: 900 }
+    .toolbar .row .icon { color: #227f74 }
+    .toolbar .goal .icon { color: #b87518 }
+    #roundCounter { background: #d5f3e4; color: #126450; padding: 6px 13px; border-radius: 30px; font-size: .82rem; font-weight: 900 }
+    #roundCounter::before { content: ''; width: 7px; height: 7px; background: #1cb891; border-radius: 50% }
+    #roundCounter.fast { color: #ac3e28; background: #ffe3c7 }
+    #roundCounter.fast::before { background: #fb7338 }
+    .tools { margin-left: auto }
+    .toolbar button { border: 1px solid #4e42352e; border-radius: 10px; height: 36px; background: white; padding: 0 11px; font-size: .81rem }
+    .toolbar button:hover { border-color: #8d7253 }
+    #seedButton { font: 700 .75rem ui-monospace, monospace; color: #605e67; letter-spacing: .02em }
+    #seedButton .icon { width: 14px; color: inherit }
+    #speed { min-width: 48px; font-size: .94rem }
+    /* The wall and the desk grid resize independently. */
     .classroom {
-      flex: 1;
-      border-radius: 0; /* 제거: 24px -> 0 */
-      position: relative;
-      overflow: hidden;
-      background: #C4A484;
+      flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column;
+      container-type: size; isolation: isolate; background: #efb672;
     }
-
-    .round-counter {
-      position: absolute;
-      top: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      padding: 6px 20px;
-      border-radius: 20px;
-      font-weight: 800;
-      font-size: 1rem;
-      z-index: 1000;
-      display: none;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(5px);
+    .wall {
+      position: relative; flex: none; height: 40%; container-type: size;
+      background: linear-gradient(120deg,#fffae0,transparent 66%), linear-gradient(#f6ddb4,#fff0c6 74%,#99c9b5 74%);
+      border-bottom: 8px solid #986044; box-shadow: 0 5px 0 #673d3652, 0 12px 12px #763e302b;
     }
-
-    .copyright {
-      position: absolute;
-      bottom: 10px;
-      right: 15px;
-      font-size: 0.7rem;
-      color: rgba(255, 255, 255, 0.3);
-      pointer-events: none;
-      user-select: none;
-      z-index: 1000;
+    .wall::before {
+      position: absolute; content: ''; inset: 74% 0 0;
+      background: repeating-linear-gradient(90deg,#478a7a38 0 2px,#fcfff749 2px 4px,transparent 4px 40px),linear-gradient(#85beab,#bbdec1);
+      border-top: 8px solid #629484; box-shadow: inset 0 4px 0 #38695842, 0 -3px #fffbde;
     }
-
-    .students-area {
-      position: absolute;
-      top: 15%;
-      left: 5%;
-      right: 5%;
-      height: 55%;
-      display: grid;
-      justify-items: center;
-      align-content: start;
-      gap: 30px;
-      z-index: 10;
+    .window, .notice { position: absolute; height: 100%; width: 21%; top: 0 }
+    .notice { right: 0; width: 20% }
+    .board {
+      position: absolute; left: 21%; top: 9%; width: 59%; height: 76%; text-align: center;
+      border: clamp(6px,1cqw,13px) solid #ae6841; border-radius: 5px; color: #fffdef;
+      box-shadow: 0 0 0 3px #79412b, inset 0 0 0 3px #52382a99, inset 0 7px 15px #142e2b77, 0 9px 12px #5c321b45;
+      background: radial-gradient(ellipse at 35% 40%,#347363,transparent 70%),linear-gradient(115deg,#225a50,#144c46);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 0 0 0 4%; gap: 3cqh;
     }
-
-    .bottom-stage {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 20%;
-      background: linear-gradient(180deg, #98D8C8 0%, #7fc8b8 100%);
-      border-top: 5px solid #8B4513;
-      z-index: 500;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding-top: 10px;
+    .board::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' opacity='.13' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
     }
-
-    .speech-bubble {
-      position: absolute;
-      bottom: 30%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #fff;
-      padding: 15px 30px;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      font-size: clamp(1.2rem, 2vw, 2rem);
-      font-weight: 800;
-      color: #333;
-      z-index: 600;
-      min-width: 250px;
-      text-align: center;
-      display: none;
-      white-space: pre-line;
+    .board::after {
+      content: ''; position: absolute; bottom: -13px; left: -3%; width: 106%; height: 10px;
+      border: 2px solid #723f2f; border-radius: 3px; box-sizing: border-box;
+      background: linear-gradient(#fdc180 40%, #bd7148 40%); box-shadow: 0 4px 0 #50302647;
     }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -15px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 15px solid transparent;
-      border-right: 15px solid transparent;
-      border-top: 15px solid #fff;
+    .chalk { position: absolute; width: 24%; bottom: .5%; right: 5% }
+    .doodles { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .92 }
+    .subject { color: #a9ecda; font-size: clamp(12px,min(1.7cqw,6cqh),20px); font-weight: 800; letter-spacing: .08em }
+    .subject::before, .subject::after { content: '—'; margin: 0 .7em; color: #87c4b6 }
+    .board-problem {
+      position: relative; font-weight: 900; font-size: min(5cqw,18cqh); line-height: 1.13;
+      white-space: pre; letter-spacing: -.055em; height: 1.25em; text-shadow: 2px 3px #18392852;
     }
-
-    /* Teacher */
-    .teacher-container {
-      position: absolute;
-      top: -70px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100px;
-      height: 130px;
-      z-index: 100;
+    .board-problem::after {
+      content: ''; display: block; width: 106%; height: .12em;
+      background: #ffdf67; border-radius: 50%; transform: rotate(-1.6deg) translate(-3%,.01em);
+      clip-path: polygon(0 20%,100% 0,98% 53%,100% 77%,50% 64%,0 100%);
     }
-
-    .teacher {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      transform-style: preserve-3d;
+    .board-problem:empty::after { display: none }
+    #speechBubble {
+      font-weight: 750; font-size: clamp(12px,min(1.85cqw,6.2cqh),23px);
+      max-width: 75%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+      color: #fff2b5; margin-top: 1.6cqh;
     }
-
-    .teacher.watching {
-      transform: rotateY(180deg);
+    .teacher { position: absolute; bottom: -10%; left: 21%; transform: translateX(-50%); height: min(85cqh,26cqw); overflow: visible; z-index: 1 }
+    .floor {
+      flex: 1; min-height: 0; position: relative; z-index: -1; overflow: hidden;
+      background: linear-gradient(110deg,#ffdc97,#f3b975 64%,#e9a465);
     }
-
-    .teacher-front,
-    .teacher-back {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .floor::before {
+      content: ''; position: absolute; inset: -1% -8% -40%; transform-origin: center top;
+      transform: perspective(90cqw) rotateX(35deg);
+      background: url('floor.svg') center top / max(42cqw,320px) auto;
     }
-
-    .teacher-back {
-      transform: rotateY(0deg);
+    .floor::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg,#ffface63 12%, transparent 12% 14%,#fff2a955 14% 25%,transparent 25%),
+        linear-gradient(0deg,#b6633826,transparent 28%);
     }
-
-    .teacher-front {
-      transform: rotateY(180deg);
-    }
-
-    .t-head {
-      font-size: 50px;
-      margin-bottom: -10px;
-      z-index: 2;
-    }
-
-    .t-body {
-      width: 60px;
-      height: 70px;
-      background: #2c3e50;
-      border-radius: 12px 12px 5px 5px;
-      position: relative;
-    }
-
-    .t-arm {
-      width: 14px;
-      height: 25px;
-      background: #2c3e50;
-      position: absolute;
-      top: 10px;
-      border-radius: 7px;
-      transform-origin: top center;
-    }
-
-    .t-forearm {
-      width: 14px;
-      height: 25px;
-      background: #2c3e50;
-      position: absolute;
-      top: 20px;
-      left: 0;
-      border-radius: 7px;
-      transform-origin: top center;
-    }
-
-    .t-arm.l {
-      left: -12px;
-    }
-
-    .t-arm.r {
-      right: -12px;
-    }
-
-    .teacher-back .t-arm.r {
-      animation: writing 0.8s infinite alternate;
-    }
-
-    .teacher-back .t-arm.r .t-forearm {
-      animation: writing-forearm 0.8s infinite alternate;
-    }
-
-    @keyframes writing {
-      from {
-        transform: rotate(-10deg);
-      }
-
-      to {
-        transform: rotate(-40deg);
-      }
-    }
-
-    @keyframes writing-forearm {
-      from {
-        transform: rotate(-10deg);
-      }
-
-      to {
-        transform: rotate(-60deg);
-      }
-    }
-
-    /* Students */
+    .students-area { position: absolute; inset: 42% 3.5% 2.5%; display: grid; place-items: center; grid-auto-rows: minmax(0,1fr) }
     .student {
-      position: relative;
-      width: 80px;
-      height: 110px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      --x-off: 0px;
-      --y-off: 0px;
+      container-type: size; width: 100%; height: 100%; display: grid; justify-items: center; align-content: center;
+      position: relative; isolation: isolate;
     }
-
+    .pupil { display: block; height: min(93cqh, 95cqw, 245px); overflow: visible }
     .student-name {
-      position: absolute;
-      top: -25px;
-      font-size: 0.8rem;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.7);
-      padding: 2px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
-      z-index: 500;
-      transform: translate(var(--x-off), var(--y-off));
+      position: absolute; top: calc(50% + min(20cqh,20.4cqw,53px)); white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 96%; line-height: 1.4;
+      font-size: clamp(12px,min(9.3cqh,10cqw),21px); background: #3b3142; color: white;
+      border-radius: 7px; font-weight: 850; padding: .08em .72em; border: 1.5px solid #ffffffb0;
+      box-shadow: 0 2px 2px #4720243d;
+    }
+    .student-name { display: flex; cursor: default }
+    .student-name span { overflow: hidden; text-overflow: ellipsis }
+    .student-name button { flex: 0 1 auto; min-width: 0; gap: 0 }
+    .student-name button:focus-visible { outline-offset: -1px }
+    .student-name button:active { transform: none }
+    .champion .badge { transform: translate(31px,22px) rotate(27deg); transform-origin: 80px 0 }
+    @container (height < 68px) {
+      .student .pupil { height: min(82cqh, 94cqw); transform: translateY(-5%) }
+      .student .student-name { top: 61%; font-size: 11px; line-height: 1.25; border-width: 1px }
+    }
+    .student .blink { animation: blink 5s var(--delay) infinite; transform-origin: 80px 44px }
+    @keyframes blink { 0%,93%,97%,100% { transform: scaleY(1) } 95% { transform: scaleY(.05) } }
+    .student :is(.groove,.notes,.zzz,.chat,.oops,.badge,.sleepy,.hands), .shock, .cry { display: none }
+    .dancing :is(.groove,.notes), .chatting .chat, .sleeping :is(.zzz,.sleepy), .caught .shock, .champion .badge { display: initial }
+    .dancing .seated, .sleeping .awake, :is(.caught,.eliminated,.out) .awake { display: none }
+    :is(.out,.eliminated) .cry, .apology .hands, .eliminated:not(.apology) .oops { display: initial }
+    /* The hips stay behind the desk. Both arms follow the same beat as the torso. */
+    .dancing .kid, .dancing .arm {
+      animation: dance var(--dur) ease-in-out var(--delay) infinite alternate;
+      transform-origin: 80px 96px;
+    }
+    .dancing .arm { animation-name: wave; transform-origin: 63px 71px }
+    .dancing .other, .dancing:nth-child(even) :is(.kid,.arm) { animation-direction: alternate-reverse }
+    .dancing:nth-child(even) .other { animation-direction: alternate }
+    .dancing .notes, .chatting .chat, .sleeping .zzz { animation: pop .48s ease-in-out infinite alternate }
+    .chatting .kid { transform-origin: 80px 96px; animation: whisper .45s alternate infinite }
+    .chat-left { --tilt: -15deg }
+    .sleeping .kid { transform: translate(0,14px) rotate(9deg); transform-origin: 80px 80px }
+    .caught .kid { animation: flinch .3s ease-out }
+    .caught .student-name, .apology .student-name { background: #ca3344; border-color: #fff9bc }
+    .apology :is(.seated,.groove,.sleepy) { display: none }
+    .apology .hands { transform-origin: 80px 75px; animation: handsUp .32s cubic-bezier(.18,.88,.32,1.36) }
+    .apology .portrait { transform-origin: 80px 65px; animation: sob .32s ease-in-out infinite alternate }
+    /* Keep the balloon, hand tips and nameplate inside the speaker's grid cell. */
+    .apology > * {
+      --speech-size: clamp(12px, min(8cqh, 9cqw), 18px);
+      --space: calc(3.3 * var(--speech-size) + 12px);
+      --figure: min(95cqw, 245px, 100cqh - var(--space));
+      --head: calc((100cqh - var(--figure) + var(--space)) / 2);
+    }
+    .apology .pupil {
+      position: absolute; height: var(--figure); top: var(--head); transform: none;
+      filter: drop-shadow(0 0 5px #fff4a3);
+    }
+    .student.apology .student-name { top: min(calc(var(--head) + .69 * var(--figure)), 100% - 19px) }
+    .excuse {
+      position: absolute; bottom: calc(100% - var(--head) + .55em);
+      width: max-content; max-width: 97%; padding: .28em .55em;
+      background: #fffdf0; color: #3d2841; border: 2px solid #543140;
+      border-radius: .85em; box-shadow: 0 2px #874a3733;
+      font-size: var(--speech-size); line-height: 1.25; font-weight: 900;
+      text-align: center; text-wrap: balance; word-break: keep-all;
+      transform-origin: bottom; animation: blurt .26s ease-out;
+    }
+    .excuse::after {
+      content: ''; position: absolute; left: 50%; top: 100%;
+      width: .58em; height: .58em; background: inherit;
+      border: inherit; border-top: none; border-left: none;
+      transform: translate(-50%, -45%) rotate(45deg);
+    }
+    .excuse .short { display: none }
+    @keyframes blurt { from { transform: translateY(4px) scale(.65) } 70% { transform: scale(1.02) } }
+    @container (width >= 295px) or ((width >= 190px) and (height < 155px)) {
+      .apology > * { --space: calc(2 * var(--speech-size) + 12px) }
+    }
+    @container (width < 112px) or (height < 100px) {
+      .apology > * { --speech-size: clamp(10px, 17cqw, 14px); --space: calc(1.6 * var(--speech-size) + 8px) }
+      .excuse { padding: .14em .32em; border-width: 1.5px; white-space: nowrap }
+      .excuse .long { display: none }
+      .excuse .short { display: inline }
+      .student.apology .student-name { font-size: 11px; line-height: 1.15; padding: 0 .35em; border-width: 1px; top: min(calc(var(--head) + .69 * var(--figure)), 100% - 15px) }
+    }
+    .apology .drops { animation: tears .48s ease-in infinite }
+    .eliminated:not(.apology) .kid { transform: translateY(9px) }
+    .eliminated:not(.apology) .pupil { filter: grayscale(.7); opacity: .65 }
+    .eliminated:not(.apology) .student-name { background: #72554e; color: #fff2e4; text-decoration: line-through }
+    @keyframes flinch { 30% { transform: translateY(-9px) } 75% { transform: translateY(3px) } }
+    @keyframes handsUp { from { transform: scaleY(.25) } }
+    @keyframes sob { from { transform: rotate(-4deg) } to { transform: translateY(4px) rotate(4deg) } }
+    @keyframes tears { 0% { opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(13px); opacity: 0 } }
+    .champion .student-name { color: #422710; background: var(--sun); border-color: white }
+    .champion .pupil { filter: drop-shadow(0 0 7px #ffffb8) }
+    .impact { animation: shake .25s ease-out }
+    @keyframes shake { 25% { transform: translate(3px,-2px) } 65% { transform: translate(-3px,2px) } }
+    @keyframes dance {
+      from { transform: rotate(-10deg) }
+      50% { transform: translateY(-3px) }
+      to { transform: rotate(10deg) }
+    }
+    @keyframes wave { from { transform: rotate(-15deg) } to { transform: rotate(15deg) } }
+    @keyframes pop { to { transform: translateY(-6px) } }
+    @keyframes whisper { to { transform: rotate(var(--tilt,15deg)) } }
+    .paused *, .paused { animation-play-state: paused !important }
+    .paused::after {
+      content: '일시정지'; position: absolute; inset: 0; display: grid; place-items: center;
+      background: #11152b70; color: white; font-size: 2rem; font-weight: 900; z-index: 2;
+    }
+    .copyright { position: absolute; bottom: 4px; right: 10px; font-size: .63rem; color: #6b412c }
+    dialog {
+      width: min(430px, 92vw); max-height: 92dvh; border: 1px solid #ffffff33; border-radius: 22px;
+      padding: 26px; background: var(--panel); color: white; box-shadow: 0 18px 60px #08092150;
+    }
+    dialog::backdrop { background: #1018329e; backdrop-filter: blur(20px) }
+    dialog h2 { font-size: 1.3rem; margin-bottom: 14px }
+    dialog p { color: #d2d9f2; margin: 10px 0; line-height: 1.7; word-break: keep-all }
+    #currentSeed { overflow-wrap: anywhere; word-break: normal }
+    dialog button { flex: 1; white-space: nowrap }
+    #seedDialog label { display: block; margin-top: 18px }
+    #winnerOverlay {
+      width: min(510px, 94vw); padding: 10px; background: #fff9e5; color: #403248; border: 5px solid #fabf49;
+      text-align: center; overflow: auto;
+    }
+    .certificate { padding: 20px; border: 2px solid #e7bb65; border-radius: 11px }
+    .certificate h2 { font-size: 1.75rem; margin: 2px 0 12px; font-weight: 900 }
+    .award { color: #976225; font-size: .77rem; letter-spacing: .12em; font-weight: 900 }
+    .award .icon { display: block; width: 44px; height: 44px; margin: 0 auto 8px; color: #b37414; fill: #ffdc60 }
+    #winnerNames { font-size: 1.35rem; color: #157461; font-weight: 900; overflow-wrap: anywhere; max-height: 30dvh; overflow: auto }
+    .certificate p { color: #655357 }
+    #resultStats { font-size: .8rem; font-variant-numeric: tabular-nums }
+    #resultSeed { font: 700 .77rem/1.7 ui-monospace, monospace; color: #745842; overflow-wrap: anywhere; white-space: pre-wrap }
+    #celebCanvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none }
+    #toast {
+      position: fixed; margin: auto; inset: auto 0 28px; color: white; background: #12152d;
+      border: none; padding: 11px 20px; border-radius: 16px; font-weight: 700; overflow-wrap: anywhere; max-width: 90vw;
+    }
+    @media (min-width: 801px) and (max-height: 740px) {
+      .sidebar { padding-block: 12px }
+      .field, .ranking-board { margin-top: 12px }
+      .ranking-heading { padding: 9px 0 }
+      .actions, .sidebar-footer { margin-top: 7px }
+      textarea { height: 64px }
+    }
+    @media (min-width: 801px) and (max-height: 550px) {
+      .sidebar, .game-area { height: 550px }
+    }
+    @media (max-width: 1050px) {
+      .toolbar { height: 54px; gap: 10px; padding: 0 12px; font-size: .82rem }
+      .toolbar .row { gap: 4px }
+      .toolbar strong { font-size: .9rem }
+      #roundCounter { padding: 5px 9px; font-size: .75rem }
+      .toolbar button { padding: 0 7px }
+      #speed { min-width: 40px }
+      #seedButton { font-size: .68rem }
+      .field { margin-top: 17px }
+    }
+    @media (max-width: 800px) {
+      body { display: flex; flex-direction: column }
+      .sidebar { display: contents }
+      .setup { padding: 14px 16px 12px; background: linear-gradient(145deg,#222844,var(--panel)) }
+      h1 { font-size: 1.18rem }
+      .logo { width: 36px; height: 36px; border-radius: 11px }
+      .logo svg { width: 28px }
+      .field { margin-top: 12px }
+      textarea { height: 61px; min-height: 61px; margin: 5px 0; padding: 7px 10px; font-size: 1rem; line-height: 1.4 }
+      .slider { display: flex; gap: 12px; align-items: center }
+      .slider .row:first-child { display: contents }
+      .slider label { order: -1; flex: none }
+      .stepper { order: 1 }
+      #winnerCount { margin: 0; min-width: 0 }
+      #startBtn, #resetBtn { height: 46px }
+      .actions { margin-top: 10px }
+      .game-area { height: clamp(510px, 65svh, 760px) }
+      .ranking-board { order: 1; flex: auto; margin: 0; padding: 0 16px }
+      .ranking-list { flex: auto; max-height: 235px }
+      .sidebar-footer { order: 2; margin: 10px 16px 0; padding-bottom: 15px }
+      .toolbar { height: 48px }
+      .student-name { border-radius: 5px; padding: .05em .48em }
+      .copyright { font-size: .6rem }
+      .setup:has(#startBtn[data-running]) .field { display: none }
+      body:has(#startBtn[data-running]) .game-area { height: max(445px, calc(100svh - 118px)) }
+      .game-area:has(.students-area > :nth-child(25)) { min-height: 590px }
+      .certificate { padding: 14px 10px }
+      .certificate .actions { gap: 5px }
+      .certificate button { font-size: .81rem; padding: 0 5px }
+    }
+    @container (aspect-ratio < 1/1) {
+      .wall { height: 35% }
+      .students-area { inset: 37% 1% 3% }
+      .notice { right: -8% }
+      .window { left: -9% }
+      .board { left: 13%; width: 74%; padding-left: 10%; gap: 4cqh }
+      .teacher { left: 15%; height: min(73cqh,32cqw) }
+      .board-problem { font-size: min(6.8cqw,17cqh) }
+      #speechBubble { max-width: 93%; font-size: clamp(12px,3.3cqw,17px) }
+      .doodles { opacity: .5 }
+    }
+    @media (max-width: 525px), (min-width: 801px) and (max-width: 870px) {
+      .toolbar { gap: 7px; padding: 0 9px }
+      .toolbar .goal, #seedButton .icon { display: none }
+      #seedButton { font-size: .64rem }
+      #roundCounter { font-size: .7rem; padding: 6px 8px }
+      .toolbar .icon { width: 16px }
+      .student-name { font-size: clamp(11px,10cqw,15px); padding: 0 .35em }
+    }
+    @media (max-width: 365px) {
+      .toolbar .row .icon, #roundCounter::before { display: none }
+      .toolbar { gap: 4px; font-size: .75rem; padding: 0 5px }
+      #seedButton { padding: 0 4px }
+      .slider { gap: 6px }
+      .hint { font-size: .68rem }
     }
-
-    .chair {
-      position: absolute;
-      top: 25px;
-      font-size: 40px;
-      z-index: 5;
-      opacity: 0.8;
-    }
-
-    .char {
-      width: 50px;
-      height: 80px;
-      position: relative;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 10;
-      margin-top: 10px;
-      transform: translate(var(--x-off), var(--y-off));
-    }
-
-    .c-head {
-      width: 32px;
-      height: 32px;
-      font-size: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: absolute;
-      top: 0;
-      left: 9px;
-      z-index: 5;
-    }
-
-    .c-body {
-      width: 26px;
-      height: 30px;
-      background: var(--color, #3498db);
-      border-radius: 6px;
-      position: absolute;
-      top: 30px;
-      left: 12px;
-    }
-
-    .c-arm {
-      width: 8px;
-      height: 15px;
-      background: var(--color, #3498db);
-      position: absolute;
-      top: 32px;
-      border-radius: 4px;
-      transform-origin: top center;
-      transition: transform 0.3s ease;
-    }
-
-    .c-forearm {
-      width: 8px;
-      height: 15px;
-      background: var(--color, #3498db);
-      position: absolute;
-      top: 12px;
-      left: 0;
-      border-radius: 4px;
-      transform-origin: top center;
-    }
-
-    .c-arm.l {
-      left: 4px;
-    }
-
-    .c-arm.r {
-      right: 4px;
-    }
-
-    .c-leg {
-      width: 9px;
-      height: 15px;
-      background: #333;
-      position: absolute;
-      top: 55px;
-      border-radius: 4px;
-      transform-origin: top center;
-    }
-
-    .c-shin {
-      width: 9px;
-      height: 15px;
-      background: #333;
-      position: absolute;
-      top: 12px;
-      left: 0;
-      border-radius: 4px;
-      transform-origin: top center;
-    }
-
-    .c-leg.l {
-      left: 13px;
-    }
-
-    .c-leg.r {
-      right: 13px;
-    }
-
-    .desk-group {
-      position: absolute;
-      bottom: 5px;
-      width: 70px;
-      height: 45px;
-      z-index: 200;
-      pointer-events: none;
-    }
-
-    .desk-top {
-      width: 70px;
-      height: 10px;
-      background: #DEB887;
-      border: 2px solid #C4954B;
-      border-radius: 4px;
-      position: relative;
-      z-index: 2;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .desk-leg {
-      width: 4px;
-      height: 35px;
-      background: #8B4513;
-      position: absolute;
-      top: 8px;
-    }
-
-    .desk-leg.l {
-      left: 5px;
-    }
-
-    .desk-leg.r {
-      right: 5px;
-    }
-
-    /* Target Mark */
-    .target-mark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(calc(-50% + var(--x-off)), calc(-50% + var(--y-off)));
-      width: 100px;
-      height: 100px;
-      border: 4px solid #ff4b2b;
-      border-radius: 50%;
-      display: none;
-      z-index: 600;
-      pointer-events: none;
-    }
-
-    .target-mark::before,
-    .target-mark::after {
-      content: '';
-      position: absolute;
-      background: #ff4b2b;
-    }
-
-    .target-mark::before {
-      width: 120%;
-      height: 2px;
-      top: 50%;
-      left: -10%;
-    }
-
-    .target-mark::after {
-      width: 2px;
-      height: 120%;
-      top: -10%;
-      left: 50%;
-    }
-
-    .student.caught .target-mark {
-      display: block;
-      animation: pulse-target 0.5s infinite alternate;
-    }
-
-    .student.caught .chat-bubble,
-    .student.caught .sleep-bubble {
-      display: none !important;
-    }
-
-    .student.caught .char {
-      z-index: 150;
-    }
-
-    .student.caught .char * {
-      animation-play-state: paused !important;
-    }
-
-    @keyframes pulse-target {
-      from {
-        transform: translate(calc(-50% + var(--x-off)), calc(-50% + var(--y-off))) scale(1);
-        opacity: 1;
-      }
-
-      to {
-        transform: translate(calc(-50% + var(--x-off)), calc(-50% + var(--y-off))) scale(1.2);
-        opacity: 0.6;
-      }
-    }
-
-    /* Student States */
-    .student.dancing {
-      --x-off: 45px;
-      --y-off: -20px;
-    }
-
-    .student.dancing .char {
-      scale: 1.1;
-      transform-origin: center center;
-      animation: body-sway var(--dur, 0.3s) infinite alternate;
-    }
-
-    @keyframes body-sway {
-      from {
-        transform: translate(calc(var(--x-off) - 3px), var(--y-off)) rotate(-3deg);
-      }
-
-      to {
-        transform: translate(calc(var(--x-off) + 3px), var(--y-off)) rotate(3deg);
-      }
-    }
-
-    .student.dancing .c-arm.l {
-      animation: intense-wave-l var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-al, 0s);
-    }
-
-    .student.dancing .c-arm.r {
-      animation: intense-wave-r var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-ar, 0s);
-    }
-
-    .student.dancing .c-arm.l .c-forearm {
-      animation: forearm-wave-l var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-f, 0s);
-    }
-
-    .student.dancing .c-arm.r .c-forearm {
-      animation: forearm-wave-r var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-f, 0s);
-    }
-
-    .student.dancing .c-leg.l {
-      animation: intense-kick-l var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-ll, 0s);
-    }
-
-    .student.dancing .c-leg.r {
-      animation: intense-kick-r var(--dur, 0.3s) infinite alternate-reverse;
-      animation-delay: var(--del-lr, 0s);
-    }
-
-    .student.dancing .c-leg.l .c-shin {
-      animation: shin-kick-l var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-s, 0s);
-    }
-
-    .student.dancing .c-leg.r .c-shin {
-      animation: shin-kick-r var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-s, 0s);
-    }
-
-    .student.dancing .c-head {
-      animation: head-bob var(--dur, 0.3s) infinite alternate;
-      animation-delay: var(--del-h, 0s);
-    }
-
-    /* Caught State */
-    .student.eliminated .char {
-      transform: translate(0, 0);
-      z-index: 10;
-    }
-
-    .student.eliminated .c-arm.l {
-      transform: rotate(160deg);
-    }
-
-    .student.eliminated .c-arm.r {
-      transform: rotate(-160deg);
-    }
-
-    .student.eliminated .c-arm.l .c-forearm {
-      transform: rotate(20deg);
-    }
-
-    .student.eliminated .c-arm.r .c-forearm {
-      transform: rotate(-20deg);
-    }
-
-    .student.eliminated .c-head {
-      animation: apology-bob 0.4s infinite alternate;
-    }
-
-    @keyframes forearm-wave-l {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(100deg);
-      }
-    }
-
-    @keyframes forearm-wave-r {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(-100deg);
-      }
-    }
-
-    @keyframes shin-kick-l {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(-70deg);
-      }
-    }
-
-    @keyframes shin-kick-r {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(70deg);
-      }
-    }
-
-    @keyframes apology-bob {
-      from {
-        transform: translateY(0);
-      }
-
-      to {
-        transform: translateY(5px);
-      }
-    }
-
-    .apology-bubble {
-      position: absolute;
-      top: -50px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #fff;
-      padding: 4px 10px;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: bold;
-      border: 1px solid #ccc;
-      display: none;
-      z-index: 600;
-      white-space: nowrap;
-    }
-
-    .student.eliminated .apology-bubble {
-      display: block;
-    }
-
-    .chat-bubble {
-      position: absolute;
-      top: -45px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #e1f5fe;
-      padding: 3px 8px;
-      border-radius: 10px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      border: 1px solid #03a9f4;
-      display: none;
-      z-index: 600;
-      white-space: nowrap;
-      color: #0277bd;
-    }
-
-    .student.chatting .chat-bubble {
-      display: block;
-      animation: bubble-float 1s infinite alternate;
-    }
-
-    .sleep-bubble {
-      position: absolute;
-      top: -45px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #fff9c4;
-      padding: 3px 8px;
-      border-radius: 10px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      border: 1px solid #fbc02d;
-      display: none;
-      z-index: 600;
-      white-space: nowrap;
-      color: #f57f17;
-    }
-
-    .student.sleeping .sleep-bubble {
-      display: block;
-      animation: bubble-float 2s infinite alternate;
-    }
-
-    @keyframes bubble-float {
-      from {
-        transform: translateX(-50%) translateY(0);
-      }
-
-      to {
-        transform: translateX(-50%) translateY(-5px);
-      }
-    }
-
-    /* Student Special States */
-    .student.chatting .c-head {
-      z-index: 20;
-    }
-
-    .student.chat-left {
-      --x-off: -10px;
-    }
-
-    .student.chat-left .c-head {
-      transform: rotate(-30deg);
-    }
-
-    .student.chat-right {
-      --x-off: 10px;
-    }
-
-    .student.chat-right .c-head {
-      transform: rotate(30deg);
-    }
-
-    .student.sleeping .char {
-      transform: translateY(5px);
-    }
-
-    .student.sleeping .c-head {
-      animation: sleep-breath 2s infinite ease-in-out;
-    }
-
-    @keyframes sleep-breath {
-
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(3px);
-      }
-    }
-
-    @keyframes intense-wave-l {
-      from {
-        transform: rotate(30deg);
-      }
-
-      to {
-        transform: rotate(170deg);
-      }
-    }
-
-    @keyframes intense-wave-r {
-      from {
-        transform: rotate(-30deg);
-      }
-
-      to {
-        transform: rotate(-170deg);
-      }
-    }
-
-    @keyframes intense-kick-l {
-      from {
-        transform: rotate(-10deg);
-      }
-
-      to {
-        transform: rotate(70deg);
-      }
-    }
-
-    @keyframes intense-kick-r {
-      from {
-        transform: rotate(10deg);
-      }
-
-      to {
-        transform: rotate(-70deg);
-      }
-    }
-
-    @keyframes head-bob {
-      from {
-        transform: translateY(0);
-      }
-
-      to {
-        transform: translateY(-5px) rotate(10deg);
-      }
-    }
-
-    /* Certificate Styles */
-    .winner-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3000;
-      backdrop-filter: blur(10px);
-    }
-
-    .certificate {
-      background: #fff;
-      width: 90%;
-      max-width: 600px;
-      padding: 40px;
-      border: 15px double #d4af37;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), inset 0 0 50px rgba(212, 175, 55, 0.1);
-      text-align: center;
-      position: relative;
-      color: #333;
-    }
-
-    .certificate::before {
-      content: '🎖️';
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      font-size: 40px;
-      opacity: 0.2;
-    }
-
-    .cert-title {
-      font-size: 3rem;
-      font-weight: 900;
-      letter-spacing: 15px;
-      margin-bottom: 30px;
-      border-bottom: 2px solid #333;
-      display: inline-block;
-      padding-bottom: 5px;
-    }
-
-    .cert-award-name {
-      font-size: 1.5rem;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-
-    .cert-names {
-      font-size: 1.2rem;
-      margin-bottom: 30px;
-      font-weight: bold;
-      color: #000;
-    }
-
-    .cert-content {
-      font-size: 1.1rem;
-      line-height: 1.8;
-      text-align: justify;
-      margin-bottom: 40px;
-      word-break: keep-all;
-    }
-
-    .cert-date {
-      font-size: 1.1rem;
-      margin-bottom: 10px;
-    }
-
-    .cert-footer {
-      font-size: 1.3rem;
-      font-weight: bold;
-      margin-top: 20px;
-    }
-
-    .cert-btn {
-      margin-top: 30px;
-      padding: 10px 40px;
-      background: #333;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .cert-btn:hover {
-      background: #555;
-    }
-
-    /* Modal Styles */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-    }
-
-    .modal-content {
-      background: #1a1a2e;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 32px;
-      border-radius: 24px;
-      max-width: 500px;
-      width: 90%;
-      color: #fff;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-content h3 {
-      margin-bottom: 16px;
-      font-size: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .modal-content p {
-      line-height: 1.6;
-      margin-bottom: 12px;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .modal-content ul {
-      margin-left: 20px;
-      margin-bottom: 20px;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .modal-close-btn {
-      width: 100%;
-      padding: 12px;
-      background: #ff4b2b;
-      border: none;
-      border-radius: 12px;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.9);
-      color: white;
-      padding: 14px 28px;
-      border-radius: 12px;
-      z-index: 3000;
-      animation: toast-in 0.3s ease;
-    }
-
-    @keyframes toast-in {
-      from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(20px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-    }
-
-    /* Custom Scrollbar */
-    .sidebar::-webkit-scrollbar,
-    .ranking-board::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .sidebar::-webkit-scrollbar-track,
-    .ranking-board::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 10px;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb,
-    .ranking-board::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb:hover,
-    .ranking-board::-webkit-scrollbar-thumb:hover {
-      background: #ff4b2b;
-    }
-
-    @media (max-width: 768px) {
-      body {
-        flex-direction: column;
-        padding: 0;
-        gap: 0;
-        overflow-y: auto;
-        height: auto;
-      }
-
-      .container {
-        flex-direction: column;
-        height: auto;
-      }
-
-      .sidebar {
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        max-height: none;
-        padding: 20px;
-        border-radius: 0;
-        border: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      .sidebar textarea {
-        height: 60px;
-      }
-
-      .ranking-board {
-        min-height: 150px;
-        max-height: 250px;
-      }
-
-      .game-area {
-        flex: none;
-        width: 100%;
-        height: 75vh;
-        min-height: 500px;
-      }
-
-      .classroom {
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      .teacher-container {
-        width: 70px;
-        height: 90px;
-        top: -50px;
-      }
-
-      .t-head {
-        font-size: 35px;
-      }
-
-      .t-body {
-        width: 40px;
-        height: 50px;
-      }
-
-      .speech-bubble {
-        font-size: 1rem;
-        min-width: 180px;
-      }
-    }
-
-    /* School-specific classroom theme */
-    :root {
-      --school-green: #245b4b;
-      --school-green-dark: #123b35;
-      --school-cream: #f7edcf;
-      --school-wood: #a86f3d;
-      --violet: #5b8f80;
-      --cyan: #7bd3e8;
-      --pink: #ec6b61;
-      --gold: #ffd166;
-    }
-
-    body {
-      background: linear-gradient(135deg, #dceef1 0%, #f5e9c8 52%, #d5e5d8 100%);
-    }
-
-    .sidebar {
-      width: 336px;
-      min-width: 336px;
-      max-width: 336px;
-      padding: 18px;
-      gap: 13px;
-      background:
-        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-        linear-gradient(180deg, #16483e 0%, #0c302d 100%);
-      background-size: 100% 34px, 100% 100%;
-      border-right: 3px solid #b27a45;
-      backdrop-filter: blur(24px);
-    }
-
-    .sidebar-header h1 {
-      font-size: 1.38rem;
-      background: linear-gradient(90deg, #ffd166, #fff8de 48%, #8ee0e7);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shine 6s linear infinite;
-    }
-
-    .sidebar-header h1 .title-emoji {
-      -webkit-text-fill-color: initial;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
-    }
-
-    .settings-group { margin-bottom: 0; }
-    .settings-group label { color: rgba(255,255,255,.68); font-size: .76rem; }
-    .sidebar textarea {
-      height: 74px;
-      background: rgba(255,255,255,.035);
-      border-color: rgba(255,241,194,.24);
-      border-radius: 11px;
-    }
-    .sidebar textarea:focus { border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255,209,102,.13); }
-    input[type="range"] { accent-color: var(--pink); }
-    .slider-value { background: rgba(255,209,102,.13); border: 1px solid rgba(255,209,102,.25); color: #ffd166; }
-
-    .participant-hint { color: rgba(255,255,255,.35); font-size: .6rem; margin-top: 5px; }
-    .btn { border-radius: 11px; padding: 12px 16px; }
-    .btn-start { background: linear-gradient(135deg, #f28c52, #e65454); }
-    .btn-start:hover { box-shadow: 0 9px 26px rgba(230,84,84,.3); }
-    .btn:disabled, textarea:disabled, input:disabled {
-      opacity: .45; cursor: not-allowed; transform: none !important;
-    }
-    .ranking-board { border: 1px solid rgba(255,241,194,.14); background: rgba(0,0,0,.18); border-radius: 12px; }
-    .ranking-heading { color: rgba(255,255,255,.52); font-size: .7rem; font-weight: 800; margin: 0 0 8px 2px; }
-    .ranking-placeholder { color: rgba(255,255,255,.4); text-align: center; padding: 20px; white-space: pre-line; }
-    .ranking-item { background: rgba(255,255,255,.045); border: 1px solid transparent; }
-    .ranking-item.alive { border-left-color: var(--cyan); }
-    .ranking-item.eliminated { border-left: 2px solid #ff6b7d; }
-    .sidebar-footer { padding-top: 12px; }
-    .icon-btn { width: 38px; height: 38px; border-radius: 9px; border: 1px solid rgba(255,241,194,.16); }
-
-    .classroom {
-      isolation: isolate;
-      background:
-        repeating-linear-gradient(90deg, rgba(160,125,72,.055) 0 2px, transparent 2px 180px),
-        linear-gradient(180deg, #fff8dc 0%, #f5e8c5 48%, #dec79d 48%, #dec79d 54%, #c69258 54%, #996037 100%);
-    }
-    .classroom::before {
-      content: '';
-      position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 46%;
-      background:
-        repeating-linear-gradient(90deg, transparent 0 116px, rgba(96,55,27,.18) 117px 120px),
-        repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,240,203,.13) 47px 49px),
-        linear-gradient(180deg, #c9975c 0%, #ad7442 62%, #85512f 100%);
-      box-shadow: inset 0 18px 28px rgba(83,49,24,.2), inset 0 -18px 45px rgba(72,39,19,.18);
-      transform-origin: bottom;
-    }
-    .classroom::after {
-      content: '';
-      position: absolute; z-index: 1; inset: 0;
-      background:
-        linear-gradient(112deg, rgba(255,255,224,.25) 0 12%, transparent 12% 25%, rgba(255,255,224,.11) 25% 34%, transparent 34%),
-        radial-gradient(ellipse at 10% 25%, rgba(255,255,255,.42), transparent 27%);
-      pointer-events: none;
-    }
-    .scene-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-    .classroom-window {
-      position: absolute; left: 2.5%; top: 7%; width: 18%; height: 28%; overflow: hidden;
-      border: 8px solid #f6f0df; border-radius: 4px;
-      background:
-        radial-gradient(ellipse at 20% 22%, rgba(255,255,255,.92) 0 8%, transparent 9%),
-        radial-gradient(ellipse at 76% 34%, rgba(255,255,255,.75) 0 11%, transparent 12%),
-        linear-gradient(180deg, #79c8ed 0%, #bce8f3 68%, #78ad68 69%, #58904f 100%);
-      box-shadow: 0 7px 18px rgba(78,61,34,.18), inset 0 0 24px rgba(96,180,220,.18), 0 0 0 2px #b99c72;
-    }
-    .classroom-window::before, .classroom-window::after { content: ''; position: absolute; z-index: 2; background: #f6f0df; box-shadow: 0 0 0 1px rgba(120,100,70,.2); }
-    .classroom-window::before { left: calc(50% - 4px); top: 0; width: 8px; height: 100%; }
-    .classroom-window::after { left: 0; top: calc(50% - 4px); width: 100%; height: 8px; }
-    .school-view {
-      position: absolute; left: 7%; right: 7%; bottom: 0; height: 29%;
-      background:
-        repeating-linear-gradient(90deg, transparent 0 12%, #80a7b2 12% 19%, transparent 19% 29%),
-        linear-gradient(180deg, #cf7455 0 11%, #f0d59d 11% 100%);
-      border-radius: 2px 2px 0 0;
-      box-shadow: 0 -2px 5px rgba(77,66,41,.22);
-    }
-    .chalkboard {
-      position: absolute; left: 52%; top: 7%; transform: translateX(-50%);
-      width: min(54%, 690px); height: 23%; min-height: 128px;
-      border: 11px solid #8c5b35; border-radius: 5px;
-      background:
-        radial-gradient(circle at 30% 25%, rgba(255,255,255,.045), transparent 30%),
-        linear-gradient(145deg, #2f7058, #174c43 65%, #1f5c4d);
-      box-shadow: 0 9px 18px rgba(83,57,31,.25), inset 0 0 35px rgba(3,35,29,.3), 0 0 0 2px #bd8954;
-      color: rgba(239,255,243,.92); display: flex; align-items: center; justify-content: center;
-    }
-    .board-problem { font: 900 clamp(1.25rem, 3vw, 2.8rem) 'Noto Sans KR', sans-serif; letter-spacing: .08em; text-shadow: 0 1px 1px rgba(0,0,0,.2); }
-    .board-caption { position: absolute; left: 14px; top: 10px; color: rgba(255,249,218,.6); font: 700 .62rem 'Noto Sans KR', sans-serif; letter-spacing: .08em; }
-    .board-proof { position: absolute; right: 12px; bottom: 8px; color: #b8e8e1; font: 700 .55rem monospace; letter-spacing: .04em; }
-    .chalkboard::after { content: ''; position: absolute; left: -3%; right: -3%; bottom: -17px; height: 7px; border-radius: 3px; background: #8a5a3c; box-shadow: 0 4px 5px rgba(0,0,0,.35); }
-    .ceiling-light {
-      position: absolute; top: 1.6%; left: 52%; width: 190px; height: 10px; transform: translateX(-50%);
-      border: 2px solid #c7c5b8; border-radius: 4px; background: #fffef0; box-shadow: 0 2px 10px rgba(255,247,196,.65), 0 13px 38px rgba(255,250,215,.18);
-    }
-    .ceiling-light::before, .ceiling-light::after { content: ''; position: absolute; top: -28px; width: 3px; height: 28px; background: #aaa99f; }
-    .ceiling-light::before { left: 28px; } .ceiling-light::after { right: 28px; }
-    .wall-clock {
-      position: absolute; right: 7.2%; top: 6%; width: 58px; aspect-ratio: 1;
-      border: 6px solid #f8f3e5; border-radius: 50%; background: #fffdf5;
-      box-shadow: 0 4px 12px rgba(91,66,38,.22), 0 0 0 2px #ad8b61;
-    }
-    .wall-clock::before, .wall-clock::after { content: ''; position: absolute; left: 50%; bottom: 50%; width: 3px; border-radius: 3px; background: #314c49; transform-origin: 50% 100%; }
-    .wall-clock::before { height: 16px; transform: translateX(-50%) rotate(28deg); }
-    .wall-clock::after { height: 20px; transform: translateX(-50%) rotate(126deg); }
-    .bulletin-board {
-      position: absolute; right: 2.5%; top: 18%; width: 15%; min-width: 110px; height: 17%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-      border: 7px solid #a76d3b; border-radius: 3px; background: #e8bf73;
-      box-shadow: 0 6px 14px rgba(92,61,30,.22), inset 0 0 18px rgba(139,84,30,.12);
-      color: #4c3b29; text-align: center; transform: rotate(.4deg);
-    }
-    .bulletin-board span { padding: 3px 10px; border-radius: 2px; background: #fff8dd; color: #b64f43; font-size: .63rem; font-weight: 900; box-shadow: 1px 2px 3px rgba(0,0,0,.12); }
-    .bulletin-board b { font-size: clamp(.58rem, 1vw, .78rem); line-height: 1.45; }
-
-    /* Keep the classroom depth readable: board, teacher, then students. */
-    .students-area {
-      top: 56%;
-      bottom: 3%;
-      left: 5%;
-      right: 5%;
-      height: auto;
-      gap: clamp(10px, 2vh, 18px);
-      align-content: start;
-    }
-    .student { width: 86px; height: 116px; filter: drop-shadow(0 10px 9px rgba(0,0,0,.25)); }
-    .students-area[data-density="medium"] { top: 53%; gap: clamp(4px, 1vh, 9px) 12px; }
-    .students-area[data-density="medium"] .student { width: 75px; height: clamp(72px, 9vh, 88px); transform: scale(.82); transform-origin: top center; }
-    .students-area[data-density="high"] { top: 51%; gap: clamp(2px, .55vh, 5px) 7px; }
-    .students-area[data-density="high"] .student { width: 68px; height: clamp(54px, 7vh, 64px); transform: scale(.68); transform-origin: top center; }
-    .student-name { background: rgba(22,65,56,.88); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; }
-    .desk-top { background: linear-gradient(#e8b86f,#bd7547); border-color: #9f5a35; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-    .desk-leg { background: #76402f; }
-    .bottom-stage { top: 32%; bottom: auto; height: 150px; background: transparent; border-top: 0; z-index: 500; }
-    .bottom-stage::before { content: ''; position: absolute; left: 50%; bottom: 0; width: min(34%, 340px); height: 14px; transform: translateX(-50%); border: 3px solid #7e4d2c; border-bottom: 0; border-radius: 5px 5px 0 0; background: #b87b43; box-shadow: 0 -4px 10px rgba(82,48,25,.18); }
-    .teacher-container { top: 0; left: 52%; filter: drop-shadow(0 15px 12px rgba(0,0,0,.4)); }
-    .t-body, .t-arm, .t-forearm { background: linear-gradient(145deg,#3d5d69,#243e4b); }
-    .speech-bubble {
-      top: 32%;
-      bottom: auto;
-      left: calc(52% + 70px);
-      width: clamp(250px, 27vw, 360px);
-      min-width: 0;
-      max-width: calc(48% - 80px);
-      transform: none;
-      padding: 12px 18px;
-      background: rgba(255,253,244,.97);
-      border: 2px solid rgba(59,111,94,.22);
-      box-shadow: 0 15px 45px rgba(73,51,31,.28);
-      font-size: clamp(.9rem, 1.4vw, 1.25rem);
-      line-height: 1.45;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-    .speech-bubble::after {
-      top: 18px;
-      bottom: auto;
-      left: -15px;
-      transform: none;
-      border-top: 12px solid transparent;
-      border-right: 15px solid rgba(255,253,244,.97);
-      border-bottom: 12px solid transparent;
-      border-left: 0;
-    }
-    .round-counter { top: 16px; background: rgba(20,70,59,.88); border-color: rgba(255,236,172,.4); }
-    .phase-banner {
-      position: absolute; left: 50%; top: 58px; transform: translateX(-50%) translateY(-10px); z-index: 1200;
-      opacity: 0; visibility: hidden; padding: 7px 16px; border-radius: 999px;
-      background: linear-gradient(90deg,rgba(221,78,65,.94),rgba(238,139,55,.94));
-      border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: .7rem; font-weight: 900; letter-spacing: .08em;
-      transition: .2s ease; pointer-events: none;
-    }
-    .phase-banner.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-    .classroom.impact { animation: classroom-impact .32s cubic-bezier(.36,.07,.19,.97); }
-    @keyframes classroom-impact {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-7px, 3px); }
-      45% { transform: translate(6px, -3px); }
-      70% { transform: translate(-3px, 2px); }
-    }
-
-    .winner-overlay { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; background: rgba(5,5,20,.84); backdrop-filter: blur(20px); }
-    .winner-overlay.show { opacity: 1; visibility: visible; }
-    .certificate { max-width: 640px; border: 10px double #d8aa4d; border-radius: 3px; box-shadow: 0 25px 80px rgba(0,0,0,.55), inset 0 0 60px rgba(212,175,55,.1); }
-    .cert-title { color: #2a2141; }
-    .cert-proof { margin-top: 14px; color: #765da0; font: 700 .63rem monospace; overflow-wrap: anywhere; }
-    #celebCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3100; pointer-events: none; }
-    .toast { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(18px); transition: .25s ease; animation: none; }
-    .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
-
-    @media (max-width: 768px) {
-      .game-area { height: 78vh; min-height: 560px; }
-      .sidebar { width: 100%; min-width: 0; max-width: none; padding: 18px; }
-      .classroom-window, .bulletin-board { display: none; }
-      .chalkboard { left: 50%; top: 6%; width: 88%; height: 21%; min-height: 115px; border-width: 8px; }
-      .ceiling-light { left: 50%; width: 145px; }
-      .wall-clock { right: 3%; top: 29%; width: 38px; border-width: 4px; }
-      .students-area { top: 55%; bottom: 2%; left: 2%; right: 2%; height: auto; gap: 10px 5px; }
-      .students-area[data-density="medium"] { top: 52%; }
-      .students-area[data-density="high"] { top: 50%; }
-      .student { width: 70px; height: 105px; transform: scale(.84); transform-origin: top center; }
-      .student.dancing { --x-off: 23px; --y-off: -14px; }
-      .bottom-stage { top: 31%; height: 105px; }
-      .bottom-stage::before { left: 50%; }
-      .teacher-container { top: 0; left: 50%; }
-      .speech-bubble {
-        top: 28.5%;
-        bottom: auto;
-        left: calc(50% + 43px);
-        width: calc(50% - 54px);
-        max-width: none;
-        padding: 9px 10px;
-        font-size: .78rem;
-        line-height: 1.35;
-      }
-      .speech-bubble::after { top: 20px; }
-      .phase-banner { top: 52px; width: max-content; max-width: 92%; text-align: center; }
-      .certificate { width: 92%; padding: 26px 20px; border-width: 8px; max-height: 88vh; overflow-y: auto; }
-      .cert-title { font-size: 2rem; letter-spacing: 9px; margin-bottom: 20px; }
-      .cert-content { font-size: .9rem; line-height: 1.6; margin-bottom: 22px; }
-    }
-
-    /* ===== v1.9 art pass: uniforms, desks, teacher, room details ===== */
-    .scene-decor::before {
-      content: ''; position: absolute; left: 0; right: 0; top: calc(54% - 9px); height: 9px;
-      background: linear-gradient(180deg, #9b6640 0%, #7a4a2b 70%, #5d3720 100%);
-      box-shadow: 0 4px 8px rgba(70, 40, 18, .28);
-    }
-    .scene-decor::after {
-      content: ''; position: absolute; left: 0; right: 0; top: 48%; height: 5px;
-      background: linear-gradient(180deg, #f3dfb3, #c9a874);
-      box-shadow: 0 2px 4px rgba(110, 80, 40, .18);
-    }
-    .chalkboard::before {
-      content: ''; position: absolute; z-index: 1; bottom: -15px; left: 9%; width: 70px; height: 9px;
-      background:
-        linear-gradient(90deg, #fffdf4 0 14px, transparent 14px 20px, #ffd2dc 20px 32px, transparent 32px 38px, #cfe9ff 38px 48px, transparent 48px) left bottom / 48px 4px no-repeat,
-        linear-gradient(180deg, #3d4a5c 0 3px, #d9c9a8 3px) right bottom / 20px 9px no-repeat;
-      border-radius: 2px;
-      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3));
-    }
-    .chalkboard { background:
-        repeating-linear-gradient(176deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px),
-        radial-gradient(circle at 30% 25%, rgba(255,255,255,.06), transparent 35%),
-        radial-gradient(ellipse at 75% 80%, rgba(255,255,255,.035), transparent 40%),
-        linear-gradient(145deg, #2f7058, #174c43 65%, #1f5c4d);
-      border-color: #94603a;
-      box-shadow: 0 9px 18px rgba(83,57,31,.25), inset 0 0 35px rgba(3,35,29,.35), 0 0 0 2px #bd8954, inset 0 0 0 2px rgba(0,0,0,.15);
-    }
-
-    /* Student uniform */
-    .c-head { filter: drop-shadow(0 2px 2px rgba(40, 25, 10, .28)); }
-    .c-body {
-      z-index: 3; left: 11px; width: 28px; height: 28px; top: 29px;
-      border-radius: 11px 11px 6px 6px;
-      background:
-        linear-gradient(90deg, rgba(0,0,0,.2), transparent 24%, transparent 70%, rgba(0,0,0,.26)),
-        linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 50%),
-        var(--color, #3498db);
-      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .2);
-    }
-    .c-body::before {
-      content: ''; position: absolute; left: 50%; top: 0; width: 13px; height: 13px; transform: translateX(-50%);
-      background: linear-gradient(180deg, #e04848, #a92b2b) 50% 2px / 3px 11px no-repeat, linear-gradient(180deg, #ffffff, #e9eef3);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
-    .c-body::after {
-      content: ''; position: absolute; left: 50%; top: 15px; width: 3px; height: 3px; border-radius: 50%;
-      transform: translateX(-50%); background: #f5d06b; box-shadow: 0 5px 0 #f5d06b;
-    }
-    .c-arm, .c-forearm {
-      width: 8px; border-radius: 4px;
-      background:
-        linear-gradient(90deg, rgba(255,255,255,.22), rgba(0,0,0,.18)),
-        var(--color, #3498db);
-    }
-    .c-arm { z-index: 2; top: 31px; }
-    .c-arm.l { left: 6px; }
-    .c-arm.r { right: 6px; }
-    .c-forearm::after {
-      content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; border-radius: 50%;
-      transform: translateX(-50%);
-      background: radial-gradient(circle at 35% 35%, #ffe3c4, #f1b886);
-      box-shadow: 0 -2px 0 #fff inset, 0 1px 1px rgba(0,0,0,.2);
-    }
-    .c-leg, .c-shin {
-      width: 9px; border-radius: 4px;
-      background: linear-gradient(90deg, #3b4775, #252e52);
-    }
-    .c-leg { z-index: 1; top: 53px; }
-    .c-shin::after {
-      content: ''; position: absolute; left: -2px; bottom: -3px; width: 13px; height: 6px;
-      border-radius: 6px 6px 2px 2px;
-      background: linear-gradient(180deg, #2b2b33 0 65%, #f2f2f2 65%);
-      box-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-    }
-
-    /* Desk: wooden top with thickness, steel legs, book & pencil */
-    .desk-top {
-      height: 9px; border: 0; border-radius: 3px;
-      background: linear-gradient(180deg, #f5d59c 0%, #e2ad68 55%, #cf9351 100%);
-      box-shadow: 0 5px 0 #9c5f30, 0 6px 0 #7b4724, 0 10px 10px rgba(50, 28, 10, .35), inset 0 1px 0 rgba(255,255,255,.55);
-    }
-    .desk-top::before {
-      content: ''; position: absolute; left: 9px; top: -4px; width: 20px; height: 5px; border-radius: 1px;
-      background: linear-gradient(180deg, #fafafa 0 2px, #3f7ad8 2px);
-      box-shadow: 1px -2px 0 -1px #e85d5d;
-      transform: rotate(-3deg);
-    }
-    .desk-top::after {
-      content: ''; position: absolute; right: 11px; top: -2px; width: 17px; height: 3px; border-radius: 0 2px 2px 0;
-      background: linear-gradient(90deg, #333 0 2px, #f2c38f 2px 4px, #f6c443 4px 85%, #f08b8b 85%);
-      transform: rotate(-8deg);
-    }
-    .desk-leg {
-      width: 4px; top: 13px; height: 30px; border-radius: 2px;
-      background: linear-gradient(90deg, #c5ccd3, #7d8792);
-    }
-    .desk-leg::after {
-      content: ''; position: absolute; left: -3px; bottom: -2px; width: 10px; height: 3px; border-radius: 2px; background: #4d545c;
-    }
-    .desk-group::after {
-      content: ''; position: absolute; left: -6px; right: -6px; bottom: -7px; height: 12px; z-index: -1;
-      background: radial-gradient(ellipse at center, rgba(60, 32, 12, .35), rgba(60, 32, 12, 0) 70%);
-    }
-    .chair { filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .3)); }
-
-    /* Teacher: blazer, shirt & tie, trousers, hands, chalk */
-    .t-head { position: relative; filter: drop-shadow(0 3px 3px rgba(30, 20, 10, .3)); }
-    .t-body {
-      border-radius: 18px 18px 8px 8px;
-      background:
-        linear-gradient(90deg, rgba(0,0,0,.28), transparent 28%, transparent 68%, rgba(0,0,0,.32)),
-        linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%),
-        linear-gradient(145deg, #4f7482, #2a4552);
-      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18);
-    }
-    .t-body::after {
-      content: ''; position: absolute; left: 50%; top: calc(100% - 2px); width: 64%; height: 19px; transform: translateX(-50%); z-index: -1;
-      background:
-        linear-gradient(#17191f, #17191f) left bottom / 46% 5px no-repeat,
-        linear-gradient(#17191f, #17191f) right bottom / 46% 5px no-repeat,
-        linear-gradient(90deg, #2e3a48 0 44%, transparent 44% 56%, #2e3a48 56% 100%);
-      border-radius: 0 0 3px 3px;
-    }
-    .teacher-front .t-body::before {
-      content: ''; position: absolute; left: 50%; top: 0; width: 36%; height: 48%; transform: translateX(-50%);
-      background: linear-gradient(180deg, #3463b8, #22468d) 50% 3px / 24% 100% no-repeat, linear-gradient(180deg, #ffffff, #e3e8ee);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
-    .teacher-back .t-body::before {
-      content: ''; position: absolute; left: 50%; top: 4px; bottom: 6px; width: 2px; transform: translateX(-50%);
-      background: rgba(0, 0, 0, .18);
-    }
-    .t-arm, .t-forearm {
-      background:
-        linear-gradient(90deg, rgba(255,255,255,.18), rgba(0,0,0,.22)),
-        linear-gradient(145deg, #4f7482, #2a4552);
-    }
-    .t-forearm::after {
-      content: ''; position: absolute; left: 50%; bottom: -7px; width: 13px; height: 13px; border-radius: 50%;
-      transform: translateX(-50%);
-      background: radial-gradient(circle at 35% 35%, #ffe3c4, #eeb27f);
-      box-shadow: inset 0 3px 0 #f4f4f4, 0 1px 2px rgba(0,0,0,.25);
-    }
-    .teacher-back .t-arm.r .t-forearm::before {
-      content: ''; position: absolute; left: 50%; bottom: -14px; width: 4px; height: 9px; border-radius: 1px;
-      transform: translateX(-50%) rotate(20deg); background: #fffdf2; box-shadow: 0 0 3px rgba(255,255,255,.7);
-    }
-    .bottom-stage::before {
-      z-index: 101; height: 26px; border: 0; border-radius: 6px 6px 0 0;
-      background:
-        linear-gradient(90deg, transparent 0 8%, rgba(0,0,0,.12) 8% 9%, transparent 9% 91%, rgba(0,0,0,.12) 91% 92%, transparent 92%) 0 8px / 100% 100% no-repeat,
-        linear-gradient(180deg, #e3ad6d 0 6px, #b97a42 6px 8px, #a5672f 8px, #7f4a24 100%);
-      box-shadow: 0 -4px 12px rgba(82, 48, 25, .22), inset 0 1px 0 rgba(255, 236, 200, .6), inset 0 -3px 6px rgba(0,0,0,.2);
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
     }
   </style>
 </head>
-
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+      <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+      <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 3q7 4 0 8m2 3q4 1 4 7"/></symbol>
+      <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/></symbol>
+      <!-- Student portraits share the same features in the class and the roster. -->
+      <g id="face" stroke="#452e36" stroke-width="2.3" stroke-linejoin="round">
+        <path fill="var(--skin)" d="M52 39c-9-5-11 12 1 12 6 22 48 22 54 0 12 0 10-17 1-12l-4-18-46-3z"/>
+        <path fill="#d76448" opacity=".38" stroke="none" d="M52 39q6 6 18-6l2 6 17-7q10 11 19 9L98 24H61z"/>
+        <path stroke="#ed8e77" stroke-width="4.5" stroke-linecap="round" d="M59 51h5m32 0h5"/>
+      </g>
+      <g id="smile" fill="#392931">
+        <ellipse cx="66" cy="44" rx="3.3" ry="4.8"/><ellipse cx="94" cy="44" rx="3.3" ry="4.8"/>
+        <path d="M75 52q5 6 10 0" fill="none" stroke="#492730" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M65 42h.2M93 42h.2" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <g id="startled" stroke="#462c38" stroke-width="2">
+        <g fill="#fff"><circle cx="66" cy="45" r="8"/><circle cx="94" cy="45" r="8"/></g>
+        <path stroke-width="4" stroke-linecap="round" d="M66 45h.1m28 0h.1"/>
+        <ellipse cx="80" cy="56" rx="4" ry="5" fill="#a84050"/>
+        <path fill="#68ccff" stroke="#235d8b" d="M109 30q-11 15 0 16 10-1 0-16z"/>
+        <path fill="#ffda52" d="M35 38L19 33l5-7-8-12 16 5-4 8z"/>
+      </g>
+      <g id="sobbing" stroke-linecap="round" stroke-width="2.4">
+        <path d="M62 45v13q4 6 8 0V45m20 0v13q4 6 8 0V45" fill="#65cef7" stroke="#4284b9" stroke-width="1.6"/>
+        <path d="M65 48v9m28-9v9" stroke="white" stroke-width="2"/>
+        <path d="M59 44l13 1m16 0 13-1m-40-4 8-3m22 0 8 3" stroke="#382735" fill="none"/>
+        <path d="M73 58q7-15 14 0-7 4-14 0z" fill="#da5a74" stroke="#4c283a"/>
+      </g>
+      <g id="raisedHand" stroke="#443143" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M63 71Q34 81 26 42" stroke-width="18" fill="none"/>
+        <path d="M63 71Q34 81 26 42" stroke="var(--shirt)" stroke-width="13" fill="none"/>
+        <path fill="var(--skin)" stroke-width="2.2" d="M20 44l-6-9-3-9q0-4 4-2l3 6-3-13q1-5 5-1l3 11-1-14q2-5 5 0l1 14 2-10q3-4 5 1l-2 14 5-5q5-1 4 4l-11 12z"/>
+        <path d="M18 48l17-3" stroke="#fff9dd" stroke-width="3"/>
+      </g>
+      <g id="fringe" stroke="#422b34" stroke-width="2.4" stroke-linejoin="round" fill="var(--hair)">
+        <path d="M53 44q-7-8-4-21l-5-3 11-2Q61 3 78 6l1-5 9 6q28 2 19 38l-7-14-2 6-12-10q-3 7-15 9l1-6q-5 6-15 7z"/>
+        <path d="M61 21q3-6 12-7m6 0h2" fill="none" stroke="#fff" opacity=".3" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="bangs" stroke="#422b34" stroke-width="2.4" stroke-linejoin="round" fill="var(--hair)">
+        <path d="M54 47q-8-3-6-18Q49 5 80 5t32 24q1 13-6 18l-3-13H85l-2-10-4 10H57z"/>
+        <path d="M59 21q4-6 13-7m6 0h3" fill="none" stroke="#fff" opacity=".32" stroke-width="4" stroke-linecap="round"/>
+        <path d="M94 19l9 5m-10 0 9 5" stroke="#ffda57" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="waves" stroke="#422b34" stroke-width="2.4" stroke-linejoin="round" fill="var(--hair)">
+        <path d="M52 42Q39 34 47 23q-3-10 11-12Q63 1 76 6q12-8 20 3 16-1 16 15 7 10-5 19l-3-11q-11 6-16-4-6 11-19 3-6 8-14 2z"/>
+        <path d="M56 23q1-4 6-4m4-4 3-1" fill="none" stroke="#fff" opacity=".3" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="part" stroke="#422b34" stroke-width="2.4" stroke-linejoin="round" fill="var(--hair)">
+        <path d="M53 44Q40 32 52 16 65 1 90 8q24-1 21 28l-5 8-3-10q-9-3-13-13-12 15-33 13z"/>
+        <path d="M59 22q4-6 13-7m6 0h2" fill="none" stroke="#fff" opacity=".3" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="pony" fill="var(--hair)" stroke="#422b34" stroke-width="2.5">
+        <path d="M58 21Q34 14 39 45q1 8-5 11 19 4 22-17m46-18q24-7 19 24-1 8 5 11-19 4-22-17"/>
+        <path d="M48 22l5 3m59-3-5 3" stroke="#ff6c71" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <path id="bob" d="M48 32Q49 5 80 5t32 27l4 30q-36 12-72 0z" stroke="#422b34" stroke-width="2.5" fill="var(--hair)"/>
+      <g id="glasses" fill="none" stroke="#45344a" stroke-width="2.2">
+        <circle cx="66" cy="45" r="10"/><circle cx="94" cy="45" r="10"/><path d="M76 44q4-3 8 0"/>
+      </g>
+      <g id="sleeve" stroke="#443143" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M63 71L43 74 31 61" fill="none" stroke-width="17"/>
+        <path d="M63 71L43 74 31 61" fill="none" stroke="var(--shirt)" stroke-width="12"/>
+        <circle cx="28" cy="57" r="7" fill="var(--skin)"/>
+      </g>
+      <g id="desk" stroke="#523338" stroke-width="2.4" stroke-linejoin="round">
+        <path fill="#667489" d="M36 109h8v29h-8zm80 0h8v29h-8z"/>
+        <path stroke-width="5" stroke-linecap="round" d="M34 138h12m68 0h12"/>
+        <rect x="34" y="98" width="92" height="23" rx="3" fill="#cf7437"/>
+        <path fill="#ffa646" d="M26 96h108v10H26z"/>
+        <path fill="#ffc674" d="M26 96l9-11h90l9 11z"/>
+        <path d="M29 98h102" stroke="#ffdf89"/>
+        <path fill="#fffdf0" stroke-width="1.6" d="M48 94l4-7q10-2 18 1 9-3 18-1l2 7H48z"/>
+        <path d="M69 94l1-6" stroke="#b3a28f" stroke-width="1.5"/>
+        <path stroke="#cd4645" stroke-width="3" stroke-linecap="round" d="M99 93l14-4"/>
+      </g>
+    </defs>
+  </svg>
+  <template id="pupilTemplate">
+    <div class="student">
+      <svg class="pupil" viewBox="0 0 160 150" aria-hidden="true">
+        <ellipse cx="80" cy="137" rx="66" ry="9" fill="#994919" opacity=".27"/>
+        <g stroke="#443143" stroke-width="2.6" stroke-linejoin="round">
+          <rect x="49" y="68" width="62" height="42" rx="6" fill="#a55d3e"/>
+          <path fill="#47526b" d="M60 89h40l-3 40H85l-5-28-5 28H63z"/>
+          <path fill="#42364a" d="M75 124v9H57q0-11 18-9zm10 0v9h18q0-11-18-9z"/>
+          <path stroke="#fffbdf" d="M57 132h18m10 0h18"/>
+          <g class="kid">
+            <g class="hands">
+              <use href="#raisedHand"/>
+              <use href="#raisedHand" transform="translate(160 0) scale(-1 1)"/>
+              <path fill="var(--shirt)" d="M60 98l-1-25q0-11 13-11h16q13 0 13 11l-1 25z"/>
+            </g>
+            <g class="groove">
+              <use class="arm" href="#sleeve"/>
+              <g transform="translate(160 0) scale(-1 1)"><use class="arm other" href="#sleeve"/></g>
+              <path fill="var(--shirt)" d="M60 98l-1-25q0-11 13-11h16q13 0 13 11l-1 25z"/>
+            </g>
+            <path class="seated" fill="var(--shirt)" d="M51 88q-2-27 29-27t29 27l-8 9H59z"/>
+            <path fill="white" stroke-width="1.8" d="M68 64l6 11 6-5 6 5 6-11z"/>
+            <path fill="#fffcd5" stroke="none" d="M89 77h8v6l-4 3-4-3z"/>
+            <path class="seated" stroke-width="2" fill="var(--skin)" d="M51 86q4-12 13-3l1 5H51zm44 2q2-12 11-6l3 6z"/>
+            <g class="portrait">
+              <use class="hair-back"/>
+              <use href="#face"/>
+              <use class="awake blink" href="#smile"/>
+              <path class="sleepy" d="M61 46q5 5 10 0m18 0q5 5 10 0m-21 9h4" stroke-linecap="round" fill="none"/>
+              <use class="hair-front"/>
+              <use class="shock" href="#startled"/>
+              <g class="cry">
+                <use href="#sobbing"/>
+                <path class="drops" stroke="#307eac" stroke-width="1.5" fill="#81e0ff" d="M61 59q-8 10 0 10 7 0 0-10m38 1q-8 10 0 10 7 0 0-10"/>
+              </g>
+              <use class="specs"/>
+            </g>
+          </g>
+        </g>
+        <use href="#desk"/>
+        <g class="notes" fill="#ed4d75" stroke="#fffbec" stroke-width="2" paint-order="stroke">
+          <path d="M15 35V13l14-4v9l-9 3v13c-1 9-16 11-16 4 0-5 6-7 11-3z"/>
+          <path fill="#7345cd" d="M140 29V7l14-4v9l-9 3v13c-1 9-16 11-16 4 0-5 6-7 11-3z"/>
+        </g>
+        <g class="zzz" fill="#5333ae" stroke="white" stroke-width="4" paint-order="stroke" font-size="24" font-weight="900"><text x="112" y="42">z</text><text x="125" y="26">Z</text></g>
+        <g class="chat"><path d="M113 36V14q0-7 7-7h23q7 0 7 7v11q0 6-7 6h-19z" fill="white" stroke="#563748" stroke-width="2"/><path d="M122 19h.1m9 0h.1m9 0h.1" stroke="#533978" stroke-linecap="round" stroke-width="5"/></g>
+        <g class="oops"><circle cx="111" cy="24" r="16" fill="#d8394a" stroke="white" stroke-width="3"/><path d="M105 18l12 12m0-12-12 12" stroke="white" stroke-width="5" stroke-linecap="round"/></g>
+        <path class="badge" d="M59 9l-4-20 14 8 11-13L91-3l14-8-4 20z" fill="#ffdc39" stroke="#a05919" stroke-width="3"/>
+      </svg>
+      <div class="student-name"><button type="button"><span></span></button></div>
+    </div>
+  </template>
   <aside class="sidebar">
-        <div class="sidebar-header">
-            <h1><span class="title-emoji">💃</span> <span class="title-text">교실에서 춤을!</span></h1>
-            <div class="header-btns">
-                <button class="sound-btn" id="soundToggle" type="button" title="소리 켜기/끄기" aria-label="소리 끄기" aria-pressed="true">🔊</button>
-                <button class="help-btn" id="helpBtn" type="button" aria-label="게임 도움말 열기">?</button>
-            </div>
+    <section class="setup">
+      <header class="row spread">
+        <h1 class="row">
+          <span class="logo">
+            <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <path d="M10 10l14-4v16c0 5-9 6-9 1 0-3 3-4 6-4v-8l-8 2v11c0 5-9 6-9 1 0-3 3-4 6-4z"/>
+              <path d="M6 4q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4m21 9q0 3 3 3-3 0-3 3 0-3-3-3 3 0 3-3"/>
+            </svg>
+          </span>교실에서 춤을!
+        </h1>
+        <div class="row">
+          <button class="icon-btn" id="soundToggle" title="소리 켜기/끄기"><svg class="icon"><use href="#volume"/></svg></button>
+          <button class="icon-btn" id="helpBtn" title="게임 방법" aria-label="게임 방법">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2c-1.5 1-2 1-2 3m0 3h.01"/></svg>
+          </button>
         </div>
-
-    <div class="settings-group">
-      <label for="participants">참여자</label>
-      <textarea id="participants" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)\n예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
-      <div class="participant-hint">쉼표 또는 줄바꿈으로 구분 · 최대 36명</div>
-    </div>
-
-    <div class="settings-group">
-      <label for="winnerCount">🏆 최종 생존자 수</label>
-      <div class="slider-container">
+      </header>
+      <div class="field">
+        <div class="row spread"><label for="participants">참여자 명단</label><span id="count"></span></div>
+        <textarea id="participants" aria-describedby="hint" placeholder="예) 철수, 영희*3, 민수" spellcheck="false">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </div>
+      <div class="field slider">
+        <div class="row spread">
+          <label for="winnerCount">최종 생존자 수</label>
+          <div class="row stepper">
+            <button id="less" aria-label="생존자 한 명 줄이기"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+            <output id="winnerValue" for="winnerCount"></output>
+            <button id="more" aria-label="생존자 한 명 늘리기"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></svg></button>
+          </div>
+        </div>
         <input type="range" id="winnerCount" min="1" max="10" value="1">
-        <div class="slider-value" id="winnerValue">1</div>
       </div>
-    </div>
-
-
-    <div class="btn-group">
-      <button class="btn btn-start" id="startBtn" type="button">🎮 시작</button>
-      <button class="btn btn-reset" id="resetBtn" type="button" aria-label="게임 초기화">↺</button>
-    </div>
-
-    <div class="ranking-board">
-      <div class="ranking-heading">🏆 생존 현황</div>
-      <div class="ranking-list" id="rankingList" aria-live="polite">
-        <div class="ranking-placeholder">참여자를 입력하세요</div>
+      <div class="row actions">
+        <button class="primary" id="startBtn"><svg class="icon"><use href="#play"/></svg><span>게임 시작</span></button>
+        <button class="secondary" id="resetBtn" title="게임 초기화" aria-label="게임 초기화">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+        </button>
       </div>
-    </div>
-
+    </section>
+    <section class="ranking-board" aria-label="생존 현황">
+      <div class="row spread ranking-heading">
+        <span class="row"><svg class="icon"><use href="#cup"/></svg>생존 현황</span>
+        <span id="rankSummary" aria-live="polite"></span>
+      </div>
+      <div class="ranking-list" id="rankingList"></div>
+    </section>
     <div class="sidebar-footer">
       <a href="../" class="icon-btn" data-tooltip="PLAYPICK 홈" aria-label="PLAYPICK 홈">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -1903,90 +696,225 @@
     </div>
   </aside>
 
-  <main class="game-area" aria-label="교실에서 춤을 생존 시뮬레이션">
+  <main class="game-area" aria-label="교실에서 춤을 생존 추첨">
+    <div class="toolbar">
+      <span class="row" id="roundCounter">준비 중</span>
+      <span class="row"><svg class="icon"><use href="#people"/></svg>생존 <strong id="aliveCount"></strong></span>
+      <span class="row goal"><svg class="icon"><use href="#cup"/></svg>목표 <strong id="goal"></strong></span>
+      <div class="row tools">
+        <button id="seedButton" title="추첨 시드 설정">
+          <span id="proof"></span><svg class="icon" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></svg>
+        </button>
+        <button id="skip" hidden title="결과 바로 보기">결과 보기<svg class="icon" viewBox="0 0 24 24"><path d="M4 5l11 7-11 7zM19 5v14"/></svg></button>
+        <button id="speed"></button>
+      </div>
+    </div>
     <div class="classroom" id="classroom">
-      <div class="scene-decor" aria-hidden="true">
-        <div class="classroom-window"><span class="school-view"></span></div>
-        <div class="chalkboard">
-          <span class="board-caption">오늘의 수학 시간 · 집중!</span>
-          <span class="board-problem" id="boardProblem">수업 준비!</span>
+      <div class="wall">
+        <svg class="window" viewBox="0 0 240 340" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#62caff"/><stop offset="1" stop-color="#ddfcff"/></linearGradient>
+            <g id="cloud" fill="#fffef5"><path d="M0 30q0-15 17-14C23-7 55-5 61 17q16-6 21 13z"/></g>
+          </defs>
+          <rect x="-8" y="26" width="193" height="247" rx="3" fill="#a36443" opacity=".28"/>
+          <rect x="-12" y="23" width="191" height="237" rx="3" fill="#fffceb" stroke="#b87947" stroke-width="4"/>
+          <path fill="url(#sky)" d="M0 34h167v215H0z"/>
+          <use href="#cloud" x="12" y="57"/><use href="#cloud" x="84" y="115"/>
+          <path fill="#69ad7e" d="M0 149q30-15 49 19 36-15 50 22 32-25 68-4v63H0z"/>
+          <path fill="#9bd564" d="M0 156q31-18 38 29 36-15 46 31 28-19 47-3 1-32 36-36v72H0z"/>
+          <path fill="#599952" d="M0 215q18-13 32 11 35-24 58 15 14-12 39-9 5-31 38-25v42H0z"/>
+          <path fill="#fff" opacity=".22" d="M0 129l75-95h43L0 183zm0 70L131 34h13L0 216z"/>
+          <path fill="none" stroke="#c3945f" stroke-width="12" d="M86 32v220M0 126h169"/>
+          <path fill="none" stroke="#fffbec" stroke-width="9" d="M85 32v220M0 125h169"/>
+          <path fill="#fdc27e" stroke="#a4623c" stroke-width="3" d="M-4 258h193v13H-4"/>
+          <path fill="#76cfbd" stroke="#3c897c" stroke-width="3" d="M142 22q1 91 30 130-20 62-22 100l12-2 12 4 16-7 11 4-13-99q18-75 9-130z"/>
+          <path d="M164 29q0 76 15 116m0 24-11 69m21-209-5 77" fill="none" stroke="#49aa9b" stroke-width="5" stroke-linecap="round"/>
+          <rect x="168" y="148" width="25" height="11" rx="3" fill="#ffcd56" stroke="#bf7237" stroke-width="2"/>
+          <path stroke="#99633e" stroke-width="7" stroke-linecap="round" d="M0 19h209"/>
+          <circle cx="209" cy="19" r="6" fill="#824628"/>
+          <g stroke="#3d7c48" stroke-width="3" fill="#64b854">
+            <path d="M61 232q-19-39 9-56 14 28-9 56 M62 231q-40-4-35-34 27 0 35 34 M62 231q6-33 33-29 3 23-33 29"/>
+          </g>
+          <path fill="#e37544" stroke="#954d37" stroke-width="3" d="M41 227h42l-5 30H46zm-2-1h46v8H39z"/>
+        </svg>
+        <svg class="notice" viewBox="0 0 210 340" aria-hidden="true">
+          <g stroke="#754434" stroke-width="4">
+            <circle cx="108" cy="61" r="43" fill="#bd8d5d" opacity=".3" transform="translate(1 5)"/>
+            <circle cx="108" cy="61" r="43" fill="#fffceb" stroke-width="7"/>
+            <path stroke-linecap="round" d="M108 29v4m0 56v4M76 61h4m56 0h4M108 61L95 47m13 14 22-13"/>
+            <circle cx="108" cy="61" r="3" stroke="#ec7149"/>
+            <path stroke="#ec7149" stroke-width="2" d="M108 61l-4 27"/>
+          </g>
+          <rect x="30" y="128" width="156" height="119" rx="3" fill="#8a5334" opacity=".27"/>
+          <rect x="30" y="123" width="156" height="117" rx="3" fill="#bd7e45" stroke="#925238" stroke-width="4"/>
+          <rect x="37" y="130" width="142" height="103" fill="#e3a75f" stroke="#ffc488" stroke-width="3"/>
+          <g transform="rotate(-7 83 179)">
+            <path fill="#fffbe9" d="M47 144h63v76H47z"/>
+            <path fill="#a0e2ff" d="M52 151h53v43H52z"/>
+            <circle cx="91" cy="164" r="8" fill="#ffcc49"/>
+            <path fill="#83b962" d="M52 175q16-8 30 9 11-9 23-7v17H52z"/>
+            <path stroke="#a79286" stroke-width="3" d="M56 203h42m-42 8h29"/>
+            <circle cx="79" cy="147" r="5" fill="#dc4a4d"/>
+          </g>
+          <g transform="rotate(6 142 168)">
+            <path fill="#ffdf78" d="M117 143h49v41h-49z"/>
+            <path fill="#f37c52" d="M141 176l-12-12q-4-11 5-11 4 0 7 6 3-6 7-6 9 0 5 11z"/>
+            <circle cx="142" cy="144" r="4" fill="#2c8fa8"/>
+          </g>
+          <path fill="#c2eedf" d="M117 193h54v30h-54z"/>
+          <path stroke="#65978c" stroke-width="3" d="M123 204h41m-41 9h28"/>
+          <path fill="#b76642" stroke="#844731" stroke-width="3" d="M44 286h174v51H44z"/>
+          <path fill="#f8b56d" stroke="#844731" stroke-width="3" d="M38 280h180v12H38zM51 298h76v33H51zm83 0h80v33h-80z"/>
+          <path stroke="#824731" stroke-width="6" stroke-linecap="round" d="M81 310h16m59 0h16"/>
+          <path stroke="#8e5741" stroke-width="3" fill="#fff8db" d="M56 267h68v13H56zm9-13h52v13H65z"/>
+          <path stroke="#387e8e" fill="none" stroke-width="4" d="M123 268H56v11h67"/>
+          <path stroke="#dd5946" fill="none" stroke-width="4" d="M65 255h52v11H65"/>
+          <path stroke="#37587a" stroke-width="5" d="M161 257l-9-29m15 35 10-37"/>
+          <path fill="#64bea9" stroke="#366f67" stroke-width="3" d="M148 246h34l-5 33h-24z"/>
+        </svg>
+        <div class="board">
+          <svg aria-hidden="true" class="doodles" viewBox="0 0 600 210" preserveAspectRatio="none" fill="none" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+            <path stroke="#ffe573" d="M91 39l5 11 12 2-10 8 2 12-10-6-11 6 3-13-9-7 12-2zM526 101q1 13 13 15-12 2-13 15-2-13-13-15 11-2 13-15z"/>
+            <path stroke="#b1ebcf" d="M137 87l-2-12m10 17 10-10m-10 18 14 1M488 54l8-21m-2 26 14-11"/>
+            <path stroke="#fff4ce" d="M523 66l49-27-14 43-12-12-10 7 2-12 34-26m-34 26-15 1"/>
+            <path stroke="#ffaea1" d="M476 149l14-4 1 6-13 3m-2-5v17q-10-3-9 4 2 3 9-3m15-17v12q-10-4-9 3 2 3 9-2"/>
+          </svg>
+          <div class="subject" id="subject">수학 시간</div>
+          <div class="board-problem" id="boardProblem"></div>
+          <div id="speechBubble" role="status"></div>
+          <svg class="chalk" viewBox="0 0 140 22" aria-hidden="true">
+            <rect x="4" y="16" width="29" height="6" rx="2" fill="#ff9e9f"/>
+            <rect x="39" y="16" width="23" height="6" rx="2" fill="#ffffff"/>
+            <rect x="81" y="4" width="56" height="18" rx="4" fill="#ffc34f" stroke="#593c2b" stroke-width="3"/>
+            <path d="M81 17h56" stroke-width="8" stroke="#29383a"/>
+          </svg>
         </div>
-        <div class="ceiling-light"></div>
-        <div class="wall-clock"></div>
-        <div class="bulletin-board"><span>우리 반 약속</span><b>서로 돕고<br>신나게 배우자!</b></div>
+        <svg id="teacher" class="teacher" viewBox="0 0 154 200" aria-hidden="true">
+          <defs>
+            <path id="teacherLeg" fill="#ffe0b9" d="M-6-25H6V-5H-6z"/>
+            <path id="bookSleeve"/>
+            <path id="chalkSleeve"/>
+            <g id="teacherBun">
+              <circle r="22" fill="#714335"/>
+              <path d="M-13-5q4-8 12-9" stroke="#b47859" stroke-width="5" fill="none"/>
+            </g>
+            <g id="lens">
+              <path d="M0-1v3" stroke-width="6"/>
+              <circle r="14" fill="none" stroke-width="3"/>
+              <path d="M-9-5l4-4" stroke="white" opacity=".82" stroke-width="2.5"/>
+            </g>
+            <g id="ear">
+              <path d="M2-5C-10-12-10 8 3 7" fill="#ffd9b0"/>
+              <path d="M-2 0l2 1" stroke="#d68665" stroke-width="2"/>
+            </g>
+          </defs>
+          <ellipse cx="66" cy="192" rx="55" ry="7" fill="#985029" opacity=".34"/>
+          <g stroke="#402d39" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <g id="farShoe"><use href="#teacherLeg"/><path id="farToe" fill="#533b45"/></g>
+            <g id="nearShoe"><use href="#teacherLeg"/><path id="nearToe" fill="#533b45"/></g>
+            <g id="teacherBody">
+              <g id="bookArm">
+                <use href="#bookSleeve" fill="none" stroke-width="22"/>
+                <use href="#bookSleeve" fill="none" stroke="#ffca43" stroke-width="15"/>
+                <g id="book">
+                  <rect x="-19" y="-23" width="37" height="45" rx="3" fill="#f37461"/>
+                  <path d="M-11-21v40" stroke="#bf493e"/>
+                  <path d="M-5-12H9" stroke="#ffedac" stroke-width="5"/>
+                  <path fill="#ffdab6" d="M13-3q-12 7-3 14 13 4 13-7 0-7-10-7z"/>
+                </g>
+              </g>
+              <g id="jacket">
+                <path fill="#3e4a68" d="M46 122h39l7 43H39z"/>
+                <path fill="#ffd751" d="M41 139l2-35q0-17 23-17t23 17l2 35z"/>
+                <g id="collar">
+                  <path fill="white" d="M50 91h32l-16 30z"/>
+                  <path d="M66 121v17m-7-43-4 10 11-6 11 6-4-10z" fill="#ff7664"/>
+                </g>
+              </g>
+              <g id="chalkArm">
+                <use href="#chalkSleeve" fill="none" stroke-width="22"/>
+                <use href="#chalkSleeve" fill="none" stroke="#ffd751" stroke-width="15"/>
+                <g id="chalkHand">
+                  <path stroke="#94735b" stroke-width="9" d="M0 0V-20"/>
+                  <path stroke="#fff" stroke-width="6" d="M0 0V-20"/>
+                  <circle r="9" fill="#ffd9b0"/>
+                </g>
+              </g>
+            </g>
+            <g id="teacherHead">
+              <use id="farBun" href="#teacherBun"/>
+              <path fill="#754438" d="M-43 60Q-47 18 0 18t43 42q0 35-43 35t-43-35z"/>
+              <path id="hairLines" d="M-30 58q30 26 60-1m-60 13q30 26 60 0" stroke="#58332d" fill="none"/>
+              <path id="hairShine" d="M-30 42q4-7 13-10m8-2 2-1" fill="none" stroke="#ba7e5a" stroke-width="5"/>
+              <use id="nearBun" href="#teacherBun"/>
+              <g id="teacherFace">
+                <use id="farEar" href="#ear" transform="translate(38 69) scale(-1 1)"/>
+                <path id="cheek" fill="#ffd9b0"/>
+                <path id="blush" stroke="#ee967d" stroke-width="5"/>
+                <path id="mouth" stroke-width="2.4" fill="#da6162"/>
+                <path id="glassesFrame" fill="none" stroke-width="3"/>
+                <use id="nearEar" href="#ear"/>
+                <use id="nearLens" href="#lens"/>
+                <use id="farLens" href="#lens"/>
+                <g id="stern">
+                  <path d="M-27 53l15 4m24 0 15-4" fill="none"/>
+                  <path id="glint" d="M29 42q1 13 12 14-11 1-12 14-1-13-12-14 11-1 12-14z" stroke="#eaa52d" stroke-width="1.5" fill="white"/>
+                </g>
+              </g>
+            </g>
+            <g id="alertLines" stroke-width="5" stroke="#ff7542">
+              <path d="M116 34l10-12m-3 24 16-4m-33-15 2-12" stroke="#fff9cc" stroke-width="9"/>
+              <path d="M116 34l10-12m-3 24 16-4m-33-15 2-12"/>
+            </g>
+          </g>
+        </svg>
       </div>
-      <div id="roundCounter" class="round-counter" aria-live="polite">ROUND 1</div>
-      <div id="phaseBanner" class="phase-banner" role="status">⚡ 수업 속도가 빨라집니다! ⚡</div>
+      <div class="floor" aria-hidden="true"></div>
       <div class="students-area" id="studentsArea"></div>
-
-      <div id="speechBubble" class="speech-bubble"></div>
-
-      <div class="bottom-stage">
-        <div class="teacher-container">
-          <div class="teacher" id="teacher">
-            <div class="teacher-back">
-              <div class="t-head">😑</div>
-              <div class="t-body">
-                <div class="t-arm r">
-                  <div class="t-forearm"></div>
-                </div>
-              </div>
-            </div>
-            <div class="teacher-front">
-              <div class="t-head">🧐</div>
-              <div class="t-body">
-                <div class="t-arm l">
-                  <div class="t-forearm"></div>
-                </div>
-                <div class="t-arm r">
-                  <div class="t-forearm"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
       <div class="copyright">© 2025 Euiyun Edwin Kim.</div>
     </div>
   </main>
-
-  <!-- Help Modal -->
-  <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="helpTitle">
-    <div class="modal-content">
-      <h3 id="helpTitle">❓ 게임 방법</h3>
-      <p>선생님이 수학 문제를 푸는 동안 몰래 춤을 추는 서바이벌 게임입니다!</p>
-      <ul>
-        <li>선생님이 칠판을 보고 있을 때 학생들이 춤을 춥니다.</li>
-        <li>문제가 풀리고 <strong>'='</strong> 기호가 나타나면 눈치를 보며 자리에 앉아야 합니다.</li>
-        <li>선생님이 뒤를 돌아봤을 때 완전히 앉지 못한 학생은 적발되어 반성하게 됩니다.</li>
-        <li>최후까지 적발되지 않고 살아남은 학생이 승리합니다!</li>
-      </ul>
-      <button class="modal-close-btn" id="modalCloseBtn" type="button">확인</button>
-    </div>
-  </div>
-
-  <div class="winner-overlay" id="winnerOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resultTitle">
+  <dialog id="helpModal" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">게임 방법</h2>
+    <p>참여자와 최종 생존자 수를 정하고 시작하세요. 학생들이 자동으로 움직이는 추첨 게임입니다.</p>
+    <p>선생님이 칠판을 볼 때 학생들은 춤을 추거나, 잡담을 하거나, 잠을 자요. 선생님이 돌아볼 때까지 제자리에 앉지 못한 학생은 탈락합니다.</p>
+    <p>첫 라운드는 연습이에요. 3라운드부터 수업 속도가 빨라집니다. 배속을 바꾸거나 결과를 바로 봐도 추첨 결과는 같습니다.</p>
+    <p>같은 순서의 명단과 생존자 수로 다시 추첨하려면 HASH 버튼에서 이전 시드를 입력하세요.</p>
+    <form method="dialog" class="row actions"><button class="primary" id="modalCloseBtn">확인</button></form>
+  </dialog>
+  <dialog id="seedDialog" aria-labelledby="seedTitle">
+    <h2 id="seedTitle">추첨 시드</h2>
+    <p>기본값은 매 게임 새로 뽑기입니다. 같은 명단과 순서, 생존자 수, 시드를 사용하면 매번 같은 추첨을 볼 수 있어요.</p>
+    <p id="currentSeed"></p>
+    <label for="seed">고정 시드</label>
+    <input type="text" id="seed" form="seedForm" maxlength="64" autocomplete="off" placeholder="비워 두면 자동 생성">
+    <form method="dialog" id="seedForm" class="row actions">
+      <button type="button" class="secondary" id="autoSeed">자동 생성</button>
+      <button class="primary">확인</button>
+    </form>
+  </dialog>
+  <dialog id="winnerOverlay" aria-labelledby="resultTitle">
+    <canvas id="celebCanvas" aria-hidden="true"></canvas>
     <div class="certificate">
-      <div class="cert-title" id="resultTitle">상 장</div>
-      <div class="cert-award-name" id="certificateNumber">PLAYPICK 모범상</div>
-      <div class="cert-names" id="winnerNames"></div>
-      <div class="cert-content">위 학생들은 선생님이 칠판을 향한 동안에도 완벽한 눈치와 리듬감을 발휘하고, 마지막까지 자리를 지켜 타의 모범이 되었으므로 이 상장을 수여합니다.</div>
-      <div class="cert-date" id="resultStats"></div>
-      <div class="cert-footer">PLAYPICK 수학 선생님 (인)</div>
-      <button class="cert-btn" id="closeWinnerBtn" type="button">확인</button>
+      <div class="award"><svg class="icon"><use href="#cup"/></svg>PLAYPICK 모범상</div>
+      <h2 id="resultTitle">최후의 생존자</h2>
+      <div id="winnerNames"></div>
+      <p>뛰어난 눈치와 리듬감으로 마지막까지 들키지 않고 자리를 지켰기에 이 상을 드립니다.</p>
+      <p id="resultStats"></p>
+      <div id="resultSeed"></div>
+      <div class="row actions">
+        <button class="secondary" id="copyWinnerBtn">결과 복사</button>
+        <button class="secondary" id="replayBtn">다시 보기</button>
+        <button class="primary" id="closeWinnerBtn" autofocus>확인</button>
+      </div>
     </div>
-  </div>
-  <canvas id="celebCanvas" aria-hidden="true"></canvas>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </dialog>
+  <div id="toast" popover="manual" role="status"></div>
 
   <script>
     const MAX_PARTICIPANTS = 36;
-    const TIMING_SCALE = new URLSearchParams(location.search).has('qa') ? 0.025 : 1;
-    let activeOutcomeRandom = Math.random;
-    let activeVisualRandom = Math.random;
-
-    const outcomeRandom = () => activeOutcomeRandom();
-    const visualRandom = () => activeVisualRandom();
+    const qa = new URLSearchParams(location.search).has('qa');
+    const $ = id => document.getElementById(id);
 
     class SoundManager {
       constructor() {
@@ -1998,7 +926,7 @@
       syncToggleButton() {
         const btn = document.getElementById('soundToggle');
         if (!btn) return;
-        btn.textContent = this.enabled ? '🔊' : '🔇';
+        btn.querySelector('use').setAttribute('href', this.enabled ? '#volume' : '#mute');
         btn.setAttribute('aria-pressed', String(this.enabled));
         btn.setAttribute('aria-label', this.enabled ? '소리 끄기' : '소리 켜기');
       }
@@ -2066,15 +994,22 @@
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(100, this.ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(40, this.ctx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+        // A startled squeak followed by a drooping note as the hands go up.
+        const now = this.ctx.currentTime;
+        const beat = .34 / speed;
+        for (const [delay, start, end, length] of [[0, 480, 830, beat * .45], [beat, 370, 135, .38]]) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const t = now + delay;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(start, t);
+          osc.frequency.exponentialRampToValueAtTime(end, t + length);
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(.12, t + .015);
+          gain.gain.exponentialRampToValueAtTime(.001, t + length);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + length);
+        }
       }
       playWin() {
         if (!this.enabled) return;
@@ -2095,33 +1030,69 @@
       }
     }
 
-    const COLORS = ['#3498db', '#e74c3c', '#2ecc71', '#f1c40f', '#9b59b6', '#e67e22', '#1abc9c', '#d35400', '#27ae60'];
-    const EMOJIS = ['😊', '😁', '🤪', '😮', '😋', '🙂‍↔️', '😏', '😆', '😙', '🤖'];
-
-    let participants = [], alivePlayers = [], eliminatedPlayers = [], winners = [];
-    let playerEmojis = Object.create(null), eliminationRounds = Object.create(null);
-    let gameRunning = false, gameStopped = false, currentRound = 0, runToken = 0;
-    let simulationTimeMs = 0, roundAudit = [];
-    let reactionTimeouts = [], pendingSleeps = new Map(), toastTimer = null, celebrationAnimationId = null;
+    const pInput = $('participants'), wCount = $('winnerCount'), startBtn = $('startBtn');
+    const classroom = $('classroom'), sArea = $('studentsArea'), teacher = $('teacher');
+    const boardProblem = $('boardProblem'), bubble = $('speechBubble'), counter = $('roundCounter');
+    const speedButton = $('speed'), winnerOverlay = $('winnerOverlay'), toast = $('toast');
+    const celebCanvas = $('celebCanvas'), celebCtx = celebCanvas.getContext('2d');
     const sound = new SoundManager();
-
-    const REASONS = {
-      DANCING: "춤추다 걸림 💃",
-      CHATTING: "떠들다 걸림 🗣️",
-      SLEEPING: "자다 걸림 😪"
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const types = {
+      dance: { action: '몰래 춤추는 중!', reason: '춤추다 걸림', css: 'dancing' },
+      chat: { action: '옆 친구와 소곤소곤…', reason: '떠들다 걸림', css: 'chatting' },
+      sleep: { action: '꾸벅꾸벅 조는 중…', reason: '자다 걸림', css: 'sleeping' }
     };
+    // Full lines and their compact versions for crowded seating.
+    const excuses = {
+      sleep: [
+        ['죄송합니다. 안 잘게요 ㅠㅠ', '안 잘게요'],
+        ['눈 감고 암산했어요!', '암산 중!'],
+        ['꿈에서도 수학이요 ㅠㅠ', '또 수학…'],
+        ['꿈에서 손 들었는데요…', '꿈인데?'],
+        ['제 코만 먼저 잤어요!', '코만요!'],
+        ['딱 5분만 더요…', '5분만…'],
+        ['눈꺼풀이 파업했어요!', '눈 파업!'],
+        ['책 냄새 맡고 있었어요!', '책 냄새!'],
+        ['방금 개학하는 꿈 꿨어요…', '개학?!'],
+        ['자는 척하다 진짜 잤어요…', '들켰다'],
+        ['베개는 안 가져왔어요!', '베개 X'],
+        ['다음 꿈부터 복습할게요!', '복습 중']
+      ],
+      dance: [
+        ['의자가 먼저 시작했어요!', '의자 탓!'],
+        ['분필 소리가 신나서요 ㅠㅠ', '둠칫!'],
+        ['곱하기예요! 팔을 이렇게 X', '곱하기!'],
+        ['앵콜은 안 할게요 ㅠㅠ', '앵콜 끝!'],
+        ['발이 말을 안 들어요!', '발 탓!'],
+        ['저도 제 어깨가 낯설어요…', '어깨가…'],
+        ['구구단에 비트 좀 넣었어요!', '구구단!'],
+        ['방금 건 준비 운동인데…', '몸풀기!'],
+        ['쌤도 같이 추실래요?', '쌤도요?'],
+        ['칠판이 제 무대인 줄…', '무대?!'],
+        ['한 박자만 봐주세요!', '한 박자!'],
+        ['안무는 다 외웠는데…', '아까워…']
+      ],
+      chat: [
+        ['급식 메뉴 맞혀 봤어요…', '급식이요'],
+        ['제 입이요! 전 말렸어요 ㅠㅠ', '입 탓!'],
+        ['이젠 자막으로 할게요…', '자막 ON'],
+        ['쌤 돌아보신다고 했는데…', '뒤에 쌤!'],
+        ['조용히 하라고 한 건데요!', '쉿!'],
+        ['속으로 한 말이 샜어요!', '말 샜다!'],
+        ['정답은 비밀로 할게요…', '비밀!'],
+        ['전 리액션만 했어요!', '끄덕!'],
+        ['제 입도 묵음인 줄…', '무음?!'],
+        ['한 글자만 더 말하면 끝인데!', '한 글자!'],
+        ['혼잣말에 답이 왔어요!', '혼잣말!'],
+        ['이제 눈으로 말할게요!', '눈빛만!']
+      ]
+    };
+    let participants = [], seats = [], eliminated = new Map(), winners = [], roundAudit = [];
+    const roster = new Map();
+    let drawSeed, hash, words, speed, currentRound, simulationTimeMs;
+    let gameRunning = false, paused = false, frame, lastFrame, elapsed, events = [], cursor;
+    let toastTimer, celebrationAnimationId;
 
-    const $ = id => document.getElementById(id);
-    const pInput = $('participants'), wCount = $('winnerCount'), wVal = $('winnerValue');
-    const startBtn = $('startBtn'), resetBtn = $('resetBtn'), rList = $('rankingList');
-    const sArea = $('studentsArea'), teacher = $('teacher'), bubble = $('speechBubble'), rCounter = $('roundCounter');
-    const helpBtn = $('helpBtn'), helpModal = $('helpModal'), modalCloseBtn = $('modalCloseBtn'), copyResultBtn = $('copyResultBtn');
-    const boardProblem = $('boardProblem'), phaseBanner = $('phaseBanner');
-    const winnerOverlay = $('winnerOverlay'), winnerNames = $('winnerNames'), resultStats = $('resultStats');
-    const certificateNumber = $('certificateNumber'), closeWinnerBtn = $('closeWinnerBtn');
-    const celebCanvas = $('celebCanvas'), celebCtx = celebCanvas.getContext('2d'), toast = $('toast');
-
-    // Storage logic
     function readStorage(key, fallback = '') {
       try { return localStorage.getItem(key) ?? fallback; } catch (error) { return fallback; }
     }
@@ -2130,45 +1101,18 @@
       try { localStorage.setItem(key, value); } catch (error) { /* 비공개 모드 등 저장 불가 환경 */ }
     }
 
-    function saveSettings() {
-      writeStorage('school-dance-participants', pInput.value);
-      writeStorage('school-dance-winner-count', wCount.value);
-    }
-
-    function loadSettings() {
-      const savedParticipants = readStorage('school-dance-participants', readStorage('mugunghwa_participants', null));
-      const savedWinnerCount = readStorage('school-dance-winner-count', readStorage('mugunghwa_winnerCount', '1'));
-      if (savedParticipants !== null) pInput.value = savedParticipants;
-      const safeWinnerCount = Math.max(1, Math.min(10, Number.parseInt(savedWinnerCount, 10) || 1));
-      wCount.value = safeWinnerCount; wVal.textContent = safeWinnerCount;
-    }
-
-    wCount.oninput = () => {
-      wVal.textContent = wCount.value;
-      saveSettings();
-      if (!gameRunning) { configurePreviewRandom(); renderStudents(true); }
-    };
-
-    let inputPreviewTimer = null;
-    pInput.oninput = () => {
-      saveSettings();
-      clearTimeout(inputPreviewTimer);
-      if (!gameRunning) inputPreviewTimer = setTimeout(() => {
-        if (!gameRunning) { configurePreviewRandom(); renderStudents(true); }
-      }, 100);
-    };
-
-    // Standard parse function
     function parseParticipants(input) {
       const names = input.split(/[,\n]/).map(n => n.trim()).filter(n => n);
       const result = [];
-      const nameCount = Object.create(null);
+      const usedNames = new Set();
       let truncated = false;
       const appendName = rawName => {
         if (result.length >= MAX_PARTICIPANTS) { truncated = true; return; }
-        const name = rawName.slice(0, 32);
-        nameCount[name] = (nameCount[name] || 0) + 1;
-        result.push(nameCount[name] > 1 ? `${name}(${nameCount[name]})` : name);
+        const base = Array.from(rawName).slice(0, 32).join('');
+        let name = base, suffix = 1;
+        while (usedNames.has(name)) name = base + '(' + (++suffix) + ')';
+        usedNames.add(name);
+        result.push(name);
       };
 
       for (let nameIndex = 0; nameIndex < names.length; nameIndex++) {
@@ -2190,306 +1134,549 @@
       result.truncated = truncated;
       return result;
     }
+    // xmur3 hashes the normalized draw inputs into four words for sfc32.
+    // Visual effects, playback speed and viewport size never consume this stream.
+    function hashWords(text) {
+      let h = 1779033703 ^ text.length;
+      for (let i = 0; i < text.length; i++) {
+        h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return Array.from({ length: 4 }, () => {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return (h ^= h >>> 16) >>> 0;
+      });
+    }
+    function randomStream([a, b, c, d]) {
+      return () => {
+        const t = (a + b + d) | 0;
+        d = (d + 1) | 0;
+        a = b ^ (b >>> 9);
+        b = (c + (c << 3)) | 0;
+        c = (((c << 21) | (c >>> 11)) + t) | 0;
+        return (t >>> 0) / 4294967296;
+      };
+    }
+    const hex = (n) => n.toString(16).padStart(8, '0').toUpperCase();
 
-    function configurePreviewRandom() { activeVisualRandom = Math.random; }
-
-    function init() {
-      loadSettings();
-      configurePreviewRandom();
-      renderStudents(true);
-      resizeCelebrationCanvas();
+    function setDraw(seed) {
+      drawSeed = seed || $('seed').value.trim() || Array.from(crypto.getRandomValues(new Uint32Array(2)), hex).join('');
+      words = hashWords(JSON.stringify(['school-dance-v2', drawSeed, participants, Number(wCount.value)]));
+      hash = words.map(hex).join('').slice(0, 10);
+      $('proof').textContent = ($('seed').value.trim() ? '고정 ' : 'HASH ') + hash;
+      $('currentSeed').textContent = '현재 시드 ' + drawSeed;
     }
 
-    function renderStudents(resetEmojis = false) {
-      participants = parseParticipants(pInput.value);
-      alivePlayers = [...participants];
-      eliminatedPlayers = [];
-      winners = [];
-      if (resetEmojis) playerEmojis = Object.create(null);
-      eliminationRounds = Object.create(null);
-      currentRound = 0;
-      rCounter.style.display = 'none';
-      phaseBanner.classList.remove('show');
-      boardProblem.textContent = '수업 준비!';
+    // Portrait and uniform are tied to the seat, independently of the draw.
+    const styles = [
+      ['fringe', '', '#413240', '#66aeff', '#ffdbaf'],
+      ['bangs', 'pony', '#9e5035', '#ff797b', '#ffddba'],
+      ['waves', '', '#65392f', '#45cb98', '#f6bc8f'],
+      ['part', '', '#342f45', '#ffbe37', '#ffdcac'],
+      ['bangs', 'bob', '#49344a', '#b69aff', '#ffdab9'],
+      ['fringe', '', '#bd622e', '#4ed3dc', '#ffd69e'],
+      ['part', 'bob', '#794131', '#fa98bc', '#f3b789'],
+      ['waves', '', '#373145', '#85a0ff', '#fed4ad']
+    ];
 
-      sArea.replaceChildren();
-      if (participants.length === 0) {
-        updateRanking();
-        return;
-      }
-
-      const cols = Math.ceil(Math.sqrt(participants.length * 1.5));
-      sArea.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-      sArea.dataset.density = participants.length > 20 ? 'high' : (participants.length > 12 ? 'medium' : 'normal');
-
-      const makeNode = (className, text = '') => {
-        const node = document.createElement('div'); node.className = className;
-        if (text) node.textContent = text;
-        return node;
-      };
-
-      participants.forEach((name, i) => {
-        const color = COLORS[i % COLORS.length];
-        if (!playerEmojis[name]) {
-          playerEmojis[name] = EMOJIS[Math.floor(visualRandom() * EMOJIS.length)];
-        }
-        const emoji = playerEmojis[name];
-
-        const dur = (0.2 + visualRandom() * 0.3).toFixed(2) + 's';
-        const delays = Array.from({ length: 7 }, () => (visualRandom() * -1).toFixed(2) + 's');
-
-        const el = document.createElement('div');
-        el.className = 'student';
-        el.id = `student-${i}`;
-        el.style.setProperty('--dur', dur);
-        ['--del-al','--del-ar','--del-f','--del-ll','--del-lr','--del-s','--del-h'].forEach((property, index) => el.style.setProperty(property, delays[index]));
-
-        const character = makeNode('char'); character.style.setProperty('--color', color);
-        character.append(makeNode('c-head', emoji), makeNode('c-body'));
-        for (const side of ['l', 'r']) {
-          const arm = makeNode(`c-arm ${side}`); arm.append(makeNode('c-forearm')); character.append(arm);
-        }
-        for (const side of ['l', 'r']) {
-          const leg = makeNode(`c-leg ${side}`); leg.append(makeNode('c-shin')); character.append(leg);
-        }
-        const desk = makeNode('desk-group'); desk.append(makeNode('desk-top'), makeNode('desk-leg l'), makeNode('desk-leg r'));
-        el.append(
-          makeNode('student-name', name), makeNode('target-mark'), makeNode('apology-bubble', '잘못했어요..😭'),
-          makeNode('chat-bubble', '소곤소곤..💬'), makeNode('sleep-bubble', 'Zzz..💤'), makeNode('chair', '🪑'),
-          character, desk
-        );
-        sArea.appendChild(el);
+    function renderStudents() {
+      roster.clear();
+      seats = participants.map((name, index) => {
+        const seat = $('pupilTemplate').content.firstElementChild.cloneNode(true);
+        const [front, back, hair, shirt, skin] = styles[index % styles.length];
+        seat.id = 'student-' + index;
+        seat.style.setProperty('--dur', (.26 + (index * 7 % 6) * .03) + 's');
+        seat.style.setProperty('--delay', (-index * 1.17) + 's');
+        const kid = seat.querySelector('.kid');
+        kid.style.setProperty('--shirt', shirt);
+        kid.style.setProperty('--hair', hair);
+        kid.style.setProperty('--skin', skin);
+        seat.querySelector('.hair-front').setAttribute('href', '#' + front);
+        if (back) seat.querySelector('.hair-back').setAttribute('href', '#' + back);
+        if (index % styles.length === 2) seat.querySelector('.specs').setAttribute('href', '#glasses');
+        // Keep the number visible even when the name has to be shortened.
+        const label = seat.querySelector('.student-name button');
+        const suffix = name.match(/\(\d+\)$/)?.[0] || '';
+        label.querySelector('span').textContent = name.slice(0, name.length - suffix.length);
+        label.append(suffix);
+        label.onclick = () => {
+          const reply = eliminated.get(name)?.reply;
+          showToast(name + ' · ' + roster.get(name).status.textContent + (reply ? ' “' + reply + '”' : ''));
+        };
+        seat.title = name;
+        roster.set(name, createRosterEntry(name, kid));
+        return seat;
       });
-      updateRanking();
+      sArea.replaceChildren(...seats);
+      layoutSeats();
+    }
+
+    // Choose the grid that leaves the largest square for each desk. Half-cell
+    // columns let the last row stay centered without changing seat order.
+    function layoutSeats() {
+      const { clientWidth: width, clientHeight: height } = sArea;
+      let cols = 1, score = 0;
+      for (let i = 1; i <= seats.length; i++) {
+        const rows = Math.ceil(seats.length / i);
+        const size = Math.min(width / i, height / rows);
+        const value = size * (1 - .1 * (1 - seats.length / (rows * i)));
+        if (value > score) { cols = i; score = value; }
+      }
+      const lastRow = seats.length % cols || cols;
+      sArea.style.gridTemplateColumns = 'repeat(' + (2 * cols) + ', minmax(0, 1fr))';
+      seats.forEach((seat, i) => {
+        const offset = i >= seats.length - lastRow ? cols - lastRow : 0;
+        seat.style.gridColumn = (i % cols * 2 + offset + 1) + ' / span 2';
+        seat.style.gridRow = Math.floor(i / cols) + 1;
+      });
+    }
+
+    function createRosterEntry(name, kid) {
+      const row = document.createElement('div');
+      const portrait = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      portrait.setAttribute('class', 'avatar');
+      portrait.setAttribute('aria-hidden', 'true');
+      portrait.setAttribute('viewBox', '42 0 76 76');
+      portrait.style.background = kid.style.getPropertyValue('--shirt');
+      const head = kid.querySelector('.portrait').cloneNode(true);
+      head.style.cssText = kid.style.cssText;
+      head.querySelector('.sleepy').remove();
+      portrait.append(head);
+      const label = document.createElement('span');
+      label.className = 'rank-name';
+      label.textContent = name;
+      const status = document.createElement('span');
+      status.className = 'reason';
+      row.append(portrait, label, status);
+      return { row, status };
     }
 
     function updateRanking() {
-      rList.replaceChildren();
-      const appendRow = (className, label, reason = '') => {
-        const row = document.createElement('div'); row.className = `ranking-item ${className}`;
-        const nameNode = document.createElement('span'); nameNode.textContent = label; row.appendChild(nameNode);
-        if (reason) {
-          const reasonNode = document.createElement('span'); reasonNode.className = 'reason-text'; reasonNode.textContent = reason; row.appendChild(reasonNode);
-        }
-        rList.appendChild(row);
-      };
-      winners.forEach(name => appendRow('winner', `🏆 ${playerEmojis[name]} ${name}`));
-      alivePlayers.forEach(name => appendRow('alive', `✓ ${playerEmojis[name]} ${name}`));
-      [...eliminatedPlayers].reverse().forEach(name => {
-        const info = eliminationRounds[name] || { reason: '알 수 없음' };
-        appendRow('eliminated', `✗ ${playerEmojis[name]} ${name}`, `${info.reason} · R${info.round || '?'}`);
+      const remaining = participants.length - eliminated.size;
+      $('aliveCount').textContent = remaining + ' / ' + participants.length;
+      $('rankSummary').textContent = (winners.length ? '최종 ' : '생존 ') + remaining + '명 · 탈락 ' + eliminated.size + '명';
+      const list = $('rankingList');
+      const alive = participants.filter(name => !eliminated.has(name));
+      const rows = [...alive, ...Array.from(eliminated.keys()).reverse()].map(name => {
+        const info = eliminated.get(name);
+        const { row, status } = roster.get(name);
+        row.className = 'ranking-item ' + (info ? 'out' : winners.length ? 'winner' : 'alive');
+        status.textContent = info ? 'R' + info.round + ' · ' + info.reason : winners.length ? '최종 생존' : gameRunning ? '생존' : '준비';
+        return row;
       });
-      if (!rList.childElementCount) {
-        const placeholder = document.createElement('div'); placeholder.className = 'ranking-placeholder';
-        placeholder.textContent = '참여자를 입력하세요'; rList.appendChild(placeholder);
+      list.replaceChildren(...rows);
+      if (!rows.length) list.textContent = '참여자 이름을 입력해 주세요.';
+    }
+
+    function syncControls() {
+      const target = Number(wCount.value);
+      const invalid = participants.length < 2 || participants.truncated;
+      $('count').textContent = participants.truncated ? '36명 초과' : participants.length + ' / 36명';
+      $('hint').classList.toggle('error', invalid);
+      $('hint').textContent = participants.truncated ? '최대 36명까지 참여할 수 있어요. 명단을 줄여 주세요.'
+        : invalid ? '참여자를 2명 이상 입력해 주세요.' : '쉼표 또는 줄바꿈으로 구분 · 영희*3은 3명';
+      $('winnerValue').textContent = $('goal').textContent = target + '명';
+      wCount.style.setProperty('--progress', (target - 1) / Math.max(1, wCount.max - 1) * 100 + '%');
+      $('less').disabled = gameRunning || target === 1;
+      $('more').disabled = gameRunning || target === Number(wCount.max);
+      wCount.disabled = gameRunning || Number(wCount.max) === 1;
+      pInput.disabled = gameRunning;
+      startBtn.disabled = invalid;
+      startBtn.toggleAttribute('data-running', gameRunning);
+      startBtn.querySelector('use').setAttribute('href', gameRunning && !paused ? '#pause' : '#play');
+      startBtn.querySelector('span').textContent = gameRunning ? paused ? '계속하기' : '일시정지'
+        : winners.length ? $('seed').value.trim() ? '다시 보기' : '새로 추첨' : '게임 시작';
+      $('seedButton').hidden = gameRunning;
+      $('skip').hidden = !gameRunning;
+      classroom.classList.toggle('paused', paused);
+    }
+
+    // Teacher poses use lesson time, so a pause, a speed change or a skipped
+    // frame affects the drawing and the students' reactions together.
+    const toBoardMs = 435, lookAheadMs = 365;
+    const rig = Object.fromEntries([...teacher.querySelectorAll('[id]')].map(node => [node.id, node]));
+    const mix = (a, b, t) => a + (b - a) * t;
+    function ease(from, to, time) {
+      const t = Math.min(1, Math.max(0, (time - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    }
+    function pose(part, transform) { part.setAttribute('transform', transform); }
+    function reveal(part, visible) { part.style.display = visible ? '' : 'none'; }
+    function trace(part, path) { part.setAttribute('d', path); }
+
+    // Projected features at 30° intervals, from the front to the back.
+    // Each row gives ear, hair part, near lens x/width, far lens x/width,
+    // mouth x/width, and the bottom of the visible cheek.
+    const headViews = [
+      [-38, 10, -18, 14, 18, 14,  0, 6, 95],
+      [-33, 27,   3, 14, 34, 10, 21, 5, 94],
+      [-20, 39,  21, 12, 42,  4, 32, 4, 93],
+      [  0, 43,  33,  9, 44,  0, 39, 1, 89],
+      [ 20, 43,  41,  4, 44,  0, 42, 0, 83],
+      [ 37, 43,  43,  0, 44,  0, 42, 0, 74],
+      [ 43, 43,  43,  0, 44,  0, 42, 0, 70]
+    ];
+
+    function turnHead(yaw, caught, flash) {
+      const angle = yaw * Math.PI;
+      const profile = Math.sin(angle);
+      const bun = `translate(${-40 * profile} ${27 - 7 * Math.cos(angle)})`;
+      pose(rig.farBun, bun);
+      pose(rig.nearBun, bun);
+      rig.nearBun.style.opacity = ease(.42, .59, yaw);
+      rig.hairShine.style.opacity = 1 - ease(.2, .5, yaw);
+      rig.hairLines.style.opacity = ease(.5, .87, yaw);
+      rig.teacherFace.style.opacity = 1 - ease(.73, .95, yaw);
+      if (yaw >= .96) return;
+
+      const frame = yaw * 6, i = Math.floor(frame);
+      const [ear, part, eye, lens, far, width, lip, smile, chin] =
+        headViews[i].map((start, k) => mix(start, headViews[i + 1][k], frame - i));
+      const edge = 38 + profile * 5;
+      const fringe = 36 + 18 * ease(.08, .72, yaw);
+      const center = (edge + ear) / 2;
+      trace(rig.cheek, `M${ear} 69L${ear + 2} 54Q${part - 7} 51 ${part} ${fringe}
+        Q${part + (edge - part) * .25} 50 ${edge} 54L${edge} 69
+        Q${edge} ${chin} ${center} ${chin}Q${ear} ${chin} ${ear} 69Z`);
+      pose(rig.nearEar, `translate(${ear} 69)`);
+      rig.farEar.style.opacity = 1 - ease(.03, .16, yaw);
+      pose(rig.nearLens, `translate(${eye} 67) scale(${lens / 14} 1)`);
+      pose(rig.farLens, `translate(${far} 67) scale(${width / 14} 1)`);
+      reveal(rig.nearLens, lens > .5);
+      reveal(rig.farLens, width > .5);
+      rig.glassesFrame.style.opacity = 1 - ease(.68, .78, yaw);
+      trace(rig.glassesFrame, `M${ear} 64L${eye - lens} 66` +
+        (width > .5 ? `M${eye + lens} 66Q${(eye + far) / 2} 63 ${far - width} 66` : ''));
+      trace(rig.blush, `M${eye - 8} 79h5` + (width > 12 ? `M${far + 4} 79h5` : ''));
+      rig.blush.style.opacity = 1 - ease(.32, .55, yaw);
+      reveal(rig.mouth, smile > 1.5);
+      trace(rig.mouth, caught ? 'M-6 84q6-6 12 0' :
+        `M${lip - smile} 78q${smile} ${smile * 2} ${2 * smile} 0z`);
+      reveal(rig.stern, caught);
+      rig.glint.style.opacity = flash;
+    }
+
+    // The feet pass one another in profile. Keep the supporting foot
+    // planted while the other takes a short step around it.
+    function shoe(leg, toe, x, y, direction) {
+      pose(leg, `translate(${x} ${y})`);
+      const left = -6 + Math.min(0, 8 * direction);
+      const right = 6 + Math.max(0, 8 * direction);
+      trace(toe, `M-6-10H6Q${right} -8 ${right} 0H${left}Q${left} -8 -6 -10Z`);
+    }
+
+    // The chalk stays in the right hand throughout. The book passes behind
+    // the jacket while the near hand sweeps down and across the chest.
+    function turnBody(yaw, lift, lean) {
+      const angle = Math.PI * yaw, side = Math.sin(angle), facing = Math.cos(angle);
+      const front = ease(.52, .04, yaw);
+      const step = side * 5;
+      shoe(rig.farShoe, rig.farToe, 66 + 12 * facing, 190 - step, Math.min(1, facing + side));
+      shoe(rig.nearShoe, rig.nearToe, 66 - 12 * facing, 190, Math.min(1, side - facing));
+      pose(rig.teacherBody, `translate(0 ${-lift}) rotate(${lean} 66 160)`);
+      pose(rig.jacket, `translate(66 0) scale(${1 - .21 * side} 1) translate(-66 0)`);
+      reveal(rig.collar, front > .1);
+      pose(rig.collar, `translate(${66 + side * 19} 0) scale(${front} 1) translate(-66 0)`);
+      const grip = yaw > .72 ? -1 : 1;
+      const bookX = 66 + 36 * facing + 29 * side;
+      pose(rig.book, `translate(${bookX} 124) rotate(${12 * facing}) scale(${grip * (.86 + .14 * front)} 1)`);
+      trace(rig.bookSleeve, `M${66 + 16 * facing} 100L${bookX + 9 * grip} 115L${bookX + 15 * grip} 127`);
+
+      moveChalk(facing, side, ease(.58, 1, yaw), 0);
+    }
+
+    function moveChalk(facing, side, reach, stroke) {
+      const handX = 66 - 43 * facing + 40 * side + stroke * 4;
+      const handY = 99 - 23 * reach + 24 * side + 3 * stroke;
+      const elbowX = 66 - 37 * facing + 7 * side;
+      trace(rig.chalkSleeve, `M${66 - 17 * facing} 101L${elbowX} ${119 - 10 * reach + side * 10}L${handX} ${handY}`);
+      pose(rig.chalkHand, `translate(${handX} ${handY}) rotate(${-35 * facing + stroke * 10})`);
+    }
+
+    let motion;
+    function teacherAction(action, start = 0, caught = false, stop = Infinity) {
+      motion = { action, start, caught, stop };
+      teacher.setAttribute('class', 'teacher ' + action);
+      renderTeacher(start);
+    }
+
+    function renderTeacher(now) {
+      const { action, start, caught } = motion;
+      const ms = now - start;
+      // During the writing loop only the hand and head move.
+      if (action === 'writing' && ms > 0) {
+        if (!reducedMotion.matches) {
+          const wave = Math.sin(ms / 75) * ease(0, 110, ms) * ease(0, 100, motion.stop - now);
+          moveChalk(-1, 0, 1, wave);
+          pose(rig.teacherHead, `translate(66 0) rotate(${wave * 1.6} 0 88)`);
+        }
+        return;
+      }
+      let head = 0, body = 0, tilt = 0, lean = 0, lift = 0, flash = 0;
+      if (action === 'writing') {
+        head = body = 1;
+      } else if (action === 'returning') {
+        if (!reducedMotion.matches) {
+          head = ease(0, 335, ms);
+          body = ease(60, toBoardMs, ms);
+          tilt = 5 * Math.sin(head * Math.PI);
+          lift = 3 * Math.sin(body * Math.PI);
+        }
+      } else if (action === 'turning' || action === 'watching') {
+        if (reducedMotion.matches) {
+          head = body = action === 'turning' ? 1 : 0;
+        } else {
+          // Hold the chalk for a beat. Eyes lead the shoulders, then the
+          // trailing foot settles just after the gaze reaches the class.
+          const t = action === 'turning' ? ms - lookAheadMs : ms;
+          head = 1 - ease(-345, 0, t);
+          body = 1 - ease(-270, 115, t);
+          const windup = ease(-lookAheadMs, -295, t) - ease(-295, -160, t);
+          const settle = ease(-80, 36, t) - ease(36, 235, t);
+          tilt = 5 * windup - 7 * Math.sin(head * Math.PI) + 4 * settle;
+          lean = 3 * windup + 5 * Math.sin(body * Math.PI) - 3 * settle;
+          lift = 4 * Math.sin(body * Math.PI) - 2 * settle;
+          flash = ease(0, 78, t) - ease(105, 320, t);
+        }
+      }
+      pose(rig.teacherHead, `translate(${66 + lean * 1.2 + 5 * Math.sin(head * Math.PI)} ${-lift}) rotate(${tilt} 0 88)`);
+      turnBody(body, lift, lean);
+      turnHead(head, caught, flash);
+      reveal(rig.alertLines, caught && flash > 0);
+      if (flash > 0) {
+        rig.alertLines.style.opacity = flash;
+        pose(rig.alertLines, `translate(${flash * 5} ${-flash * 3})`);
       }
     }
 
-    function generateMathProblem() {
-      let a = Math.floor(outcomeRandom() * 20) + 1;
-      let b = Math.floor(outcomeRandom() * 20) + 1;
-      const ops = ['+', '-'];
-      const op = ops[Math.floor(outcomeRandom() * ops.length)];
-      if (op === '-' && b > a) [a, b] = [b, a];
-      return `${a} ${op} ${b} = ${op === '+' ? a + b : a - b}`;
+    function resetGame(seed) {
+      cancelAnimationFrame(frame);
+      if (winnerOverlay.open) winnerOverlay.close();
+      stopCelebration();
+      paused = gameRunning = false;
+      events = []; eliminated.clear(); winners = []; roundAudit = [];
+      simulationTimeMs = currentRound = 0;
+      const names = parseParticipants(pInput.value);
+      const changed = names.length !== participants.length || names.some((name, i) => name !== participants[i]);
+      participants = names;
+      wCount.max = Math.max(1, Math.min(10, participants.length - 1));
+      wCount.value = Math.min(Number(wCount.max), Number(wCount.value));
+      writeStorage('school-dance-winner-count', wCount.value);
+      setDraw(seed);
+      syncControls();
+      teacherAction('ready');
+      endApology();
+      counter.textContent = '준비 중';
+      counter.classList.remove('fast');
+      classroom.classList.remove('impact');
+      $('subject').textContent = '수학 시간';
+      boardProblem.textContent = '수업 준비!';
+      bubble.textContent = '선생님이 돌아보면 얼음!';
+      if (changed) renderStudents();
+      else seats.forEach(seat => { seat.className = 'student'; });
+      updateRanking();
+      $('rankingList').scrollTop = 0;
     }
 
-    function shuffle(values) {
-      const shuffled = [...values];
-      for (let index = shuffled.length - 1; index > 0; index--) {
-        const swapIndex = Math.floor(outcomeRandom() * (index + 1));
-        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    // Build the entire lesson in virtual milliseconds. The renderer only
+    // consumes events, so slow frames, pausing and skipping cannot change a draw.
+    function buildLesson(random, target) {
+      const timeline = [];
+      const add = (time, kind, data) => timeline.push({ time, kind, data });
+      let live = [...participants], time = 450, round = 0;
+      while (live.length > target) {
+        round++;
+        const roll = round === 1 ? 1 : random();
+        const type = roll < .33 ? 'chat' : roll < .66 ? 'sleep' : 'dance';
+        const peaceful = round === 1 || (round < 6 && random() < .16);
+        const limit = Math.min(live.length - target, Math.max(1, Math.floor(live.length / 3)));
+        const count = peaceful ? 0 : 1 + Math.floor(random() * limit);
+        const shuffled = [...live];
+        for (let i = shuffled.length - 1; i > 0; --i) {
+          const j = Math.floor(random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const actorCount = type === 'dance' ? Math.ceil(live.length * .68)
+          : type === 'chat' ? 2 * Math.ceil(Math.max(count, 1) / 2) : Math.max(count, 1);
+        const actors = shuffled.slice(0, actorCount);
+        const targets = actors.slice(0, count);
+        let a = 1 + Math.floor(random() * 20), b = 1 + Math.floor(random() * 20);
+        const plus = random() < .5;
+        if (!plus && a < b) [a, b] = [b, a];
+        const problem = [String(a), plus ? '+' : '−', String(b), '=', String(plus ? a + b : a - b)];
+        const lesson = { round, type, peaceful, problem: problem.join(' '), targets, eliminated: targets };
+        add(time - toBoardMs, 'returning');
+        const begin = time;
+        const pace = Math.max(155, 355 - 22 * (round - 1) - 6 * (participants.length - live.length));
+        for (let i = 0; i < problem.length; ++i) {
+          time += Math.round(pace + random() * 75);
+          add(time, 'write', { text: problem.slice(0, i + 1).join(' '), warning: i === 3 });
+          if (i === 3) {
+            // Those who get back to their seats before the turn are safe.
+            for (const name of actors.slice(count)) add(time + 75 + Math.floor(random() * 175), 'sit', name);
+          }
+        }
+        time += 220;
+        add(begin, 'begin', { round, type, actors, stopWriting: time - lookAheadMs });
+        add(time - lookAheadMs, 'turning');
+        add(time, 'turn', lesson);
+        time += 340;
+        add(time, 'record', lesson);
+        time += count ? 1100 : 750;
+        live = live.filter(name => !targets.includes(name));
       }
-      return shuffled;
+      add(time, 'finish', live);
+      return timeline.sort((a, b) => a.time - b.time);
     }
 
-    function abortError() { return new DOMException('Run cancelled', 'AbortError'); }
+    const seatFor = name => seats[participants.indexOf(name)];
 
-    function sleep(ms, token = runToken) {
-      return new Promise((resolve, reject) => {
-        if (token !== runToken) { reject(abortError()); return; }
-        const timer = setTimeout(() => {
-          pendingSleeps.delete(timer);
-          if (token !== runToken) reject(abortError()); else resolve();
-        }, Math.max(0, ms));
-        pendingSleeps.set(timer, reject);
+    function showApology(seat, name, reply, shortReply) {
+      const line = document.createElement('div');
+      line.className = 'excuse';
+      line.setAttribute('role', 'status');
+      line.setAttribute('aria-label', name + ' “' + reply + '”');
+      for (const [size, text] of [['long', reply], ['short', shortReply]]) {
+        const span = document.createElement('span');
+        span.className = size;
+        span.textContent = text;
+        line.append(span);
+      }
+      seat.classList.add('apology');
+      seat.append(line);
+      sArea.classList.add('speaking');
+    }
+
+    function endApology() {
+      sArea.classList.remove('speaking');
+      sArea.querySelectorAll('.excuse').forEach(line => {
+        line.parentNode.classList.remove('apology');
+        line.remove();
       });
     }
 
-    function pacedSleep(ms, token) {
-      simulationTimeMs += ms;
-      return sleep(ms * TIMING_SCALE, token);
-    }
-
-    function scheduleReaction(callback, delay, token) {
-      const timer = setTimeout(() => {
-        reactionTimeouts = reactionTimeouts.filter(id => id !== timer);
-        if (token === runToken) callback();
-      }, Math.max(0, delay * TIMING_SCALE));
-      reactionTimeouts.push(timer);
-    }
-
-    function cancelScheduled() {
-      reactionTimeouts.forEach(timer => clearTimeout(timer)); reactionTimeouts = [];
-      for (const [timer, reject] of pendingSleeps) { clearTimeout(timer); reject(abortError()); }
-      pendingSleeps.clear();
-    }
-
-    function setControlsDisabled(disabled) {
-      [pInput, wCount, startBtn].forEach(control => { control.disabled = disabled; });
-    }
-
-    function clearStudentState(index, restoreFace = true) {
-      const element = $(`student-${index}`);
-      if (!element) return;
-      element.classList.remove('dancing', 'chatting', 'chat-left', 'chat-right', 'sleeping', 'caught');
-      if (restoreFace) element.querySelector('.c-head').textContent = playerEmojis[participants[index]];
-    }
-
-    function applyRoundState(index, roundType, actors) {
-      const element = $(`student-${index}`);
-      if (!element) return;
-      if (roundType === 2) {
-        element.classList.add('sleeping'); element.querySelector('.c-head').textContent = '😪';
-      } else if (roundType === 1) {
-        element.classList.add('chatting');
-        const position = actors.indexOf(index);
-        const partnerPosition = position % 2 === 0 ? position + 1 : position - 1;
-        const partner = actors[partnerPosition] ?? index;
-        element.classList.add(index < partner ? 'chat-right' : 'chat-left');
-      } else {
-        element.classList.add('dancing');
-      }
-    }
-
-    async function gameLoop(token) {
-      const winnerTarget = Number(wCount.value);
-      while (gameRunning && token === runToken && alivePlayers.length > winnerTarget) {
-        currentRound++;
-        rCounter.textContent = `ROUND ${currentRound}`; rCounter.style.display = 'block';
-        teacher.classList.remove('watching');
-        bubble.style.display = 'none'; bubble.textContent = ''; bubble.style.color = '#333';
-        reactionTimeouts.forEach(timer => clearTimeout(timer)); reactionTimeouts = [];
-
-        const aliveIndices = participants.map((name, index) => alivePlayers.includes(name) ? index : -1).filter(index => index !== -1);
-        const typeRoll = currentRound === 1 ? 0.9 : outcomeRandom();
-        const roundType = typeRoll < .33 && aliveIndices.length >= 2 ? 1 : (typeRoll < .66 ? 2 : 0);
-        const forcedEscalation = currentRound >= Math.max(4, participants.length);
-        const isPeacefulRound = currentRound === 1 || (!forcedEscalation && outcomeRandom() > .8);
-        const maxByRatio = Math.max(1, Math.floor(alivePlayers.length / 3));
-        const currentLimit = Math.min(maxByRatio, alivePlayers.length - winnerTarget);
-        const numToAct = isPeacefulRound ? Math.max(1, Math.floor(currentLimit / 2)) : Math.floor(outcomeRandom() * currentLimit) + 1;
-
-        let actors;
-        if (roundType === 1) {
-          const pairCount = Math.max(2, Math.ceil(numToAct / 2) * 2);
-          actors = shuffle(aliveIndices).slice(0, Math.min(aliveIndices.length, pairCount));
-        } else if (roundType === 2) {
-          actors = shuffle(aliveIndices).slice(0, numToAct);
-        } else {
-          actors = shuffle(aliveIndices).slice(0, Math.max(numToAct, Math.ceil(aliveIndices.length * .62)));
-        }
-        const caughtTargets = isPeacefulRound ? [] : actors.slice(0, Math.min(numToAct, currentLimit));
-        actors.forEach(index => applyRoundState(index, roundType, actors));
-
-        const problem = generateMathProblem();
-        const displayLength = roundType === 1 && !isPeacefulRound ? Math.max(1, Math.ceil(problem.length * .76)) : problem.length;
-        const displayedProblem = problem.slice(0, displayLength);
-        const baseSpeed = Math.max(55, 145 - Math.min(80, (currentRound - 1) * 8 + eliminatedPlayers.length * 3));
-        const charDelays = Array.from(displayedProblem, () => baseSpeed + outcomeRandom() * 34);
-        const equalIndex = displayedProblem.indexOf('=');
-        const teacherLookDelay = 150 + (equalIndex >= 0 ? charDelays.slice(equalIndex).reduce((sum, delay) => sum + delay, 0) : 260);
-        const reactionDelays = Object.create(null);
-        actors.forEach(index => {
-          const name = participants[index];
-          reactionDelays[name] = caughtTargets.includes(index) ? 920 + outcomeRandom() * 360 : 70 + outcomeRandom() * 170;
+    function applyEvent({ time, kind, data }, skip) {
+      simulationTimeMs = time;
+      if (kind === 'record') {
+        currentRound = data.round;
+        const lines = excuses[data.type];
+        // Rotate punchlines without drawing any numbers from the lottery stream.
+        const offset = data.type === 'sleep' ? 0 : words[data.type === 'chat' ? 1 : 2];
+        const turn = offset + roundAudit.filter(item => item.type === data.type && item.eliminated.length).length;
+        roundAudit.push(data);
+        data.eliminated.forEach((name, i) => {
+          const [reply, shortReply] = lines[(turn + i) % lines.length];
+          eliminated.set(name, { reason: types[data.type].reason, round: data.round, time: time / 1000, reply });
+          const seat = seatFor(name);
+          seat.className = 'student eliminated';
+          if (!skip) showApology(seat, name, reply, shortReply);
         });
-
-        let reactionsScheduled = false;
-        const scheduleReactions = () => {
-          if (reactionsScheduled) return;
-          reactionsScheduled = true; sound.playWarning();
-          actors.forEach(index => {
-            const name = participants[index];
-            scheduleReaction(() => clearStudentState(index), reactionDelays[name], token);
+        if (skip) return;
+        if (!data.eliminated.length) bubble.textContent = '아무도 안 걸렸어요!';
+        updateRanking();
+      } else if (kind === 'finish') {
+        endApology();
+        winners = data;
+        for (const name of winners) seatFor(name).className = 'student champion';
+        teacherAction('ready');
+        boardProblem.textContent = '수업 끝!';
+        $('subject').textContent = '최종 생존 ' + winners.length + '명';
+        counter.textContent = currentRound + 'R 종료';
+        counter.classList.remove('fast');
+        bubble.textContent = '축하합니다!';
+        $('rankingList').scrollTop = 0;
+        updateRanking();
+      } else if (!skip) {
+        if (kind === 'returning' || kind === 'turning') {
+          teacherAction(kind, time);
+        } else if (kind === 'begin') {
+          endApology();
+          currentRound = data.round;
+          teacherAction('writing', time, false, data.stopWriting);
+          counter.textContent = currentRound + '라운드';
+          counter.classList.toggle('fast', currentRound >= 3);
+          classroom.classList.remove('impact');
+          $('subject').textContent = currentRound === 1 ? '연습 시간' : currentRound >= 6 ? '초고속 수업' : currentRound >= 3 ? '가속 수업' : '수학 시간';
+          bubble.textContent = types[data.type].action;
+          boardProblem.textContent = '';
+          data.actors.forEach((name, i) => {
+            const seat = seatFor(name);
+            seat.classList.add(types[data.type].css);
+            if (data.type === 'chat' && i % 2) seat.classList.add('chat-left');
           });
-        };
-
-        boardProblem.textContent = '';
-        for (let index = 0; index < displayedProblem.length; index++) {
-          boardProblem.textContent += displayedProblem[index]; sound.playTick();
-          if (displayedProblem[index] === '=') scheduleReactions();
-          await pacedSleep(charDelays[index], token);
-        }
-        scheduleReactions();
-        await pacedSleep(150, token);
-
-        teacher.classList.add('watching');
-        if (currentRound >= 3) {
-          phaseBanner.textContent = currentRound >= 6 ? '🔥 FINAL EXAM · 초고속 감시! 🔥' : '⚡ 수업 속도가 빨라집니다! ⚡';
-          phaseBanner.classList.add('show');
-        }
-        const lateStudents = actors.map(index => participants[index]).filter(name => reactionDelays[name] > teacherLookDelay);
-        const toEliminate = lateStudents.slice(0, currentLimit);
-        reactionTimeouts.forEach(timer => clearTimeout(timer)); reactionTimeouts = [];
-        actors.forEach(index => { if (!toEliminate.includes(participants[index])) clearStudentState(index); });
-
-        const reason = roundType === 1 ? REASONS.CHATTING : (roundType === 2 ? REASONS.SLEEPING : REASONS.DANCING);
-        roundAudit.push({
-          round: currentRound, type: ['dance', 'chat', 'sleep'][roundType], peaceful: isPeacefulRound,
-          problem, targets: caughtTargets.map(index => participants[index]), eliminated: [...toEliminate]
-        });
-
-        if (toEliminate.length) {
-          sound.playCaught();
-          document.getElementById('classroom').classList.remove('impact');
-          void document.getElementById('classroom').offsetWidth;
-          document.getElementById('classroom').classList.add('impact');
-          toEliminate.forEach(name => $(`student-${participants.indexOf(name)}`)?.classList.add('caught'));
-          await pacedSleep(400, token);
-
-          bubble.style.display = 'block'; bubble.style.color = '#d62e59';
-          const names = toEliminate.join(', ');
-          bubble.textContent = reason === REASONS.CHATTING
-            ? `누가 이렇게 떠들어!!\n${names} 손들고 반성해!`
-            : reason === REASONS.SLEEPING
-              ? `수업시간에 잠을 자다니!!\n${names} 일어나서 반성해!`
-              : `수업 시간에 춤 금지!!\n${names} 손들고 반성해!`;
-
-          toEliminate.forEach(name => {
-            const index = participants.indexOf(name), element = $(`student-${index}`);
-            clearStudentState(index, false); element?.classList.add('eliminated');
-            if (element) element.querySelector('.c-head').textContent = '😭';
-            alivePlayers = alivePlayers.filter(player => player !== name); eliminatedPlayers.push(name);
-            eliminationRounds[name] = { reason, round: currentRound, time: simulationTimeMs / 1000 };
-          });
-          updateRanking();
-          await pacedSleep(1250, token);
-        } else {
-          bubble.style.display = 'block'; bubble.style.color = '#222';
-          bubble.textContent = '수업 잘 듣고 있군요.\n좋습니다. 계속 수업할게요.';
-          await pacedSleep(720, token);
+        } else if (kind === 'write') {
+          boardProblem.textContent = data.text;
+          if (data.warning) { bubble.textContent = '다들 제자리로!'; sound.playWarning(); }
+          else sound.playTick();
+        } else if (kind === 'sit') {
+          seatFor(data).className = 'student';
+        } else if (kind === 'turn') {
+          teacherAction('watching', time, data.targets.length > 0);
+          if (data.targets.length) {
+            sound.playCaught();
+            classroom.classList.add('impact');
+            data.targets.forEach(name => { seatFor(name).className = 'student caught'; });
+            bubble.textContent = '';
+          }
         }
       }
+    }
 
-      if (!gameStopped && token === runToken) {
-        gameRunning = false; winners = [...alivePlayers]; alivePlayers = [];
-        updateRanking(); boardProblem.textContent = '수업 끝!';
-        bubble.style.display = 'none'; phaseBanner.classList.remove('show');
-        await pacedSleep(950, token);
-        if (token === runToken) showWinner();
+    function advance(timestamp) {
+      const dt = Math.max(0, Math.min(100, timestamp - lastFrame));
+      lastFrame = timestamp;
+      // Leave time for the punchline without changing the recorded draw times.
+      const playback = sArea.classList.contains('speaking') ? .22 * (speed + 1) : speed;
+      elapsed += dt * (cursor === events.length ? 1 : playback) * (qa ? 40 : 1);
+      while (cursor < events.length && events[cursor].time <= elapsed) applyEvent(events[cursor++], false);
+      if (motion.action !== 'ready' && !motion.settled) {
+        renderTeacher(elapsed);
+        motion.settled = motion.action === 'watching' && elapsed - motion.start >= 320;
       }
+      if (cursor === events.length && elapsed >= simulationTimeMs + 950) showWinner();
+      else frame = requestAnimationFrame(advance);
+    }
+
+    function togglePause() {
+      paused = !paused;
+      syncControls();
+      if (paused) cancelAnimationFrame(frame);
+      else { lastFrame = performance.now(); frame = requestAnimationFrame(advance); }
+    }
+
+    function startGame(replay = false) {
+      if (gameRunning) return;
+      if (winners.length) resetGame(replay ? drawSeed : null);
+      if (startBtn.disabled) return;
+      sound.playStart();
+      gameRunning = true;
+      syncControls();
+      updateRanking();
+      events = buildLesson(randomStream(words), Number(wCount.value));
+      elapsed = cursor = 0;
+      if (innerWidth <= 800) window.scrollTo(0, 0);
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+
+    function skipToEnd() {
+      if (!gameRunning) return;
+      cancelAnimationFrame(frame);
+      while (cursor < events.length) applyEvent(events[cursor++], true);
+      showWinner();
     }
 
     function showWinner() {
-      bubble.style.display = 'none';
+      paused = gameRunning = false;
+      syncControls();
       sound.playWin();
-      winnerNames.textContent = `성명: ${winners.map(name => `${playerEmojis[name]} ${name}`).join(', ')}`;
-      certificateNumber.textContent = 'PLAYPICK 모범상';
-      resultStats.textContent = `${currentRound}라운드 · 시뮬레이션 ${(simulationTimeMs / 1000).toFixed(3)}초`;
-      winnerOverlay.classList.add('show'); winnerOverlay.setAttribute('aria-hidden', 'false');
-      document.querySelectorAll('aside, main').forEach(element => { element.inert = true; });
-      setControlsDisabled(false); startCelebration(); closeWinnerBtn.focus();
+      $('winnerNames').textContent = winners.join(' · ');
+      $('resultStats').textContent = currentRound + '라운드 · ' + (simulationTimeMs / 1000).toFixed(3) + '초';
+      $('resultSeed').textContent = '시드 ' + drawSeed + '\nHASH ' + hash;
+      winnerOverlay.showModal();
+      winnerOverlay.scrollTop = 0;
+      if (!reducedMotion.matches) startCelebration();
     }
 
     function resizeCelebrationCanvas() {
@@ -2500,13 +1687,12 @@
 
     function startCelebration() {
       stopCelebration(); resizeCelebrationCanvas();
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const colors = ['#ff5d9e','#8c63ff','#57dcff','#ffd36a','#ff8a4c'];
-      const particles = Array.from({ length: reduced ? 45 : 150 }, (_, index) => ({
-        x: innerWidth * (.18 + visualRandom() * .64), y: innerHeight * (.33 + visualRandom() * .12),
-        vx: (visualRandom() - .5) * 9, vy: -4 - visualRandom() * 8,
-        gravity: .12 + visualRandom() * .08, rotation: visualRandom() * Math.PI,
-        spin: (visualRandom() - .5) * .24, size: 4 + visualRandom() * 7,
+      const particles = Array.from({ length: 150 }, (_, index) => ({
+        x: innerWidth * (.18 + Math.random() * .64), y: innerHeight * (.33 + Math.random() * .12),
+        vx: (Math.random() - .5) * 9, vy: -4 - Math.random() * 8,
+        gravity: .12 + Math.random() * .08, rotation: Math.random() * Math.PI,
+        spin: (Math.random() - .5) * .24, size: 4 + Math.random() * 7,
         color: colors[index % colors.length], life: 1
       }));
       let lastTimestamp = 0;
@@ -2534,126 +1720,96 @@
     }
 
     function showToast(message) {
-      toast.textContent = message; toast.classList.add('show');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      toast.textContent = message;
+      toast.showPopover();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.hidePopover(), 2000);
     }
 
     function getResultText() {
-      let result = '💃 교실에서 춤을! 결과\n━━━━━━━━━━━━━━━\n';
-      result += `⏱️ 시뮬레이션: ${(simulationTimeMs / 1000).toFixed(3)}초\n`;
-      if (winners.length) result += `🏆 최종 생존자: ${winners.join(', ')}\n`;
-      result += `📊 총 ${currentRound}라운드 진행\n👥 참여자: ${participants.length}명\n`;
-      if (eliminatedPlayers.length) {
-        result += '❌ 탈락자 목록:\n';
-        eliminatedPlayers.forEach(name => {
-          const info = eliminationRounds[name];
-          result += `- ${name} (${info.reason}, R${info.round}, ${info.time.toFixed(3)}s)\n`;
-        });
-      }
-      return result;
+      return [
+        '💃 교실에서 춤을! 결과',
+        '🏆 최종 생존자 ' + winners.join(', '),
+        currentRound + '라운드 · ' + (simulationTimeMs / 1000).toFixed(3) + '초',
+        '참여자 ' + participants.length + '명 · ' + participants.join(', '),
+        '시드 ' + drawSeed, 'HASH ' + hash,
+        '탈락 기록',
+        ...Array.from(eliminated, ([name, info]) => '- ' + name + ' (' + info.reason + ' · R' + info.round + ' · ' + info.time.toFixed(3) + '초)')
+      ].join('\n');
     }
 
-    async function copyText(text) {
-      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; }
-      const fallback = document.createElement('textarea'); fallback.value = text;
-      fallback.style.position = 'fixed'; fallback.style.opacity = '0'; document.body.appendChild(fallback);
-      fallback.select();
-      if (!document.execCommand('copy')) { fallback.remove(); throw new Error('copy failed'); }
-      fallback.remove();
-    }
-
-    copyResultBtn.onclick = async () => {
-      if (winners.length === 0 && eliminatedPlayers.length === 0) {
-        showToast('아직 게임 결과가 없습니다!');
-        return;
-      }
-      try { await copyText(getResultText()); showToast('결과가 복사되었습니다!'); }
-      catch (error) { showToast('복사에 실패했습니다.'); }
-    };
-
-    startBtn.onclick = async () => {
-      if (gameRunning) return;
-      clearTimeout(inputPreviewTimer);
-      const names = parseParticipants(pInput.value);
-      const winnerCount = Number(wCount.value);
-      if (names.truncated) showToast('참여자는 최대 36명까지 등록됩니다.');
-      if (names.length < 2 || names.length <= winnerCount) {
-        alert('참여자가 생존자 수보다 많아야 합니다!');
-        return;
-      }
-      closeWinner(false); cancelScheduled();
-      const token = ++runToken;
-      setControlsDisabled(true); gameStopped = false;
+    async function copyResult() {
+      if (!winners.length) return showToast('게임이 끝나면 결과를 복사할 수 있어요.');
+      const text = getResultText();
       try {
-        activeOutcomeRandom = Math.random; activeVisualRandom = Math.random;
-        simulationTimeMs = 0; roundAudit = []; saveSettings();
-        renderStudents(true); gameRunning = true;
-        sound.init(); sound.playStart();
-        if (window.innerWidth <= 768) requestAnimationFrame(() => {
-          document.querySelector('.game-area')?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block: 'start'
-          });
-        });
-        await sleep(500 * TIMING_SCALE, token);
-        await gameLoop(token);
-      } catch (error) {
-        if (error?.name !== 'AbortError') {
-          console.error(error); gameRunning = false; setControlsDisabled(false); showToast('게임 진행 중 오류가 발생했습니다.');
-        }
+        await navigator.clipboard.writeText(text);
+        showToast('결과를 복사했어요.');
+      } catch {
+        const fallback = document.createElement('textarea');
+        fallback.value = text;
+        (winnerOverlay.open ? winnerOverlay : document.body).append(fallback);
+        fallback.select();
+        try { showToast(document.execCommand('copy') ? '결과를 복사했어요.' : '복사에 실패했어요.'); }
+        finally { fallback.remove(); }
       }
-    };
-
-    function closeWinner(shouldFocus = true) {
-      winnerOverlay.classList.remove('show'); winnerOverlay.setAttribute('aria-hidden', 'true'); stopCelebration();
-      document.querySelectorAll('aside, main').forEach(element => { element.inert = false; });
-      if (shouldFocus) startBtn.focus();
     }
 
-    function resetGame() {
-      gameStopped = true; gameRunning = false; runToken++; cancelScheduled();
-      setControlsDisabled(false); closeWinner(false); configurePreviewRandom();
-      renderStudents(true);
-      teacher.classList.remove('watching');
-      bubble.style.display = 'none'; rCounter.style.display = 'none'; phaseBanner.classList.remove('show');
-      document.getElementById('classroom').classList.remove('impact');
+    function setSpeed(value) {
+      speed = [1, 2, 3].includes(value) ? value : 1;
+      speedButton.textContent = speed + '×';
+      speedButton.title = '재생 속도 ' + speed + '배 · 누르면 ' + (speed % 3 + 1) + '배';
+      speedButton.setAttribute('aria-label', speedButton.title);
+      writeStorage('school-dance-speed', speed);
     }
 
-    resetBtn.onclick = resetGame;
-    closeWinnerBtn.onclick = () => closeWinner(true);
-
-    let helpReturnFocus = null;
-    const closeHelp = () => {
-      helpModal.style.display = 'none'; helpModal.setAttribute('aria-hidden', 'true');
-      document.querySelectorAll('aside, main').forEach(element => { element.inert = false; });
-      helpReturnFocus?.focus();
+    startBtn.onclick = () => gameRunning ? togglePause() : startGame();
+    $('resetBtn').onclick = () => resetGame();
+    $('skip').onclick = skipToEnd;
+    speedButton.onclick = () => setSpeed(speed % 3 + 1);
+    $('copyWinnerBtn').onclick = $('copyResultBtn').onclick = copyResult;
+    $('closeWinnerBtn').onclick = () => winnerOverlay.close();
+    winnerOverlay.onclose = stopCelebration;
+    $('replayBtn').onclick = () => startGame(true);
+    $('helpBtn').onclick = () => {
+      if (gameRunning && !paused) togglePause();
+      $('helpModal').showModal();
     };
-    helpBtn.onclick = event => {
-      helpReturnFocus = event.currentTarget; helpModal.style.display = 'flex'; helpModal.setAttribute('aria-hidden', 'false');
-      document.querySelectorAll('aside, main').forEach(element => { element.inert = true; }); modalCloseBtn.focus();
+    $('seedButton').onclick = () => $('seedDialog').showModal();
+    $('autoSeed').onclick = () => {
+      $('seed').value = '';
+      $('seed').oninput();
+      $('seedDialog').close();
     };
-    modalCloseBtn.onclick = closeHelp;
-    window.addEventListener('click', event => { if (event.target === helpModal) closeHelp(); });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      if (helpModal.style.display === 'flex') closeHelp();
-      else if (winnerOverlay.classList.contains('show')) closeWinner(true);
-    });
-    window.addEventListener('resize', resizeCelebrationCanvas);
+    $('seed').oninput = () => {
+      writeStorage('school-dance-seed', $('seed').value);
+      resetGame();
+    };
+    pInput.oninput = () => {
+      writeStorage('school-dance-participants', pInput.value);
+      resetGame();
+    };
+    wCount.oninput = () => resetGame();
+    $('less').onclick = () => { wCount.stepDown(); resetGame(); };
+    $('more').onclick = () => { wCount.stepUp(); resetGame(); };
 
-    init();
-    if (new URLSearchParams(location.search).has('qa')) {
+    pInput.value = readStorage('school-dance-participants', readStorage('mugunghwa_participants', pInput.value));
+    wCount.value = Number(readStorage('school-dance-winner-count', readStorage('mugunghwa_winnerCount', '1'))) || 1;
+    $('seed').value = readStorage('school-dance-seed');
+    setSpeed(Number(readStorage('school-dance-speed')));
+    resetGame();
+    new ResizeObserver(layoutSeats).observe(sArea);
+    window.addEventListener('resize', () => { if (winnerOverlay.open) resizeCelebrationCanvas(); });
+    if (qa) {
       window.__schoolDanceGame = {
         reset: resetGame,
         snapshot: () => ({
-          winners: [...winners], eliminated: [...eliminatedPlayers],
-          eliminationRounds: JSON.parse(JSON.stringify(eliminationRounds)), rounds: currentRound,
-          simulatedSeconds: (simulationTimeMs / 1000).toFixed(3), audit: JSON.parse(JSON.stringify(roundAudit)), running: gameRunning
+          winners: [...winners], eliminated: [...eliminated.keys()], eliminationRounds: Object.fromEntries(eliminated),
+          rounds: currentRound, simulatedSeconds: (simulationTimeMs / 1000).toFixed(3),
+          audit: roundAudit, running: gameRunning, paused, seed: drawSeed, hash
         }),
         resultText: getResultText
       };
     }
   </script>
 </body>
-
 </html>
