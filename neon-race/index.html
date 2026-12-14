@@ -6,10 +6,10 @@
   "emoji": "🌌",
   "category": "레이싱",
   "description": "사이버펑크 도시를 가로지르는 화려한 레이싱! 아이템을 사용하여 역전 승리를 노리세요.",
-  "features": ["🎁 아이템 시스템", "🧭 인터랙티브 미니맵"],
+  "features": ["🏁 슬로모션 피니시", "🎥 선수별 관전", "🎁 아이템 시스템", "시드로 다시 보기"],
   "color": "pink",
   "badge": "NEW",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "updated": "2026-12-14",
   "author": {
     "name": "Euiyun Edwin Kim",
@@ -108,6 +108,8 @@
             display: grid; place-items: center; width: 36px; height: 36px;
             border-radius: 10px; background: #ffffff09; border: 1px solid #ffffff20; color: #d6d7f1;
         }
+        #soundVolume { width: clamp(54px, 17vw, 68px); }
+        #soundToggle[aria-pressed="false"] + #soundVolume { opacity: .5; }
         .sound-btn[aria-pressed="true"] .mute, .sound-btn[aria-pressed="false"] .waves { display: none; }
         .sidebar-content { padding: 18px 19px 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
         .section { flex: none; }
@@ -158,8 +160,12 @@
         .ranking-item {
             display: flex; align-items: center; padding: 9px 12px; margin-bottom: 5px; border-radius: 7px;
             background: linear-gradient(90deg, color-mix(in srgb, var(--car) 12%, transparent) var(--progress), transparent var(--progress)), #ffffff08;
-            font-size: .85rem; gap: 9px;
+            font-size: .85rem; gap: 9px; width: 100%; border: 1px solid transparent; text-align: left;
         }
+        .ranking-item:enabled:hover, .ranking-item[aria-pressed="true"] { border-color: var(--car); background-color: #272445; }
+        .ranking-item:focus-visible { outline-offset: -3px; }
+        .ranking-item:disabled { cursor: default; }
+        .ranking-item[aria-pressed="true"] .ranking-rank { color: var(--car); }
         .ranking-rank { order: -1; font: italic 800 .82rem ui-monospace, monospace; color: #acaccb; }
         .ranking-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ranking-time { font-size: .74rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
@@ -203,6 +209,15 @@
         #seedButton { margin-left: auto; font: 700 .72rem ui-monospace, monospace; color: #b1b0d2; }
         #followBtn { color: #59ebfc; border-radius: 8px; padding: 0 9px; gap: 5px; background: #34d7ff12; }
         #followBtn[aria-pressed="false"] { color: #fff; background: #9b2985; }
+        #speed {
+            pointer-events: auto; cursor: pointer; height: 32px; padding: 0 7px;
+            background: #191532; color: #fff; border: 1px solid #625081;
+            font: 700 .8rem ui-monospace, monospace; border-radius: 8px;
+        }
+        #sector { display: none; color: #a8f8ff; font-weight: bold; font-size: .8rem; }
+        .racing #sector { display: inline; }
+        .racing #seedButton { display: none; }
+        .racing #speed { margin-left: auto; }
         .map-head button:hover { color: white !important; }
         .intro, #countdown {
             position: absolute; inset: var(--top) 0 96px 0; pointer-events: none;
@@ -216,66 +231,85 @@
         #countdown { font: italic 900 clamp(42px,10cqw,106px) Arial,sans-serif; text-shadow: 0 5px 0 #ed008f, 0 0 24px #ff1688; }
         #countdown.paused { font-size: 2rem; background: #05011a88; }
         .race-phase {
-            position: absolute; top: 76px; left: 50%; z-index: 6;
-            transform: translateX(-50%); display: none;
-            padding: 7px 17px; border: 1px solid rgba(255,215,0,0.3); border-radius: 999px;
-            background: rgba(255,0,127,0.85); color: #fff;
-            font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em;
-            pointer-events: none; animation: phasePulse 0.7s ease-in-out infinite alternate;
+            position: absolute; top: 24px; left: 50%; transform: translateX(-50%); pointer-events: none;
+            max-width: calc(100% - 392px); padding: 9px 18px; border-radius: 9px;
+            background: #0c0626e8; border: 1px solid #7665c4; color: #fff;
+            font-size: .9rem; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
         }
-        .race-phase.show { display: block; }
-        @keyframes phasePulse { to { transform: translateX(-50%) scale(1.04); box-shadow: 0 0 22px rgba(255,0,127,0.45); } }
+        .race-phase:empty { display: none; }
+        .race-phase[data-finish="true"] { border-color: #ffcd66; color: #ffe09d; box-shadow: 0 0 22px #fd852250; }
+        #raceStatus { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+        .hud > div:first-child { min-width: 0; max-width: 45%; }
+        .hud .timer { flex: none; }
+        #statusDot { flex: none; }
+        @container (max-width: 760px) {
+            .race-phase { top: 54px; max-width: 94%; padding: 5px 12px; font-size: .8rem; }
+            .map-head strong { display: none; }
+            #sector { font-size: .74rem; }
+            .map-head { gap: 5px; }
+            #speed { padding-inline: 3px; }
+            #seedButton { margin-left: 0; }
+            #followBtn { margin-left: auto; }
+            .racing #followBtn { margin-left: 0; }
+        }
 
+        @container (min-width: 681px) and (max-width: 760px) {
+            .race-phase { top: 72px; }
+        }
         .winner-overlay { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
             background: #08051bd9; backdrop-filter: blur(20px);
             display: none; flex-direction: column; align-items: center; justify-content: flex-start; 
-            padding: 40px 20px; z-index: 1000; overflow-y: auto;
+            padding: clamp(12px, 3vh, 28px) 20px; z-index: 1000; overflow-y: auto;
         }
         .winner-overlay.show { display: flex; animation: fadeIn 0.5s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .result-header { max-width: 95%; text-align: center; margin-bottom: 8px; }
-        .winner-label { font-size: 1.2rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 10px; }
-
-        .winner-title { 
-            font-family: 'Black Han Sans', sans-serif; 
-            font-size: clamp(2rem, 8vw, 4rem);
-            color: var(--accent-pink); 
-            margin-bottom: 5px; 
-            text-shadow: 0 0 30px var(--accent-pink);
-            animation: championGlow 2s infinite alternate, championPop 0.5s ease-out;
+        .result-header { width: min(100%, 520px); text-align: center; }
+        .winner-label { color: #ffdb79; font: italic 900 .84rem Arial,sans-serif; letter-spacing: .24em; }
+        .winner-name {
+            font-size: clamp(1.65rem, 4vw, 2.7rem); font-weight: 900; margin: 6px 0;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            text-shadow: 0 0 30px #ff248ba8;
         }
-        @keyframes championGlow {
-            0% { text-shadow: 0 0 20px var(--accent-pink), 0 0 40px var(--accent-cyan); color: #fff; }
-            100% { text-shadow: 0 0 50px var(--accent-purple), 0 0 80px var(--accent-pink); color: var(--accent-pink); }
+        .result-proof { color: #b6c1df; font: 700 .74rem ui-monospace, monospace; }
+        #podium {
+            display: flex; justify-content: center; align-items: end;
+            width: min(100%, 480px); gap: 5px; margin: 12px 0 18px; flex: none;
         }
-        @keyframes championPop {
-            0% { transform: scale(0.5); opacity: 0; }
-            70% { transform: scale(1.2); }
-            100% { transform: scale(1); opacity: 1; }
+        .podium-place {
+            width: 32%; min-width: 0; text-align: center;
+            animation: resultSlideIn .42s ease both; --metal: #a8e7ff;
         }
-
-        .winner-name { 
-            font-size: clamp(1.6rem, 5vw, 2.8rem); overflow-wrap: anywhere;
-            color: #fff; 
-            margin-bottom: 30px; 
-            animation: namePulse 1.5s infinite ease-in-out;
+        .podium-place:first-child { order: 2; --metal: #ffdf66; animation-delay: .32s; }
+        .podium-place:nth-child(2) { order: 1; animation-delay: .16s; }
+        .podium-place:nth-child(3) { order: 3; --metal: #ff966c; }
+        .podium-place canvas { display: block; width: min(100%, 134px); margin: auto; }
+        .podium-place:first-child canvas { width: min(100%, 150px); }
+        .step {
+            position: relative; padding: 7px 4px; color: var(--metal); font-weight: bold; font-size: .85rem;
+            border-top: 3px solid currentColor; border-radius: 7px 7px 0 0;
+            background: linear-gradient(color-mix(in srgb, var(--metal) 20%, #120e2b), #15112c60);
+            height: 82px; box-shadow: 0 -7px 20px -14px currentColor;
         }
-        .result-proof { margin-top: -18px; margin-bottom: 24px; color: var(--accent-cyan); font: 700 0.72rem monospace; letter-spacing: 0.08em; }
-        @keyframes namePulse {
-            0%, 100% { transform: scale(1); text-shadow: 0 0 10px #fff; }
-            50% { transform: scale(1.05); text-shadow: 0 0 30px var(--accent-gold); color: var(--accent-gold); }
+        .podium-place:first-child .step { height: 118px; }
+        .podium-place:nth-child(2) .step { height: 98px; }
+        .step b { display: block; font: italic 900 1.25rem Arial, sans-serif; }
+        .step span { display: block; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .step small { font: 700 .76rem ui-monospace, monospace; }
+        @media (max-height: 680px) {
+            .podium-place canvas, .podium-place:first-child canvas { width: 82px; }
+            #podium { margin: 3px 0 8px; }
+            .winner-name { font-size: 1.36rem; }
         }
-
         .final-rankings {
             width: 100%; max-width: 480px;
-            max-height: 50dvh; min-height: 110px;
+            max-height: 45dvh; min-height: 128px;
             overflow-y: auto;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--glass-border);
             border-radius: 20px; padding: 20px;
-            margin-bottom: 30px;
+            margin-bottom: 14px;
         }
         .final-rankings::-webkit-scrollbar { width: 6px; }
         .final-rankings::-webkit-scrollbar-track { background: transparent; }
@@ -373,7 +407,10 @@
             .participants-input { font-size: 1rem; height: 64px; padding: 7px 11px; }
             .settings-card { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
             .field-head { margin-bottom: 6px; }
-            .winner-overlay { padding: 24px 14px; }
+            @container (min-width: 681px) and (max-width: 760px) {
+            .race-phase { top: 72px; }
+        }
+        .winner-overlay { padding: 24px 14px; }
             .result-buttons { gap: 6px; }
             .final-rankings { padding: 12px; }
             .final-ranking-item { gap: 8px; padding: 8px; }
@@ -385,14 +422,14 @@
             .hud > div { height: 34px; padding: 0 10px; font-size: .74rem; }
             #gameTimer { font-size: 1rem; }
             .timer svg { width: 16px; }
-            .map-head strong { font-size: .66rem; }
+
             #seedButton { font-size: .65rem; }
             .intro { left: 142px; }
             .wordmark { width: 94%; }
             .legend { gap: 7px; margin-top: 12px; }
             .legend span { flex-direction: column; font-size: .74rem; }
             .legend canvas { width: 38px; height: 38px; margin: 0; }
-            .race-phase { top: 51px; white-space: nowrap; font-size: .66rem; }
+
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -424,6 +461,7 @@
                             <path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/>
                         </svg>
                     </button>
+                    <input id="soundVolume" type="range" min="0" max="100" step="5" value="65" aria-label="전체 음량">
                     <button class="help-btn" id="helpBtn" type="button" title="게임 도움말" aria-label="게임 도움말 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></svg></button>
                 </div>
             </div>
@@ -522,7 +560,14 @@
             <div class="race-phase" id="racePhase" role="status"></div>
             <div class="map-head">
                 <strong>TRACK MAP</strong>
+                <span id="sector"></span>
                 <button id="seedButton" type="button" title="추첨 시드 설정" aria-label="추첨 시드 설정"></button>
+                <select id="speed" aria-label="재생 속도" title="재생 속도">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                </select>
                 <button id="followBtn" type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M12 12h.01"/></svg><span>선두 추적</span></button>
             </div>
         </main>
@@ -538,11 +583,11 @@
     <div class="winner-overlay" id="winnerOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="winnerTitle">
         <div class="confetti-container" id="confettiContainer"></div>
         <div class="result-header">
-            <div class="winner-label">🏆 CHAMPION</div>
-            <div class="winner-title" id="winnerTitle">NEON RACE</div>
+            <div class="winner-label" id="winnerTitle">NEON RACE · CHAMPION</div>
             <div class="winner-name" id="winnerName">-</div>
             <div class="result-proof" id="resultProof"></div>
         </div>
+        <div id="podium" aria-label="시상대"></div>
         <div class="final-rankings">
             <div class="final-rankings-title">🏁 최종 순위</div>
             <div id="finalRankingList"></div>
@@ -562,6 +607,10 @@
             <p>참여자들이 네온 도시를 질주합니다. 파란 육각 패드는 가속, 빨간 가시 지뢰는 감속 장애물이며 아이템 박스로 역전할 수 있습니다.</p>
             <h3>아이템</h3>
             <p>🚀 니트로, 🛡️ 쉴드, 👻 고스트, 🌩️ 번개가 순위에 따라 차등 등장합니다. 뒤처진 참가자에게 더 강한 역전 기회가 주어집니다.</p>
+            <h3>사운드</h3>
+            <p>스피커 버튼으로 소리를 켜거나 끄고 옆의 슬라이더로 음량을 조절하세요. 관전 중인 차량이 가속하면 엔진음이 높아지고, 화면 좌우 위치에 따라 효과음이 들립니다.</p>
+            <h3>관전과 재생 속도</h3>
+            <p>출발 순서나 실시간 순위에서 이름을 누르면 해당 차량을 따라갑니다. 다시 누르면 선두로 돌아옵니다. 0.5배부터 4배까지 속도를 바꿀 수 있고, 선두가 결승선을 지날 때 잠시 느려집니다. 재생 속도는 완주 기록에 영향을 주지 않습니다.</p>
             <h3>미니맵과 카메라</h3>
             <p>하단 미니맵을 드래그해 원하는 구간을 볼 수 있습니다. 선두 추적 버튼으로 돌아올 수 있습니다. HASH를 누르면 추첨 시드를 설정할 수 있습니다.</p>
             <h3>경기 종료</h3>
@@ -637,7 +686,7 @@
         const CAR_SPRITE_W = 112;
         const CAR_SPRITE_H = 68;
 
-        function buildCarSprite(color, R) {
+        function buildCarSprite(color, R, model) {
             const c = makeCanvas(CAR_SPRITE_W * R, CAR_SPRITE_H * R);
             const g = c.getContext('2d');
             g.scale(R, R);
@@ -663,11 +712,27 @@
                 g.fillStyle = 'rgba(255,255,255,0.18)';
                 g.fillRect(wx - 1, wy - 3, 2, 6);
             };
+            if (model === 'formula') {
+                g.fillStyle = '#9387c7';
+                g.fillRect(18, -15, 3, 30);
+                g.fillRect(-20, -15, 4, 30);
+            }
             wheel(-17, -13.5); wheel(-17, 13.5); wheel(16, -12); wheel(16, 12);
 
             // 차체
             const bodyPath = () => {
                 g.beginPath();
+                if (model === 'coupe') {
+                    g.roundRect(-31, -16, 64, 32, [6, 13, 13, 6]);
+                    return;
+                }
+                if (model === 'formula') {
+                    g.moveTo(-30, -4);
+                    for (const [x, y] of [[-12,-8],[-9,-12],[8,-11],[14,-5],[31,-2],[31,2],
+                        [14,5],[8,11],[-9,12],[-12,8],[-30,4]]) g.lineTo(x, y);
+                    g.closePath();
+                    return;
+                }
                 g.moveTo(-30, -11);
                 g.quadraticCurveTo(-29, -14.5, -22, -14.5);
                 g.lineTo(-6, -14);
@@ -705,6 +770,25 @@
             g.fillStyle = 'rgba(255,255,255,0.75)';
             g.beginPath(); g.moveTo(17, -2.2); g.lineTo(31, -0.8); g.lineTo(31, 0.8); g.lineTo(17, 2.2); g.closePath(); g.fill();
 
+            if (model === 'formula') {
+                g.fillStyle = '#11112c';
+                g.fillRect(29, -15, 5, 30);
+                g.fillStyle = color;
+                g.fillRect(31, -15, 3, 30);
+                g.fillRect(27, -15, 8, 3);
+                g.fillRect(27, 12, 8, 3);
+            } else if (model === 'coupe') {
+                g.fillStyle = '#0e092a';
+                g.beginPath(); g.roundRect(-21, -12, 38, 24, 6); g.fill();
+                for (const y of [-6, 2]) {
+                    g.fillStyle = '#fff';
+                    g.fillRect(17, y, 15, 4);
+                    g.fillRect(-26, y, 5, 4);
+                }
+                g.fillStyle = '#08051c';
+                g.fillRect(17, -1, 15, 2);
+            }
+
             // 리어 스포일러
             g.fillStyle = '#0c0818';
             g.beginPath(); g.roundRect(-33, -16.5, 6, 33, 2); g.fill();
@@ -731,8 +815,13 @@
             g.save();
             g.shadowColor = '#bff8ff'; g.shadowBlur = 6;
             g.fillStyle = '#e9fdff';
-            g.beginPath(); g.ellipse(27, -5, 3, 1.4, 0.35, 0, Math.PI * 2); g.fill();
-            g.beginPath(); g.ellipse(27, 5, 3, 1.4, -0.35, 0, Math.PI * 2); g.fill();
+            for (const side of [-1, 1]) {
+                if (model === 'coupe') g.fillRect(25, side * 10 - 1, 4, 3);
+                else if (model === 'formula') g.fillRect(31, side * 10 - 2, 2, 4);
+                else {
+                    g.beginPath(); g.ellipse(27, side * 5, 3, 1.4, -side * 0.35, 0, Math.PI * 2); g.fill();
+                }
+            }
             g.restore();
             return c;
         }
@@ -768,136 +857,310 @@
             return c;
         }
 
+        // 효과음은 처음 쓸 때만 합성해 캐시한다. 레이스 시드와 독립된 잡음을 사용한다.
+        function synthesizeCue(ctx, cue) {
+            const rate = 32000;
+            const samples = new Float32Array(rate * (cue === 'podium' ? 3 : 1.6));
+            const random = makeVisualRng(0x41c0ffee);
+            const tau = Math.PI * 2;
+            let end = 0;
+
+            // Exponential pitch sweeps, with a short attack and a tapered tail.
+            function layer(at, duration, from, to, level, voice = 'sine', attack = 0.006) {
+                const offset = Math.round(at * rate);
+                const length = Math.round(duration * rate);
+                const ratio = Math.pow(to / from, 1 / length);
+                let frequency = from, phase = 0, low = 0, band = 0;
+                for (let i = 0; i < length; i++) {
+                    const u = i / length;
+                    const envelope = Math.min(1, i / (rate * attack)) * (1 - u) ** 2;
+                    let wave;
+                    if (voice === 'air') {
+                        // Sweep a band-pass filter through noise for wind, impacts and electrical arcs.
+                        const k = tau * frequency / rate;
+                        low += k * band;
+                        band += k * (random() * 2 - 1 - low - 0.68 * band);
+                        wave = band;
+                    } else {
+                        phase += tau * frequency / rate;
+                        wave = Math.sin(phase);
+                        if (voice === 'glass') wave += (1 - u) ** 5 * 0.4 * Math.sin(phase * 2.76);
+                        if (voice === 'synth') wave += 0.32 * Math.sin(phase * 2.01) + 0.17 * Math.sin(phase * 3);
+                    }
+                    samples[offset + i] += level * envelope * wave;
+                    frequency *= ratio;
+                }
+                end = Math.max(end, offset + length);
+            }
+
+            const note = (at, midi, duration, level, voice = 'glass') => {
+                const hz = 440 * 2 ** ((midi - 69) / 12);
+                layer(at, duration, hz, hz, level, voice);
+            };
+            const kick = (at, level) => layer(at, 0.23, 154, 37, level, 'sine', 0.002);
+            switch (cue) {
+                case 'ready':
+                    note(0, 74, 0.21, 0.21, 'synth');
+                    note(0.012, 86, 0.12, 0.07);
+                    kick(0, 0.23);
+                    break;
+                case 'go':
+                    kick(0, 0.38);
+                    note(0, 81, 0.39, 0.2, 'synth');
+                    note(0.055, 86, 0.51, 0.14);
+                    layer(0, 0.65, 130, 640, 0.19, 'synth', 0.09);
+                    layer(0, 0.58, 460, 3800, 0.29, 'air', 0.1);
+                    break;
+                case 'boost':
+                    layer(0, 0.39, 185, 1150, 0.14, 'synth', 0.045);
+                    layer(0, 0.38, 550, 3600, 0.33, 'air', 0.055);
+                    break;
+                case 'hit':
+                    layer(0, 0.21, 183, 36, 0.39, 'synth', 0.002);
+                    layer(0, 0.16, 2600, 180, 0.45, 'air', 0.001);
+                    layer(0.034, 0.13, 480, 85, 0.09);
+                    break;
+                case 'bump':
+                    layer(0, 0.09, 295, 90, 0.19, 'synth', 0.001);
+                    layer(0, 0.07, 1750, 620, 0.31, 'air', 0.001);
+                    break;
+                case 'collect':
+                    note(0, 78, 0.2, 0.14);
+                    note(0.072, 85, 0.28, 0.15);
+                    break;
+                case 'nitro':
+                    kick(0, 0.34);
+                    layer(0, 0.78, 220, 4100, 0.56, 'air', 0.11);
+                    layer(0, 0.61, 98, 784, 0.21, 'synth', 0.08);
+                    layer(0.075, 0.64, 147, 1176, 0.1, 'synth', 0.09);
+                    break;
+                case 'shield':
+                    [74, 81, 86, 90].forEach((m, i) => note(i * 0.045, m, 0.58, 0.12));
+                    layer(0, 0.42, 165, 294, 0.16, 'sine', 0.05);
+                    break;
+                case 'block':
+                    note(0, 86, 0.25, 0.13);
+                    note(0.024, 81, 0.29, 0.14);
+                    break;
+                case 'ghost':
+                    for (const hz of [440, 447]) {
+                        layer(0, 0.72, hz, hz / 2, 0.13, 'sine', 0.09);
+                        layer(0.19, 0.78, hz / 2, hz * 1.5, 0.095, 'sine', 0.12);
+                    }
+                    break;
+                case 'lightning':
+                    for (const t of [0, 0.068, 0.16]) {
+                        layer(t, 0.13, 4200, 260, 0.52, 'air', 0.001);
+                        layer(t, 0.095, 1160, 83, 0.12, 'synth', 0.001);
+                    }
+                    layer(0.08, 0.58, 120, 42, 0.31, 'synth');
+                    break;
+                case 'sprint':
+                    layer(0, 0.67, 2800, 155, 0.3, 'air', 0.042);
+                    kick(0, 0.35);
+                    kick(0.18, 0.2);
+                    break;
+                case 'finish':
+                    kick(0, 0.34);
+                    [74, 78, 81, 86].forEach((m, i) => note(i * 0.082, m, 0.63, 0.16, 'synth'));
+                    note(0.38, 93, 0.54, 0.085);
+                    break;
+                case 'podium':
+                    // Reprise the start signal in D major, resolving on D6.
+                    [50, 47, 43, 45, 50].forEach((m, i) => {
+                        const t = i * 0.375;
+                        note(t, m, i === 4 ? 1.24 : 0.52, 0.21, 'synth');
+                        kick(t, 0.21);
+                        layer(t, 0.13, 3400, 1700, 0.14, 'air');
+                    });
+                    [78, 81, 83, 81, 79, 78, 76, 81, 86].forEach((m, i) => {
+                        note(i * 0.1875, m, i === 8 ? 1.26 : 0.45, 0.155);
+                        note(i * 0.1875 + 0.025, m - 12, 0.49, 0.09, 'synth');
+                    });
+                    note(1.5, 78, 1.26, 0.1);
+                    note(1.5, 81, 1.26, 0.1);
+                    break;
+            }
+            const buffer = ctx.createBuffer(1, end, rate);
+            buffer.copyToChannel(samples.subarray(0, end), 0);
+            return buffer;
+        }
+
         class SoundManager {
             constructor() {
                 this.ctx = null;
+                this.bank = new Map();
+                this.cooldowns = new Map();
+                this.voices = new Map();
+                this.enabled = true;
+                this.paused = false;
+                const volume = byId('soundVolume');
+                const toggle = byId('soundToggle');
                 try {
                     this.enabled = localStorage.getItem('neon-race-sound') !== 'off';
-                } catch (error) {
-                    this.enabled = true;
-                }
-                this.setupToggleButton();
+                    const saved = localStorage.getItem('neon-race-volume');
+                    if (saved !== null) volume.value = saved;
+                    if (!volume.valueAsNumber) this.enabled = false;
+                } catch { /* 설정 저장이 제한된 브라우저 */ }
+
+                const sync = () => {
+                    this.volume = Number(volume.value) / 100;
+                    volume.style.setProperty('--fill', volume.value + '%');
+                    volume.title = '음량 ' + volume.value + '%';
+                    volume.setAttribute('aria-valuetext', volume.value + '%');
+                    toggle.title = this.enabled ? '소리 끄기' : '소리 켜기';
+                    toggle.setAttribute('aria-pressed', String(this.enabled));
+                    toggle.setAttribute('aria-label', toggle.title);
+                    try {
+                        localStorage.setItem('neon-race-sound', this.enabled ? 'on' : 'off');
+                        localStorage.setItem('neon-race-volume', volume.value);
+                    } catch { /* 저장 불가 환경 */ }
+                    this.mix();
+                };
+                toggle.onclick = () => {
+                    this.enabled = !this.enabled;
+                    if (this.enabled && !volume.valueAsNumber) volume.value = volume.defaultValue;
+                    if (this.enabled) this.init();
+                    sync();
+                    if (this.enabled) this.play('collect');
+                };
+                volume.oninput = () => {
+                    this.enabled = volume.valueAsNumber > 0;
+                    this.init();
+                    sync();
+                };
+                volume.onchange = () => this.play('collect');
+                document.addEventListener('visibilitychange', () => this.mix());
+                sync();
             }
 
-            syncToggleButton() {
-                const btn = document.getElementById('soundToggle');
-                if (!btn) return;
-                btn.title = this.enabled ? '소리 끄기' : '소리 켜기';
-                btn.setAttribute('aria-pressed', String(this.enabled));
-                btn.setAttribute('aria-label', this.enabled ? '사운드 끄기' : '사운드 켜기');
+            get audible() {
+                return this.ctx && this.enabled && !this.paused && !document.hidden;
             }
 
-            setupToggleButton() {
-                const btn = document.getElementById('soundToggle');
-                if (btn) {
-                    this.syncToggleButton();
-                    btn.onclick = () => {
-                        this.enabled = !this.enabled;
-                        try { localStorage.setItem('neon-race-sound', this.enabled ? 'on' : 'off'); } catch (error) { /* 저장 불가 환경 */ }
-                        this.syncToggleButton();
-                        if (this.enabled && this.ctx && this.ctx.state === 'suspended') {
-                            this.ctx.resume();
-                        }
-                    };
-                }
-            }
-
+            // Only create or resume audio from a user gesture.
             init() {
-                if (this.ctx) return;
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-                this.ctx = new AudioContextClass();
-            }
-
-            // 부드러운 볼륨 조절을 위한 유틸리티
-            createGain(val = 0.1) {
-                const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(val, this.ctx.currentTime);
-                gain.connect(this.ctx.destination);
-                return gain;
-            }
-
-            playBoost() {
                 if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.createGain(0.05);
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(200, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.3);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
-                osc.connect(gain);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.3);
-            }
-
-            playHit() {
-                if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.createGain(0.1);
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
-                osc.frequency.linearRampToValueAtTime(40, this.ctx.currentTime + 0.1);
-                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
-                osc.connect(gain);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.1);
-            }
-
-            playCollect() {
-                if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.createGain(0.05);
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
-                osc.frequency.exponentialRampToValueAtTime(1046.5, this.ctx.currentTime + 0.1);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
-                osc.connect(gain);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.2);
-            }
-
-            playItemUse(type) {
-                if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.createGain(0.08);
-                if (type === 'lightning') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(1000, this.ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(10, this.ctx.currentTime + 0.5);
-                } else {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.2);
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                if (!Audio) return;
+                try {
+                    if (!this.ctx) {
+                        const ctx = this.ctx = new Audio();
+                        this.master = ctx.createGain();
+                        this.master.gain.value = 0;
+                        const compressor = ctx.createDynamicsCompressor();
+                        compressor.threshold.value = -14;
+                        compressor.knee.value = 8;
+                        compressor.ratio.value = 6;
+                        compressor.attack.value = 0.003;
+                        compressor.release.value = 0.16;
+                        compressor.connect(this.master);
+                        this.master.connect(ctx.destination);
+                        this.bus = compressor;
+                    }
+                    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+                    this.mix();
+                } catch {
+                    // Audio device failures should never interrupt the draw.
+                    this.ctx = null;
                 }
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
-                osc.connect(gain);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.5);
             }
 
-            playWin() {
-                if (!this.enabled) return;
-                this.init();
+            mix() {
                 if (!this.ctx) return;
-                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.createGain(0.03);
-                    osc.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.1);
-                    gain.gain.setValueAtTime(0, this.ctx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.03, this.ctx.currentTime + i * 0.1 + 0.05);
-                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 1.0);
-                    osc.connect(gain);
-                    osc.start(this.ctx.currentTime + i * 0.1);
-                    osc.stop(this.ctx.currentTime + 1.5);
-                });
+                if (!this.audible) this.stop();
+                const gain = this.master.gain;
+                gain.setTargetAtTime(this.audible ? this.volume : 0, this.ctx.currentTime, 0.009);
+            }
+
+            stop() {
+                if (!this.ctx) return;
+                this.stopEngine();
+                const now = this.ctx.currentTime;
+                for (const [source, gain] of this.voices) {
+                    gain.gain.setTargetAtTime(0, now, 0.004);
+                    source.stop(now + 0.025);
+                }
+                this.voices.clear();
+                this.cooldowns.clear();
+            }
+
+            play(cue, pan = 0, level = 1) {
+                if (!this.audible) return;
+                const ctx = this.ctx;
+                const now = ctx.currentTime;
+                const interval = { hit: 0.135, bump: 0.175, boost: 0.17, collect: 0.11, block: 0.16,
+                    nitro: 0.32, ghost: 0.4, shield: 0.32, lightning: 0.48 }[cue];
+                if (now < this.cooldowns.get(cue) || (interval && this.voices.size >= 6)) return;
+                this.cooldowns.set(cue, now + (interval || 0.25));
+                if (!this.bank.has(cue)) this.bank.set(cue, synthesizeCue(ctx, cue));
+                const source = ctx.createBufferSource();
+                source.buffer = this.bank.get(cue);
+                const gain = ctx.createGain();
+                gain.gain.value = level;
+                source.connect(gain);
+                if (pan && ctx.createStereoPanner) {
+                    const stereo = ctx.createStereoPanner();
+                    stereo.pan.value = pan;
+                    gain.connect(stereo);
+                    stereo.connect(this.bus);
+                } else gain.connect(this.bus);
+                this.voices.set(source, gain);
+                source.onended = () => this.voices.delete(source);
+                source.start();
+            }
+
+            // A single motor and wind layer follows the camera, independent of player count.
+            drive(speed, slowMotion) {
+                if (!this.audible) return;
+                const ctx = this.ctx;
+                const now = ctx.currentTime;
+                if (!this.engine) {
+                    const motor = ctx.createOscillator();
+                    motor.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(9),
+                        new Float32Array([0, 1, 0.45, 0.2, 0.4, 0.09, 0.13, 0.04, 0.09])));
+                    const wind = ctx.createBufferSource();
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.Q.value = 0.68;
+                    if (!this.bank.has('wind')) {
+                        const noise = ctx.createBuffer(1, 32000, 32000);
+                        const channel = noise.getChannelData(0);
+                        const random = makeVisualRng(764);
+                        for (let i = 0; i < channel.length; i++) channel[i] = random() * 2 - 1;
+                        this.bank.set('wind', noise);
+                    }
+                    wind.buffer = this.bank.get('wind');
+                    wind.loop = true;
+                    const gain = ctx.createGain();
+                    gain.gain.value = 0;
+                    motor.connect(gain);
+                    wind.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.bus);
+                    motor.frequency.value = 54;
+                    motor.start();
+                    wind.start();
+                    this.engine = { motor, wind, filter, gain, next: 0 };
+                }
+                const engine = this.engine;
+                if (now < engine.next) return;
+                engine.next = now + 0.04;
+                const throttle = Math.min(1, Math.max(0, speed / 32));
+                const flutter = 1 + 0.008 * Math.sin(now * 32) + 0.015 * Math.sin(now * 5);
+                const pitch = (58 + throttle * 124) * flutter * (slowMotion ? 0.62 : 1);
+                engine.motor.frequency.setTargetAtTime(pitch, now, 0.085);
+                engine.filter.frequency.setTargetAtTime(400 + throttle * 1600, now, 0.12);
+                engine.gain.gain.setTargetAtTime(slowMotion ? 0.024 : 0.055 + 0.036 * throttle, now, 0.055);
+            }
+
+            stopEngine() {
+                if (!this.engine) return;
+                const now = this.ctx.currentTime;
+                this.engine.gain.gain.setTargetAtTime(0, now, 0.025);
+                this.engine.motor.stop(now + 0.14);
+                this.engine.wind.stop(now + 0.14);
+                this.engine = null;
             }
         }
 
@@ -916,6 +1179,8 @@
                 this.itemBoxes = [];
                 this.particles = [];
                 this.cameraX = 0;
+                this.zoom = 1;
+                this.speed = 1;
                 this.raceLength = 10000;
                 this.obstacleDensity = 60;
                 this.lastUpdate = 0;
@@ -997,6 +1262,13 @@
                     { canvas: this.buildSkylineLayer(horizon, 2, rng), parallax: 0.22 }
                 ];
                 this.roadCache = this.buildRoad(w, h, horizon, rng);
+                // Cached strips tile on the camera axis. Cross-fade only at sector boundaries.
+                this.sectors = [
+                    { name: '네온 시티', start: 0 },
+                    { name: '빛의 터널', start: 0.25, strip: this.buildTunnel(horizon), speed: 0.65 },
+                    { name: '해안도로', start: 0.51, strip: this.buildCoast(horizon), speed: 0.18 },
+                    { name: '결승 구간', start: 0.82, strip: this.buildStands(horizon), speed: 0.42 }
+                ];
                 this.minimapCache = null;
                 if (!this.sprites) this.sprites = this.buildSprites();
                 this.checkerPattern = this.ctx.createPattern(this.sprites.checker, 'repeat');
@@ -1203,6 +1475,138 @@
                 return c;
             }
 
+            buildTunnel(h) {
+                const c = makeCanvas(768, h);
+                const g = c.getContext('2d');
+                const wall = g.createLinearGradient(0, 0, 0, h);
+                wall.addColorStop(0, '#080621');
+                wall.addColorStop(0.32, '#301b64');
+                wall.addColorStop(0.66, '#100931');
+                wall.addColorStop(1, '#501094');
+                g.fillStyle = wall;
+                g.fillRect(0, 0, c.width, h);
+                for (let i = 0; i < 12; i++) {
+                    g.fillStyle = '#04031877';
+                    g.fillRect(0, i * h / 12, c.width, 2);
+                }
+                for (const y of [0.1, 0.32, 0.87]) {
+                    g.shadowColor = y < 0.5 ? '#794dff' : '#e817ff';
+                    g.shadowBlur = 12;
+                    g.fillStyle = '#ebdbff';
+                    g.fillRect(0, h * y, c.width, 3);
+                }
+                g.shadowBlur = 0;
+                for (let x = 0; x < c.width; x += 192) {
+                    g.fillStyle = '#0a0721';
+                    g.beginPath(); g.moveTo(x + 58, 0); g.lineTo(x + 97, 0); g.lineTo(x + 39, h); g.lineTo(x, h); g.fill();
+                    g.lineWidth = 4;
+                    g.strokeStyle = '#7847ff';
+                    g.beginPath(); g.moveTo(x + 80, 0); g.lineTo(x + 22, h); g.stroke();
+                    g.save();
+                    g.translate(x + 88, h * 0.6);
+                    g.shadowBlur = 10;
+                    g.shadowColor = '#28eaff';
+                    g.strokeStyle = '#79fbff';
+                    g.lineWidth = h * 0.035;
+                    for (let n = 0; n < 3; n++) {
+                        g.beginPath(); g.moveTo(0, -h * 0.11); g.lineTo(16, 0); g.lineTo(0, h * 0.11); g.stroke();
+                        g.translate(26, 0);
+                    }
+                    g.restore();
+                }
+                return c;
+            }
+
+            buildCoast(h) {
+                const c = makeCanvas(1200, h);
+                const g = c.getContext('2d');
+                const rng = makeVisualRng(162);
+                const sky = g.createLinearGradient(0, 0, 0, h);
+                for (const [y, color] of [[0,'#07195c'],[0.42,'#595ddb'],[0.68,'#ff87b7'],
+                    [0.69,'#26dae8'],[0.79,'#117bc1'],[1,'#080d45']]) sky.addColorStop(y, color);
+                g.fillStyle = sky;
+                g.fillRect(0, 0, c.width, h);
+                g.fillStyle = '#fffbd6';
+                g.shadowColor = '#ffda9b'; g.shadowBlur = 24;
+                g.beginPath(); g.arc(413, h * 0.37, h * 0.2, 0, Math.PI * 2); g.fill();
+                g.shadowBlur = 0;
+                for (let i = 0; i < 420; i++) {
+                    g.fillStyle = i % 3 ? '#8df9ff70' : '#ffcffd88';
+                    g.fillRect(rng() * c.width, h * (0.7 + rng() * 0.29), 1 + rng() * 18, 1);
+                }
+                for (let x = 0; x < c.width; x += 60) {
+                    g.fillStyle = '#322e87';
+                    g.beginPath(); g.moveTo(x - 90, h * 0.69); g.lineTo(x, h * (0.44 + rng() * 0.23));
+                    g.lineTo(x + 125, h * 0.69); g.fill();
+                }
+                // Suspension bridge and its reflection.
+                g.fillStyle = '#0d1343';
+                g.fillRect(0, h * 0.63, c.width, h * 0.05);
+                for (let x = 0; x <= c.width; x += 300) {
+                    g.fillStyle = '#141342';
+                    g.fillRect(x - 6, h * 0.15, 12, h * 0.64);
+                    g.fillStyle = '#ff80a9';
+                    g.fillRect(x - 3, h * 0.12, 6, 4);
+                    g.strokeStyle = '#201449'; g.lineWidth = 2;
+                    g.beginPath(); g.moveTo(x, h * 0.18); g.quadraticCurveTo(x + 150, h * 0.9, x + 300, h * 0.18); g.stroke();
+                    for (let t = 1; t < 20; t++) {
+                        const y = 0.18 + 1.44 * t / 20 * (1 - t / 20);
+                        g.fillStyle = '#231a59';
+                        g.fillRect(x + 15 * t, h * y, 1.5, h * (0.64 - y));
+                        g.fillStyle = '#ffefbd';
+                        g.fillRect(x + 15 * t, h * 0.62, 3, 2);
+                        g.fillStyle = '#64fff96b';
+                        g.fillRect(x + 15 * t, h * 0.71, 1, h * rng() * 0.23);
+                    }
+                }
+                return c;
+            }
+
+            buildStands(h) {
+                const c = makeCanvas(960, h);
+                const g = c.getContext('2d');
+                const rng = makeVisualRng(924);
+                const night = g.createLinearGradient(0, 0, 0, h);
+                night.addColorStop(0, '#160824'); night.addColorStop(0.52, '#8f145f'); night.addColorStop(1, '#24052a');
+                g.fillStyle = night; g.fillRect(0, 0, c.width, h);
+                for (let x = 0; x < c.width; x += 240) {
+                    g.fillStyle = '#ffe7a81c';
+                    g.beginPath(); g.moveTo(x + 85, h * 0.18); g.lineTo(x + 146, h * 0.18);
+                    g.lineTo(x + 211, h); g.lineTo(x + 10, h); g.fill();
+                    g.fillStyle = '#150c2c';
+                    g.fillRect(x + 114, h * 0.21, 7, h * 0.24);
+                    g.save(); g.fillStyle = '#fffdde'; g.shadowColor = '#ffe4aa'; g.shadowBlur = 9;
+                    for (let i = 0; i < 14; i++) g.fillRect(x + 87 + i % 7 * 9, h * 0.14 + (i % 2) * 9, 7, 7);
+                    g.restore();
+                }
+                const colors = ['#fb577d', '#8ce8ff', '#ffe399', '#fff0f4', '#7a5687'];
+                for (let y = h * 0.4; y < h * 0.8; y += 8) {
+                    g.fillStyle = '#130d28'; g.fillRect(0, y, c.width, 7);
+                    for (let x = 1; x < c.width; x += 7) {
+                        if (x % 160 < 15 || rng() < 0.18) continue;
+                        g.fillStyle = colors[Math.floor(rng() * colors.length)];
+                        g.fillRect(x, y + rng() * 2, 4, 4);
+                    }
+                }
+                const panel = h * 0.22;
+                g.fillStyle = '#220e37'; g.fillRect(0, h - panel, c.width, panel);
+                g.font = 'italic 900 ' + Math.round(panel * 0.64) + 'px Arial, sans-serif';
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                for (let x = 0; x < c.width; x += 240) {
+                    g.fillStyle = '#ffe39a';
+                    g.fillText('FINISH', x + 161, h - panel / 2, 142);
+                    for (let i = 0; i < 6; i++) {
+                        const size = Math.min(14, panel / 3);
+                        g.fillStyle = i % 2 ? '#ff459a' : '#fff';
+                        g.fillRect(x + i * size, h - panel, size, size);
+                        g.fillRect(x + i * size, h - size, size, size);
+                        g.fillStyle = i % 2 ? '#fff' : '#ff459a';
+                        g.fillRect(x + i * size, h - size * 2, size, size);
+                    }
+                }
+                return c;
+            }
+
             buildRoad(w, h, horizon, rng) {
                 const H = h - horizon;
                 const c = makeCanvas(w, H);
@@ -1400,7 +1804,7 @@
                 g.beginPath(); g.arc(0, 0, 32, -2.5, -1.6); g.stroke();
 
                 this.colors.forEach(color => {
-                    S.cars[color] = buildCarSprite(color, R);
+                    S.cars[color] = ['coupe', 'formula', 'jet'].map(model => buildCarSprite(color, R, model));
                     S.flames[color] = buildFlameSprite(color, R);
                 });
                 const boost = byId('boostIcon').getContext('2d');
@@ -1480,14 +1884,32 @@
                     if (!this.isDraggingMinimap && (x < map.x || x > map.x + map.w || y < map.y || y > map.y + map.h)) return;
                     this.canvas.setPointerCapture(event.pointerId);
                     this.isDraggingMinimap = true;
-                    this.setTracking(false);
-                    this.cameraX = (x - map.x) / map.w * this.raceLength - this.canvas.width / 2;
+                    if (this.isAutoTracking) this.setTracking(false);
+                    this.cameraX = (x - map.x) / map.w * this.raceLength - this.viewWidth / 2;
                     this.clampCamera();
                     this.draw();
                 };
                 this.canvas.addEventListener('pointerdown', seek);
                 this.canvas.addEventListener('pointermove', event => { if (this.isDraggingMinimap) seek(event); });
                 this.canvas.addEventListener('lostpointercapture', () => { this.isDraggingMinimap = false; });
+                const ranking = byId('rankingList');
+                // Capture the driver at press time, even if the leaderboard reorders before release.
+                let pressed;
+                ranking.addEventListener('pointerdown', e => {
+                    pressed = e.target.closest('.ranking-item')?.player;
+                });
+                ranking.addEventListener('click', e => {
+                    const row = e.target.closest('.ranking-item');
+                    if (!row || this.resultTimer) return;
+                    const player = e.detail && pressed ? pressed : row.player;
+                    if (player.finished || !this.players.includes(player)) return;
+                    this.setTracking(true, player === this.watching ? null : player);
+                    this.trackLeader(true);
+                    this.draw();
+                    if (this.isRunning && window.innerWidth <= 768) {
+                        this.canvas.scrollIntoView({ behavior: this.reducedMotion ? 'instant' : 'smooth' });
+                    }
+                });
                 byId('followBtn').onclick = () => {
                     this.setTracking(true);
                     this.trackLeader(true);
@@ -1495,25 +1917,117 @@
                 };
             }
 
-            setTracking(active) {
+            setTracking(active, watching = null) {
                 this.isAutoTracking = active;
-                byId('followBtn').setAttribute('aria-pressed', String(active));
-                byId('followBtn').querySelector('span').textContent = active ? '선두 추적' : '선두 복귀';
+                this.watching = watching;
+                const follow = byId('followBtn');
+                follow.setAttribute('aria-pressed', String(active && !watching));
+                follow.querySelector('span').textContent = active && !watching ? '선두 추적' : '선두 복귀';
+                if (this.valid) this.updateRankingUI();
+            }
+
+            get viewWidth() {
+                return this.canvas.width / this.zoom;
+            }
+
+            get holdingWinner() {
+                return this.winner && this.viewTime < this.holdUntil;
             }
 
             trackLeader(immediate = false) {
-                let front = 0;
-                for (const player of this.players) {
-                    if (!player.finished) front = Math.max(front, player.x);
+                if (!this.ticks) {
+                    this.cameraX = 0;
+                    return;
                 }
-                const target = (!this.ticks ? 0 : front || this.raceLength) - this.canvas.width * 0.42;
-                this.cameraX += (target - this.cameraX) * (immediate || this.reducedMotion ? 1 : 0.14);
+                let first = null, second = null;
+                for (const player of this.players) {
+                    if (player.finished) continue;
+                    if (!first || player.x > first.x) {
+                        second = first;
+                        first = player;
+                    } else if (!second || player.x > second.x) second = player;
+                }
+                const focus = this.watching || (this.holdingWinner && this.winner) || first || this.winner;
+                if (!focus) return;
+                this.focusDistance = Math.min(focus.x, this.raceLength);
+                this.cameraDriver = focus;
+                const gap = second && focus === first ? first.x - second.x : 0;
+                const pack = gap < this.viewWidth * 0.42;
+                const inFinish = this.raceLength - focus.x < 520;
+                if (!this.reducedMotion && (inFinish || (this.ticks > 75 && pack))) {
+                    // Only zoom in. Keep the road edges fixed and follow the midpoint of a close pair.
+                    const target = this.canvas.width <= 680 ? (inFinish ? 1.17 : 1.07) : (inFinish ? 1.38 : 1.16);
+                    this.zoom += Math.max(0, target - this.zoom) * 0.09;
+                }
+                const center = focus.x - Math.min(this.viewWidth * 0.16, gap / 2);
+                let target = center - this.viewWidth * (focus.finished ? 0.58 : 0.43);
+                if (inFinish && !focus.finished) {
+                    // Bring the line into view before the car reaches it.
+                    target = Math.max(target, Math.min(focus.x - this.viewWidth * 0.32,
+                        this.raceLength - this.viewWidth * 0.6));
+                }
+                this.cameraX += (target - this.cameraX) * (immediate || this.reducedMotion ? 1 : 0.18);
+                // Keep a boosted or newly selected car in frame even on narrow displays.
+                this.cameraX = Math.max(focus.x - this.viewWidth * (inFinish ? 0.68 : 0.78),
+                    Math.min(this.cameraX, focus.x - this.viewWidth * 0.18));
                 this.clampCamera();
             }
 
             clampCamera() {
-                const maxCamX = this.raceLength - this.canvas.width * 0.85;
+                const maxCamX = this.raceLength - this.viewWidth * 0.6 + 100;
                 this.cameraX = Math.max(0, Math.min(this.cameraX, maxCamX));
+            }
+
+            announce(message, priority = 1, duration = 1.3) {
+                if (this.viewTime < this.captionUntil && this.captionPriority >= priority) return;
+                this.captionPriority = priority;
+                this.captionUntil = this.viewTime + duration;
+                byId('racePhase').textContent = message;
+                byId('racePhase').dataset.finish = String(priority >= 4);
+            }
+
+            updateBroadcast() {
+                // The whole simulation tick has finished, so a photo finish can be resolved by time.
+                if (this.watching?.finished) this.setTracking(true);
+                if (!this.winner && this.players.some(p => p.finished)) {
+                    this.winner = this.standings()[0];
+                    this.winTick = this.ticks;
+                    this.holdUntil = this.viewTime + 1.15;
+                    const letters = [...this.winner.name];
+                    const name = letters.length > 8 ? letters.slice(0, 7).join('') + '…' : this.winner.name;
+                    this.announce(`🏁 ${name} 우승 · ${this.winner.finishTime.toFixed(3)}초`, 5, 2);
+                    this.sound.stopEngine();
+                    this.sound.play('finish');
+                }
+                if (this.winner) return;
+                const front = this.players.reduce((a, b) => a.x >= b.x ? a : b);
+                if (!this.finalSprint && this.raceLength - front.x < 175) {
+                    this.finalSprint = true;
+                    if (this.slowMotion) this.sound.play('sprint');
+                    this.announce(!this.slowMotion ? '결승선 진입' : 'SLOW MOTION  ·  결승선 진입', 4);
+                }
+                if (this.ticks % 30 !== 0) return;
+                const order = this.standings();
+                const positions = [];
+                order.forEach((p, i) => { positions[p.index] = i; });
+                if (this.previousOrder) {
+                    const gain = p => this.previousOrder[p.index] - positions[p.index];
+                    const mover = order.reduce((a, b) => gain(a) >= gain(b) ? a : b);
+                    if (gain(front) > 0) this.announce(`${front.name} 선두로 도약!`, 2);
+                    else if (gain(mover) >= 2) this.announce(`${mover.name}  ·  ${gain(mover)}계단 상승!`);
+                }
+                this.previousOrder = positions;
+            }
+
+            get slowMotion() {
+                return !this.reducedMotion && this.finalSprint && this.isAutoTracking &&
+                    (!this.watching || this.watching.x > this.raceLength - this.viewWidth / 2) &&
+                    (!this.winner || this.ticks - this.winTick < 9);
+            }
+
+            playbackRate() {
+                if (this.countdown || !this.isRunning || this.resultTimer) return 1;
+                return this.slowMotion ? 0.32 : this.speed;
             }
 
             syncControls() {
@@ -1526,7 +2040,7 @@
                 byId('startLabel').textContent = !this.isRunning ? '레이스 시작' : this.paused ? '계속하기' : '일시정지';
                 byId('playIcon').setAttribute('d', this.isRunning && !this.paused ? 'M3 2h4v12H3zM10 2h4v12h-4z' : 'M3 1L15 8 3 15Z');
                 byId('rankTitle').textContent = this.isRunning ? '실시간 순위' : '출발 순서';
-                byId('rankState').textContent = !this.isRunning ? 'GRID' : this.paused ? 'PAUSED' : '● LIVE';
+                byId('rankState').textContent = !this.isRunning ? '이름을 눌러 관전' : this.paused ? '일시정지' : '● LIVE';
                 byId('countdown').classList.toggle('paused', this.paused);
                 byId('countdown').hidden = !this.paused && !this.countdown;
                 if (this.paused) byId('countdown').textContent = '일시정지';
@@ -1534,6 +2048,9 @@
             }
 
             prepare(names, raceLength, density, seed) {
+                this.sound.stop();
+                this.sound.paused = false;
+                this.cameraDriver = null;
                 clearTimeout(this.resultTimer);
                 clearTimeout(this.fireworkTimer);
                 cancelAnimationFrame(this.frame);
@@ -1542,6 +2059,14 @@
                 this.paused = false;
                 this.countdown = 0;
                 this.ticks = 0;
+                this.viewTime = 0;
+                this.zoom = 1;
+                this.winner = null;
+                this.focusDistance = 0;
+                this.finalSprint = false;
+                this.previousOrder = null;
+                this.captionUntil = 0;
+                byId('racePhase').textContent = '';
                 this.stopTick = null;
                 this.earlyFinish = false;
                 this.isRunning = false; // 게임 중단 상태로 설정
@@ -1570,11 +2095,13 @@
                     name,
                     emoji: this.emojis[Math.floor(random() * this.emojis.length)],
                     color: this.colors[i % this.colors.length],
+                    model: (i + Math.floor(i / this.colors.length)) % 3,
+                    nitroUntil: 0, struckUntil: 0, shieldBurst: 0,
                     x: START_X, y: laneHeight * (i + 0.5),
                     vx: 0, vy: 0,
                     speed: 4 + random() * 3,
                     accel: 0.15 + random() * 0.15,
-                    trail: [], finished: false, finishTime: 0, rank: 0,
+                    trail: [], finished: false, finishTime: 0,
                     collisionTimer: 0, item: null, itemTimer: 0,
                     isGhost: false, hasShield: false
                 }));
@@ -1611,7 +2138,6 @@
                 this.setTracking(true);
                 this.shake = 0;
                 document.getElementById('gameTimer').textContent = '00:00.00';
-                document.getElementById('racePhase').classList.remove('show');
                 const overlay = document.getElementById('winnerOverlay');
                 overlay.classList.remove('show');
                 overlay.setAttribute('aria-hidden', 'true');
@@ -1624,13 +2150,14 @@
             start() {
                 if (this.isRunning || !this.valid) return;
                 this.sound.init();
-                this.setTracking(true);
+                this.setTracking(true, this.watching);
                 this.cameraX = 0;
                 this.isRunning = true;
                 this.countdown = 3 * 45;
                 byId('rankingList').scrollTop = 0;
                 this.syncControls();
                 byId('countdown').textContent = '3';
+                this.sound.play('ready');
                 this.updateRankingUI();
                 this.frame = requestAnimationFrame(ts => this.animate(ts));
             }
@@ -1638,6 +2165,9 @@
             togglePause() {
                 if (!this.isRunning || this.resultTimer) return;
                 this.paused = !this.paused;
+                this.sound.paused = this.paused;
+                if (this.paused) this.sound.mix();
+                else this.sound.init();
                 this.syncControls();
                 this.updateRankingUI();
                 if (this.paused) cancelAnimationFrame(this.frame);
@@ -1660,25 +2190,92 @@
                 }
             }
 
+            drawCar(ctx, player) {
+                const sprite = this.sprites.cars[player.color][player.model];
+                ctx.drawImage(sprite, -CAR_SPRITE_W / 2, -CAR_SPRITE_H / 2, CAR_SPRITE_W, CAR_SPRITE_H);
+                ctx.drawImage(this.getEmojiSprite(player.emoji), -9, -12, 24, 24);
+            }
+
+            drawItemEffects(ctx, p) {
+                if (this.reducedMotion) return;
+                if (p.shieldBurst > this.ticks) {
+                    const t = (p.shieldBurst - this.ticks) / 22;
+                    ctx.save();
+                    ctx.globalAlpha = t;
+                    ctx.strokeStyle = '#96faff';
+                    ctx.lineWidth = 3;
+                    for (let i = 0; i < 9; i++) {
+                        const a = i * Math.PI * 2 / 9 + t;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 38 + (1 - t) * (22 + 7 * (i % 3)), a, a + 0.4);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+                if (p.struckUntil > this.ticks) {
+                    ctx.save();
+                    ctx.globalAlpha = (p.struckUntil - this.ticks) / 16;
+                    ctx.beginPath();
+                    ctx.moveTo(12, -80);
+                    ctx.lineTo(-6, -50);
+                    ctx.lineTo(7, -52);
+                    ctx.lineTo(-10, -28);
+                    ctx.lineTo(3, -30);
+                    ctx.lineTo(-4, -7);
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = '#a756ff'; ctx.lineWidth = 8; ctx.stroke();
+                    ctx.strokeStyle = '#fff6a7'; ctx.lineWidth = 3; ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            playTrackSound(cue, player) {
+                if (!this.sound.audible || this.holdingWinner) return;
+                const pan = (player.x - this.cameraX) / this.viewWidth * 2 - 1;
+                if (Math.abs(pan) > 1.15) return;
+                const level = player === this.cameraDriver ? 1 : this.watching ? 0.35 : 0.72;
+                this.sound.play(cue, pan * 0.65, level);
+            }
+
+            updateEngine() {
+                if (!this.sound.audible || !this.isRunning || this.resultTimer || this.holdingWinner) return;
+                if (this.countdown) {
+                    const rev = 1 - this.countdown % 45 / 45;
+                    this.sound.drive(3 + 8 * Math.sin(rev * Math.PI), false);
+                    return;
+                }
+                const driver = this.cameraDriver;
+                if (!this.isAutoTracking || !driver || driver.finished) return this.sound.stopEngine();
+                const pace = 1 + Math.min(1.5, Math.max(0, this.simTime - 12) * 0.025);
+                this.sound.drive((driver.speed + driver.vx) * pace, this.slowMotion);
+            }
+
             useItem(p) {
                 if (!p.item) return;
                 const item = p.item;
                 p.item = null;
-                this.sound.playItemUse(item.id);
-                if (item.id === 'nitro') { p.vx += 30; this.addParticles(p.x, p.y, p.color, 20); }
+                if (item.id === 'lightning' && !this.holdingWinner) this.sound.play('lightning');
+                else this.playTrackSound(item.id, p);
+                const names = { nitro: '니트로 가속', shield: '보호막 가동', ghost: '고스트 모드', lightning: '번개 발동' };
+                if (!this.winner) this.announce(`${item.icon} ${p.name}  ·  ${names[item.id]}`);
+                if (item.id === 'nitro') { p.nitroUntil = this.ticks + 55; p.vx += 30; this.addParticles(p.x, p.y, p.color, 20); }
                 else if (item.id === 'shield') { p.hasShield = true; p.itemTimer = 180; }
                 else if (item.id === 'ghost') { p.isGhost = true; p.itemTimer = 120; p.vx += 15; }
                 else if (item.id === 'lightning') {
                     this.shake = 15;
                     this.players.forEach(other => {
-                        if (other !== p && !other.finished && !other.hasShield) { other.vx -= 15; this.addParticles(other.x, other.y, '#ffd700', 10); }
+                        if (other !== p && !other.finished && !other.hasShield) { other.struckUntil = this.ticks + 16; other.vx -= 15; this.addParticles(other.x, other.y, '#ffd700', 10); }
                     });
                 }
             }
 
             forceFinish() {
                 if (!this.isRunning || this.resultTimer || !this.ticks) return;
+                this.sound.stopEngine();
+                this.sound.paused = false;
+                this.sound.mix();
                 this.earlyFinish = this.players.some(p => !p.finished);
+                if (this.earlyFinish) this.announce('현재 순위로 경기 종료', 6);
                 this.paused = false;
                 this.resultTimer = setTimeout(() => this.endGame(), 950);
                 this.syncControls();
@@ -1703,11 +2300,12 @@
                 if (this.countdown) {
                     this.countdown--;
                     const number = Math.ceil(this.countdown / 45);
+                    if (this.countdown && this.countdown % 45 === 0) this.sound.play('ready');
                     if (byId('countdown').textContent !== String(number)) byId('countdown').textContent = number;
                     if (!number) {
                         this.syncControls();
                         this.updateRankingUI();
-                        this.sound.playCollect();
+                        this.sound.play('go');
                     }
                     return;
                 }
@@ -1720,13 +2318,10 @@
                 const ms = Math.floor((elapsed % 1) * 100).toString().padStart(2, '0');
                 document.getElementById('gameTimer').textContent = `${m}:${s}.${ms}`;
 
-                const phase = document.getElementById('racePhase');
-                if (this.ticks === 35 * 60) {
-                    phase.textContent = '🔥 FINAL OVERDRIVE 🔥';
-                    phase.classList.add('show');
-                } else if (this.ticks === 12 * 60) {
-                    phase.textContent = '⚡ HYPER DRIVE ⚡';
-                    phase.classList.add('show');
+                if (!this.winner && this.ticks === 35 * 60) {
+                    this.announce('FINAL OVERDRIVE  ·  막판 가속', 3);
+                } else if (!this.winner && this.ticks === 12 * 60) {
+                    this.announce('HYPER DRIVE  ·  가속 시작', 3);
                 }
                 const paceMultiplier = 1 + Math.min(1.5, Math.max(0, elapsed - 12) * 0.025);
 
@@ -1747,7 +2342,11 @@
                         return;
                     }
 
-                    if (p.itemTimer > 0) { p.itemTimer -= dtScale; if (p.itemTimer <= 0) { p.isGhost = false; p.hasShield = false; } }
+                    if (p.itemTimer > 0 && (p.itemTimer -= dtScale) <= 0) {
+                        if (p.hasShield) p.shieldBurst = this.ticks + 22;
+                        p.isGhost = false;
+                        p.hasShield = false;
+                    }
                     if (p.item && this.physicsRandom() < 0.01 * dtScale) this.useItem(p);
 
                     // --- 역전 드라마를 위한 동적 물리 로직 ---
@@ -1798,7 +2397,7 @@
                     this.itemBoxes.forEach(box => {
                         if (box.active && Math.abs(p.x - box.x) < 40 && Math.abs(p.y - box.y) < 40) {
                             box.active = false;
-                            this.sound.playCollect();
+                            this.playTrackSound('collect', p);
                             if (!p.item) {
                                 // 순위에 따른 차등 아이템 획득 로직
                                 const rank = rankMap.get(p);
@@ -1828,13 +2427,16 @@
                             const safeDistance = Math.max(dist, 0.001);
                             const nx = dx / safeDistance; const ny = dy / safeDistance; const tx = -ny; const ty = nx;
                             const surfaceSpeed = (obs.size / 2) * obs.rotSpeed * 15;
-                            if (obs.type === 'boost') { p.vx += 15 + Math.abs(tx * surfaceSpeed) * 0.35; p.vy += ny * 15 + ty * surfaceSpeed; this.addParticles(p.x, p.y, '#00f2ff', 8); this.sound.playBoost(); }
+                            if (obs.type === 'boost') { p.vx += 15 + Math.abs(tx * surfaceSpeed) * 0.35; p.vy += ny * 15 + ty * surfaceSpeed; this.addParticles(p.x, p.y, '#00f2ff', 8); this.playTrackSound('boost', p); }
                             else if (!p.hasShield) {
                                 p.vx = -p.speed * 0.8;
                                 const vDir = Math.abs(ny) < 0.1 ? (this.physicsRandom() > 0.5 ? 1 : -1) : Math.sign(ny);
                                 p.vy = vDir * Math.max(Math.abs(ny * 25), 18) + ty * surfaceSpeed;
                                 this.addParticles(p.x, p.y, '#ff4444', 5);
-                                this.sound.playHit();
+                                this.playTrackSound('hit', p);
+                            } else {
+                                this.addParticles(p.x, p.y, '#8af7ff', 8);
+                                this.playTrackSound('block', p);
                             }
                             p.collisionTimer = 15;
                         }
@@ -1844,9 +2446,7 @@
                         const distanceMoved = Math.max(0.001, p.x - previousX);
                         const finishFraction = Math.max(0, Math.min(1, (this.raceLength - previousX) / distanceMoved));
                         p.finished = true; p.trail = []; p.finishTime = (this.simTime - dt) + finishFraction * dt;
-                        p.rank = this.players.filter(pl => pl.finished).length;
                         this.addParticles(p.x, p.y, p.color, 30);
-                        if (p.rank === 1) this.sound.playWin();
                     }
                 });
 
@@ -1892,15 +2492,17 @@
                                 const midX = (p1.x + p2.x) / 2;
                                 const midY = (p1.y + p2.y) / 2;
                                 this.addParticles(midX, midY, '#ffffff', 5);
+                                if (impactSpeed > 8) this.playTrackSound('bump', p2 === this.cameraDriver ? p2 : p1);
                             }
                         }
                     }
                 }
 
+                this.updateBroadcast();
                 if (this.isAutoTracking) this.trackLeader();
                 if (this.ticks === this.stopTick || this.players.every(p => p.finished)) {
                     this.forceFinish();
-                } else if (this.ticks % 6 === 0) {
+                } else if (this.ticks % (6 * Math.max(1, this.speed)) === 0 || this.ticks === this.winTick) {
                     this.updateRankingUI();
                 }
             }
@@ -1923,7 +2525,7 @@
                 const finished = sorted.filter(p => p.finished).length;
                 const leaderName = [...(sorted[0]?.name || '')].slice(0, 4).join('');
                 byId('raceStatus').textContent = this.resultTimer ? '경기 종료' : this.paused ? '일시정지' :
-                    ready ? '출발 대기' : finished ? `완주 ${finished} / ${sorted.length}` : `선두 ${leaderName}  ${this.progress(sorted[0])}%`;
+                    this.watching ? `관전 · ${this.watching.name}` : ready ? '출발 대기' : finished ? `완주 ${finished} / ${sorted.length}` : `선두 ${leaderName}  ${this.progress(sorted[0])}%`;
                 if (!sorted.length) {
                     list.textContent = '참여자를 두 명 이상 입력해 주세요.';
                     return;
@@ -1931,7 +2533,8 @@
                 // 순위 칸을 재사용해 스크롤 위치와 포커스 유지
                 if (list.childElementCount !== sorted.length) {
                     list.replaceChildren(...sorted.map((_, index) => {
-                        const item = document.createElement('div');
+                        const item = document.createElement('button');
+                        item.type = 'button';
                         item.className = 'ranking-item';
                         for (const part of ['rank', 'name', 'time']) {
                             const span = document.createElement('span');
@@ -1944,12 +2547,19 @@
                 }
                 sorted.forEach((player, index) => {
                     const row = list.children[index];
+                    if (row.player !== player) {
+                        row.player = player;
+                        row.style.setProperty('--car', player.color);
+                    }
+                    const disabled = player.finished || !!this.resultTimer;
+                    if (row.disabled !== disabled) row.disabled = disabled;
+                    const watching = String(player === this.watching);
+                    if (row.getAttribute('aria-pressed') !== watching) row.setAttribute('aria-pressed', watching);
                     const name = `${player.emoji}  ${player.name}${player.item ? ' ' + player.item.icon : ''}`;
                     if (row.children[1].textContent !== name) {
                         row.children[1].textContent = name;
-                        row.title = player.name;
+                        row.title = player.name + ' 관전';
                     }
-                    row.style.setProperty('--car', player.color);
                     row.style.setProperty('--progress', this.progress(player) + '%');
                     const score = ready ? '대기' : player.finished ? player.finishTime.toFixed(3) + 's' : this.progress(player) + '%';
                     if (row.lastChild.textContent !== score) row.lastChild.textContent = score;
@@ -1974,6 +2584,38 @@
                 }
             }
 
+            renderPodium(sorted) {
+                const podium = byId('podium');
+                podium.replaceChildren();
+                for (const [index, player] of sorted.slice(0, 3).entries()) {
+                    const place = document.createElement('div');
+                    place.className = 'podium-place';
+                    const car = makeCanvas(280, 132);
+                    const ctx = car.getContext('2d');
+                    ctx.translate(140, 66);
+                    ctx.rotate(-0.1);
+                    ctx.scale(3, 3);
+                    this.drawCar(ctx, player);
+                    const step = document.createElement('div');
+                    step.className = 'step';
+                    const rank = document.createElement('b');
+                    rank.textContent = index + 1;
+                    const name = document.createElement('span');
+                    name.textContent = name.title = player.name;
+                    const time = document.createElement('small');
+                    if (!player.finished) time.textContent = this.progress(player) + '%';
+                    else if (index === 0) time.textContent = player.finishTime.toFixed(3) + 's';
+                    else {
+                        const gap = player.finishTime - sorted[0].finishTime;
+                        time.textContent = gap > 0 && gap < 0.001 ? '0.001초 미만' : '+' + gap.toFixed(3) + 's';
+                        time.title = '우승자와의 기록 차이';
+                    }
+                    step.append(rank, name, time);
+                    place.append(car, step);
+                    podium.appendChild(place);
+                }
+            }
+
             endGame() {
                 if (!this.isRunning) return;
                 this.isRunning = false;
@@ -1989,6 +2631,8 @@
                 byId('helpModal').setAttribute('aria-hidden', 'true');
                 const winner = sorted[0];
                 if (!winner) return;
+                this.renderPodium(sorted);
+                this.sound.play('podium');
                 document.getElementById('winnerName').textContent = `${winner.emoji} ${winner.name}`;
                 // 최종 순위 리스트 생성
                 const finalRankingList = document.getElementById('finalRankingList');
@@ -2078,18 +2722,14 @@
                 return off;
             }
 
-            draw() {
-                const ctx = this.ctx; const w = this.canvas.width; const h = this.canvas.height;
-                const cctx = this.celebCtx;
-                const now = performance.now() / 1000;
-                if (!this.skyCache || this.skyCache.width !== w || !this.roadCache) this.initBackground();
-                const S = this.sprites;
+            drawSector(sector, now) {
+                const ctx = this.ctx;
                 const horizon = this.horizonY;
-
-                // 축하용 캔버스 초기화
-                cctx.clearRect(0, 0, this.celebCanvas.width, this.celebCanvas.height);
-
-                // ===== 배경 (캐시) =====
+                const w = this.canvas.width;
+                if (sector.strip) {
+                    this.drawTiled(sector.strip, sector.speed, horizon);
+                    return;
+                }
                 ctx.drawImage(this.skyCache, 0, 0);
                 this.stars.forEach(star => {
                     const alpha = 0.2 + Math.abs(Math.sin(star.brightness)) * 0.8;
@@ -2116,6 +2756,30 @@
                         }
                     }
                 });
+            }
+
+            draw() {
+                const ctx = this.ctx; const w = this.canvas.width; const h = this.canvas.height;
+                const cctx = this.celebCtx;
+                const now = this.simTime;
+                if (!this.skyCache || this.skyCache.width !== w || !this.roadCache) this.initBackground();
+                const S = this.sprites;
+                const horizon = this.horizonY;
+
+                // 축하용 캔버스 초기화
+                cctx.clearRect(0, 0, this.celebCanvas.width, this.celebCanvas.height);
+
+                // ===== 배경 (캐시) =====
+                const distance = this.isAutoTracking ? this.focusDistance : this.cameraX + this.viewWidth / 2;
+                const progress = distance / this.raceLength;
+                const index = this.sectors.findLastIndex(sector => progress >= sector.start);
+                const sector = this.sectors[index];
+                if (byId('sector').textContent !== sector.name) byId('sector').textContent = sector.name;
+                const mix = this.reducedMotion ? 1 : Math.min(1, (progress - sector.start) / 0.035);
+                if (index && mix < 1) this.drawSector(this.sectors[index - 1], now);
+                ctx.globalAlpha = index ? mix : 1;
+                this.drawSector(sector, now);
+                ctx.globalAlpha = 1;
                 ctx.drawImage(this.roadCache, 0, horizon);
 
                 // ===== 게임 요소 =====
@@ -2125,7 +2789,7 @@
                 const trackTop = this.trackTop;
                 const trackBottom = this.trackBottom;
                 const trackH = trackBottom - trackTop;
-                const screenY = y => trackTop + trackH * y / TRACK_HEIGHT;
+                const screenY = y => trackTop + trackH * y / TRACK_HEIGHT / this.zoom;
                 const staging = !this.ticks && this.isAutoTracking;
                 const compact = w <= 680;
                 const gridLine = compact ? 131 : 156;
@@ -2139,9 +2803,10 @@
                 const intro = !this.isRunning && staging;
                 byId('intro').hidden = !intro;
                 const x0 = this.cameraX - 80;
-                const x1 = this.cameraX + w + 80;
+                const x1 = this.cameraX + this.viewWidth + 80;
 
                 ctx.save();
+                ctx.scale(this.zoom, 1);
                 ctx.translate(-this.cameraX, 0);
 
                 // 노면 그리드
@@ -2237,6 +2902,8 @@
                     ctx.restore();
                 }
 
+                ctx.translate(0, trackTop * (1 - this.zoom));
+                ctx.scale(1, this.zoom);
                 // 장애물
                 this.obstacles.forEach(obs => {
                     if (intro || obs.x < x0 - 60 || obs.x > x1 + 60) return;
@@ -2277,12 +2944,28 @@
                     this.players.forEach(p => { if (!p.finished && (!leader || p.x > leader.x)) leader = p; });
                 }
 
+                const highlight = this.watching || (this.holdingWinner && this.winner) || leader || this.winner;
                 // 트레일 (가산 혼합 리본)
                 ctx.globalCompositeOperation = 'lighter';
                 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 this.players.forEach(p => {
                     const n = p.trail.length;
                     if (n < 3 || p.x < x0 - 400 || p.x > x1 + 100) return;
+                    if (this.ticks < p.nitroUntil && !this.reducedMotion) {
+                        ctx.save();
+                        for (let i = 3; i >= 1; i--) {
+                            const point = p.trail[n - 1 - i * 2];
+                            if (!point) continue;
+                            ctx.save();
+                            ctx.translate(point.x, screenY(point.y));
+                            const k = compact ? 0.76 : 1;
+                            ctx.scale(k, k);
+                            ctx.globalAlpha = (4 - i) * 0.105;
+                            this.drawCar(ctx, p);
+                            ctx.restore();
+                        }
+                        ctx.restore();
+                    }
                     ctx.strokeStyle = p.color;
                     for (let s = 0; s < 3; s++) {
                         const a = Math.floor((n - 1) * s / 3);
@@ -2295,6 +2978,14 @@
                         ctx.stroke();
                     }
                 });
+                // 월드 파티클
+                this.particles.forEach(part => {
+                    if (!part.world) return;
+                    ctx.globalAlpha = Math.max(0, Math.min(1, part.life));
+                    ctx.fillStyle = part.color;
+                    const sz = part.size * (0.5 + part.life * 0.5);
+                    ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz / 2, sz, sz);
+                });
                 ctx.globalAlpha = 1;
                 ctx.globalCompositeOperation = 'source-over';
 
@@ -2303,8 +2994,14 @@
                     if (columns > 1) return gridLine * (p.index % columns + 0.5) / columns;
                     return sideTags ? gridLine - 35 : gridLine / 2;
                 };
-                const carY = p => columns > 1 ? trackTop + trackH * (Math.floor(p.index / columns) + 0.5) / rows
-                    : screenY(p.y) + (staging && !sideTags ? 11 : 0);
+                const carY = p => {
+                    if (columns > 1) return trackTop + trackH * (Math.floor(p.index / columns) + 0.5) / rows;
+                    const y = screenY(p.y);
+                    if (staging) return y + (sideTags ? 0 : 11);
+                    // A finished car can coast past an edge. Keep the presentation on the road.
+                    const margin = compact ? 14 : 18;
+                    return Math.max(trackTop + margin, Math.min(y, trackTop + trackH / this.zoom - margin));
+                };
                 const scale = staging ? gridScale : compact ? 0.76 : 1;
                 // 차량
                 this.players.forEach(p => {
@@ -2314,7 +3011,12 @@
                     ctx.scale(scale, scale);
                     ctx.rotate(Math.max(-0.22, Math.min(0.22, p.vy * 0.007)));
                     if (p.isGhost) ctx.globalAlpha = 0.32 + 0.12 * Math.sin(now * 18 + p.index);
-                    if (p === leader) {
+                    if (p === highlight && (this.watching || p === this.winner)) {
+                        ctx.strokeStyle = p === this.watching ? '#55efff' : '#ffdd66';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.ellipse(0, 0, 43, 23, 0, 0, Math.PI * 2); ctx.stroke();
+                    }
+                    if (p === highlight) {
                         ctx.fillStyle = 'rgba(255,215,0,0.16)';
                         ctx.beginPath(); ctx.ellipse(0, 0, 46, 24, 0, 0, Math.PI * 2); ctx.fill();
                     }
@@ -2333,8 +3035,8 @@
                         }
                         ctx.globalCompositeOperation = 'source-over';
                     }
-                    ctx.drawImage(S.cars[p.color] || S.cars[this.colors[0]], -CAR_SPRITE_W / 2, -CAR_SPRITE_H / 2, CAR_SPRITE_W, CAR_SPRITE_H);
-                    ctx.drawImage(this.getEmojiSprite(p.emoji), 3 - 12, -12, 24, 24);
+                    this.drawCar(ctx, p);
+                    this.drawItemEffects(ctx, p);
                     if (p.hasShield) {
                         ctx.rotate(now * 1.6);
                         ctx.drawImage(S.shield, -48, -48, 96, 96);
@@ -2350,13 +3052,14 @@
 
                 // 선두 이름표를 먼저 배치하고 겹치는 이름표는 생략한다.
                 const labels = [];
-                const visible = this.players.filter(p => p.x >= x0 && p.x <= x1 && !(p.finished && leader));
-                if (leader) visible.sort((a, b) => b.x - a.x);
+                const visible = this.players.filter(p => p.x >= this.cameraX - 18 &&
+                    p.x <= this.cameraX + this.viewWidth + 18 && (!p.finished || p === highlight));
+                visible.sort((a, b) => Number(b === highlight) - Number(a === highlight) || b.x - a.x);
                 for (const p of visible) {
                     if (columns > 1) break;
-                    const tag = this.getNameTag(p, p === leader, sideTags ? gridLine - 99 : 124);
+                    const tag = this.getNameTag(p, p === highlight, sideTags ? gridLine - 99 : 124);
                     const left = sideTags ? gridLine - 74 - tag.w : carX(p) - tag.w / 2;
-                    let x = Math.max(this.cameraX + 2, Math.min(left, this.cameraX + w - tag.w - 2));
+                    let x = Math.max(this.cameraX + 2, Math.min(left, this.cameraX + this.viewWidth - tag.w - 2));
                     let y = Math.max(trackTop - 19, carY(p) - (sideTags ? tag.h / 2 : 21 * scale + tag.h));
                     const overlapsLabel = () => labels.some(r => Math.abs(r.y - y) < tag.h && r.x < x + tag.w && r.right > x);
                     if (!staging && (compact || overlapsLabel() || visible.some(other => other !== p &&
@@ -2377,22 +3080,10 @@
                 }
                 ctx.globalAlpha = 1;
 
-                // 월드 파티클
-                ctx.globalCompositeOperation = 'lighter';
-                this.particles.forEach(part => {
-                    if (!part.world) return;
-                    ctx.globalAlpha = Math.max(0, Math.min(1, part.life));
-                    ctx.fillStyle = part.color;
-                    const sz = part.size * (0.5 + part.life * 0.5);
-                    ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz / 2, sz, sz);
-                });
-                ctx.globalAlpha = 1;
-                ctx.globalCompositeOperation = 'source-over';
-
                 ctx.restore(); // camera translate restore
 
                 // 하이퍼 드라이브 속도선
-                if (this.isRunning && this.simTime > 12) {
+                if (this.isRunning && !this.reducedMotion && this.simTime > 12) {
                     const intensity = Math.min(1, (this.simTime - 12) / 8);
                     ctx.fillStyle = `rgba(255,255,255,${0.04 + 0.05 * intensity})`;
                     for (let i = 0; i < 18; i++) {
@@ -2497,18 +3188,19 @@
                 ctx.fillRect(x + 4, y + h - 3, (w - 8) * prog, 2);
 
                 // 시야 창
-                const viewW = (this.canvas.width / this.raceLength) * w;
+                const viewW = (this.viewWidth / this.raceLength) * w;
                 const viewX = (this.cameraX / this.raceLength) * w + x;
                 ctx.beginPath(); ctx.roundRect(viewX, y + 1, Math.min(viewW, x + w - viewX), h - 2, 6);
                 ctx.fillStyle = 'rgba(0,242,255,0.09)'; ctx.fill();
                 ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,242,255,0.8)'; ctx.stroke();
 
                 // 참가자 (선두가 위에 오도록 정렬)
-                const ordered = [...this.players].sort((a, b) => a.x - b.x);
-                const lead = ordered[ordered.length - 1];
+                const ordered = [...this.players].sort((a, b) =>
+                    Number(a === this.watching) - Number(b === this.watching) || a.x - b.x);
+                const lead = (this.holdingWinner && this.winner) || ordered.findLast(p => !p.finished) || this.winner;
                 ordered.forEach(p => {
                     const px = mapX(p.x), py = mapY(p.y);
-                    if (p === lead && this.isRunning) {
+                    if (p === (this.watching || lead) && this.isRunning) {
                         ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1.5;
                         ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.stroke();
                     }
@@ -2522,16 +3214,21 @@
                 if (!this.lastUpdate) this.lastUpdate = timestamp;
                 const frameDt = Math.min((timestamp - this.lastUpdate) / 1000, 0.1);
                 this.lastUpdate = timestamp;
-                this.accumulator += frameDt;
-
-                let steps = 0;
-                while (this.accumulator >= FIXED_DT && steps < 6) {
-                    this.update(FIXED_DT);
-                    this.accumulator -= FIXED_DT;
-                    steps++;
+                this.viewTime += frameDt;
+                if (this.viewTime >= this.captionUntil && byId('racePhase').textContent) {
+                    byId('racePhase').textContent = '';
                 }
-                if (steps === 6) this.accumulator = 0;
+                // Spend wall-clock time on whole 60 Hz ticks. Re-evaluate the rate at
+                // each tick so even a 4× frame cannot skip the slow-motion transition.
+                this.accumulator += frameDt;
+                for (let steps = 0; steps < 24; steps++) {
+                    const cost = FIXED_DT / this.playbackRate();
+                    if (this.accumulator < cost) break;
+                    this.accumulator -= cost;
+                    this.update(FIXED_DT);
+                }
 
+                this.updateEngine();
                 this.draw();
                 if (this.isRunning || this.particles.length > 0 || this.isCelebrating) {
                     this.frame = requestAnimationFrame(ts => this.animate(ts));
@@ -2620,6 +3317,14 @@
                 if (val < 40) return "적음"; if (val < 70) return "보통"; if (val < 90) return "많음"; return "매우 많음";
             }
 
+            const speed = byId('speed');
+            const savedSpeed = loadSetting('neon-race-speed');
+            if ([...speed.options].some(option => option.value === savedSpeed)) speed.value = savedSpeed;
+            game.speed = Number(speed.value);
+            speed.addEventListener('change', () => {
+                game.speed = Number(speed.value);
+                saveSetting('neon-race-speed', speed.value);
+            });
             byId('seed').value = loadSetting('neon-race-seed') || '';
             function updateInit(replaySeed) {
                 const { names, tooMany } = parseParticipants(participantsInput.value);
