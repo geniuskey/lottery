@@ -325,6 +325,7 @@
         /* Ranking Board */
         .ranking-area {
             flex: 1;
+            min-height: 0;
             background: rgba(0, 0, 0, 0.2);
             border: 1px solid var(--glass-border);
             border-radius: 16px;
@@ -335,6 +336,7 @@
 
         #rankingList {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 12px;
         }
@@ -367,21 +369,21 @@
             font-size: 12px;
         }
 
-        .ranking-item .rank.rank-1 {
+        .rank.rank-1 {
             background: linear-gradient(135deg, #fbbf24, #b45309);
             color: #fff;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
             box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
         }
 
-        .ranking-item .rank.rank-2 {
+        .rank.rank-2 {
             background: linear-gradient(135deg, #e2e8f0, #475569);
             color: #fff;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
             box-shadow: 0 0 12px rgba(226, 232, 240, 0.2);
         }
 
-        .ranking-item .rank.rank-3 {
+        .rank.rank-3 {
             background: linear-gradient(135deg, #d97706, #78350f);
             color: #fff;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -424,15 +426,6 @@
             text-overflow: ellipsis;
         }
 
-        .ranking-item .metrics {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.4);
-            text-align: right;
-            margin-right: 12px;
-            line-height: 1.1;
-        }
-
         .ranking-item .status {
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
@@ -443,7 +436,7 @@
         }
 
         .ranking-item .status.eliminated {
-            color: rgba(255, 255, 255, 0.3);
+            color: #b8b7ca;
             font-weight: 400;
         }
 
@@ -460,20 +453,10 @@
             text-overflow: ellipsis;
         }
 
-        .status {
-            font-size: 11px;
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--accent-cyan);
-        }
-
-        .status.eliminated {
-            color: var(--accent-pink);
-            opacity: 0.6;
-        }
-
         /* Sidebar Footer */
         .sidebar-footer {
             display: flex;
+            flex-shrink: 0;
             justify-content: center;
             gap: 12px;
         }
@@ -518,8 +501,9 @@
         /* Kill Feed */
         .kill-feed {
             position: absolute;
-            top: 60px;
+            top: 80px;
             right: 20px;
+            max-width: calc(100% - 40px);
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -529,6 +513,9 @@
         }
 
         .kill-item {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
             background: rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(8px);
             border-left: 3px solid var(--accent-pink);
@@ -818,7 +805,59 @@
         }
 
         #gameTimer.active {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            white-space: nowrap;
+        }
+
+        #survivorCount {
+            padding-left: 14px;
+            border-left: 1px solid var(--glass-border);
+            font: 700 14px 'Noto Sans KR', sans-serif;
+            color: white;
+        }
+
+        #leaders:not(:empty) {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(480px, 94%);
+            display: flex;
+            padding: 12px 0;
+            border-radius: 14px;
+            background: rgba(10, 9, 28, .9);
+            border: 1px solid var(--glass-border);
+            pointer-events: none;
+        }
+
+        #leaders:not(:empty) ~ .copyright {
+            bottom: 5px;
+        }
+
+        .leader {
+            flex: 1;
+            min-width: 0;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .leader + .leader {
+            border-left: 1px solid var(--glass-border);
+        }
+
+        .leader .rank, .particle-color {
+            flex-shrink: 0;
+        }
+
+        .leader.out .name {
+            color: #aaa8bf;
+            text-decoration: line-through;
         }
 
         /* Result Overlay */
@@ -938,6 +977,7 @@
             }
 
             .ranking-area {
+                flex: none;
                 max-height: 300px;
             }
 
@@ -965,8 +1005,19 @@
             }
 
             .kill-feed {
-                top: 50px;
+                top: 70px;
                 right: 10px;
+            }
+
+            .leader {
+                padding: 0 7px;
+                gap: 5px;
+                font-size: 14px;
+            }
+
+            .leader .particle-color {
+                width: 7px;
+                height: 7px;
             }
 
             .kill-item {
@@ -1065,7 +1116,8 @@
         </aside>
 
         <main class="main-content" id="gameArea" aria-label="중력 궤도 생존 게임 화면">
-            <div id="gameTimer">0.00s</div>
+            <div id="gameTimer"><span id="elapsed">0.00s</span><span id="survivorCount"></span></div>
+            <div id="leaders" aria-label="상위 3명"></div>
             <div id="killFeed" class="kill-feed"></div>
             <canvas id="gameCanvas"></canvas>
             <div class="copyright">© 2025 Euiyun Edwin Kim.</div>
@@ -1273,7 +1325,8 @@
          * 2. Physics Engine
          */
         const CONFIG = {
-            G: 1200, // Gravitational Constant
+            G: 75, // Gravitational Constant
+            SLOW_RADIUS: 400,
             FRICTION: 0.9995, // Space friction
             PLANET_MASS: 6000,
             PLANET_RADIUS: 45,
@@ -1363,18 +1416,26 @@
                 return c;
             }
 
-            function labelSprite(name, color, fontSize) {
+            function labelSprite(name, color, fontSize, rank) {
                 const k = LABEL_SCALE;
                 const font = `700 ${fontSize}px 'Noto Sans KR', sans-serif`;
                 const probe = makeCanvas(1).getContext('2d');
                 probe.font = font;
+                if (probe.measureText(name).width > 120) {
+                    let prefix = '';
+                    for (const char of name) {
+                        if (probe.measureText(prefix + char + '…').width > 120) break;
+                        prefix += char;
+                    }
+                    name = prefix + '…';
+                }
                 const tw = probe.measureText(name).width;
-                const padX = 7, dot = 5, h = fontSize + 8;
+                const padX = 7, dot = rank ? 17 : 5, h = fontSize + 8;
                 const w = tw + padX * 2 + dot + 5;
                 const c = makeCanvas(w * k, h * k);
                 const g = c.getContext('2d');
                 g.scale(k, k);
-                g.fillStyle = 'rgba(8, 6, 24, 0.72)';
+                g.fillStyle = 'rgba(8, 6, 24, 0.92)';
                 g.strokeStyle = color;
                 g.globalAlpha = 1;
                 g.beginPath();
@@ -1384,12 +1445,19 @@
                 g.lineWidth = 1;
                 g.stroke();
                 g.globalAlpha = 1;
-                g.fillStyle = color;
+                g.fillStyle = rank ? ['#ffcf54', '#e2e8f0', '#ff9e54'][rank - 1] : color;
                 g.beginPath();
                 g.arc(padX + dot / 2, h / 2, dot / 2, 0, Math.PI * 2);
                 g.fill();
-                g.font = font;
                 g.textBaseline = 'middle';
+                if (rank) {
+                    g.font = 'bold 12px sans-serif';
+                    g.textAlign = 'center';
+                    g.fillStyle = '#121022';
+                    g.fillText(rank, padX + dot / 2, h / 2 + 1);
+                    g.textAlign = 'left';
+                }
+                g.font = font;
                 g.fillStyle = '#f8f7ff';
                 g.fillText(name, padX + dot + 5, h / 2 + 0.5);
                 return c;
@@ -1646,42 +1714,38 @@
                 // Boundary detection (relative to planet, fixed radius for stability)
                 const centerDist = Math.max(Math.abs(this.x - planet.x), Math.abs(this.y - planet.y));
                 if (centerDist > 1200) { // Stable absolute boundary
-                    this.isEliminated = true;
                     this.reason = "LOST";
-                    if (typeof game !== 'undefined') {
-                        game.addKillMessage(this.name, this.reason);
-                        game.sound.playLost();
-                    }
                     return;
                 }
 
-                // Planet Collision
-                if (dist < CONFIG.PLANET_RADIUS + CONFIG.PARTICLE_RADIUS) {
-                    this.isEliminated = true;
-                    this.reason = "CRASHED";
-                    if (typeof game !== 'undefined') {
-                        game.createExplosion(this.x, this.y, this.color);
-                        game.addKillMessage(this.name, this.reason);
-                        game.sound.playCrash();
+                // Estimate the crossing time within the last physics step for close finishes.
+                const horizon = CONFIG.PLANET_RADIUS + CONFIG.PARTICLE_RADIUS;
+                if (dist < horizon) {
+                    if (this.previousDist >= horizon) {
+                        this.survivalTime -= dt * (horizon - dist) / (this.previousDist - dist);
                     }
+                    this.reason = "CRASHED";
                     return;
                 }
+                this.previousDist = dist;
 
                 // Gravity Force
                 const force = (CONFIG.G * CONFIG.PLANET_MASS) / Math.max(distSq, 400);
                 const ax = (force * dx) / dist;
                 const ay = (force * dy) / dist;
 
-                this.vx += ax * dt;
-                this.vy += ay * dt;
+                // Slow the inner orbits without stretching the drag or survival clocks.
+                const orbitDt = dt * Math.min(1, dist / CONFIG.SLOW_RADIUS);
+                this.vx += ax * orbitDt;
+                this.vy += ay * orbitDt;
 
                 // Friction
                 const drag = Math.pow(CONFIG.FRICTION, dt * 60);
                 this.vx *= drag;
                 this.vy *= drag;
 
-                this.x += this.vx * dt * 60;
-                this.y += this.vy * dt * 60;
+                this.x += this.vx * orbitDt * 60;
+                this.y += this.vy * orbitDt * 60;
 
                 this.survivalTime += dt;
 
@@ -1693,13 +1757,6 @@
                 // Trails - every frame for smooth tracking
                 this.history.push({ x: this.x, y: this.y });
                 if (this.history.length > 60) this.history.shift();
-            }
-
-            draw(ctx) {
-                if (this.isEliminated) return;
-                this.drawTrail(ctx);
-                this.drawBody(ctx);
-                this.drawLabel(ctx);
             }
 
             getZoom() {
@@ -1761,22 +1818,36 @@
                 ctx.restore();
             }
 
-            drawLabel(ctx) {
+            drawLabel(ctx, occupied) {
                 if (this.isEliminated) return;
                 const zoom = this.getZoom();
-                const crowded = (typeof game !== 'undefined') && game.particles.length > 30;
-                if (!this.labelSprite || this.labelCrowded !== crowded) {
-                    this.labelSprite = OrbitArt.labelSprite(this.name, this.color, crowded ? 11 : 13);
-                    this.labelCrowded = crowded;
+                const rank = this.rank <= 3 ? this.rank : 0;
+                const fontSize = rank ? 15 : game.aliveCount > 30 ? 11 : 13;
+                if (!this.labelSprite || this.labelRank !== rank || this.labelSize !== fontSize) {
+                    this.labelSprite = OrbitArt.labelSprite(this.name, this.color, fontSize, rank);
+                    this.labelRank = rank;
+                    this.labelSize = fontSize;
                 }
                 const label = this.labelSprite;
                 const w = label.width / OrbitArt.LABEL_SCALE;
                 const hgt = label.height / OrbitArt.LABEL_SCALE;
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.scale(1 / zoom, 1 / zoom);
-                ctx.drawImage(label, -w / 2, -this.getScreenRadius() - 5 - hgt, w, hgt);
-                ctx.restore();
+                const cx = game.planet.x + (this.x - game.planet.x) * zoom;
+                const cy = game.planet.y + (this.y - game.planet.y) * zoom;
+                const x = Math.max(3, Math.min(cx - w / 2, ctx.canvas.width - w - 3));
+                const gap = this.getScreenRadius() + 5;
+                // Give the leaders first choice. Keep each label on its side until blocked.
+                const side = this.labelSide || -1;
+                const positions = rank ? [side, -side, -2, 2, -3, 3] : [side, -side];
+                for (const direction of positions) {
+                    const offset = gap + (Math.abs(direction) - 1) * (hgt + 3);
+                    const top = direction < 0 ? cy - offset - hgt : cy + offset;
+                    if (top < 0 || top + hgt > ctx.canvas.height) continue;
+                    if (occupied.some(r => x < r.right && x + w > r.left && top < r.bottom && top + hgt > r.top)) continue;
+                    occupied.push({ left: x - 2, right: x + w + 2, top: top - 2, bottom: top + hgt + 2 });
+                    if (Math.abs(direction) === 1) this.labelSide = direction;
+                    ctx.drawImage(label, x, top, w, hgt);
+                    break;
+                }
             }
         }
 
@@ -1787,6 +1858,7 @@
                 this.celebCanvas = document.getElementById('celebCanvas');
                 this.celebCtx = this.celebCanvas.getContext('2d');
                 this.particles = [];
+                this.ranked = [];
                 this.planet = { x: 0, y: 0 };
                 this.isRunning = false;
                 this.isCelebrating = false;
@@ -1847,7 +1919,7 @@
             }
 
             getViewRadius() {
-                return Math.max(1, Math.min(this.canvas.width, this.canvas.height) / 2 - 38);
+                return Math.max(1, Math.min(this.canvas.width / 2 - 38, this.canvas.height / 2 - 100));
             }
 
             resize() {
@@ -1896,7 +1968,11 @@
                 this.sound.playStart();
                 this.particles = [];
                 this.gameTime = 0;
-                document.getElementById('rankingList').innerHTML = "";
+                this.aliveCount = names.length;
+                this.nextRankingTime = 0;
+                this.ranked = [];
+                document.getElementById('killFeed').replaceChildren();
+                document.getElementById('rankingList').scrollTop = 0;
                 this.lastTime = null;
                 this.accumulator = 0;
                 this.winCondition = document.getElementById('winCondition').value;
@@ -1908,7 +1984,7 @@
                 this.particles = names.map(name => {
                     const angle = this.rng.range(0, Math.PI * 2);
                     const spawnDist = this.rng.range(350, 480); // Increased distance from planet
-                    const orbitSpeed = Math.sqrt((CONFIG.G * CONFIG.PLANET_MASS) / spawnDist) * 0.12; // Even slower
+                    const orbitSpeed = Math.sqrt((CONFIG.G * CONFIG.PLANET_MASS) / spawnDist) * 0.12;
                     const speed = orbitSpeed * this.rng.range(0.9, 1.1); // Lower variance for majestic flow
 
                     const x = this.planet.x + Math.cos(angle) * spawnDist;
@@ -1919,6 +1995,7 @@
 
                     const hue = this.rng.range(0, 360);
                     const particle = new Particle(name, x, y, vx, vy, `hsl(${hue}, 80%, 65%)`);
+                    particle.minDist = spawnDist;
                     // Leave room for the outer part of each orbit before zooming in.
                     particle.cameraRadius = spawnDist * 1.15;
                     return particle;
@@ -1929,6 +2006,8 @@
 
                 document.getElementById('startBtn').disabled = true;
                 document.getElementById('liveStatus').style.display = "block";
+                // Lay out the standings before mobile scrolls to the playfield.
+                this.updateUI();
                 return true;
             }
 
@@ -1961,8 +2040,7 @@
                         for (let step = 0; step < steps; step++) {
                             this.update(ORBIT_STEP);
                             const enoughSurvivors = this.winCondition === 'survival'
-                                && this.particles.length > this.winnerCount
-                                && this.particles.filter(p => !p.isEliminated).length <= this.winnerCount;
+                                && this.aliveCount <= this.winnerCount;
                             if (this.gameTime >= 40 || enoughSurvivors) {
                                 this.resultTimer = setTimeout(() => {
                                     this.resultTimer = null;
@@ -1988,14 +2066,19 @@
             update(dt) {
                 this.gameTime += dt;
                 let outerRadius = 0;
+                const crossings = [];
 
                 this.particles.forEach(p => {
+                    if (p.isEliminated) return;
                     p.update(dt, this.planet);
-                    if (!p.isEliminated) {
+                    if (p.reason) {
+                        crossings.push(p);
+                    } else {
                         const dx = p.x - this.planet.x;
                         const dy = p.y - this.planet.y;
                         const radius = Math.hypot(dx, dy);
-                        p.cameraRadius = Math.max(p.cameraRadius, radius);
+                        // Let the camera follow the shrinking orbits, leaving room for the next swing.
+                        p.cameraRadius = Math.max(radius * 1.15, p.cameraRadius * (1 - 0.045 * dt));
                         outerRadius = Math.max(outerRadius, p.cameraRadius);
                         if (this.winCondition === 'target' && Math.abs(radius - CONFIG.TARGET_RADIUS) < CONFIG.TARGET_WIDTH / 2) {
                             p.score += 300 * dt;
@@ -2003,8 +2086,29 @@
                     }
                 });
 
+                if (crossings.length) {
+                    // Several orbits can cross the horizon in the same 1/60 second.
+                    // Stop at the winning count, in order of crossing, before playing effects.
+                    crossings.sort((a, b) => a.survivalTime - b.survivalTime);
+                    for (const p of crossings) {
+                        if (this.winCondition === 'survival' && this.aliveCount <= this.winnerCount) {
+                            p.reason = '';
+                            continue;
+                        }
+                        p.isEliminated = true;
+                        this.aliveCount--;
+                        if (p.reason === 'CRASHED') {
+                            this.createExplosion(p.x, p.y, p.color);
+                            this.sound.playCrash();
+                        } else {
+                            this.sound.playLost();
+                        }
+                    }
+                    this.nextRankingTime = 0;
+                }
+
                 if (outerRadius > 0) {
-                    const fitZoom = this.getViewRadius() / outerRadius;
+                    const fitZoom = this.getViewRadius() / Math.max(115, outerRadius);
                     this.zoom = Math.max(this.zoom, Math.min(fitZoom, this.zoom + 0.1 * dt));
                 }
             }
@@ -2076,8 +2180,9 @@
                 const alive = this.particles;
                 for (let i = 0; i < alive.length; i++) alive[i].drawTrail(ctx);
                 for (let i = 0; i < alive.length; i++) alive[i].drawBody(ctx);
-                for (let i = 0; i < alive.length; i++) alive[i].drawLabel(ctx);
                 ctx.restore();
+                const occupied = [];
+                for (const p of this.ranked) p.drawLabel(ctx, occupied);
             }
 
             ensureHoleArt() {
@@ -2188,29 +2293,38 @@
             }
 
             updateUI() {
-                const sorted = this.getRankings();
+                document.getElementById('gameTimer').classList.add('active');
+                document.getElementById('elapsed').textContent = this.gameTime.toFixed(2) + 's';
 
-                // Update Global Timer
-                const timerEl = document.getElementById('gameTimer');
-                if (this.isRunning) {
-                    timerEl.classList.add('active');
-                    timerEl.innerText = this.gameTime.toFixed(2) + "s";
-                } else {
-                    timerEl.classList.remove('active');
+                // Share one snapshot across the sidebar, podium and orbit labels.
+                // Refresh immediately on elimination and on the final simulation step.
+                if (this.gameTime < this.nextRankingTime && this.resultTimer === null) return;
+                this.nextRankingTime = this.gameTime + 0.5;
+                this.ranked = this.getRankings();
+                document.getElementById('survivorCount').textContent = `생존 ${this.aliveCount}명`;
+                for (let i = this.ranked.length - 1; i >= 0; i--) {
+                    const p = this.ranked[i];
+                    p.rank = i + 1;
+                    if (p.isEliminated && !p.announced) {
+                        this.addKillMessage(p);
+                        p.announced = true;
+                    }
                 }
+                const rows = this.ranked.map(p => `
+                    <span class="rank ${p.rank <= 3 ? 'rank-' + p.rank : ''}" aria-label="${p.rank}위">${p.rank}</span>
+                    <span class="particle-color" style="background:${p.color}; box-shadow: 0 0 5px ${p.color}"></span>
+                    <span class="name">${escapeHtmlText(p.name)}</span>`);
 
-                const list = document.getElementById('rankingList');
-                list.innerHTML = sorted.map((p, i) => `
-                    <div class="ranking-item">
-                        <div class="rank ${i < 3 ? 'rank-' + (i + 1) : ''}">${i + 1}</div>
-                        <div class="particle-color" style="background:${p.color}; box-shadow: 0 0 5px ${p.color}"></div>
-                        <div class="name">${escapeHtmlText(p.name)}</div>
-                        <div class="metrics"></div>
-                        <div class="status ${p.isEliminated ? 'eliminated' : ''}">
-                            ${p.isEliminated ? p.survivalTime.toFixed(3) + 's' : `MIN:${Math.round(p.minDist)}`}
-                        </div>
-                    </div>
-                `).join('');
+                document.getElementById('leaders').innerHTML = rows.slice(0, 3).map((row, i) =>
+                    `<div class="leader${this.ranked[i].isEliminated ? ' out' : ''}">${row}</div>`
+                ).join('');
+                document.getElementById('rankingList').innerHTML = rows.map((row, i) => {
+                    const p = this.ranked[i];
+                    const metric = p.isEliminated ? p.survivalTime.toFixed(3) + 's' : `최소 거리 ${Math.round(p.minDist)}`;
+                    return `<div class="ranking-item">${row}
+                        <span class="status${p.isEliminated ? ' eliminated' : ''}">${metric}</span>
+                    </div>`;
+                }).join('');
             }
 
             calculateStability() {
@@ -2233,6 +2347,7 @@
 
                 document.getElementById('gameTimer').classList.remove('active');
                 this.finalRankings = this.getRankings();
+                document.getElementById('leaders').replaceChildren();
                 const top = this.finalRankings.slice(0, this.winnerCount);
                 const winnerNames = top.map(w => w.name).join(', ');
 
@@ -2244,10 +2359,10 @@
                 rankList.innerHTML = "";
                 this.finalRankings.forEach((p, i) => {
                     const rankClass = i < 3 ? `rank-${i + 1}` : "";
-                    const status = p.isEliminated ? `${p.survivalTime.toFixed(2)}s` : "SURVIVED";
+                    const status = p.isEliminated ? `${p.survivalTime.toFixed(3)}s` : "SURVIVED";
                     const item = document.createElement('div');
                     item.className = `final-ranking-item ${rankClass}`;
-                    item.style.animationDelay = `${i * 0.1}s`;
+                    item.style.animationDelay = `${Math.min(i, 5) * 0.1}s`;
                     item.innerHTML = `
                         <div class="final-pos">${i + 1}</div>
                         <div class="final-name">${escapeHtmlText(p.name)}</div>
@@ -2317,6 +2432,8 @@
                 this.isRunning = false;
                 this.closeResult();
                 this.particles = [];
+                this.ranked = [];
+                document.getElementById('leaders').replaceChildren();
                 this.explosionParticles = [];
                 this.absorbFx = [];
                 this.holeFlash = 0;
@@ -2346,29 +2463,11 @@
                 }
             }
 
-            addKillMessage(name, reason) {
+            addKillMessage(p) {
                 const feed = document.getElementById('killFeed');
                 const item = document.createElement('div');
                 item.className = 'kill-item';
-
-                let message = "";
-                if (reason === "CRASHED") {
-                    const msgs = [
-                        "님이 행성에 충돌하여 파괴되었습니다. 💥",
-                        "님이 중력을 견디지 못하고 추락했습니다. 🔥",
-                        "님이 행성 표면에 소멸되었습니다. ☄️"
-                    ];
-                    message = msgs[Math.floor(Math.random() * msgs.length)];
-                } else {
-                    const msgs = [
-                        "님이 궤도를 이탈하여 실종되었습니다. 📡",
-                        "님이 먼 우주로 튕겨나가 사라졌습니다. ✨",
-                        "님이 심우주로 사라져 행방불명되었습니다. 🌌"
-                    ];
-                    message = msgs[Math.floor(Math.random() * msgs.length)];
-                }
-
-                item.innerHTML = `<span style="font-weight: 800; color: #fff; margin-right: 4px;">${escapeHtmlText(name)}</span>${message}`;
+                item.textContent = `${p.rank}위 · ${p.name} · ${p.reason === 'CRASHED' ? '흡수' : '궤도 이탈'}`;
                 feed.insertBefore(item, feed.firstChild);
 
                 // Auto remove from DOM after animation
@@ -2379,7 +2478,7 @@
                 }, 4500);
 
                 // Limit count
-                while (feed.children.length > 5) {
+                while (feed.children.length > 3) {
                     feed.removeChild(feed.lastChild);
                 }
             }
@@ -2464,7 +2563,7 @@
 
         // Help Modal (Simple alert for brevity, or full modal if needed)
         document.getElementById('helpBtn').onclick = () => {
-            alert("🪐 중력 궤도 생존 추첨 가이드\n\n1. 참여자를 입력합니다 (쉼표/줄바꿈 구분).\n2. 당첨 규칙을 선택합니다.\n   - 서바이벌: 태양에 충돌하거나 튕겨나가지 않고 생존\n   - 안정성: 궤도가 얼마나 일정한 원형인가\n   - 타겟: 특정 궤도 범위(하늘색)에 오래 머물기\n3. 시작 버튼을 누르면 매번 새로운 무작위 물리 시뮬레이션이 진행됩니다.");
+            alert("🪐 중력 궤도 생존 추첨 가이드\n\n참여자를 쉼표나 줄바꿈으로 구분하고 시작을 누르세요. 매 경기 새로운 궤도에서 출발합니다.\n\n블랙홀에 흡수되거나 궤도를 벗어나면 탈락합니다. 오래 생존할수록 순위가 높습니다.\n\n생존자끼리는 지금까지 블랙홀 중심에 가장 가까이 갔을 때의 거리(최소 거리)가 클수록 앞섭니다. 40초가 지나면 그때의 순위로 결과가 결정됩니다.");
         };
     </script>
     <div id="toast" role="status" aria-live="polite">
