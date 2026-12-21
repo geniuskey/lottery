@@ -803,6 +803,37 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
+    .game-area {padding:70px 0 40px;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);min-width:0;place-items:center;background:radial-gradient(ellipse,#25204b,#060813 78%)}
+    #gameCanvas {width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+    #gameCanvas.manual {touch-action:none}
+    .arcade-scoreboard {display:grid;top:12px}
+    .arcade-scoreboard span {font-size:.65rem;color:#eba566}
+    .rankings-list {min-height:0}
+    .sidebar-footer,.ranking-item {flex-shrink:0}
+    .sidebar {overflow-y:auto}
+    .sidebar-top {gap:14px}
+    .play-mode {display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .danger-ui {top:72px;padding:6px 10px;font-size:.85rem}
+    .game-area .death-info-container {max-width:20%;top:12px}
+    @media (max-width:1040px) {.game-area .death-info-container {display:none}}
+    #mode {font-weight:700;font-size:.85rem;font-family:inherit;background:#26121c;color:white;border:1px solid #735259;border-radius:9px;padding:8px}
+    #proof {font:700 .78rem monospace;color:#ffcd7c}
+    .game-over-overlay {position:fixed;backdrop-filter:blur(20px)}
+    .game-area:has(.game-over-overlay.show) {isolation:auto;z-index:105}
+    .game-over-content {position:relative;max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+    .winners-list {overflow:auto;max-height:52dvh;overscroll-behavior:contain}
+    .winner-name {max-width:100%;font-size:1rem}
+    .btn-confirm {padding:12px 22px;font-size:.9rem}
+    #replay {background:#ffcc63}
+    #celebCanvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    @media(max-width:768px){
+      .game-area {height:calc(110vw + 104px)!important;padding:55px 0 49px}
+      .rankings {flex:auto;max-height:210px}
+      .sidebar:has(#startBtn:disabled) .rankings {height:210px}
+      .sidebar-bottom {flex:auto}
+      .game-over-content h2 {font-size:1.5rem}
+      .death-info-container {display:none}
+    }
   </style>
 </head>
 
@@ -841,6 +872,12 @@
           </div>
         </div>
 
+        <div class="play-mode">
+          <select id="mode" aria-label="진행 방식">
+            <option value="auto">자동 추첨</option><option value="manual">수동 플레이</option>
+          </select>
+          <span id="proof"></span>
+        </div>
         <div class="button-group">
           <button class="btn btn-primary" id="startBtn" type="button">🎮 시작!</button>
           <button class="btn btn-reset" id="resetBtn" type="button">↺ 초기화</button>
@@ -859,7 +896,7 @@
           <a href="../" class="icon-btn" data-tooltip="추첨 포탈 홈" title="추첨 포탈 홈" aria-label="추첨 포탈 홈">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
           </a>
-          <button class="icon-btn" id="copyResultBtn" type="button" data-tooltip="결과 복사" aria-label="게임 결과 복사">
+          <button class="icon-btn" id="copyResultBtn" type="button" disabled data-tooltip="결과 복사" aria-label="게임 결과 복사">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           </button>
           <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer" class="icon-btn" data-tooltip="GitHub 저장소" aria-label="GitHub 저장소 새 창에서 열기">
@@ -880,16 +917,18 @@
       </div>
       <div class="danger-ui" id="dangerUI" role="status">⚠️ 위험! 가속 모드 ⚠️</div>
       <div class="death-info-container" id="deathInfoContainer"></div>
-      <canvas id="gameCanvas"></canvas>
+      <canvas id="gameCanvas" width="820" height="900" aria-label="핀볼 경기장"></canvas>
       <div class="control-hint" id="controlHint">
         <span class="desktop-hint">⌨️ <kbd>←</kbd>/<kbd>Z</kbd> 왼쪽 · <kbd>→</kbd>/<kbd>X</kbd> 오른쪽 플리퍼</span>
         <span class="mobile-hint">👆 화면 좌/우를 눌러 플리퍼 조작</span>
       </div>
       <div class="copyright">© 2025 Euiyun Edwin Kim.</div>
       <div class="game-over-overlay" id="gameOverOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gameOverTitle">
+        <canvas id="celebCanvas" aria-hidden="true"></canvas>
         <div class="game-over-content">
           <h2 id="gameOverTitle">🎉 생존자 발표!</h2>
           <div class="winners-list" id="winnersList"></div>
+          <button class="btn-confirm" id="replay">다시 보기</button>
           <button class="btn-confirm" id="confirmBtn">확인</button>
         </div>
       </div>
@@ -909,7 +948,7 @@
 
       <div class="help-section">
         <h3>👥 참여자 설정</h3>
-        <p>쉼표(,) 또는 줄바꿈으로 구분하여 참여자 이름을 입력하세요. <b>이름*3</b> 형식으로 같은 이름을 여러 개 만들 수 있습니다. 최소 2명, 최대 60명까지 참여할 수 있습니다.</p>
+        <p>쉼표(,) 또는 줄바꿈으로 구분하여 참여자 이름을 입력하세요. <b>이름*3</b> 형식으로 같은 이름을 여러 개 만들 수 있습니다. 최소 2명, 최대 60명까지 참여할 수 있습니다. 공이 많으면 입력 순서대로 번호를 표시합니다. 실시간 현황에서 번호와 이름을 확인하세요.</p>
       </div>
 
       <div class="help-section">
@@ -919,12 +958,12 @@
 
       <div class="help-section">
         <h3>⚡ 게임 진행</h3>
-        <p>시간이 지날수록 중력이 강해지고 플리퍼가 점점 게을러집니다. 30초가 넘으면 서든데스! 플리퍼가 멈춰 승부가 빠르게 결정됩니다.</p>
+        <p>모든 공이 투입될 때까지 하단 보호막이 작동합니다. 시간이 지날수록 중력이 강해지고 자동 플리퍼가 점점 느려집니다. 대포에서 출발한 공은 양쪽 가속 레일과 점프대에서 다시 튀어 오릅니다. 25초에 점프대가 꺼지고 30초부터는 레일과 플리퍼도 멈춥니다. 45초에는 더 높은 곳에 있는 공이 생존합니다.</p>
       </div>
 
       <div class="help-section">
         <h3>🕹️ 플리퍼 조작</h3>
-        <p>플리퍼는 기본적으로 자동으로 움직이지만, 직접 조작하면 사용자 입력이 우선합니다. 키보드 <b>←/Z</b>는 왼쪽, <b>→/X</b>는 오른쪽 플리퍼를 작동시키며, 모바일에서는 게임 화면의 좌/우 절반을 누르면 됩니다. 누르고 있는 동안 플리퍼가 올라간 상태로 유지됩니다. 단, 서든데스 중에는 조작할 수 없습니다.</p>
+        <p>자동 추첨은 조작할 수 없습니다. 수동 플레이에서는 직접 플리퍼를 움직이세요. 다시 보기는 같은 시드와 조작 기록으로 재생됩니다. 키보드 <b>←/Z</b>는 왼쪽, <b>→/X</b>는 오른쪽 플리퍼를 작동시키며, 모바일에서는 게임 화면의 좌/우 절반을 누르면 됩니다. 누르고 있는 동안 플리퍼가 올라간 상태로 유지됩니다. 단, 서든데스 중에는 조작할 수 없습니다.</p>
       </div>
 
       <div class="help-section">
@@ -935,6 +974,8 @@
     </div>
   </div>
 
+  <script src="../assets/seeded-draw.js"></script>
+  <script src="machine.js"></script>
   <script>
     // Copyright (c) 2025 Euiyun Kim (geniuskey@gmail.com)
 
@@ -963,7 +1004,8 @@
       }
       init() {
         if (this.ctx) return;
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (Audio) this.ctx = new Audio();
       }
       tone(type, freq, freqEnd, dur, vol) {
         if (!this.enabled || !this.ctx) return;
@@ -987,6 +1029,7 @@
         this.tone('sine', 700 + Math.random() * 400, null, 0.05, 0.02);
       }
       playBumper() {
+        this.tone('sine', 125, 38, .23, .18);
         this.tone('square', 190, 520, 0.11, 0.065);
         this.tone('sine', 880, 1320, 0.08, 0.025);
       }
@@ -999,6 +1042,7 @@
       playWin() {
         if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -1039,7 +1083,18 @@
     let drainY = 0;
     let suddenDeath = false;
     let resultTimer = null;
-    let physicsRandom = Math.random;
+    const drawSeed = new SeededDraw('pinball-v2');
+    const mode = document.getElementById('mode');
+    const proof = document.getElementById('proof');
+    let physicsRandom, tick = 0, manual, replaying, tape = [], tapeIndex;
+    const copyButton = document.getElementById('copyResultBtn');
+    function drawSettings() {
+      return [parseParticipants(document.getElementById('participants').value),
+        document.getElementById('survivorCount').value, document.getElementById('gameSpeed').value, mode.value];
+    }
+    function preview(fresh = false) {
+      proof.textContent = 'HASH ' + drawSeed.prepare(drawSettings(), fresh);
+    }
     let score = 0;
     let hudTimer = 0;
     let unstickCount = 0;
@@ -1056,7 +1111,7 @@
 
     function syncArcadeHud() {
       document.getElementById('scoreValue').textContent = Math.round(score).toString().padStart(6, '0');
-      document.getElementById('ballCount').textContent = balls.filter(ball => ball.alive).length;
+      document.getElementById('ballCount').textContent = participants.length - eliminationCounter;
     }
 
     function addScore(points) { score += points; }
@@ -1129,6 +1184,7 @@
       };
       pegs = pegs.filter(p => dist(p.x, p.y, spinner.x, spinner.y) > spinner.len + 24);
 
+      pegs = pegs.filter(p=>!(p.x<110 || p.x>710) || p.y<310 || p.y>565);
       renderBoardCache();
     }
 
@@ -1185,19 +1241,20 @@
       b.strokeStyle='rgba(118,213,255,.11)'; b.lineWidth=1;
       for (let radius=90;radius<Math.min(W,H)*.55;radius+=56) { b.beginPath(); b.arc(cx,H*.46,radius,0,Math.PI*2); b.stroke(); }
       b.restore();
-      b.save(); b.strokeStyle='rgba(255,207,86,.22)'; b.lineWidth=3;
-      [0,.055,.11].forEach(offset => { b.beginPath(); b.arc(cx,H*.03,W*(.34+offset),0,Math.PI); b.stroke(); });
-      for (let i=-2;i<=2;i++) {
-        const x=cx+i*Math.min(62,W*.075);
-        b.fillStyle=i%2?'rgba(248,91,127,.12)':'rgba(45,212,191,.11)';
-        b.beginPath(); b.roundRect(x-17,H*.085,34,66,17); b.fill();
-        b.strokeStyle=i%2?'rgba(248,91,127,.36)':'rgba(45,212,191,.34)'; b.lineWidth=2; b.stroke();
+      // Printed cabinet decals under the metal posts
+      b.textAlign='center';
+      for (const [x,word] of [[189,'PINBALL'],[631,'SURVIVAL']]) {
+        b.save(); b.translate(x,116); b.transform(1,0,-.18,1,0,0);
+        b.font='1000 43px system-ui';
+        b.fillStyle='#bd285c'; b.fillText(word,0,5);
+        b.fillStyle='#ffd36a'; b.fillText(word,0,0);
+        b.restore();
       }
-      b.restore();
-      b.textAlign='center'; b.font=`900 ${Math.max(28,Math.min(68,W*.07))}px Impact, system-ui`;
-      b.fillStyle='rgba(255,255,255,.055)'; b.fillText('MULTIBALL',cx,H*.31);
-      b.font=`900 ${Math.max(13,Math.min(24,W*.026))}px ui-monospace, monospace`;
-      b.fillStyle='rgba(255,207,86,.14)'; b.fillText('SURVIVAL · FREE PLAY',cx,H*.31+30);
+      for(let i=0;i<17;i++) {
+        const x=65+i*43;
+        b.fillStyle=i%2?'#ff446e':'#ffc454';
+        b.beginPath(); b.arc(x,715+Math.min(i,16-i)*19,5,0,Math.PI*2); b.fill();
+      }
 
       // 크롬 레일: 렌더 두께와 물리 반경을 일치시킨다
       b.lineCap='round'; b.lineJoin='round';
@@ -1248,42 +1305,16 @@
       b.shadowBlur=0;
     }
 
-    // ===== 캔버스 리사이즈 =====
+    // Scale the display only, keeping collisions identical on every screen.
     function resizeCanvas() {
-      const nextWidth = Math.max(1, canvas.parentElement.clientWidth);
-      const nextHeight = Math.max(1, canvas.parentElement.clientHeight);
-      const oldWidth = canvas.width || nextWidth;
-      const oldHeight = canvas.height || nextHeight;
-      if (oldWidth === nextWidth && oldHeight === nextHeight) return;
-
-      const scaleX = nextWidth / oldWidth;
-      const scaleY = nextHeight / oldHeight;
-      if (gameRunning) {
-        balls.forEach(ball => {
-          ball.x *= scaleX;
-          ball.y *= scaleY;
-          ball.vx *= scaleX;
-          ball.vy *= scaleY;
-          ball.trapSampleX *= scaleX;
-          ball.trapSampleY *= scaleY;
-        });
-        particles.forEach(particle => {
-          particle.x *= scaleX;
-          particle.y *= scaleY;
-          particle.vx *= scaleX;
-          particle.vy *= scaleY;
-        });
-      }
-
-      canvas.width = nextWidth;
-      canvas.height = nextHeight;
-      buildBoard();
+      const area = canvas.parentElement;
+      const style = getComputedStyle(area);
+      const height = area.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const scale = Math.min(area.clientWidth/820,height/900);
+      canvas.style.width = 820*scale+'px';
+      canvas.style.height = 900*scale+'px';
       draw();
     }
-
-    // ===== 공 생성 =====
-    const faceEmojis = ['😀', '😎', '🤩', '😆', '🥳', '😜', '🤪', '😇', '🥰', '🤠'];
-    const hurtEmojis = ['😵', '😵‍💫', '🥴', '😭', '🤕', '💀'];
 
     function initBalls() {
       const n = participants.length;
@@ -1293,11 +1324,10 @@
       participants.forEach((name, i) => {
         const hue = Math.round((i * 360) / n);
         pendingSpawns.push({
-          name,
+          name, ticket: i+1,
           color: `hsl(${hue}, 85%, 60%)`,
           colorDark: `hsl(${hue}, 85%, 38%)`,
-          r,
-          emoji: faceEmojis[i % faceEmojis.length]
+          r
         });
       });
       // 투입 순서 셔플
@@ -1309,13 +1339,8 @@
     }
 
     function spawnBall(spec) {
-      const W = canvas.width;
       balls.push({
         ...spec,
-        x: W * 0.2 + physicsRandom() * W * 0.6,
-        y: -20 - physicsRandom() * 40,
-        vx: (physicsRandom() - 0.5) * 260,
-        vy: 60 + physicsRandom() * 60,
         alive: true,
         deathTimeSeconds: null,
         eliminationOrder: null,
@@ -1326,6 +1351,7 @@
         trapTime: 0
       });
       const ball = balls[balls.length - 1];
+      machine.launchBall(ball);
       ball.trapSampleX = ball.x;
       ball.trapSampleY = ball.y;
       syncArcadeHud();
@@ -1468,7 +1494,7 @@
       if (f.state === 'manual') f.state = 'returning'; // 손을 뗀 직후 복귀
 
       // 자동 발동: 근처에 공이 있으면(낙하 중이든 플리퍼 위에 얹혀 있든) 확률적으로 플립
-      if (f.state === 'rest' && f.cooldown <= 0) {
+      if (!manual && f.state === 'rest' && f.cooldown <= 0) {
         // 시간이 지날수록 플리퍼가 게을러진다 (탈락 페이스 보장)
         const laziness = Math.min(0.55, gameTimeSeconds * 0.012);
         for (const ball of balls) {
@@ -1511,8 +1537,13 @@
     }
 
     function update(dt) {
-      gameTimeSeconds += dt;
-      document.getElementById('gameTimer').textContent = gameTimeSeconds.toFixed(3);
+      while (replaying && tapeIndex < tape.length && tape[tapeIndex].tick === tick) {
+        const {side,held} = tape[tapeIndex++];
+        flippers[side].manualHold = held;
+        if (held) sound.playFlipper();
+      }
+      gameTimeSeconds = ++tick * FIXED_DT;
+
       hudTimer -= dt;
       if (hudTimer <= 0) { hudTimer=.08; syncArcadeHud(); }
 
@@ -1521,7 +1552,7 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnBall(pendingSpawns.pop());
-          spawnTimer = 0.12;
+          spawnTimer = Math.min(.16, 4 / participants.length);
           updateRankings();
         }
       }
@@ -1531,20 +1562,8 @@
       const gravity = 900 * gravityScale;
       const simDt = dt * speedMultiplier;
 
-      // 서든데스
-      const dangerUI = document.getElementById('dangerUI');
-      if (gameTimeSeconds > SUDDEN_DEATH_TIME) {
-        if (!suddenDeath) suddenDeath = true;
-        dangerUI.style.display = 'block';
-        dangerUI.textContent = '🔥 서든데스! 플리퍼 정지!! 🔥';
-        dangerUI.style.background = 'rgba(255, 0, 0, 0.9)';
-      } else if (gameTimeSeconds > 15) {
-        dangerUI.style.display = 'block';
-        dangerUI.textContent = '⚠️ 위험! 가속 모드 ⚠️';
-        dangerUI.style.background = 'rgba(255, 107, 107, 0.9)';
-      } else {
-        dangerUI.style.display = 'none';
-      }
+      suddenDeath = gameTimeSeconds >= SUDDEN_DEATH_TIME;
+      machine.update(dt);
 
       // 스피너 회전 (시간에 따라 빨라짐)
       spinner.angle += spinner.speed * (1 + gameTimeSeconds * 0.02) * simDt;
@@ -1573,6 +1592,7 @@
           ball.x += ball.vx * stepDt;
           ball.y += ball.vy * stepDt;
 
+          machine.devices(ball);
           // 천장
           if (ball.y < ball.r && ball.vy < 0) { ball.y = ball.r; ball.vy *= -RESTITUTION; }
           // 화면 밖 좌우 (스폰 직후 보호)
@@ -1599,6 +1619,7 @@
             if (Math.abs(ball.x - b.x) > 60 || Math.abs(ball.y - b.y) > 60) continue;
             if (collideCircle(ball, b.x, b.y, b.r, 380 + physicsRandom() * 160, 1.0)) {
               b.flash = 1;
+              machine.impact = 1;
               ball.flash = 1;
               addScore(100);
               sound.playBumper();
@@ -1630,7 +1651,11 @@
           }
 
           // 탈락 판정
-          if (ball.y > drainY + ball.r) {
+          if (pendingSpawns.length && ball.y + ball.r >= drainY) {
+            ball.y = drainY - ball.r;
+            ball.vy = -920;
+            ball.vx = (W/2 - ball.x)*2;
+          } else if (ball.y > drainY + ball.r && participants.length-eliminationCounter > targetSurvivors) {
             killBall(ball);
           }
         }
@@ -1663,6 +1688,11 @@
       }
 
       balls.forEach(ball => guardAgainstFlipperTrap(ball,dt));
+      // End even if a ball balances on a post or a perpetual bumper loop.
+      if (gameTimeSeconds >= 45) {
+        const remaining = balls.filter(b=>b.alive).sort((a,b)=>b.y-a.y);
+        while (remaining.length > targetSurvivors) killBall(remaining.shift());
+      }
 
       // 이펙트 감쇠
       pegs.forEach(p => { if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 4); });
@@ -1745,7 +1775,10 @@
     function draw() {
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      machine.camera(ctx);
       ctx.drawImage(boardCanvas, 0, 0);
+      machine.paint(ctx);
 
       // 핀 플래시
       for (const p of pegs) {
@@ -1768,7 +1801,7 @@
         cap.addColorStop(0,b.flash>0?'#fffde4':'#ffd4e2'); cap.addColorStop(.35,b.flash>0?'#ffd84d':'#ff5d91'); cap.addColorStop(1,b.flash>0?'#f26522':'#8d1648');
         ctx.fillStyle=cap; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
         ctx.strokeStyle='rgba(255,255,255,.82)'; ctx.lineWidth=2.5; ctx.stroke();
-        ctx.shadowBlur=0; ctx.fillStyle='#fff9dc'; ctx.font='900 10px ui-monospace, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('100',b.x,b.y);
+        ctx.shadowBlur=0; ctx.fillStyle='#fff9dc'; ctx.font='900 16px ui-monospace, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('100',b.x,b.y);
         ctx.restore();
       }
 
@@ -1816,6 +1849,8 @@
 
       // 공
       ctx.textAlign = 'center';
+      const compact = canvas.clientWidth < 600;
+      const numbered = participants.length-eliminationCounter > (compact ? 12 : 26);
       for (const ball of balls) {
         if (!ball.alive) continue;
         // 본체
@@ -1832,17 +1867,28 @@
         ctx.fillStyle='rgba(255,255,255,.78)';
         ctx.beginPath(); ctx.ellipse(ball.x-ball.r*.32,ball.y-ball.r*.36,ball.r*.22,ball.r*.12,-.55,0,Math.PI*2); ctx.fill();
 
-        // 이름표
-        ctx.font = '700 11px "Noto Sans KR"';
-        const tw = ctx.measureText(ball.name).width + 10;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-        ctx.beginPath();
-        ctx.roundRect(ball.x - tw / 2, ball.y - ball.r - 20, tw, 16, 5);
-        ctx.fill();
-        ctx.fillStyle = ball.color;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ball.name, ball.x, ball.y - ball.r - 12);
+        if (numbered) {
+          ctx.font = '900 '+(compact ? 23 : 16)+'px monospace';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff';
+          ctx.lineWidth = 5; ctx.strokeStyle = '#060919';
+          ctx.strokeText(ball.ticket,ball.x,ball.y);
+          ctx.fillText(ball.ticket,ball.x,ball.y);
+          continue;
+        }
+        const font = compact ? 26 : 18;
+        ctx.font = '800 '+font+'px "Noto Sans KR",sans-serif';
+        const text = Array.from(ball.name);
+        const label = text.length>8 ? text.slice(0,4).join('')+'…'+text.slice(-3).join('') : ball.name;
+        const tw = Math.min(185,ctx.measureText(label).width+16);
+        const tx = clampValue(ball.x,tw/2+8,W-tw/2-8);
+        const ty = ball.y<65 ? ball.y+ball.r+23 : ball.y-ball.r-22;
+        ctx.fillStyle = '#060919e6';
+        ctx.beginPath(); ctx.roundRect(tx-tw/2,ty-font/2-4,tw,font+8,7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+        ctx.fillText(label,tx,ty,tw-10);
       }
+      ctx.restore();
     }
 
     // ===== 게임 루프 =====
@@ -1851,7 +1897,7 @@
       if (!lastTimestamp) lastTimestamp = timestamp;
       const frameDt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
       lastTimestamp = timestamp;
-      accumulator += frameDt * (QA_MODE ? 30 : 1);
+      accumulator += frameDt * (QA_MODE ? 30 : machine.slow>0 ? .34 : 1);
 
       let updateCount = 0;
       const maxUpdates = QA_MODE ? 480 : 12;
@@ -1862,6 +1908,7 @@
       }
       if (updateCount === maxUpdates) accumulator = 0;
 
+      document.getElementById('gameTimer').textContent = gameTimeSeconds.toFixed(3);
       draw();
       if (gameRunning) animationId = requestAnimationFrame(gameLoop);
     }
@@ -1874,7 +1921,7 @@
         if (!a.alive && !b.alive) {
           return (b.deathTimeSeconds - a.deathTimeSeconds) || (b.eliminationOrder - a.eliminationOrder);
         }
-        return a.name.localeCompare(b.name);
+        return a.ticket-b.ticket;
       });
       const frag = document.createDocumentFragment();
       sorted.forEach(ball => {
@@ -1888,7 +1935,8 @@
         dot.style.background = ball.color;
         const name = document.createElement('span');
         name.className = 'ranking-name';
-        name.textContent = ball.name;
+        name.textContent = participants.length > 12 ? '#'+ball.ticket+' · '+ball.name : ball.name;
+        name.title = ball.name;
         item.append(status, dot, name);
         if (!ball.alive && ball.deathTimeSeconds != null) {
           const time = document.createElement('span');
@@ -1906,6 +1954,9 @@
     function endGame() {
       if (!gameRunning) return;
       gameRunning = false;
+      canvas.classList.remove('manual');
+      copyButton.disabled = false;
+      syncArcadeHud();
       cancelAnimationFrame(animationId);
 
       const winners = balls.filter(b => b.alive);
@@ -1927,17 +1978,20 @@
         const overlay = document.getElementById('gameOverOverlay');
         const winnersList = document.getElementById('winnersList');
         winnersList.replaceChildren();
+        winnersList.scrollTop = 0;
         const time = document.createElement('div');
         time.style.cssText = 'margin-bottom:8px;font-size:1.2rem;color:#aaa;width:100%';
-        time.textContent = `생존 시간: ${finalTime}`;
+        time.textContent = (manual ? '수동' : '자동') + ' · ' + finalTime + ' · HASH ' + drawSeed.hash;
         winnersList.append(time);
         winners.forEach(winner => {
           const winnerName = document.createElement('span');
           winnerName.className = 'winner-name';
-          winnerName.textContent = `🎱 ${winner.name}`;
+          winnerName.textContent = (participants.length>12 ? '#'+winner.ticket+' · ' : '🎱 ')+winner.name;
           winnersList.appendChild(winnerName);
         });
         overlay.classList.add('show');
+        document.querySelector('.sidebar').inert = true;
+        overlay.querySelector('.game-over-content').scrollTop = 0;
         overlay.setAttribute('aria-hidden', 'false');
         sound.playWin();
         createConfetti();
@@ -1947,29 +2001,29 @@
       }, 950);
     }
 
+    let celebrationId;
     function createConfetti() {
-      const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#95e1d3', '#f38181', '#aa96da'];
-      const gameArea = document.querySelector('.game-area');
-      for (let i = 0; i < 80; i++) {
-        setTimeout(() => {
-          const confetti = document.createElement('div');
-          confetti.style.cssText = `position:absolute;width:10px;height:10px;z-index:1001;pointer-events:none;
-            left:${Math.random() * 100}%;top:-10px;
-            background:${colors[Math.floor(Math.random() * colors.length)]};
-            border-radius:${Math.random() > 0.5 ? '50%' : '0'};`;
-          gameArea.appendChild(confetti);
-          const duration = 2000 + Math.random() * 2000;
-          const startX = parseFloat(confetti.style.left);
-          const drift = (Math.random() - 0.5) * 20;
-          confetti.animate([
-            { top: '-10px', left: startX + '%', opacity: 1 },
-            { top: '100%', left: (startX + drift) + '%', opacity: 0 }
-          ], { duration, easing: 'ease-out' }).onfinish = () => confetti.remove();
-        }, i * 30);
+      cancelAnimationFrame(celebrationId);
+      const layer = document.getElementById('celebCanvas');
+      const c = layer.getContext('2d');
+      layer.width = innerWidth;
+      layer.height = innerHeight;
+      if (machine.reduced.matches) return;
+      const flecks = Array.from({length:125},()=>[Math.random()*layer.width, Math.random()*-500,200+Math.random()*350]);
+      const start = performance.now();
+      function animate(now) {
+        c.clearRect(0,0,layer.width,layer.height);
+        const t = (now-start)/1000;
+        if (t>5 || !layer.offsetWidth) return;
+        flecks.forEach(([x,y,v],i)=>{
+          c.fillStyle=['#ff4779','#ffd564','#50eee9'][i%3];
+          c.fillRect(x+Math.sin(t*5+i)*35,y+v*t,7,12*Math.cos(i+t*6));
+        });
+        celebrationId = requestAnimationFrame(animate);
       }
+      celebrationId = requestAnimationFrame(animate);
     }
 
-    // ===== 참여자 파싱 =====
     function parseParticipants(input) {
       const names = input.split(/[,\n]/).map(n => n.trim()).filter(n => n);
       const result = [];
@@ -1984,7 +2038,7 @@
         }
         if (result.length >= MAX_PARTICIPANTS) break;
       }
-      return result;
+      return SeededDraw.labels(result);
     }
 
     function countExpandedParticipants(input) {
@@ -1998,13 +2052,14 @@
     }
 
     function setSettingsDisabled(disabled) {
-      ['participants', 'survivorCount', 'gameSpeed'].forEach(id => {
+      ['participants', 'survivorCount', 'gameSpeed', 'mode'].forEach(id => {
         document.getElementById(id).disabled = disabled;
       });
     }
 
     // ===== 시작/리셋 =====
-    function startGame() {
+    function startGame(replay = false) {
+      if (gameRunning) return false;
       const input = document.getElementById('participants').value;
       if (countExpandedParticipants(input) > MAX_PARTICIPANTS) {
         alert(`원활한 진행을 위해 참여자는 최대 ${MAX_PARTICIPANTS}명까지 입력할 수 있습니다.`);
@@ -2026,7 +2081,17 @@
 
       document.getElementById('startBtn').disabled = true;
       setSettingsDisabled(true);
-      physicsRandom = Math.random;
+      physicsRandom = drawSeed.start(drawSettings(),replay);
+      document.querySelector('.sidebar').inert = false;
+      copyButton.disabled = true;
+      machine.reset();
+      activePointers.clear();
+      document.getElementById('deathInfoContainer').replaceChildren();
+      tick = tapeIndex = 0;
+      manual = mode.value === 'manual';
+      replaying = replay;
+      if (!replay) tape = [];
+      canvas.classList.toggle('manual',manual && !replay);
       sound.init();
       saveSettings();
 
@@ -2036,7 +2101,7 @@
       gameOverOverlay.setAttribute('aria-hidden', 'true');
       document.getElementById('dangerUI').style.display = 'none';
       document.getElementById('arcadeScoreboard').style.display = 'grid';
-      document.getElementById('controlHint').style.display = 'block';
+      document.getElementById('controlHint').style.display = manual && !replay ? 'block' : 'none';
 
       gameTimeSeconds = 0;
       eliminationCounter = 0;
@@ -2055,11 +2120,21 @@
       updateRankings();
 
       gameRunning = true;
-      requestAnimationFrame(gameLoop);
+      focusBoard();
+      animationId = requestAnimationFrame(gameLoop);
       return true;
     }
 
     function resetGame() {
+      machine.reset();
+      preview(true);
+      document.querySelector('.sidebar').inert = false;
+      copyButton.disabled = true;
+      canvas.classList.remove('manual');
+      participants = [];
+      gameTimeSeconds = tick = eliminationCounter = 0;
+      document.getElementById('gameTimer').textContent = '0.000';
+      document.getElementById('deathInfoContainer').replaceChildren();
       gameRunning = false;
       cancelAnimationFrame(animationId);
       clearTimeout(resultTimer);
@@ -2071,7 +2146,7 @@
       document.getElementById('gameOverOverlay').classList.remove('show');
       document.getElementById('gameOverOverlay').setAttribute('aria-hidden', 'true');
       document.getElementById('dangerUI').style.display = 'none';
-      document.getElementById('arcadeScoreboard').style.display = 'none';
+
       document.getElementById('controlHint').style.display = 'none';
       document.getElementById('startBtn').disabled = false;
       setSettingsDisabled(false);
@@ -2090,12 +2165,13 @@
       );
 
       let result = '🎱 핀볼 서바이벌 결과\n\n';
+      result += (manual ? '수동 플레이' : '자동 추첨') + ' · HASH ' + drawSeed.hash + '\n';
       result += '🏆 생존자:\n';
       winners.forEach(w => result += `  ${w.name}\n`);
       result += '\n💀 탈락자:\n';
       losers.forEach(l => result += `  ${l.name} (${l.deathTimeSeconds.toFixed(3)}s)\n`);
 
-      navigator.clipboard.writeText(result).then(() => {
+      Promise.resolve().then(() => navigator.clipboard.writeText(result)).then(() => {
         const btn = document.getElementById('copyResultBtn');
         btn.dataset.tooltip = '복사됨!';
         setTimeout(() => btn.dataset.tooltip = '결과 복사', 2000);
@@ -2108,7 +2184,9 @@
 
     // ===== 설정 저장/복원 =====
     function saveSettings() {
+      preview();
       try {
+        localStorage.setItem('pinball_mode',mode.value);
         localStorage.setItem('pinball_participants', document.getElementById('participants').value);
         localStorage.setItem('pinball_survivors', document.getElementById('survivorCount').value);
         localStorage.setItem('pinball_speed', document.getElementById('gameSpeed').value);
@@ -2117,11 +2195,13 @@
 
     function loadSettings() {
       try {
+        mode.value = localStorage.getItem('pinball_mode') === 'manual' ? 'manual' : 'auto';
         const p = localStorage.getItem('pinball_participants');
         const s = localStorage.getItem('pinball_survivors');
         const sp = localStorage.getItem('pinball_speed');
         if (p !== null) document.getElementById('participants').value = p;
         if (s) {
+          syncSurvivorLimit();
           document.getElementById('survivorCount').value = s;
           document.getElementById('survivorValue').textContent = s;
         }
@@ -2133,19 +2213,18 @@
     }
 
     // ===== 플리퍼 수동 조작 (키보드/터치) =====
-    // 기본은 자동이지만, 사용자가 누르고 있는 동안은 수동 조작이 우선한다.
+    // 수동 경기만 입력을 기록한다. 재생 중에는 저장된 입력만 적용한다.
     // 서든데스 중에는 게임 종료 보장을 위해 수동 조작도 무시된다.
     function setFlipperHold(side, held) {
       const f = flippers[side];
-      if (!f) return;
-      if (held && !f.manualHold && gameRunning && !suddenDeath) {
-        sound.playFlipper();
-      }
+      if (!gameRunning || !manual || replaying || suddenDeath || !f || f.manualHold === held) return;
+      tape.push({tick,side,held});
+      if (held) sound.playFlipper();
       f.manualHold = held;
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
+      if (e.repeat || !gameRunning || !manual || replaying) return;
       // 입력 필드/슬라이더 조작 중에는 가로채지 않는다
       const tag = e.target.tagName;
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
@@ -2166,7 +2245,7 @@
     // 모바일/마우스: 게임 화면 좌/우 절반을 누르고 있으면 해당 플리퍼 작동
     const activePointers = new Map();
     canvas.addEventListener('pointerdown', (e) => {
-      if (!gameRunning) return;
+      if (!gameRunning || !manual || replaying) return;
       const side = e.offsetX < canvas.clientWidth / 2 ? 0 : 1;
       activePointers.set(e.pointerId, side);
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -2183,22 +2262,34 @@
     canvas.addEventListener('pointerup', releasePointer);
     canvas.addEventListener('pointercancel', releasePointer);
 
+    window.addEventListener('blur',()=>{
+      activePointers.clear();
+      setFlipperHold(0,false); setFlipperHold(1,false);
+    });
+    function settingsChanged() {
+      if (balls.length) resetGame();
+      saveSettings();
+    }
+    mode.addEventListener('change',settingsChanged);
+    document.getElementById('replay').onclick = () => startGame(true);
     // ===== 이벤트 =====
-    document.getElementById('startBtn').addEventListener('click', () => {
-      const started = startGame();
-      if (started && window.innerWidth <= 768) requestAnimationFrame(() => {
+    document.getElementById('startBtn').addEventListener('click', () => startGame());
+    function focusBoard() {
+      if (window.innerWidth <= 768) requestAnimationFrame(() => {
         document.querySelector('.game-area')?.scrollIntoView({
           behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           block: 'start'
         });
       });
-    });
+    }
     document.getElementById('resetBtn').addEventListener('click', resetGame);
     document.getElementById('copyResultBtn').addEventListener('click', copyResults);
     document.getElementById('confirmBtn').addEventListener('click', () => {
       const overlay = document.getElementById('gameOverOverlay');
       overlay.classList.remove('show');
       overlay.setAttribute('aria-hidden', 'true');
+      document.querySelector('.sidebar').inert = false;
+      document.getElementById('startBtn').focus({preventScroll:true});
     });
 
     const helpModal = document.getElementById('helpModal');
@@ -2219,7 +2310,9 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && helpModal.classList.contains('show')) closeHelpModal();
+      if (e.key !== 'Escape') return;
+      if (helpModal.classList.contains('show')) closeHelpModal();
+      else if (document.getElementById('gameOverOverlay').classList.contains('show')) document.getElementById('confirmBtn').click();
     });
 
     function syncSurvivorLimit() {
@@ -2232,15 +2325,15 @@
 
     document.getElementById('survivorCount').addEventListener('input', (e) => {
       document.getElementById('survivorValue').textContent = e.target.value;
-      saveSettings();
+      settingsChanged();
     });
     document.getElementById('gameSpeed').addEventListener('input', (e) => {
       document.getElementById('speedValue').textContent = (parseInt(e.target.value) / 10).toFixed(1) + 'x';
-      saveSettings();
+      settingsChanged();
     });
     document.getElementById('participants').addEventListener('input', () => {
       syncSurvivorLimit();
-      saveSettings();
+      settingsChanged();
     });
     if (QA_MODE) {
       window.__PINBALL_QA__ = {
@@ -2280,6 +2373,9 @@
     window.addEventListener('resize', resizeCanvas);
     loadSettings();
     syncSurvivorLimit();
+    preview();
+    machine.reset();
+    buildBoard();
     resizeCanvas();
     syncArcadeHud();
   </script>

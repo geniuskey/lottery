@@ -615,6 +615,7 @@
             z-index: 2000;
         }
 
+        .toast:not(.show) {visibility:hidden}
         .toast.show { transform: translateX(-50%) translateY(0); }
 
         :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; }
@@ -667,6 +668,22 @@
             .winner-name { font-size: 2rem; }
             .winner-title { font-size: 1.5rem; }
         }
+        .canvas-wrapper {display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);background:#080b14}
+        .ranking-section {display:flex;flex-direction:column;overflow:hidden}
+        .ranking-list {flex:1;min-height:0;overflow-y:auto}
+        .ranking-list>* {flex-shrink:0}
+        .ranking-item,.participants-input {font-size:.85rem}
+        .winner-name {max-width:90vw;max-height:45dvh;overflow:auto;overflow-wrap:anywhere;text-align:center}
+        .winner-overlay {backdrop-filter:blur(20px)}
+        #replay {background:#23564e}
+        .run-proof {font-size:.73rem;position:static;display:block;margin-bottom:12px;text-align:center;color:#8df8df}
+        .danger-phase {top:6px;white-space:nowrap;font-size:.67rem}
+        @media(max-width:768px) {
+          .game-area {height:calc(100vw + 48px);min-height:0}
+          .ranking-section {min-height:108px;max-height:200px}
+          .ranking-list {flex:auto}
+          .winner-overlay .modal-btn {padding:12px 24px}
+        }
     </style>
 </head>
 <body>
@@ -700,6 +717,7 @@
                         <input type="range" id="survivorCount" min="1" max="5" value="1">
                     </div>
                 </div>
+                <span class="run-proof" id="proof"></span>
                 <div class="btn-group">
                     <button class="btn btn-primary" id="startBtn" type="button" data-i18n="start">🎮 시작</button>
                     <button class="btn btn-secondary" id="resetBtn" type="button" aria-label="게임 초기화">↺</button>
@@ -747,10 +765,16 @@
         <div class="winner-title" id="resultHeadline" data-i18n="finalSurvivor">🏆 최후의 생존자! 🏆</div>
         <div class="winner-name" id="winnerName"></div>
         <div class="winner-stats" id="winnerStats"></div>
+        <div class="result-proof" id="resultProof"></div>
+        <div>
+        <button class="modal-btn" id="replay" type="button" data-i18n="replay">다시 보기</button>
         <button class="modal-btn" id="closeWinnerBtn" type="button" data-i18n="confirm">확인</button>
+        </div>
     </div>
     <canvas id="celebCanvas" aria-hidden="true"></canvas>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../assets/seeded-draw.js"></script>
+    <script src="actors.js"></script>
     <script>
 /**
  * Zombie Arena (좀비 아레나)
@@ -778,11 +802,8 @@
 
 const MAX_PARTICIPANTS = 60;
 const FIXED_DT = 1 / 60;
-let activePhysicsRandom = Math.random;
-
-function physicsRandom() {
-    return activePhysicsRandom();
-}
+const drawSeed = new SeededDraw('zombie-arena-v2');
+let physicsRandom;
 
 class SoundManager {
     constructor() {
@@ -911,6 +932,7 @@ class SoundManager {
 
 const i18n = {
     ko: {
+        replay: '다시 보기',
         title: '좀비 아레나', participants: '참여자 명단',
         participantsPlaceholder: '이름을 입력하세요\n예: 철수, 영희, 민수',
         hint: '쉼표 또는 줄바꿈으로 구분', initialZombies: '🧟 초기 좀비 수',
@@ -938,6 +960,7 @@ const i18n = {
         zombieDied: '{name}가 굶어 죽었습니다.', zoneOutMessage: '{name}이(가) 영역 밖으로 밀려났습니다!'
     },
     en: {
+        replay: 'Replay',
         title: 'Zombie Arena', participants: 'Participants',
         participantsPlaceholder: 'Enter names\nEx: John, Jane, Mike',
         hint: 'Separate by comma or newline', initialZombies: '🧟 Initial Zombies',
@@ -965,6 +988,7 @@ const i18n = {
         zombieDied: '{name} starved to death.', zoneOutMessage: '{name} was pushed out of the zone!'
     },
     zh: {
+        replay: '回放',
         title: '僵尸竞技场', participants: '参与者名单',
         participantsPlaceholder: '输入姓名\n例：小明，小红，小刚',
         hint: '用逗号或换行分隔', initialZombies: '🧟 初始僵尸数',
@@ -1023,7 +1047,6 @@ class ZombieSurvival {
         this.gameTimeSeconds = 0;
         this.lastTimestamp = 0;
         this.accumulator = 0; this.animationId = null; this.resultTimer = null;
-        this.rankingElapsed = 0; this.startToken = 0;
         this.maxGameTime = 75;
         this.zombieCount = 3; this.survivorCount = 1;
         this.entityRadius = 10; this.maxZombies = 10;
@@ -1033,69 +1056,58 @@ class ZombieSurvival {
         this.zombieDetectRange = 250;
         this.humanDetectRange = this.zombieDetectRange * 0.9; // 인간은 좀비의 90%
         this.runDuration = 60;
-        this.humanEmojis = ['😀','😊','😎','🤓','😃','😁','🥳','😺','🐶','🐱','🦊','🐻'];
         this.centerX = 0; this.centerY = 0; this.currentRadius = 0;
         this.targetRadius = 0; this.targetCenterX = 0; this.targetCenterY = 0;
         this.shrinkPhase = 0; this.shrinkTimer = 0;
         this.shrinkInterval = 600; this.shrinkWarningTime = 180; this.isShrinking = false;
         this.lastShrinkBeepSecond = -1; this.shake = 0;
+        this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.sound = new SoundManager();
         this.backgroundCache = document.createElement('canvas');
         this.floorCache = document.createElement('canvas');
         this.celebCanvas = document.getElementById('celebCanvas');
         this.celebCtx = this.celebCanvas.getContext('2d');
         this.celebrationParticles = []; this.celebrationAnimationId = null;
-        // Load zombie images (3 types)
-        this.zombieImages = [];
-        this.zombieImagesLoaded = [false, false, false];
-        for (let i = 0; i < 3; i++) {
-            const img = new Image();
-            img.src = `zombie_0${i + 1}.png`;
-            const idx = i;
-            img.onload = () => { this.zombieImagesLoaded[idx] = true; this.draw(); };
-            this.zombieImages.push(img);
-        }
         this.setupCanvas(); this.bindEvents();
     }
     
     get zombieNames() { return t('zombieNames'); }
     
-    setupCanvas(preserveArena = false) {
+    // Fixed world. Crop the unused side scenery on portrait displays.
+    fitCanvas() {
         const wrapper = this.canvas.parentElement;
-        const oldWidth = this.canvas.width;
-        const oldHeight = this.canvas.height;
-        const nextWidth = Math.max(320, wrapper.clientWidth);
-        const nextHeight = Math.max(420, wrapper.clientHeight);
-        this.canvas.width = nextWidth;
-        this.canvas.height = nextHeight;
-        this.celebCanvas.width = window.innerWidth;
-        this.celebCanvas.height = window.innerHeight;
+        const scale = Math.max(1,Math.min(wrapper.clientWidth,wrapper.clientHeight))/960;
+        this.canvas.style.width = 1200*scale+'px';
+        this.canvas.style.height = 960*scale+'px';
+        this.visibleWidth = Math.min(1200,wrapper.clientWidth/scale);
+        this.compact = scale < .68;
+        this.labelSprites.clear();
+        this.celebCanvas.width = innerWidth;
+        this.celebCanvas.height = innerHeight;
+    }
 
-        this.arenaScale = Math.max(0.78, Math.min(1.35, Math.min(nextWidth, nextHeight) / 700));
-        this.entityRadius = 10 * this.arenaScale;
-        this.humanWalkSpeed = 0.6 * this.arenaScale;
-        this.humanRunSpeed = 3.75 * this.arenaScale;
-        this.zombieWalkSpeed = 0.5 * this.arenaScale;
-        this.zombieChaseSpeed = 3.0 * this.arenaScale;
-        this.zombieDetectRange = 250 * this.arenaScale;
-        this.humanDetectRange = this.zombieDetectRange * 0.9;
-
-        if (preserveArena && oldWidth > 0 && oldHeight > 0) {
-            const scaleX = nextWidth / oldWidth;
-            const scaleY = nextHeight / oldHeight;
-            const radiusScale = Math.min(scaleX, scaleY);
-            for (const entity of this.entities) { entity.x *= scaleX; entity.y *= scaleY; }
-            for (const dead of this.deadZombies) { dead.x *= scaleX; dead.y *= scaleY; }
-            this.centerX *= scaleX; this.centerY *= scaleY;
-            this.targetCenterX *= scaleX; this.targetCenterY *= scaleY;
-            this.currentRadius *= radiusScale; this.targetRadius *= radiusScale;
+    setupCanvas() {
+        if (!this.cleanFloor) {
+            this.canvas.width = 1200;
+            this.canvas.height = 960;
+            this.arenaScale = 1.25;
+            this.entityRadius = 12.5;
+            this.humanWalkSpeed *= this.arenaScale;
+            this.humanRunSpeed *= this.arenaScale;
+            this.zombieWalkSpeed *= this.arenaScale;
+            this.zombieChaseSpeed *= this.arenaScale;
+            this.zombieDetectRange *= this.arenaScale;
+            this.humanDetectRange *= this.arenaScale;
+            this.buildCanvasCaches();
+            this.cleanFloor = this.makeArtCanvas(1200,960);
+            this.cleanFloor.getContext('2d').drawImage(this.floorCache,0,0);
+            this.fitCanvas();
         } else {
-            this.centerX = nextWidth / 2; this.centerY = nextHeight / 2;
-            this.currentRadius = Math.max(75, Math.min(nextWidth, nextHeight) / 2 - 18);
-            this.targetRadius = this.currentRadius;
-            this.targetCenterX = this.centerX; this.targetCenterY = this.centerY;
+            this.floorCache.getContext('2d').drawImage(this.cleanFloor,0,0);
         }
-        this.buildCanvasCaches();
+        this.centerX = this.targetCenterX = 600;
+        this.centerY = this.targetCenterY = 480;
+        this.currentRadius = this.targetRadius = 420;
     }
 
     // ---------- Visual layer (pure rendering; never consumes physicsRandom) ----------
@@ -1349,8 +1361,6 @@ class ZombieSurvival {
         const r = this.entityRadius;
         this.ringProps = [this.makeBarrierSprite(s), graveSprites[0], this.makeSandbagSprite(s), graveSprites[1], this.makeBarrierSprite(s, true), graveSprites[2]];
         this.ringPropCount = Math.max(14, Math.round(Math.PI * 2 * Math.max(75, Math.min(width, height) / 2 - 18) / (44 * s)));
-        this.humanTokenSprite = this.makeTokenSprite(r, '#7fe7ff', '#1a3b52');
-        this.runnerTokenSprite = this.makeTokenSprite(r, '#ffe66b', '#4a3d12');
         this.zombieAuraSprite = this.makeAuraSprite(r * 1.5);
         this.emojiSprites = new Map();
         this.labelSprites = new Map();
@@ -1425,33 +1435,6 @@ class ZombieSurvival {
         return c;
     }
 
-    makeTokenSprite(r, rim, base) {
-        const R = r * 1.6, pad = r * 0.9;
-        const size = (R + pad) * 2;
-        const c = this.makeArtCanvas(size * 2);
-        const g = c.getContext('2d');
-        g.scale(2, 2);
-        const cx = size / 2;
-        // Soft drop shadow (moon is top-left)
-        const shadow = g.createRadialGradient(cx + r * 0.45, cx + r * 0.55, R * 0.3, cx + r * 0.45, cx + r * 0.55, R * 1.25);
-        shadow.addColorStop(0, 'rgba(0,0,0,.6)'); shadow.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = shadow; g.fillRect(0, 0, size, size);
-        // Glow ring
-        const glow = g.createRadialGradient(cx, cx, R * 0.85, cx, cx, R * 1.35);
-        glow.addColorStop(0, rim + '66'); glow.addColorStop(1, rim + '00');
-        g.fillStyle = glow; g.beginPath(); g.arc(cx, cx, R * 1.35, 0, Math.PI * 2); g.fill();
-        // Base disc
-        const disc = g.createRadialGradient(cx - R * 0.35, cx - R * 0.4, R * 0.1, cx, cx, R);
-        disc.addColorStop(0, '#3a4a66'); disc.addColorStop(0.7, base); disc.addColorStop(1, '#070a12');
-        g.fillStyle = disc; g.beginPath(); g.arc(cx, cx, R, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = rim; g.lineWidth = Math.max(1.4, r * 0.18);
-        g.beginPath(); g.arc(cx, cx, R - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1;
-        g.beginPath(); g.arc(cx, cx, R - r * 0.32, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
-        c.logicalSize = size;
-        return c;
-    }
-
     makeAuraSprite(half) {
         const R = half * 1.35;
         const size = R * 2.4;
@@ -1486,7 +1469,7 @@ class ZombieSurvival {
         const key = kind + '|' + name;
         let sprite = this.labelSprites.get(key);
         if (sprite) return sprite;
-        const fontSize = Math.max(11, Math.round(this.entityRadius * 1.08));
+        const fontSize = this.compact ? 28 : 18;
         const font = `700 ${fontSize}px "Noto Sans KR", sans-serif`;
         const probe = this.ctx;
         probe.save(); probe.font = font;
@@ -1554,35 +1537,38 @@ class ZombieSurvival {
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                const preserveArena = this.isRunning || this.gameStarted || Boolean(this.resultTimer);
-                if (preserveArena) {
-                    this.setupCanvas(true); this.draw(); this.updateUI();
-                } else {
-                    this.reset(false, true);
-                }
+                this.fitCanvas();
+                this.draw();
             }, 100);
         });
     }
     
     setParticipants(names) { this.participants = names.filter(n => n.trim()).slice(0, MAX_PARTICIPANTS); this.reset(); }
     
-    reset(preserveRandom = false, includeZombies = true) {
-        if (!preserveRandom) {
-            this.startToken++;
-            activePhysicsRandom = Math.random;
+    settings() {
+        return [this.participants, this.zombieCount, this.survivorCount];
+    }
+
+    reset(playing = false) {
+        if (!playing) {
+            drawSeed.prepare(this.settings(),drawSeed.used);
+            physicsRandom = drawSeed.stream();
         }
+        document.getElementById('proof').textContent = 'HASH ' + drawSeed.hash;
         if (this.animationId) cancelAnimationFrame(this.animationId);
         this.animationId = null;
         if (this.resultTimer) clearTimeout(this.resultTimer);
         this.resultTimer = null;
         this.stopCelebration();
         this.isRunning = false; this.gameStarted = false;
+        document.getElementById('copyResultBtn').disabled = true;
         this.entities = []; this.deadZombies = []; this.infectedOrder = []; this.notifications = [];
         this.gameTimeSeconds = 0;
-        this.lastTimestamp = 0; this.accumulator = 0; this.rankingElapsed = 0;
+        this.lastTimestamp = 0; this.accumulator = 0;
         this.shrinkPhase = 0; this.shrinkTimer = 0; this.isShrinking = false;
         this.lastShrinkBeepSecond = -1; this.shake = 0;
-        this.setupCanvas(); this.setupEntities(includeZombies);
+        this.labelSprites.clear();
+        this.setupCanvas(); this.setupEntities();
         this.draw(); this.updateUI(); this.updateRanking();
         document.getElementById('shrinkWarning').style.display = 'none';
         document.getElementById('timerDisplay').textContent = '00:00';
@@ -1604,9 +1590,8 @@ class ZombieSurvival {
         
         for (let i = 0; i < shuffled.length; i++) {
             this.entities.push({
-                name: shuffled[i], x: positions[i].x, y: positions[i].y, vx: 0, vy: 0,
+                name: shuffled[i], ticket: this.participants.indexOf(shuffled[i])+1, x: positions[i].x, y: positions[i].y, vx: 0, vy: 0,
                 index: i, angle: physicsRandom() * Math.PI * 2, isZombie: false, isRunning: false, runTimer: 0,
-                emoji: this.humanEmojis[i % this.humanEmojis.length],
                 targetAngle: physicsRandom() * Math.PI * 2, wanderTimer: physicsRandom() * 120,
                 hasTarget: false, isInitialZombie: false, health: 100,
                 isTransforming: false, transformTimer: 0, eatingTimer: 0, zombieKills: 0,
@@ -1663,24 +1648,22 @@ class ZombieSurvival {
         while (this.notifications.length > 5) this.notifications.shift();
     }
 
-    async start() {
+    async start(replay = false) {
         if (this.isRunning || this.resultTimer || this.participants.length < 2) return false;
-        const token = ++this.startToken;
         this.sound.init();
         this.setControlsDisabled(true);
-        activePhysicsRandom = Math.random;
-        this.reset(true, true);
+        physicsRandom = drawSeed.start(this.settings(),replay);
+        this.reset(true);
         this.gameStarted = true; this.isRunning = true;
         this.gameTimeSeconds = 0;
         this.lastTimestamp = 0; this.accumulator = 0;
-        this.setControlsDisabled(true); this.draw();
+        this.updateRanking(); this.draw();
         this.sound.playStart();
         this.animationId = requestAnimationFrame((ts) => this.gameLoop(ts));
         return true;
     }
     
     stop() {
-        this.startToken++;
         this.isRunning = false;
         if (this.animationId) cancelAnimationFrame(this.animationId);
         this.animationId = null;
@@ -1888,6 +1871,8 @@ class ZombieSurvival {
 
         if (infector) {
             this.sound.playInfect();
+            infector.angle = Math.atan2(entity.y-infector.y,entity.x-infector.x);
+            entity.hitAngle = infector.angle;
             // 공격자의 좀비 이미지 인덱스를 계승
             entity.zombieImageIndex = infector.zombieImageIndex;
             infector.eatingTimer = 30; infector.vx = 0; infector.vy = 0; infector.zombieKills++;
@@ -2044,12 +2029,16 @@ class ZombieSurvival {
     }
     
     checkInfections(humans, zombies) {
+        let remaining = humans.length;
         for (const human of humans) {
+            if (remaining <= this.survivorCount) break;
             for (const zombie of zombies) {
                 if (zombie.eatingTimer > 0) continue;
                 const dx = human.x - zombie.x, dy = human.y - zombie.y;
                 if (Math.sqrt(dx*dx + dy*dy) < this.entityRadius * 2.2) {
                     this.startTransformation(human, t('infected'), zombie);
+                    remaining--;
+                    break;
                 }
             }
         }
@@ -2077,13 +2066,20 @@ class ZombieSurvival {
     draw() {
         const ctx = this.ctx;
         const W = this.canvas.width, H = this.canvas.height;
-        const now = performance.now() / 1000;
+        const now = this.gameTimeSeconds;
         const cx = this.centerX, cy = this.centerY, R = this.currentRadius;
         ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(this.backgroundCache, 0, 0);
-
         ctx.save();
-        if (this.shake > 0) {
+        const zoom = this.reducedMotion ? 1 : Math.min(1.85,480/(R+60));
+        const half = this.visibleWidth/(2*zoom);
+        const focusX = Math.max(half,Math.min(W-half,cx));
+        const focusY = Math.max(H/(2*zoom),Math.min(H-H/(2*zoom),cy));
+        ctx.translate(W/2,H/2);
+        ctx.scale(zoom,zoom);
+        ctx.translate(-focusX,-focusY);
+        this.view = {left:focusX-half, right:focusX+half, top:focusY-480/zoom, bottom:focusY+480/zoom};
+        ctx.drawImage(this.backgroundCache, 0, 0);
+        if (this.shake > 0 && !this.reducedMotion) {
             ctx.translate(Math.sin(this.gameTimeSeconds * 97) * this.shake, Math.cos(this.gameTimeSeconds * 113) * this.shake * 0.65);
         }
         // Inside the ring
@@ -2099,10 +2095,6 @@ class ZombieSurvival {
         ctx.fillStyle = arenaGlow; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
         for (const dead of this.deadZombies) this.drawDeadZombie(dead);
-        const humans = this.entities.filter(e => !e.isZombie);
-        const zombies = this.entities.filter(e => e.isZombie);
-        for (const entity of humans) this.drawEntity(entity);
-        for (const entity of zombies) this.drawEntity(entity);
         ctx.restore();
 
         // Outside the ring: darkened, foggy dead zone
@@ -2122,6 +2114,8 @@ class ZombieSurvival {
             ctx.strokeStyle = `rgba(255, 120, 140, ${blink})`; ctx.setLineDash([9, 7]); ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]);
         }
 
+        // Draw actors above the fence so a runner touching the wall stays visible.
+        for (const entity of [...this.entities].sort((a,b)=>a.y-b.y)) this.drawEntity(entity);
         this.drawEntityOverlays(ctx);
         ctx.restore();
         this.drawNotifications();
@@ -2184,14 +2178,14 @@ class ZombieSurvival {
     }
 
     getEntityDrawSize(entity) {
-        const base = this.entityRadius * 3;
-        if (entity.isTransforming) return base * (1 + 0.5 * (1 - entity.transformTimer / 60));
-        return entity.isZombie ? base * 1.5 : base;
+        const size = this.entities.length > 24 ? 43 : this.compact ? 70 : 56;
+        return size*(entity.isZombie ? 1.12 : 1);
     }
 
     drawEntityOverlays(ctx) {
         // Greedy, stable label placement: below → above → right → left; avoid labels & bodies
         const entities = this.entities;
+        const numbered = entities.length > (this.compact ? 18 : 35);
         const placed = [];
         const bodies = entities.map(e => {
             const half = this.getEntityDrawSize(e) * (e.isZombie ? 0.36 : 0.45);
@@ -2201,8 +2195,10 @@ class ZombieSurvival {
         const order = [...entities].sort((a, b) => a.index - b.index);
         for (const entity of order) {
             const kind = entity.isTransforming ? 'turning' : entity.isZombie ? 'zombie' : 'human';
-            const label = this.getLabelSprite(entity.name, kind);
-            const w = label.logicalW, h = label.logicalH;
+            const badge = entity.isInitialZombie ? 'Z'+(entity.index-this.participants.length+1) : entity.ticket;
+            const label = this.getLabelSprite(numbered ? String(badge) : entity.name, kind);
+            const scale = (this.view.bottom-this.view.top)/960;
+            const w = label.logicalW*scale, h = label.logicalH*scale;
             const half = this.getEntityDrawSize(entity) * (entity.isZombie ? 0.4 : 0.5);
             const slots = [
                 [entity.x - w / 2, entity.y + half + 1],
@@ -2213,7 +2209,8 @@ class ZombieSurvival {
             const tryOrder = entity._labelSlot ? [entity._labelSlot, 0, 1, 2, 3] : [0, 1, 2, 3];
             let best = null, bestScore = Infinity;
             for (const slot of tryOrder) {
-                const [x0, y0] = slots[slot];
+                const x0 = Math.max(this.view.left+4, Math.min(this.view.right-w-4, slots[slot][0]));
+                const y0 = Math.max(this.view.top+4, Math.min(this.view.bottom-h-4, slots[slot][1]));
                 const rect = { x0, y0, x1: x0 + w, y1: y0 + h };
                 let score = 0;
                 for (const p of placed) score += overlap(rect, p) * 2;
@@ -2228,6 +2225,7 @@ class ZombieSurvival {
             ctx.drawImage(label, best.rect.x0, best.rect.y0, w, h);
             ctx.globalAlpha = 1;
 
+            if (numbered) continue;
             const size = this.getEntityDrawSize(entity);
             if (entity.helpTimer > 0 && !entity.isZombie && !entity.isTransforming) {
                 const help = this.getHelpSprite();
@@ -2254,7 +2252,6 @@ class ZombieSurvival {
     drawDeadZombie(dead) {
         const ctx = this.ctx, alpha = Math.max(0, dead.fadeTimer / 60);
         const zombieImgSize = this.entityRadius * 3 * 1.5;
-        const imgIndex = dead.zombieImageIndex || 0;
         ctx.save();
         ctx.translate(dead.x, dead.y);
         ctx.globalAlpha = alpha * 0.55;
@@ -2265,45 +2262,38 @@ class ZombieSurvival {
         ctx.scale(1, 1 / 0.6);
         ctx.globalAlpha = alpha * 0.6;
         ctx.rotate(Math.PI / 2);
-        if (this.zombieImagesLoaded[imgIndex]) {
-            ctx.filter = 'grayscale(0.6) brightness(0.7)';
-            ctx.drawImage(this.zombieImages[imgIndex], -zombieImgSize / 2, -zombieImgSize / 2, zombieImgSize, zombieImgSize);
-            ctx.filter = 'none';
-        } else {
-            ctx.font = zombieImgSize + 'px serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🧟', 0, 0);
-        }
+        actors.draw(ctx,dead,this.gameTimeSeconds,zombieImgSize);
         ctx.restore();
     }
 
     drawNotifications() {
-        const ctx = this.ctx, right = this.canvas.width - 12, startY = 10;
+        const ctx = this.ctx;
+        const right = 600+this.visibleWidth/2-14;
+        const font = this.compact ? 25 : 16;
         ctx.save();
-        const compact = this.canvas.width < 560;
-        ctx.font = `bold ${compact ? 10.5 : 12}px "Noto Sans KR", sans-serif`;
+        ctx.font = 'bold '+font+'px sans-serif';
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        const visible = compact ? this.notifications.slice(-3) : this.notifications;
-        visible.forEach((notif, idx) => {
-            const y = startY + idx * (compact ? 23 : 26);
-            const tw = ctx.measureText(notif.text).width;
+        this.notifications.slice(this.compact ? -1 : -3).forEach((notif, idx) => {
+            const y = 950-(idx+1)*(font+14);
+            const tw = Math.min(540,ctx.measureText(notif.text).width);
             ctx.globalAlpha = notif.opacity;
-            ctx.fillStyle = compact ? 'rgba(14,6,10,.62)' : 'rgba(14,6,10,.78)';
-            ctx.beginPath(); ctx.roundRect(right - tw - 18, y, tw + 18, 21, 6); ctx.fill();
-            ctx.fillStyle = '#ff4d5e'; ctx.fillRect(right - tw - 18, y + 4, 3, 13);
+            ctx.fillStyle = '#100911dd';
+            ctx.beginPath(); ctx.roundRect(right-tw-18,y,tw+18,font+12,6); ctx.fill();
             ctx.fillStyle = '#ffb3b3';
-            ctx.fillText(notif.text, right - 8, y + 11);
+            ctx.fillText(notif.text,right-8,y+font/2+6,540);
         });
         ctx.restore();
     }
 
     drawEntity(entity) {
         const ctx = this.ctx, x = entity.x, y = entity.y, r = this.entityRadius;
-        const baseImgSize = r * 3;
-        const zombieScale = 1.5;
-        ctx.save(); ctx.translate(x, y);
-
+        const size = this.getEntityDrawSize(entity);
+        ctx.save(); ctx.translate(x,y);
+        ctx.fillStyle = '#05061699';
+        ctx.beginPath(); ctx.ellipse(0,size*.36,size*.35,size*.11,0,0,Math.PI*2); ctx.fill();
         if (entity.isTransforming) {
+            const kick = Math.sin(Math.min(1,(60-entity.transformTimer)/18)*Math.PI)*17;
+            ctx.translate(kick*Math.cos(entity.hitAngle||0),kick*Math.sin(entity.hitAngle||0));
             const progress = 1 - (entity.transformTimer / 60);
             // Infection burst: toxic shockwave + splatter droplets
             const burst = Math.min(1, progress * 1.6);
@@ -2324,23 +2314,11 @@ class ZombieSurvival {
             }
             ctx.restore();
 
-            const sizeScale = 1 + (zombieScale - 1) * progress;
-            const pulseScale = sizeScale + Math.sin(progress * Math.PI * 6) * 0.2;
-            ctx.scale(pulseScale, pulseScale);
-            const shake = (1 - progress) * 3;
-            ctx.translate(Math.random() * shake - shake/2, Math.random() * shake - shake/2);
-            ctx.globalAlpha = 1 - progress;
-            const tokenSprite = this.humanTokenSprite;
-            const ts = tokenSprite.logicalSize;
-            ctx.drawImage(tokenSprite, -ts / 2, -ts / 2, ts, ts);
-            const emojiSprite = this.getEmojiSprite(entity.emoji || '😵', baseImgSize);
-            const ew = baseImgSize * 1.3;
-            ctx.drawImage(emojiSprite, -ew / 2, -ew / 2, ew, ew);
+            ctx.rotate(Math.sin(progress*24)*.16);
+            ctx.globalAlpha = 1-progress;
+            actors.draw(ctx,entity,this.gameTimeSeconds,size,false);
             ctx.globalAlpha = progress;
-            const transformImgIndex = entity.zombieImageIndex || 0;
-            if (this.zombieImagesLoaded[transformImgIndex]) {
-                ctx.drawImage(this.zombieImages[transformImgIndex], -baseImgSize/2, -baseImgSize/2, baseImgSize, baseImgSize);
-            }
+            actors.draw(ctx,entity,this.gameTimeSeconds,size*1.12,true);
             ctx.globalAlpha = 1;
             ctx.strokeStyle = 'rgba(255,' + Math.floor(255 - progress * 255) + ',0,' + (0.8 - progress * 0.5) + ')';
             ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r + 8 + progress * 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress); ctx.stroke();
@@ -2349,7 +2327,7 @@ class ZombieSurvival {
         }
 
         if (entity.isZombie) {
-            const zombieImgSize = baseImgSize * zombieScale;
+            const zombieImgSize = size;
             const aura = this.zombieAuraSprite;
             ctx.drawImage(aura, -aura.width / 2, -aura.height / 2);
             if (entity.eatingTimer > 0) {
@@ -2371,35 +2349,36 @@ class ZombieSurvival {
                 ctx.strokeStyle = 'rgba(255,60,70,.55)'; ctx.lineWidth = 1.5;
                 ctx.beginPath(); ctx.arc(0, 0, zombieImgSize * 0.42, 0, Math.PI * 2); ctx.stroke();
             }
-            const imgIndex = entity.zombieImageIndex || 0;
-            if (this.zombieImagesLoaded[imgIndex]) {
-                ctx.drawImage(this.zombieImages[imgIndex], -zombieImgSize/2, -zombieImgSize/2, zombieImgSize, zombieImgSize);
-            } else {
-                ctx.font = zombieImgSize + 'px serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('🧟', 0, 0);
-            }
         } else {
-            const token = entity.isRunning ? this.runnerTokenSprite : this.humanTokenSprite;
-            const ts = token.logicalSize;
-            ctx.drawImage(token, -ts / 2, -ts / 2, ts, ts);
-            const emojiSprite = this.getEmojiSprite(entity.emoji || '😀', baseImgSize);
-            const ew = baseImgSize * 1.3;
-            ctx.drawImage(emojiSprite, -ew / 2, -ew / 2, ew, ew);
+            ctx.strokeStyle = '#63f8ff99'; ctx.lineWidth=2;
+            ctx.beginPath(); ctx.ellipse(0,size*.36,size*.35,size*.11,0,0,Math.PI*2); ctx.stroke();
             if (entity.isRunning) {
                 ctx.strokeStyle = '#ffe66b'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
                 ctx.beginPath(); ctx.arc(0, 0, r * 1.6 + 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (entity.runTimer / this.runDuration)); ctx.stroke();
             }
         }
+        if (entity.isRunning || entity.hasTarget) {
+            ctx.save();
+            ctx.rotate(entity.angle);
+            ctx.strokeStyle = entity.isZombie ? '#ff434899':'#81f9ff99';
+            ctx.lineWidth = 2;
+            for (let i=-1;i<=1;i++) {
+                ctx.beginPath();ctx.moveTo(-size*.32,i*7);
+                ctx.lineTo(-size*(.5+.23*Math.sin(this.gameTimeSeconds*17+i)),i*7);ctx.stroke();
+            }
+            ctx.restore();
+        }
+        actors.draw(ctx,entity,this.gameTimeSeconds,size);
         ctx.restore();
     }
-    
+
     endGame(winners, reason = 'complete') {
         this.isRunning = false;
         this.setControlsDisabled(false);
         document.getElementById('shrinkWarning').style.display = 'none';
         this.updateUI();
         if (winners && winners.length > 0) {
+            document.getElementById('copyResultBtn').disabled = false;
             this.sound.playWin();
             const survivalTime = this.gameTimeSeconds.toFixed(3);
             const winnerNames = winners.map(w => w.name).join(', ');
@@ -2407,10 +2386,11 @@ class ZombieSurvival {
             headline.textContent = reason === 'timeout' ? t('timeoutWinner') : t('finalSurvivor');
             document.getElementById('winnerName').textContent = winnerNames;
             document.getElementById('winnerStats').textContent = t('survivalTime', { time: survivalTime });
+            document.getElementById('resultProof').textContent = 'HASH ' + drawSeed.hash;
             const overlay = document.getElementById('winnerOverlay');
             overlay.classList.add('show'); overlay.setAttribute('aria-hidden', 'false');
             document.querySelector('.container').inert = true;
-            this.startCelebration();
+            if (!this.reducedMotion) this.startCelebration();
             document.getElementById('closeWinnerBtn').focus();
         }
         this.updateRanking();
@@ -2430,15 +2410,18 @@ class ZombieSurvival {
             size: 4 + Math.random() * 7,
             color: colors[index % colors.length], life: 1
         }));
-        const animate = () => {
+        let last = performance.now();
+        const animate = now => {
+            const dtScale = Math.min(.1,Math.max(0,now-last)/1000)*60;
+            last = now;
             const ctx = this.celebCtx;
             ctx.clearRect(0, 0, this.celebCanvas.width, this.celebCanvas.height);
             let alive = false;
             for (const particle of this.celebrationParticles) {
                 if (particle.life <= 0) continue;
                 alive = true;
-                particle.x += particle.vx; particle.y += particle.vy;
-                particle.vy += particle.gravity; particle.rotation += particle.spin; particle.life -= 0.008;
+                particle.x += particle.vx*dtScale; particle.y += particle.vy*dtScale;
+                particle.vy += particle.gravity*dtScale; particle.rotation += particle.spin*dtScale; particle.life -= .008*dtScale;
                 ctx.save(); ctx.globalAlpha = Math.max(0, particle.life); ctx.translate(particle.x, particle.y); ctx.rotate(particle.rotation);
                 ctx.fillStyle = particle.color; ctx.fillRect(-particle.size / 2, -particle.size / 4, particle.size, particle.size / 2); ctx.restore();
             }
@@ -2457,7 +2440,7 @@ class ZombieSurvival {
     updateRanking() {
         const list = document.getElementById('rankingList');
         list.replaceChildren();
-        if (this.infectedOrder.length === 0 && !this.isRunning) {
+        if (!this.gameStarted && this.participants.length<=13) {
             const placeholder = document.createElement('div');
             placeholder.className = 'ranking-placeholder';
             placeholder.textContent = t('rankingPlaceholder').replace('<br>', '\n');
@@ -2466,15 +2449,19 @@ class ZombieSurvival {
         const appendRow = (className, rank, name, status) => {
             const row = document.createElement('div'); row.className = `ranking-item ${className}`;
             const rankNode = document.createElement('span'); rankNode.className = 'ranking-rank'; rankNode.textContent = rank;
-            const nameNode = document.createElement('span'); nameNode.className = 'ranking-name'; nameNode.textContent = name;
+            const nameNode = document.createElement('span');
+            nameNode.className = 'ranking-name';
+            nameNode.title = name;
+            nameNode.textContent = name;
             const statusNode = document.createElement('span'); statusNode.className = 'ranking-status'; statusNode.textContent = status;
             row.append(rankNode, nameNode, statusNode); list.appendChild(row);
         };
 
         const survivors = this.entities.filter(e => !e.isZombie && !e.isTransforming);
-        survivors.forEach(survivor => {
+        survivors.sort((a,b)=>a.ticket-b.ticket).forEach(survivor => {
             const isWinner = survivors.length <= this.survivorCount && !this.isRunning;
-            appendRow(isWinner ? 'winner' : 'survivor', isWinner ? '🏆' : '🧑', survivor.name, isWinner ? t('winner') : t('survivor'));
+            const label = this.participants.length>13 ? '#'+survivor.ticket+' · '+survivor.name : survivor.name;
+            appendRow(isWinner ? 'winner' : 'survivor', isWinner ? '🏆' : '🧑', label, isWinner ? t('winner') : t('survivor'));
         });
 
         if (survivors.length > 0 && this.infectedOrder.length > 0) {
@@ -2484,7 +2471,9 @@ class ZombieSurvival {
         const reversedInfected = [...this.infectedOrder].reverse();
         reversedInfected.forEach((infected) => {
             const originalIdx = this.infectedOrder.indexOf(infected);
-            appendRow('infected', String(originalIdx + 1), `🧟 ${infected.name}`, `${infected.time.toFixed(3)}s`);
+            const ticket = this.participants.indexOf(infected.name)+1;
+            const label = this.participants.length>13 ? '#'+ticket+' · '+infected.name : infected.name;
+            appendRow('infected', String(originalIdx + 1), '🧟 '+label, `${infected.time.toFixed(3)}s`);
         });
 
         const initialZombies = [...this.entities, ...this.deadZombies].filter((entity, index, all) =>
@@ -2493,7 +2482,7 @@ class ZombieSurvival {
         if (initialZombies.length > 0) {
             const label = document.createElement('div'); label.className = 'ranking-divider-label'; label.textContent = t('initialZombie'); list.appendChild(label);
             initialZombies.forEach(zombie => {
-                appendRow('infected initial', '🧟', zombie.name, '—');
+                appendRow('infected initial','🧟','Z'+(zombie.index-this.participants.length+1)+' · '+zombie.name,'—');
             });
         }
     }
@@ -2527,7 +2516,7 @@ class ZombieSurvival {
                 result += '   ' + (idx + 1) + '. ' + infected.name + ' (' + time + 's)\n';
             });
         }
-        result += '\n🎮 https://github.com/geniuskey/zombie-arena';
+        result += '\nHASH ' + drawSeed.hash + '\n🎮 https://github.com/geniuskey/lottery';
         return result;
     }
 }
@@ -2578,19 +2567,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('langSelect').addEventListener('change', (e) => {
         currentLang = e.target.value;
         saveStorage('zombie-arena-lang', currentLang);
-        updateUI18n(); game.updateRanking();
+        updateUI18n();
+        if (!game.gameStarted) game.reset();
+        else game.updateRanking();
     });
 
     function parseParticipants(text) {
         const names = text.split(/[,\n]/).map(n => n.trim()).filter(n => n);
         const result = [];
-        const nameCount = Object.create(null);
         let truncated = false;
         const appendName = rawName => {
             if (result.length >= MAX_PARTICIPANTS) { truncated = true; return; }
             const name = rawName.slice(0, 32);
-            nameCount[name] = (nameCount[name] || 0) + 1;
-            result.push(nameCount[name] === 1 ? name : `${name}(${nameCount[name]})`);
+            result.push(name);
         };
         for (let nameIndex = 0; nameIndex < names.length; nameIndex++) {
             const rawName = names[nameIndex];
@@ -2608,7 +2597,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 break;
             }
         }
-        return { participants: result, truncated };
+        return { participants: SeededDraw.labels(result), truncated };
     }
     function updateGame() {
         const parsed = parseParticipants(participantsInput.value);
@@ -2633,17 +2622,17 @@ document.addEventListener('DOMContentLoaded', () => {
         survivorValueDisplay.textContent = survivorCountSlider.value;
         game.survivorCount = Number(survivorCountSlider.value);
         saveStorage('zombie-arena-survivor-count', survivorCountSlider.value);
-        if (!game.isRunning) game.updateRanking();
+        if (!game.isRunning) game.reset();
     });
 
     document.getElementById('startBtn').addEventListener('click', async () => {
         clearTimeout(participantUpdateTimer);
         const parsed = parseParticipants(participantsInput.value);
         const participants = parsed.participants;
-        if (parsed.truncated) showToast(t('maxParticipants'));
+        if (parsed.truncated) { showToast(t('maxParticipants')); return; }
         if (participants.length < 2) { alert(t('minParticipants')); return; }
         if (game.survivorCount >= participants.length) { alert(t('survivorError')); return; }
-        game.setParticipants(participants);
+        game.participants = participants;
         try {
             const started = await game.start();
             if (started && window.innerWidth <= 768) requestAnimationFrame(() => {
@@ -2657,7 +2646,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => { game.stop(); game.reset(); });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        game.stop();
+        drawSeed.prepare(game.settings(),true);
+        game.reset();
+    });
     const closeHelp = () => {
         helpModal.classList.remove('show'); helpModal.setAttribute('aria-hidden', 'true');
         document.querySelector('.container').inert = false;
@@ -2674,6 +2667,10 @@ document.addEventListener('DOMContentLoaded', () => {
         winnerOverlay.classList.remove('show'); winnerOverlay.setAttribute('aria-hidden', 'true'); game.stopCelebration();
         document.querySelector('.container').inert = false;
         document.getElementById('startBtn').focus();
+    };
+    document.getElementById('replay').onclick = () => {
+        game.start(true);
+        if (innerWidth <= 768) document.querySelector('.game-area').scrollIntoView({block:'end'});
     };
     document.getElementById('closeWinnerBtn').addEventListener('click', closeWinner);
     document.addEventListener('keydown', event => {

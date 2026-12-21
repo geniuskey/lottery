@@ -630,6 +630,54 @@
       .winner-history { max-height: none; }
       .panel-footer { padding-bottom: max(2px,env(safe-area-inset-bottom)); }
     }
+    #rosterBtn {border:0;background:none;color:var(--cyan);font-weight:800;cursor:pointer;font-size:.78rem}
+    #rosterSearch {width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#100e2b;color:white;margin:16px 0;font-size:.9rem}
+    #rosterList {overflow:auto;max-height:52dvh;padding:0;margin:0;list-style:none}
+    #rosterList li {display:flex;gap:12px;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:.88rem}
+    #rosterList b {color:var(--gold);font:800 .9rem monospace}
+    .result-actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .result-winner {overflow-wrap:anywhere}
+    .result-winner span:nth-child(2) {min-width:0}
+    .arena-proof,#resultProof {font:700 .74rem monospace;color:#cfc9f1}
+    .arena-title,.spin-reveal {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .spin-reveal {max-width:95%;font-size:.93rem}
+    .game-area.dense .spin-reveal {display:none}
+    #pointerStrip {display:none}
+    .dense #pointerStrip {
+      display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:7px;position:absolute;left:50%;bottom:20px;
+      transform:translateX(-50%);width:min(640px,96%);z-index:11;text-align:center;align-items:center;
+    }
+    #pointerStrip div {
+      padding:8px;min-width:0;border-radius:13px;background:#0d0a2bf5;border:1px solid #534889;
+      color:#b6b2d7;font-weight:800;font-size:.9rem;
+    }
+    #pointerStrip small {font:700 .74rem monospace;display:block;margin-bottom:4px;color:var(--ticket)}
+    #pointerStrip span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #pointerStrip div:nth-child(2) {background:#211750;border:2px solid var(--gold);color:white;font-size:1.25rem;box-shadow:0 0 20px #ffc04544}
+    .dense .wheel-hub {display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#493680,#0d0826 68%);color:var(--gold);font:900 clamp(1rem,2vw,1.7rem) monospace}
+    .landed .wheel-glow {opacity:1;background:var(--gold)}
+    .landed .stud {background:white;box-shadow:0 0 20px 5px gold}
+    .landed .wheel-hub,.landed #pointerStrip div:nth-child(2) {animation:award .62s cubic-bezier(.18,.88,.32,1.27)}
+    @keyframes award {0% {scale:.82;filter:brightness(2.4)} 52% {scale:1.08} 100% {scale:1}}
+    .result-overlay {backdrop-filter:blur(20px)}
+    #celebrationCanvas {z-index:81;opacity:.65}
+    .hud-stat span {font-size:.66rem}
+    @media(min-width:761px) and (max-width:1250px) {
+      .arena-header {left:15px;transform:none;width:calc(100% - 226px)}
+    }
+    @media(max-width:760px){
+      .game-area {height:clamp(560px,calc(95vw + 230px),800px);min-height:0}
+      .arena-header {width:calc(100% - 151px)}
+      .arena-title {font-size:.91rem}
+      .hud {grid-template-columns:repeat(2,60px)}
+      .arena-kicker {letter-spacing:.1em}
+      .wheel-stage {inset:96px 6px 104px}
+      .dense .wheel-hub {font-size:.9rem;border-width:3px}
+      #pointerStrip div {padding:8px 4px;font-size:.75rem}
+      #pointerStrip div:nth-child(2) {font-size:1rem}
+      #pointerStrip small {font-size:.68rem}
+      .secondary-btn {font-size:.8rem}
+    }
   </style>
   <script defer src="../assets/analytics.js"></script>
 </head>
@@ -648,8 +696,11 @@
     <label class="field">
       <span class="field-label">참가자 <small>최대 400명 · 이름*인원</small></span>
       <textarea id="participants" maxlength="8000" spellcheck="false" aria-describedby="participantHint">영수, 영호, 영식, 영철, 광수, 상철</textarea>
-      <span class="input-meta" id="participantHint"><span>쉼표 또는 줄바꿈으로 구분</span><strong id="participantCount">6 / 400</strong></span>
-    </label>
+      </label>
+    <div class="input-meta" id="participantHint">
+      <span>쉼표 또는 줄바꿈으로 구분</span>
+      <button id="rosterBtn" type="button">명단 보기 · <strong id="participantCount">6 / 400</strong></button>
+    </div>
 
     <section class="settings-card" aria-label="세부 설정">
       <label class="mini-field">
@@ -688,8 +739,8 @@
   <main class="game-area" id="gameArea">
     <div class="cloud cloud-left"></div><div class="cloud cloud-right"></div>
     <header class="arena-header">
-      <div class="arena-kicker">RANDOM FORTUNE ENGINE</div>
-      <div class="arena-title" id="arenaTitle" aria-live="assertive">행운의 휠이 참가자를 기다립니다</div>
+      <div class="arena-kicker">PLAYPICK · FORTUNE</div>
+      <div class="arena-title" id="arenaTitle" aria-live="assertive">룰렛 준비 완료</div>
       <div class="arena-proof" id="arenaProof">RANDOM · READY</div>
     </header>
     <div class="hud">
@@ -712,6 +763,11 @@
         <div class="wheel-hub" aria-hidden="true"></div>
       </div>
     </section>
+    <div id="pointerStrip" aria-label="포인터 앞뒤의 참가자">
+      <div><small></small><span></span></div>
+      <div><small></small><span></span></div>
+      <div><small></small><span></span></div>
+    </div>
     <div class="spin-reveal" id="spinReveal">참가자를 확인한 뒤 룰렛을 돌려주세요</div>
     <div class="copyright">© 2026 Euiyun Edwin Kim · PLAYPICK</div>
   </main>
@@ -728,13 +784,25 @@
         <div class="result-stat"><strong id="resultTurns">0</strong><span>TURNS</span></div>
         <div class="result-stat"><strong id="resultTime">0.000s</strong><span>SIM TIME</span></div>
       </div>
+      <div id="resultProof"></div>
       <div class="result-actions">
+        <button class="secondary-btn" id="replay" type="button">다시 보기</button>
         <button class="secondary-btn" id="resultCloseBtn" type="button">룰렛 보기</button>
         <button class="secondary-btn accent" id="resultCopyBtn" type="button">결과 복사</button>
       </div>
     </div>
   </section>
 
+  <dialog id="roster" aria-labelledby="rosterTitle">
+    <div class="help-content">
+      <div class="help-head">
+        <h2 id="rosterTitle">참가 번호</h2>
+        <button class="icon-btn" id="rosterClose" type="button" aria-label="명단 닫기">✕</button>
+      </div>
+      <input id="rosterSearch" type="search" aria-label="이름 또는 참가 번호 검색" placeholder="이름 또는 #번호 검색">
+      <ul id="rosterList"></ul>
+    </div>
+  </dialog>
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="help-content">
       <div class="help-head">
@@ -747,17 +815,18 @@
         <li>당첨자는 다음 회전에서 제외되어 중복 당첨되지 않습니다.</li>
         <li>각 회전은 포인터가 당첨 조각의 정중앙을 가리키도록 수학적으로 계산됩니다.</li>
       </ol>
-      <div class="help-note">게임을 다시 시작할 때마다 당첨 순서와 정지 위치가 새롭게 무작위로 정해집니다.</div>
+      <div class="help-note">인원이 많으면 휠에 일부 참가 번호를 표시합니다. 포인터 아래의 번호와 하단 가운데 이름이 현재 조각입니다. 다시 보기는 같은 순서로 재생하고 다시 돌리기는 새로 추첨합니다.</div>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../assets/seeded-draw.js"></script>
   <script>
     (() => {
       'use strict';
-      const GAME_VERSION = '1.2.0';
+      const GAME_VERSION = '2.0.0';
+      const drawSeed = new SeededDraw('roulette-'+GAME_VERSION);
       const MAX_PARTICIPANTS = 400;
-      const LABEL_LIMIT = 60;
       const MAX_NAME_LENGTH = 32;
       const STORAGE_PREFIX = 'playpick-roulette-';
       const QA_MODE = new URLSearchParams(location.search).has('qa');
@@ -783,7 +852,7 @@
       };
       const state = {
         players:[],winners:[],audit:[],running:false,phase:'READY',
-        rng:Math.random,targetWinners:1,durationMs:5000,rotation:0,
+        rng:null,targetWinners:1,durationMs:5000,rotation:0,
         simulatedMs:0,totalTurns:0,token:0,pending:new Map(),animationFrame:0,
         animationResolve:null,inputTimer:0,toastTimer:0,celebrationFrame:0,lastResult:'',wheelPlayers:[]
       };
@@ -830,9 +899,9 @@
         els.soundBtn.setAttribute('aria-label',sound.enabled ? '소리 끄기' : '소리 켜기');
       }
       function parseParticipants(value=els.participants.value) {
+        state.overflow = false;
         const names = [];
         for (const rawToken of value.split(/[,\n]/)) {
-          if (names.length >= MAX_PARTICIPANTS) break;
           const token = rawToken.trim();
           if (!token) continue;
           const match = token.match(/^(.*?)(?:\*(\d+))?$/);
@@ -840,19 +909,44 @@
           if (!rawName) continue;
           const name = rawName.slice(0,MAX_NAME_LENGTH);
           const requested = match?.[2] ? Number.parseInt(match[2],10) : 1;
-          const count = Math.max(1,Math.min(Number.isFinite(requested) ? requested : 1,MAX_PARTICIPANTS - names.length));
+          if (names.length + Math.max(1,requested) > MAX_PARTICIPANTS) state.overflow = true;
+          const count = Math.min(Math.max(1,requested),MAX_PARTICIPANTS-names.length);
           for (let index=0; index<count && names.length<MAX_PARTICIPANTS; index+=1) names.push(name);
         }
-        const totals = new Map();
-        names.forEach(name => totals.set(name,(totals.get(name) || 0) + 1));
-        const seen = new Map();
-        return names.map((name,id) => {
-          const ordinal = (seen.get(name) || 0) + 1;
-          seen.set(name,ordinal);
-          return {
-            id,name,label:totals.get(name) > 1 ? `${name} ${ordinal}` : name,status:'active'
-          };
+        const labels = SeededDraw.labels(names);
+        return names.map((name,id)=>({id,name,label:labels[id],status:'active'}));
+      }
+      function settings() {
+        return [state.players.map(p=>p.label),els.winnerCount.value,els.spinDuration.value];
+      }
+      const cards = [...byId('pointerStrip').children];
+      const hub = document.querySelector('.wheel-hub');
+      function showPointer(index) {
+        const players = state.wheelPlayers;
+        if (!state.dense || !players.length) return;
+        cards.forEach((card,i)=>{
+          const p = players[(index+i-1+players.length)%players.length];
+          card.style.setProperty('--ticket',COLORS[p.id%COLORS.length]);
+          card.firstElementChild.textContent = (i===1 ? (els.gameArea.classList.contains('landed') ? '당첨 ' : '▼ ') : '') + '#' + (p.id+1);
+          card.lastElementChild.textContent = p.label;
+          card.title = p.label;
         });
+        hub.textContent = '#' + (players[index].id+1);
+      }
+      function renderRoster() {
+        const query = byId('rosterSearch').value.trim().toLowerCase();
+        const list = document.createDocumentFragment();
+        for (const p of state.players) {
+          const id = '#' + (p.id+1);
+          if (!p.label.toLowerCase().includes(query) && id !== query) continue;
+          const row = document.createElement('li');
+          const number = document.createElement('b');
+          number.textContent = id;
+          row.append(number,p.label);
+          list.append(row);
+        }
+        if (!list.childElementCount) list.append('일치하는 참가자가 없습니다.');
+        byId('rosterList').replaceChildren(list);
       }
       function activePlayers() { return state.players.filter(player => player.status === 'active'); }
       function normalizeAngle(angle) { return ((angle % TAU) + TAU) % TAU; }
@@ -911,7 +1005,15 @@
         state.players = parseParticipants();
         state.winners = [];
         updateWinnerOptions(state.players.length);
-        els.participantCount.textContent = `${state.players.length} / ${MAX_PARTICIPANTS}`;
+        state.rotation = 0;
+        state.lastResult = '';
+        els.wheelCanvas.style.transform = 'rotate(0rad)';
+        els.gameArea.classList.remove('landed');
+        els.spinReveal.classList.remove('winner');
+        els.spinReveal.textContent = '참가자를 확인한 뒤 룰렛을 돌려주세요';
+        els.arenaProof.textContent = 'HASH ' + drawSeed.prepare(settings(),drawSeed.used);
+        els.arenaTitle.textContent = state.overflow ? '400명 초과' : state.players.length<2 ? '2명 이상 입력' : '룰렛 준비 완료';
+        els.participantCount.textContent = state.overflow ? '400명 초과' : `${state.players.length} / ${MAX_PARTICIPANTS}`;
         els.winnerProgress.textContent = `0/${els.winnerCount.value}`;
         els.spinNumber.textContent = '0';
         renderWinnerHistory();
@@ -940,7 +1042,7 @@
           name.textContent = player.label;
           const spin = document.createElement('span');
           spin.className = 'history-spin';
-          spin.textContent = `SPIN ${index + 1}`;
+          spin.textContent = `#${player.id+1}`;
           item.append(rank,name,spin);
           fragment.appendChild(item);
         });
@@ -986,6 +1088,9 @@
         const center = size / 2;
         const radius = center - 3;
         if (!players.length) {
+          state.dense = false;
+          els.gameArea.classList.remove('dense');
+          hub.textContent = '';
           context.fillStyle = '#18143f';
           context.beginPath();
           context.arc(center,center,radius,0,TAU);
@@ -993,7 +1098,13 @@
           return;
         }
         const slice = TAU / players.length;
-        const showLabels = players.length <= LABEL_LIMIT;
+        // Only put full names on the wheel when a readable font fits.
+        const showLabels = players.length <= Math.floor(radius*2*Math.PI*.52/23);
+        state.dense = !showLabels;
+        els.gameArea.classList.toggle('dense',state.dense);
+        hub.textContent = '';
+        showPointer(pointerIndex(state.rotation,players.length));
+        const markerStep = Math.ceil(players.length / Math.max(6,Math.floor(radius/17)));
         const showDividers = players.length <= 120;
         players.forEach((player,index) => {
           const start = -Math.PI / 2 + index * slice;
@@ -1021,7 +1132,7 @@
           context.save();
           context.translate(center,center);
           context.rotate(middle);
-          const maxChars = players.length > 18 ? 6 : players.length > 12 ? 7 : 9;
+          const maxChars = Math.min(9,Math.max(3,Math.floor(radius*.53/14)));
           const graphemes = Array.from(player.label);
           const label = graphemes.length > maxChars
             ? [...graphemes.slice(0,maxChars - 1),'…']
@@ -1030,7 +1141,7 @@
           const outerLabelRadius = radius * .84;
           const labelRadius = (innerLabelRadius + outerLabelRadius) / 2;
           const radialSpace = outerLabelRadius - innerLabelRadius;
-          const sliceWidth = 2 * labelRadius * Math.tan(slice / 2);
+          const sliceWidth = 2 * labelRadius * Math.sin(slice / 2);
           const fontSize = Math.max(10,Math.min(
             38,
             size * .068,
@@ -1044,14 +1155,41 @@
           context.textAlign = 'center';
           context.textBaseline = 'middle';
           context.fillStyle = '#fff';
+          context.strokeStyle = '#1e103db0';
+          context.lineWidth = Math.max(2,fontSize*.13);
           context.shadowColor = 'rgba(0,0,0,.65)';
           context.shadowBlur = 4;
           label.forEach((character,characterIndex) => {
             const offset = (characterIndex - (label.length - 1) / 2) * lineHeight;
+            context.strokeText(character,0,offset);
             context.fillText(character,0,offset);
           });
           context.restore();
         });
+        if (!showLabels) {
+          context.font = '800 '+Math.max(13,Math.round(size*.03))+'px monospace';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          // Align the winning marker with the pointer and keep numbers upright at rest.
+          const landed = els.gameArea.classList.contains('landed');
+          const anchor = landed ? pointerIndex(state.rotation,players.length) : 0;
+          for (let offset=0;offset<players.length;offset+=markerStep) {
+            if (players.length-offset < markerStep*.75) break;
+            const i = (anchor+offset)%players.length;
+            const a = (i+.5)*slice-Math.PI/2;
+            const x = center+radius*.60*Math.cos(a), y = center+radius*.60*Math.sin(a);
+            const label = String(players[i].id+1);
+            const width = context.measureText(label).width+12;
+            context.save();
+            context.translate(x,y);
+            if (landed) context.rotate(-state.rotation);
+            context.fillStyle = landed && i===anchor ? '#ffdb65' : '#0d092be8';
+            context.beginPath(); context.roundRect(-width/2,-13,width,26,8); context.fill();
+            context.fillStyle = landed && i===anchor ? '#130927' : '#fff';
+            context.fillText(label,0,0);
+            context.restore();
+          }
+        }
         context.strokeStyle = '#ffd45a';
         context.lineWidth = Math.max(4,size * .013);
         context.beginPath();
@@ -1086,7 +1224,7 @@
         // With many slices the pointer crosses hundreds of segments per second;
         // throttle the tick feedback so it stays a ratchet, not a machine gun.
         const minTickGap = contestantCount > 40 ? 45 : 0;
-        let lastTickAt = -Infinity;
+        let lastTickAt = -Infinity, lastReadAt = -Infinity, lastReadIndex = -1;
         return new Promise(resolve => {
           const started = performance.now();
           state.animationResolve = resolve;
@@ -1102,6 +1240,11 @@
             state.rotation = rotation;
             els.wheelCanvas.style.transform = `rotate(${rotation}rad)`;
             const index = pointerIndex(rotation,contestantCount);
+            if (index !== lastReadIndex && (timestamp-lastReadAt>80 || progress>.7)) {
+              showPointer(index);
+              lastReadIndex = index;
+              lastReadAt = timestamp;
+            }
             if (index !== lastIndex) {
               lastIndex = index;
               if (timestamp - lastTickAt >= minTickGap) {
@@ -1127,13 +1270,14 @@
         const spinIndex = state.winners.length + 1;
         state.rotation = 0;
         els.wheelCanvas.style.transform = 'rotate(0rad)';
+        els.gameArea.classList.remove('landed');
         drawWheel(contestants);
         const winnerIndex = Math.floor(state.rng() * contestants.length);
         const turns = 8 + Math.floor(state.rng() * 5);
         const targetRotation = targetRotationForIndex(winnerIndex,contestants.length,0,turns);
         const expectedWinner = contestants[winnerIndex];
         els.spinNumber.textContent = spinIndex;
-        els.arenaTitle.textContent = `SPIN ${spinIndex} · 행운이 움직입니다`;
+        els.arenaTitle.textContent = `회전 ${spinIndex} · ${contestants.length}명`;
         els.spinReveal.classList.remove('winner');
         els.spinReveal.textContent = `${contestants.length}개 조각 · ${state.durationMs / 1000}초 스핀`;
         setPhase('SPINNING');
@@ -1144,6 +1288,8 @@
         const landedWinner = contestants[landedIndex];
         const valid = landedWinner?.id === expectedWinner.id;
         if (!valid) throw new Error(`Pointer mismatch: expected ${winnerIndex}, landed ${landedIndex}`);
+        els.gameArea.classList.add('landed');
+        drawWheel(contestants);
         expectedWinner.status = 'winner';
         state.winners.push(expectedWinner);
         state.totalTurns += turns;
@@ -1169,25 +1315,27 @@
           }
         }
         if (token !== state.token) return;
+        if (!await pause(900,token) || token !== state.token) return;
         setPhase('COMPLETE');
-        els.arenaTitle.textContent = '모든 당첨자가 결정되었습니다';
-        els.arenaProof.textContent = `RANDOM RUN · ${formatTime(state.simulatedMs)}`;
-        els.spinReveal.textContent = '포인터 검증 완료 · 결과 공개 대기';
+        els.arenaTitle.textContent = '추첨 완료';
+
+        els.spinReveal.textContent = '당첨 · ' + state.winners.at(-1).label;
         state.lastResult = buildResultText();
         sound.finish();
-        if (!await pause(1000,token) || token !== state.token) return;
+        if (!await pause(350,token) || token !== state.token) return;
         finishGame();
       }
       function buildResultText() {
         return [
           '🌟 PLAYPICK 네온 포춘 룰렛 결과',
-          ...state.winners.map((player,index) => `${index + 1}. ${player.label}`),'',
+          ...state.winners.map((player,index) => `${index + 1}. ${player.label} (#${player.id+1})`),'',
           `스핀 수: ${state.audit.length}`,`총 회전: ${state.totalTurns}바퀴`,
           `시뮬레이션 시간: ${formatTime(state.simulatedMs)}`,
-          `버전: ${GAME_VERSION}`
+          `HASH ${drawSeed.hash} · v${GAME_VERSION}`
         ].join('\\n');
       }
       function renderResult() {
+        byId('resultProof').textContent = 'HASH '+drawSeed.hash;
         els.resultWinners.replaceChildren();
         const medals = ['🥇','🥈','🥉','🏅','🏅'];
         const fragment = document.createDocumentFragment();
@@ -1199,7 +1347,7 @@
           const name = document.createElement('span');
           name.textContent = player.label;
           const spin = document.createElement('span');
-          spin.textContent = `SPIN ${index + 1}`;
+          spin.textContent = `#${player.id+1}`;
           row.append(medal,name,spin);
           fragment.appendChild(row);
         });
@@ -1213,14 +1361,22 @@
         setControlsLocked(false);
         els.startBtn.textContent = '✨ 다시 돌리기';
         renderResult();
-        startCelebration();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startCelebration();
         els.resultOverlay.classList.add('show');
+        document.querySelector('.control-panel').inert = true;
+        els.gameArea.inert = true;
+        els.resultOverlay.querySelector('.result-card').scrollTop=0;
         els.resultCloseBtn.focus({ preventScroll:true });
       }
-      async function startGame() {
+      async function startGame(replay = false) {
         if (state.running) return;
-        clearTimeout(state.inputTimer);
+        flushInput();
         const players = parseParticipants();
+        if (state.overflow) {
+          showToast('참가자는 최대 400명입니다. 명단을 확인해주세요.');
+          els.participants.focus();
+          return;
+        }
         if (players.length < 2) {
           showToast('참가자를 2명 이상 입력해주세요.');
           els.participants.focus();
@@ -1240,7 +1396,7 @@
         state.audit = [];
         state.targetWinners = targetWinners;
         state.durationMs = Number(els.spinDuration.value) * 1000;
-        state.rng = Math.random;
+        state.rng = drawSeed.start(settings(),replay);
         state.rotation = 0;
         state.simulatedMs = 0;
         state.totalTurns = 0;
@@ -1249,15 +1405,14 @@
         setControlsLocked(true);
         stopCelebration();
         els.resultOverlay.classList.remove('show');
+        document.querySelector('.control-panel').inert = false;
+        els.gameArea.inert = false;
         els.startBtn.textContent = '룰렛 진행 중…';
         els.spinNumber.textContent = '0';
         els.winnerProgress.textContent = `0/${targetWinners}`;
-        els.arenaProof.textContent = 'RANDOMIZING';
-        els.arenaTitle.textContent = '새로운 무작위 회전을 준비하는 중…';
-        els.spinReveal.textContent = '당첨 타임라인 생성 중';
+        els.gameArea.classList.remove('landed');
         els.spinReveal.classList.remove('winner');
         els.wheelCanvas.style.transform = 'rotate(0rad)';
-        setPhase('RANDOMIZING');
         renderWinnerHistory();
         resizeWheel();
         drawWheel(players);
@@ -1266,7 +1421,7 @@
             behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'
           }));
         }
-        els.arenaProof.textContent = 'RANDOM RUN';
+        els.arenaProof.textContent = 'HASH '+drawSeed.hash;
         els.arenaTitle.textContent = `${players.length}명 · ${targetWinners}개의 행운`;
         els.spinReveal.textContent = '포인터와 조각을 정렬했습니다';
         setPhase('LOCKED');
@@ -1285,12 +1440,11 @@
         setControlsLocked(false);
         stopCelebration();
         els.resultOverlay.classList.remove('show');
+        document.querySelector('.control-panel').inert = false;
+        els.gameArea.inert = false;
         els.wheelCanvas.style.transform = 'rotate(0rad)';
         els.startBtn.textContent = '✨ 룰렛 돌리기';
-        els.arenaProof.textContent = 'RANDOM · READY';
-        els.arenaTitle.textContent = '행운의 휠이 참가자를 기다립니다';
-        els.spinReveal.textContent = '참가자를 확인한 뒤 룰렛을 돌려주세요';
-        els.spinReveal.classList.remove('winner');
+        drawSeed.prepare(settings(),true);
         renderLobby();
       }
       async function copyResult() {
@@ -1376,12 +1530,27 @@
       els.participants.addEventListener('input',() => {
         storage.set('participants',els.participants.value);
         clearTimeout(state.inputTimer);
-        state.inputTimer = setTimeout(renderLobby,170);
+        state.inputTimer = setTimeout(()=>{state.inputTimer=0;renderLobby();},170);
       });
       [els.winnerCount,els.spinDuration].forEach(control => {
         control.addEventListener('change',() => { saveSettings(); renderLobby(); });
       });
-      els.startBtn.addEventListener('click',startGame);
+      els.startBtn.addEventListener('click',()=>startGame());
+      byId('replay').onclick = ()=>startGame(true);
+      function flushInput() {
+        if (!state.inputTimer) return;
+        clearTimeout(state.inputTimer);
+        state.inputTimer = 0;
+        renderLobby();
+      }
+      byId('rosterBtn').onclick = ()=>{
+        flushInput();
+        byId('rosterSearch').value = '';
+        renderRoster();
+        byId('roster').showModal();
+      };
+      byId('rosterClose').onclick = ()=>byId('roster').close();
+      byId('rosterSearch').oninput = renderRoster;
       els.resetBtn.addEventListener('click',resetGame);
       els.soundBtn.addEventListener('click',() => {
         sound.enabled = !sound.enabled;
@@ -1392,8 +1561,14 @@
       els.helpBtn.addEventListener('click',() => els.helpDialog.showModal());
       els.helpCloseBtn.addEventListener('click',() => els.helpDialog.close());
       els.helpDialog.addEventListener('click',event => { if (event.target === els.helpDialog) els.helpDialog.close(); });
+      document.addEventListener('keydown',event=>{
+        if (event.key==='Escape' && els.resultOverlay.classList.contains('show')) els.resultCloseBtn.click();
+      });
       els.resultCloseBtn.addEventListener('click',() => {
         els.resultOverlay.classList.remove('show');
+        document.querySelector('.control-panel').inert = false;
+        els.gameArea.inert = false;
+        els.startBtn.focus({preventScroll:true});
         stopCelebration();
       });
       els.copyResultBtn.addEventListener('click',copyResult);

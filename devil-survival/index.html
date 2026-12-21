@@ -7,11 +7,11 @@
   "emoji": "😈",
   "category": "서바이벌",
   "description": "무시무시한 악마의 돌진을 피해 마지막까지 살아남으세요! 특정 방향으로 돌진하는 악마를 피해 생존하는 스릴 넘치는 추첨 게임.",
-  "features": ["🔥 돌진 액션", "😈 악마 시스템"],
+  "features": ["돌진·화염 폭발·충격파", "구르기와 점프", "시드 기반 다시보기"],
   "color": "purple",
   "badge": "NEW",
-  "version": "1.1.0",
-  "updated": "2026-11-24",
+  "version": "2.0.0",
+  "updated": "2026-12-22",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -458,34 +458,6 @@
       max-height: 780px;
     }
 
-    .boxing-ring {
-      position: absolute;
-      left: var(--pad-x);
-      top: var(--pad-y);
-      width: var(--ring-size);
-      height: var(--ring-size);
-      background: linear-gradient(135deg, #1a052a 0%, #0a000a 50%, #1a001a 100%);
-      border-radius: 4px;
-      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8), 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .boxing-ring, .corner-post { display: none !important; }
-
-    .corner-post {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      background: linear-gradient(135deg, var(--rope-red), #4b0082);
-      border-radius: 50%;
-      box-shadow: 0 0 15px rgba(148, 0, 211, 0.6);
-      z-index: 10;
-    }
-
-    .corner-post.top-left { top: calc(var(--pad-y) - 12px); left: calc(var(--pad-x) - 12px); }
-    .corner-post.top-right { top: calc(var(--pad-y) - 12px); left: calc(var(--pad-x) + var(--ring-size) - 12px); }
-    .corner-post.bottom-left { top: calc(var(--pad-y) + var(--ring-size) - 12px); left: calc(var(--pad-x) - 12px); }
-    .corner-post.bottom-right { top: calc(var(--pad-y) + var(--ring-size) - 12px); left: calc(var(--pad-x) + var(--ring-size) - 12px); }
-
     #gameCanvas {
       position: absolute;
       inset: 0;
@@ -592,11 +564,6 @@
     @keyframes winnerPop {
       from { transform: scale(0); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
     }
 
     /* KO Log */
@@ -754,13 +721,46 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    .sidebar {overflow-y:auto}
+    .sidebar-header h1 {font-size:1.25rem}
+    .ranking-board {display:flex;flex-direction:column;overflow:hidden}
+    .ranking-list {flex:1;min-height:0;overflow:auto}
+    .rank-item,.sidebar-footer {flex-shrink:0}
+    .rank-item {font-size:.84rem}
+    .rank-status {white-space:nowrap;font-size:.74rem}
+    .game-area {padding:64px 0 66px;min-width:0;overflow:hidden}
+    .ring-container {flex:none;max-width:100%;max-height:none}
+    .game-status {width:94%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .alive-count {font:800 .94rem monospace;bottom:14px;white-space:nowrap;letter-spacing:.02em}
+    #proof,#record {font:700 .8rem monospace;color:#ffc574;text-align:center}
+    .winner-overlay {backdrop-filter:blur(20px);background:#12071edb}
+    .winner-list {max-height:54dvh;overflow:auto;gap:10px;max-width:min(94vw,640px)}
+    .winner-card {overflow-wrap:anywhere;max-width:100%}
+    .winner-card .name {font-size:1.25rem}
+    #record {margin:20px 0;font-size:.95rem}
+    .result-actions {display:flex;gap:10px}
+    .result-actions button {padding:12px 24px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:.9rem}
+    #replay {background:#ffb243;color:#26130d}
+    #celebCanvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .ko-log {pointer-events:none;max-width:20%}
+    .ko-log-item {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:370px){.sidebar-header h1{font-size:1.05rem}}
+    @media(max-width:1160px) {.ko-log {display:none}}
+    @media(max-width:768px) {
+      .game-area {height:calc(100vw + 118px);min-height:0;padding:52px 0 66px}
+      .game-status {top:16px;font-size:1rem}
+      .ranking-board {flex:auto;height:184px}
+      .winner-card {padding:10px 14px}
+      .winner-card .emoji {font-size:1.6rem}
+      .winner-title {font-size:1.6rem}
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <aside class="sidebar" aria-label="악마 생존 게임 설정">
         <div class="sidebar-header">
-            <h1><span class="title-emoji">😈</span> <span class="title-text">악마로부터<br>살아남기</span></h1>
+            <h1><span class="title-emoji">😈</span> <span class="title-text">악마로부터 살아남기</span></h1>
             <div class="header-btns">
                 <button type="button" class="sound-btn" id="soundToggle" title="소리 켜기/끄기" aria-label="소리 끄기" aria-pressed="true">🔊</button>
                 <button type="button" class="help-btn" id="helpBtn" title="게임 도움말" aria-label="게임 도움말 열기">?</button>
@@ -794,6 +794,7 @@
         </div>
       </div>
 
+      <span id="proof"></span>
       <div class="btn-group">
         <button type="button" class="btn btn-start" id="startBtn">🎮 지옥문 열기</button>
         <button type="button" class="btn btn-reset" id="resetBtn" title="게임 초기화" aria-label="게임 초기화">↺</button>
@@ -828,11 +829,6 @@
       <div class="game-status" id="gameStatus">😈 악마가 타겟을 노리고 있습니다!</div>
       <div class="ko-log" id="koLog"></div>
       <div class="ring-container">
-        <div class="boxing-ring"></div>
-        <div class="corner-post top-left"></div>
-        <div class="corner-post top-right"></div>
-        <div class="corner-post bottom-left"></div>
-        <div class="corner-post bottom-right"></div>
         <canvas id="gameCanvas"></canvas>
       </div>
       <div class="alive-count" id="aliveCount">생존자: <span>0</span> / 0</div>
@@ -840,22 +836,28 @@
     </main>
   </div>
 
-  <div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-overlay" id="winnerOverlay" role="dialog" aria-modal="true" aria-label="최후의 생존자">
+    <canvas id="celebCanvas" aria-hidden="true"></canvas>
     <div class="winner-title">🏆 최후의 생존자!</div>
     <div class="winner-list" id="winnerList"></div>
+    <div id="record"></div>
+    <div class="result-actions">
+      <button type="button" id="replay">다시 보기</button>
+      <button type="button" id="confirm">확인</button>
+    </div>
   </div>
 
   <div class="modal-overlay" id="helpModal">
     <div class="modal">
       <h2>😈 악마로부터 살아남기</h2>
-      <p>특정 방향으로 돌진하는 무시무시한 악마로부터 도망쳐 살아남으세요!</p>
+      <p>참가자들이 세 가지 공격을 자동으로 피합니다. 인원이 많으면 번호와 이름을 랭킹에서 확인하세요.</p>
       <ul>
-        <li>👹 <strong>악마</strong>는 주기적으로 타겟을 정해 돌진합니다.</li>
-        <li>🎯 돌진 전에는 <strong>빨간색 가이드 라인</strong>이 표시됩니다.</li>
-        <li>💥 악마가 벽에 부딪히면 <strong>2초간</strong> 정신을 못 차립니다.</li>
-        <li>🔥 돌진 경로에 있으면 HP가 깎이며 멀리 튕겨나갑니다.</li>
-        <li>❤️ HP가 0이 되면 지옥으로 끌려갑니다 (K.O.)</li>
-        <li>🏆 설정한 생존자 수만큼 남으면 게임이 끝납니다.</li>
+        <li>돌진은 빨간 경로가 고정된 뒤 옆으로 구르면 피할 수 있어요.</li>
+        <li>주황색 원은 곧 폭발합니다. 원 밖으로 빠져나가야 해요.</li>
+        <li>보라색 충격파가 발밑을 지날 때 점프하면 피해를 받지 않아요.</li>
+        <li>공격에 맞으면 HP가 1씩 줄고, 0이 되면 탈락합니다.</li>
+        <li>8초부터 공격이 빨라지고 35초 이후엔 점프로 피할 수 없는 마지막 충격파가 반복됩니다.</li>
+        <li>결과창에서 다시 보기를 누르면 같은 시드로 재생됩니다.</li>
       </ul>
       <button type="button" class="modal-close" id="closeHelp">확인</button>
     </div>
@@ -863,6 +865,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite">결과가 복사되었습니다!</div>
 
+  <script src="../assets/seeded-draw.js"></script>
+  <script src="battle.js"></script>
   <script src="../assets/html-text.js"></script>
   <script>
     const MAX_PARTICIPANTS = 60;
@@ -871,16 +875,22 @@
       constructor() {
         this.ctx = null;
         this.enabled = true;
+        try { this.enabled = localStorage.getItem('devilSound') !== 'off'; } catch {}
         this.setupToggleButton();
       }
       setupToggleButton() {
         const btn = document.getElementById('soundToggle');
         if (btn) {
-          btn.onclick = () => {
-            this.enabled = !this.enabled;
+          const sync = () => {
             btn.textContent = this.enabled ? '🔊' : '🔇';
             btn.setAttribute('aria-pressed', String(this.enabled));
             btn.setAttribute('aria-label', this.enabled ? '소리 끄기' : '소리 켜기');
+          };
+          sync();
+          btn.onclick = () => {
+            this.enabled = !this.enabled;
+            sync();
+            try { localStorage.setItem('devilSound',this.enabled?'on':'off'); } catch {}
             if (this.enabled && this.ctx && this.ctx.state === 'suspended') {
               this.ctx.resume();
             }
@@ -889,7 +899,8 @@
       }
       init() {
         if (this.ctx) return;
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (Audio) this.ctx = new Audio();
       }
       playStart() {
         if (!this.enabled || !this.ctx) return;
@@ -1029,7 +1040,11 @@
       let devil = null;
       let gameRunning = false;
       let animationId = null;
-      let ringBounds = { x: 0, y: 0, w: 0, h: 0 };
+      const ringBounds = DevilBattle.bounds;
+      const seed = new SeededDraw('devil-v2');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const qa = new URLSearchParams(location.search).has('qa');
+      let battle, compact, celebrationId;
       let eliminationOrder = [];
       let survivors = [];
       let winnerCount = 1;
@@ -1043,7 +1058,7 @@
       const soundManager = new SoundManager();
 
       // ===== Visual layer (render-only; never touches game RNG/logic) =====
-      let viewW = 0, viewH = 0, viewDpr = 1;
+      const viewW = 840, viewH = 840, viewDpr = 1;
       let bgCanvas = null, lavaCanvas = null;
       const spriteCache = new Map();
       const labelCache = new Map();
@@ -1383,21 +1398,17 @@
 
       function getLabelSprite(name) {
         if (labelCache.has(name)) return labelCache.get(name);
-        const font = 'bold 13px "Noto Sans KR", sans-serif';
-        ctx.save(); ctx.font = font; const w = Math.ceil(ctx.measureText(name).width) + 12; ctx.restore();
-        const { c, g } = makeCanvas(w, 22);
-        g.font = font;
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = 'rgba(14,4,6,0.72)';
-        const rr = 9;
-        g.beginPath();
-        if (g.roundRect) g.roundRect(1, 2, w - 2, 18, rr); else g.rect(1, 2, w - 2, 18);
-        g.fill();
-        g.strokeStyle = 'rgba(255,140,60,0.35)'; g.lineWidth = 1; g.stroke();
-        g.fillStyle = '#fff';
-        g.fillText(name, w / 2, 11.5);
-        const entry = { c, w, h: 22 };
-        labelCache.set(name, entry);
+        const size = compact ? 27 : 18;
+        const font = '800 '+size+'px "Noto Sans KR", sans-serif';
+        ctx.save(); ctx.font = font;
+        const w = Math.min(200,Math.ceil(ctx.measureText(name).width)+16), h = size+10;
+        ctx.restore();
+        const { c,g } = makeCanvas(w,h);
+        g.font=font; g.textAlign='center'; g.textBaseline='middle';
+        g.fillStyle='#150509e6'; g.beginPath(); g.roundRect(1,1,w-2,h-2,9); g.fill();
+        g.strokeStyle='#fca04d99'; g.stroke();
+        g.fillStyle='white'; g.fillText(name,w/2,h/2,w-10);
+        const entry={c,w,h}; labelCache.set(name,entry);
         return entry;
       }
 
@@ -1454,55 +1465,25 @@
 
       // Canvas resize
       function resizeCanvas() {
-        const container = canvas.parentElement;
-        if (!container) return;
-
-        viewDpr = Math.min(window.devicePixelRatio || 1, 2);
-        viewW = container.offsetWidth;
-        viewH = container.offsetHeight;
-        canvas.width = Math.round(viewW * viewDpr);
-        canvas.height = Math.round(viewH * viewDpr);
-        ctx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
-
-        const isMobile = window.innerWidth <= 768;
-        const minPadX = isMobile ? 15 : 80;
-        const minPadY = isMobile ? 80 : 100;
-
-        const availableW = viewW - minPadX * 2;
-        const availableH = viewH - minPadY * 2;
-
-        const side = Math.min(availableW, availableH);
-        const padX = (viewW - side) / 2;
-        const padY = (viewH - side) / 2;
-
-        document.documentElement.style.setProperty('--pad-x', padX + 'px');
-        document.documentElement.style.setProperty('--pad-y', padY + 'px');
-        document.documentElement.style.setProperty('--ring-size', side + 'px');
-
-        ringBounds = {
-          x: padX,
-          y: padY,
-          w: side,
-          h: side
-        };
-
-        spriteCache.clear();
+        const area=canvas.parentElement.parentElement;
+        const side=Math.min(area.clientWidth,area.clientHeight-(innerWidth<=768?118:130),900);
+        canvas.parentElement.style.width=side+'px';
+        canvas.parentElement.style.height=side+'px';
+        compact=side<570;
         labelCache.clear();
-        buildBackground();
-        initEmbers();
-        drawRing();
-      }
-
-      function drawRing() {
+        if (!bgCanvas) {
+          canvas.width=viewW;canvas.height=viewH;
+          buildBackground();initEmbers();
+        }
         draw();
       }
 
       function saveSettings() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          participants: participantsInput.value,
-          winnerCount: winnerCountInput.value,
-          startHP: startHPSelect.value
-        }));
+        try {
+          localStorage.setItem(STORAGE_KEY,JSON.stringify({
+            participants:participantsInput.value,winnerCount:winnerCountInput.value,startHP:startHPSelect.value
+          }));
+        } catch {}
       }
 
       function loadSettings() {
@@ -1518,98 +1499,65 @@
         }
       }
 
-      function parseParticipants(text) {
-        const names = text.split(/[,\n]/).map(n => n.trim()).filter(n => n);
-        const result = [];
-        for (const name of names) {
-          if (result.length >= MAX_PARTICIPANTS) break;
-          const match = name.match(/^(.+)\*(\d+)$/);
-          if (match) {
-            const baseName = match[1].trim();
-            const count = parseInt(match[2]);
-            for (let i = 0; i < count && result.length < MAX_PARTICIPANTS; i++) result.push(baseName);
-          } else {
-            result.push(name);
-          }
+      function parseParticipants() {
+        const names=[];
+        for(const token of participantsInput.value.split(/[,\n]/)) {
+          const [,raw,qty]=token.trim().match(/^(.*?)(?:\*(\d+))?$/s);
+          const name=raw.trim();
+          if(!name) continue;
+          const count=Math.max(1,Number(qty??1));
+          if(names.length+count>MAX_PARTICIPANTS) return null;
+          for(let i=0;i<count;i++)names.push(name);
         }
-        return result;
+        return SeededDraw.labels(names);
       }
 
-      function initGame() {
-        const names = parseParticipants(participantsInput.value);
-        if (names.length < 2) {
-          showToast('최소 2명 이상 입력하세요!');
-          return false;
-        }
+      function lockControls(locked) {
+        for(const el of [startBtn,participantsInput,winnerCountInput,startHPSelect])el.disabled=locked;
+      }
 
-        winnerCount = Math.min(parseInt(winnerCountInput.value, 10) || 1, names.length - 1);
+      function prepare(names, play, replay=false, fresh=false) {
+        const limit=Math.max(1,names.length-1);
+        for(const option of winnerCountInput.options)option.disabled=+option.value>limit;
+        winnerCount=Math.min(limit,+winnerCountInput.value||1);
+        winnerCountInput.value=winnerCount;
+        const hp=+startHPSelect.value||3;
+        const settings=[names,hp,winnerCount];
+        seed.prepare(settings,fresh);
+        battle=new DevilBattle(names,hp,winnerCount,play?seed.start(settings,replay):seed.stream());
+        participants=battle.players;
+        participants.forEach((p,i)=>p.emoji=EMOJIS[i%EMOJIS.length]);
+        devil=battle.boss;
+        eliminationOrder=battle.out;
+        document.getElementById('proof').textContent='HASH '+seed.hash;
+        document.getElementById('koLog').replaceChildren();
+        survivors=[]; effects=[]; textEffects=[]; eliminatedParticipants=[]; fxParticles=[]; devilTrail=[];
+        screenShake=0;
+        labelCache.clear();
+        updateAliveCount(); updateRanking(); draw();
+      }
+
+      function initGame(replay=false) {
+        if(gameRunning)return false;
+        const names=parseParticipants();
+        if(!names || names.length<2){showToast('참여자는 2~60명까지 입력하세요.');return false}
         clearTimeout(resultTimer);
         closeResult();
-
         soundManager.init();
-        resizeCanvas();
-        document.getElementById('koLog').innerHTML = '';
-
-        const startHP = parseInt(startHPSelect.value) || 3;
-
-        participants = names.map((name, i) => {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = Math.random() * Math.min(ringBounds.w, ringBounds.h) * 0.25 + 50;
-          return {
-            name: name,
-            emoji: EMOJIS[i % EMOJIS.length],
-            x: ringBounds.x + ringBounds.w / 2 + Math.cos(angle) * dist,
-            y: ringBounds.y + ringBounds.h / 2 + Math.sin(angle) * dist,
-            vx: 0,
-            vy: 0,
-            alive: true,
-            hp: startHP,
-            maxHp: startHP,
-            radius: 22,
-            hitFlash: 0,
-            wanderAngle: Math.random() * Math.PI * 2,
-            wanderTimer: Math.random() * 60
-          };
-        });
-
-        devil = {
-          x: ringBounds.x + ringBounds.w / 2,
-          y: ringBounds.y + ringBounds.h / 2,
-          vx: 0,
-          vy: 0,
-          radius: 35,
-          facingAngle: 0,
-          state: 'IDLE', // IDLE, AIMING, DASHING, RECOVERING
-          stateTimer: 60,
-          target: null,
-          dashAngle: 0,
-          dashSpeed: 18,
-          shake: 0
-        };
-
-        eliminationOrder = [];
-        survivors = [];
-        effects = [];
-        textEffects = [];
-        eliminatedParticipants = [];
-        gameRunning = true;
-        startBtn.disabled = true;
-        gameStatus.textContent = '😈 악마가 깨어났습니다!';
+        prepare(names,true,replay);
+        saveSettings();
+        gameRunning=true;lockControls(true);
+        gameStatus.textContent='악마가 깨어났습니다!';
         soundManager.playStart();
-
-        updateAliveCount();
-        updateRanking();
-        lastTimestamp = null;
-        accumulator = 0;
-        draw();
-        animationId = requestAnimationFrame(gameLoop);
+        lastTimestamp=null;accumulator=0;
+        animationId=requestAnimationFrame(gameLoop);
         return true;
       }
 
       function gameLoop(timestamp) {
         if (!gameRunning) return;
         lastTimestamp ??= timestamp;
-        accumulator += Math.min(timestamp - lastTimestamp, 100);
+        accumulator += Math.min(timestamp - lastTimestamp, 100) * (qa ? 30 : 1);
         lastTimestamp = timestamp;
 
         let needsDraw = false;
@@ -1623,253 +1571,79 @@
       }
 
       function update() {
-        const alive = participants.filter(p => p.alive);
-
-        if (alive.length <= winnerCount) {
-          endGame();
-          return;
-        }
-
-        effects = effects.filter(effect => --effect.life > 0);
-        textEffects = textEffects.filter(effect => --effect.life > 0);
-
-        // Devil Logic
-        devil.stateTimer--;
-
-        if (devil.state === 'IDLE') {
-          if (devil.stateTimer <= 0) {
-            // Find target
-            devil.target = alive[Math.floor(Math.random() * alive.length)];
-            devil.state = 'AIMING';
-            devil.stateTimer = 120; // 2 seconds
-            gameStatus.textContent = `🎯 악마가 ${devil.target.name}을(를) 노립니다!`;
+        effects = effects.filter(effect => --effect.life>0);
+        textEffects = textEffects.filter(effect => --effect.life>0);
+        const events=battle.step();
+        let changed=false;
+        for(const event of events) {
+          if(event.type==='aim') {
+            const label=devil.attack==='dash'?'돌진 조준 · '+devil.target.name:
+              devil.attack==='fire'?'화염 폭발 · 원 밖으로!':devil.final?'최종 충격파 · 회피 불가':'충격파 · 점프 준비!';
+            gameStatus.textContent=(battle.time>=8 && !devil.final?'가속 · ':'')+label;
             soundManager.playCharge();
-          } else {
-            // Idle wander
-            devil.vx += (Math.random() - 0.5) * 0.5;
-            devil.vy += (Math.random() - 0.5) * 0.5;
-            devil.vx *= 0.9;
-            devil.vy *= 0.9;
-            devil.x += devil.vx;
-            devil.y += devil.vy;
-          }
-        } 
-        else if (devil.state === 'AIMING') {
-          if (!devil.target || !devil.target.alive) {
-            devil.target = alive[Math.floor(Math.random() * alive.length)];
-          }
-          
-          if (devil.target) {
-            devil.dashAngle = Math.atan2(devil.target.y - devil.y, devil.target.x - devil.x);
-            devil.facingAngle = devil.dashAngle;
-          }
-          
-          // Ticking sound logic
-          const tickIntervals = [90, 60, 40, 30, 20, 15, 10, 5];
-          if (tickIntervals.includes(devil.stateTimer)) {
-            soundManager.playBeep(400 + (120 - devil.stateTimer) * 2);
-          }
-
-          devil.shake = (devil.stateTimer < 60) ? (60 - devil.stateTimer) / 10 : 0;
-          
-          if (devil.stateTimer <= 0) {
-            devil.state = 'DASHING';
-            devil.stateTimer = 0;
-            gameStatus.textContent = '🔥 돌진!!!';
+          } else if(event.type==='beep') {
+            soundManager.playBeep(740-devil.stateTimer*9);
+          } else if(event.type==='launch') {
+            gameStatus.textContent={dash:'돌진!',fire:'화염 폭발!',wave:devil.final?'최종 충격파!':'점프!'}[devil.attack];
             soundManager.playDash();
-          }
-        } 
-        else if (devil.state === 'DASHING') {
-          const prevX = devil.x;
-          const prevY = devil.y;
-          
-          devil.x += Math.cos(devil.dashAngle) * devil.dashSpeed;
-          devil.y += Math.sin(devil.dashAngle) * devil.dashSpeed;
-
-          // Check wall hit with a small epsilon to avoid immediate stuck
-          let hit = false;
-          const wallMargin = devil.radius - 2; 
-          
-          if (devil.x < ringBounds.x + wallMargin) { 
-            devil.x = ringBounds.x + devil.radius; 
-            if (Math.cos(devil.dashAngle) < 0) hit = true; 
-          }
-          if (devil.x > ringBounds.x + ringBounds.w - wallMargin) { 
-            devil.x = ringBounds.x + ringBounds.w - devil.radius; 
-            if (Math.cos(devil.dashAngle) > 0) hit = true; 
-          }
-          if (devil.y < ringBounds.y + wallMargin) { 
-            devil.y = ringBounds.y + devil.radius; 
-            if (Math.sin(devil.dashAngle) < 0) hit = true; 
-          }
-          if (devil.y > ringBounds.y + ringBounds.h - wallMargin) { 
-            devil.y = ringBounds.y + ringBounds.h - devil.radius; 
-            if (Math.sin(devil.dashAngle) > 0) hit = true; 
-          }
-
-          if (hit) {
-            devil.state = 'RECOVERING';
-            devil.stateTimer = 120; // 2 seconds
-            gameStatus.textContent = '💥 쿵!! 악마가 벽에 박혔습니다!';
+          } else if(event.type==='impact') {
+            if(devil.attack==='dash')createCrashEffect(devil.x,devil.y);
+            if(devil.attack==='fire')for(const z of devil.zones) {
+              spawnBurst(z.x,z.y,10,['#ff6431','#ffbe23'],220,160,4);
+            }
             soundManager.playCrash();
-            createCrashEffect(devil.x, devil.y);
-          }
-
-          // Check participant hit
-          let remaining = alive.length;
-          for (const p of alive) {
-            if (p.hitCooldown > 0) {
-              p.hitCooldown--;
-              continue;
-            }
-            const dist = Math.hypot(p.x - devil.x, p.y - devil.y);
-            if (dist < p.radius + devil.radius) {
-              p.hp--;
-              p.hitFlash = 15;
-              p.hitCooldown = 30;
-              p.vx = Math.cos(devil.dashAngle) * 15;
-              p.vy = Math.sin(devil.dashAngle) * 15;
-              soundManager.playHit();
-              createTextEffect(p.x, p.y - 30, '-1 HP', '#ff4500');
-
-              if (p.hp <= 0) {
-                p.alive = false;
-                soundManager.playKO();
-                eliminationOrder.push(p);
-                createTextEffect(p.x, p.y - 50, '지옥행', '#ff0000', true);
-                
-                // Exit position
-                const angle = Math.atan2(p.y - (ringBounds.y + ringBounds.h/2), p.x - (ringBounds.x + ringBounds.w/2));
-                eliminatedParticipants.push({
-                  name: p.name,
-                  x: p.x + Math.cos(angle) * 100,
-                  y: p.y + Math.sin(angle) * 100
-                });
-
-                const messages = ["지옥행 급행열차! 🚂", "영혼 탈탈! 👻", "박살! 💥", "광탈! ⚡", "지옥으로! 🔥"];
-                const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-                const log = document.getElementById('koLog');
-                const logItem = document.createElement('div');
-                logItem.className = 'ko-log-item';
-                logItem.innerHTML = `<span style="font-weight:bold;color:#fff;">${escapeHtmlText(p.name)}</span>: ${randomMsg}`;
-                log.insertBefore(logItem, log.firstChild);
-                
-                if (log.children.length > 5) log.removeChild(log.lastChild);
-                
-                updateAliveCount();
-                if (--remaining === winnerCount) {
-                  endGame();
-                  return;
-                }
-                updateRanking();
-              }
-            }
-          }
-        } 
-        else if (devil.state === 'RECOVERING') {
-          devil.shake = Math.sin(devil.stateTimer * 0.5) * 2;
-          if (devil.stateTimer <= 0) {
-            devil.state = 'IDLE';
-            devil.stateTimer = 60;
-            gameStatus.textContent = '😈 악마가 정신을 차렸습니다.';
-          }
-        }
-
-        // Keep Devil inside ring (except when dashing)
-        if (devil.state !== 'DASHING') {
-          const margin = devil.radius + 2;
-          if (devil.x < ringBounds.x + margin) devil.x = ringBounds.x + margin;
-          if (devil.x > ringBounds.x + ringBounds.w - margin) devil.x = ringBounds.x + ringBounds.w - margin;
-          if (devil.y < ringBounds.y + margin) devil.y = ringBounds.y + margin;
-          if (devil.y > ringBounds.y + ringBounds.h - margin) devil.y = ringBounds.y + ringBounds.h - margin;
-        }
-
-        // Participants AI
-        participants.forEach(p => {
-          if (!p.alive) return;
-
-          if (p.hitFlash > 0) p.hitFlash--;
-          if (p.hitCooldown > 0) p.hitCooldown--;
-
-          // Basic wandering
-          p.wanderTimer--;
-          if (p.wanderTimer <= 0) {
-            p.wanderAngle = Math.random() * Math.PI * 2;
-            p.wanderTimer = 30 + Math.random() * 60;
-          }
-
-          // Basic wandering (Always active for smooth movement)
-          p.vx += Math.cos(p.wanderAngle) * 0.15;
-          p.vy += Math.sin(p.wanderAngle) * 0.15;
-
-          // Dodge logic: Supplement wandering when devil is aiming or dashing
-          let moveSpeed = 1.2;
-          if (devil.state === 'AIMING' || devil.state === 'DASHING') {
-            const dx = p.x - devil.x;
-            const dy = p.y - devil.y;
-            const dist = Math.hypot(dx, dy);
-            
-            // Perpendicular avoidance for dash path
-            const targetAngle = devil.dashAngle;
-            const angleToP = Math.atan2(dy, dx);
-            const diff = angleToP - targetAngle;
-            
-            // Also avoid the devil itself when aiming
-            if (devil.state === 'AIMING') {
-              if (dist < 250) {
-                p.vx += (dx / dist) * 0.6;
-                p.vy += (dy / dist) * 0.6;
-                moveSpeed = 3.5;
-              }
-            }
-
-            if (dist < 200) {
-              const avoidAngle = targetAngle + (Math.sin(diff) > 0 ? Math.PI/2 : -Math.PI/2);
-              p.vx += Math.cos(avoidAngle) * 0.6;
-              p.vy += Math.sin(avoidAngle) * 0.7;
-              moveSpeed = 3.5;
-            }
-          }
-
-          p.vx *= 0.95;
-          p.vy *= 0.95;
-          
-          const curSpeed = Math.hypot(p.vx, p.vy);
-          if (curSpeed > moveSpeed) {
-            p.vx = (p.vx / curSpeed) * moveSpeed;
-            p.vy = (p.vy / curSpeed) * moveSpeed;
-          }
-
-          p.x += p.vx;
-          p.y += p.vy;
-
-          // Wall bounce
-          const margin = 20;
-          if (p.x < ringBounds.x + margin) { p.x = ringBounds.x + margin; p.vx *= -1; }
-          if (p.x > ringBounds.x + ringBounds.w - margin) { p.x = ringBounds.x + ringBounds.w - margin; p.vx *= -1; }
-          if (p.y < ringBounds.y + margin) { p.y = ringBounds.y + margin; p.vy *= -1; }
-          if (p.y > ringBounds.y + ringBounds.h - margin) { p.y = ringBounds.y + ringBounds.h - margin; p.vy *= -1; }
-        });
-
-        // Prevention of overlap
-        for (let i = 0; i < participants.length; i++) {
-          const p1 = participants[i];
-          if (!p1.alive) continue;
-          for (let j = i + 1; j < participants.length; j++) {
-            const p2 = participants[j];
-            if (!p2.alive) continue;
-            const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-            const min = p1.radius + p2.radius;
-            if (d < min) {
-              const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-              const push = (min - d) / 2;
-              p1.x -= Math.cos(angle) * push;
-              p1.y -= Math.sin(angle) * push;
-              p2.x += Math.cos(angle) * push;
-              p2.y += Math.sin(angle) * push;
+          } else if(event.type==='hit'){
+            const p=event.p;
+            if(!changed) p.alive ? soundManager.playHit() : soundManager.playKO();
+            changed=true;
+            if(p.alive) {
+              createTextEffect(p.x,p.y-30,'-1 HP','#ff4500');
+            } else {
+              createTextEffect(p.x,p.y-50,'K.O.','#ff0000',true);
+              eliminatedParticipants.push({x:p.x,y:p.y,name:p.name,at:battle.time});
+              const log=document.getElementById('koLog');
+              const item=document.createElement('div');item.className='ko-log-item';
+              item.textContent=p.name+' · K.O.';log.prepend(item);
+              if(log.children.length>3)log.lastChild.remove();
             }
           }
         }
+        if(changed)updateRanking();
+        if(changed || battle.tick%6===0)updateAliveCount();
+        if(battle.done)endGame();
+      }
+
+      function drawAttack(T) {
+        const d=devil;
+        ctx.save();
+        ctx.beginPath();ctx.rect(60,60,720,720);ctx.clip();
+        if(d.attack==='fire'){
+          const charging=d.state==='AIMING';
+          const strength=charging?1-d.stateTimer/d.charge:Math.min(1,d.stateTimer/28);
+          for(const z of d.zones) {
+            ctx.fillStyle=charging?'rgba(255,72,0,.18)':'rgba(255,173,33,'+strength*.49+')';
+            ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle=charging?'#ff9152':'#fff2b5';ctx.lineWidth=3;ctx.stroke();
+            ctx.strokeStyle='#ffdf51';ctx.lineWidth=6;
+            ctx.beginPath();ctx.arc(z.x,z.y,z.radius-8,-Math.PI/2,Math.PI*2*strength-Math.PI/2);ctx.stroke();
+            if(charging){
+              ctx.fillStyle='#ffdc86';ctx.font='900 48px sans-serif';ctx.textAlign='center';
+              ctx.fillText('!',z.x,z.y+16);
+            } else {
+              const height=190*strength;
+              ctx.drawImage(getFlameSprite(),z.x-height*.35,z.y-height,height*.7,height*1.15);
+            }
+          }
+        }
+        if(d.attack==='wave' && (d.state==='AIMING'||d.state==='WAVE')){
+          ctx.strokeStyle=d.final?'#ff3054':'#d273ff';
+          ctx.lineWidth=12;ctx.shadowBlur=20;ctx.shadowColor=ctx.strokeStyle;
+          if(d.state==='AIMING')ctx.setLineDash([18,12]);
+          const radius=d.state==='AIMING'?48+12*Math.sin(T*9):d.wave;
+          ctx.beginPath();ctx.arc(d.x,d.y,radius,0,Math.PI*2);ctx.stroke();
+          ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
+        }
+        ctx.restore();
       }
 
       function createTextEffect(x, y, text, color, isKO = false) {
@@ -1914,7 +1688,7 @@
         ctx.clearRect(0, 0, viewW, viewH);
 
         ctx.save();
-        if (screenShake > 0.2) {
+        if (!reduced.matches && screenShake > 0.2) {
           ctx.translate((fxRand() - 0.5) * screenShake, (fxRand() - 0.5) * screenShake);
           screenShake *= Math.pow(0.02, dt);
         } else screenShake = 0;
@@ -1962,31 +1736,20 @@
         });
         ctx.restore();
 
-        // Eliminated souls (ghosts drift outside the ring)
-        eliminatedParticipants.forEach((ep, i) => {
-          const bob = Math.sin(T * 2 + i) * 3;
-          ctx.save();
-          ctx.globalAlpha = 0.55;
-          ctx.font = '26px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#000';
-          ctx.fillText('👻', ep.x, ep.y + bob);
-          ctx.globalAlpha = 0.6;
-          ctx.font = 'bold 12px "Noto Sans KR", sans-serif';
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-          ctx.strokeText(ep.name, ep.x, ep.y + 22 + bob);
-          ctx.fillStyle = '#d9ccff';
-          ctx.fillText(ep.name, ep.x, ep.y + 22 + bob);
-          ctx.restore();
-        });
+        // Souls rise briefly instead of accumulating over the remaining players.
+        eliminatedParticipants=eliminatedParticipants.filter(p=>battle.time-p.at<.72);
+        for(const p of eliminatedParticipants){
+          const age=(battle.time-p.at)/.72;
+          ctx.save();ctx.globalAlpha=1-age;ctx.font='32px sans-serif';
+          ctx.textAlign='center';ctx.fillText('👻',p.x,p.y-age*92);ctx.restore();
+        }
+        if(devil) drawAttack(T);
 
         // Charge telegraph (danger lane)
-        if (devil && devil.state === 'AIMING') {
+        if (devil && devil.state === 'AIMING' && devil.attack==='dash') {
           const a = devil.dashAngle;
           const len = rayToWall(devil.x, devil.y, a) + devil.radius;
-          const charge = Math.min(1, Math.max(0, (120 - devil.stateTimer) / 120));
+          const charge = Math.min(1, Math.max(0, 1-devil.stateTimer/devil.charge));
           const hw = devil.radius;
           const pulse = 0.5 + 0.5 * Math.sin(T * (8 + charge * 16));
           ctx.save();
@@ -2043,7 +1806,7 @@
           }
         }
 
-        // Participants
+        const dense=participants.length-eliminationOrder.length>(compact?13:30);
         participants.forEach(p => {
           if (!p.alive) return;
           const r = p.radius;
@@ -2067,6 +1830,13 @@
             ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2); ctx.stroke();
           }
 
+          ctx.save();
+          if(p.jump || p.roll){
+            const t=p.jump?1-p.jump/22:1-p.roll/18;
+            ctx.translate(p.x,p.y-Math.sin(Math.PI*t)*(p.jump?63:16));
+            if(p.roll)ctx.rotate(t*Math.PI*2*Math.sign(p.vx));
+            ctx.translate(-p.x,-p.y);
+          }
           const spr = getTokenSprite(p.emoji, r);
           const S = (r + 6) * 2;
           const jig = p.hitFlash > 0 ? (p.hitFlash / 15) * 3 : 0;
@@ -2079,9 +1849,12 @@
             ctx.restore();
           }
 
-          // name label
-          const lab = getLabelSprite(p.name);
-          ctx.drawImage(lab.c, p.x - lab.w / 2, p.y + r + 2, lab.w, lab.h);
+          ctx.restore();
+          const chars=Array.from(p.name);
+          const name=chars.length>8?chars.slice(0,4).join('')+'…'+chars.slice(-3).join(''):p.name;
+          const lab=getLabelSprite(dense?String(p.ticket):name);
+          const lx=Math.max(4,Math.min(viewW-lab.w-4,p.x-lab.w/2));
+          ctx.drawImage(lab.c,lx,p.y+r+2,lab.w,lab.h);
 
           // HP pips
           const n = p.maxHp;
@@ -2129,12 +1902,12 @@
           }
 
           ctx.save();
-          const sx = devil.shake ? (Math.random() - 0.5) * devil.shake : 0;
-          const sy = devil.shake ? (Math.random() - 0.5) * devil.shake : 0;
+          const sx = devil.shake && !reduced.matches ? (fxRand() - 0.5) * devil.shake : 0;
+          const sy = devil.shake && !reduced.matches ? (fxRand() - 0.5) * devil.shake : 0;
           ctx.translate(devil.x + sx, devil.y + sy);
           const aiming = devil.state === 'AIMING';
           const recovering = devil.state === 'RECOVERING';
-          const charge = aiming ? Math.min(1, Math.max(0, (120 - devil.stateTimer) / 120)) : 0;
+          const charge = aiming ? Math.min(1, Math.max(0, 1-devil.stateTimer/devil.charge)) : 0;
 
           // ground scorch shadow
           ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -2182,15 +1955,28 @@
             ctx.shadowBlur = 0;
           }
 
-          ctx.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#000';
-          ctx.shadowColor = 'rgba(255,0,60,0.9)';
-          ctx.shadowBlur = 18;
-          ctx.fillText('😈', 0, 0);
-          ctx.shadowBlur = 0;
-
+          // Horned mask, with a separate jaw and glowing eyes.
+          ctx.save();
+          ctx.translate(0,Math.sin(T*5)*3);
+          if(dashing)ctx.rotate(Math.cos(devil.dashAngle)*.32);
+          ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#260516';
+          for(const side of [-1,1]){
+            ctx.save();ctx.scale(side,1);
+            ctx.fillStyle='#ffbf46';ctx.beginPath();ctx.moveTo(10,-22);
+            ctx.quadraticCurveTo(31,-31,32,-54);ctx.quadraticCurveTo(49,-14,24,-9);ctx.fill();ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle=devil.final?'#ff3616':'#bf254a';
+          ctx.beginPath();ctx.roundRect(-33,-28,66,60,19);ctx.fill();ctx.stroke();
+          for(const side of [-1,1]){
+            ctx.save();ctx.scale(side,1);ctx.fillStyle='#fff68f';ctx.shadowColor='#ffb025';ctx.shadowBlur=9;
+            ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(26,-12);ctx.quadraticCurveTo(23,10,4,0);ctx.fill();ctx.restore();
+          }
+          ctx.fillStyle='#350721';ctx.beginPath();ctx.roundRect(-20,10,40,aiming?15:10,6);ctx.fill();
+          for(const x of [-14,14]){
+            ctx.fillStyle='#fff9de';ctx.beginPath();ctx.moveTo(x-5,10);ctx.lineTo(x,21);ctx.lineTo(x+5,10);ctx.fill();
+          }
+          ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';
           if (recovering) {
             ctx.font = '20px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
             ctx.fillText('😵', 0, -devil.radius - 4);
@@ -2273,13 +2059,13 @@
       }
 
       function idleRender() {
-        if (!gameRunning) draw();
+        if (!gameRunning && !reduced.matches && !survivors.length && performance.now()-lastDrawTime>40) draw();
         requestAnimationFrame(idleRender);
       }
 
       function updateAliveCount() {
         const alive = participants.filter(p => p.alive).length;
-        aliveCount.innerHTML = `생존자: <span>${alive}</span> / ${participants.length}`;
+        aliveCount.innerHTML = `생존 <span>${alive}</span> / ${participants.length} · ${battle.time.toFixed(3)}s`;
       }
 
       function getSurvivors() {
@@ -2295,7 +2081,7 @@
         alive.forEach((p, i) => {
           html += `<div class="rank-item">
             <span class="rank-num">${i + 1}</span>
-            <span class="rank-name">${p.emoji} ${escapeHtmlText(p.name)}</span>
+            <span class="rank-name">${participants.length>13?'#'+p.ticket:p.emoji} ${escapeHtmlText(p.name)}</span>
             <span class="rank-status">${'❤️'.repeat(p.hp)}</span>
           </div>`;
         });
@@ -2303,7 +2089,7 @@
           html += `<div class="rank-item eliminated">
             <span class="rank-num">${alive.length + i + 1}</span>
             <span class="rank-name">👻 ${escapeHtmlText(p.name)}</span>
-            <span class="rank-status">K.O.</span>
+            <span class="rank-status">${p.outAt.toFixed(3)}s</span>
           </div>`;
         });
         rankingList.innerHTML = html || `<div style="text-align:center;color:var(--text-secondary);padding:20px;">
@@ -2315,7 +2101,9 @@
         gameRunning = false;
         cancelAnimationFrame(animationId);
         survivors = getSurvivors();
-        gameStatus.textContent = '🏆 게임 종료!';
+        gameStatus.textContent='🏆 최후의 생존자';
+        document.getElementById('record').textContent=battle.time.toFixed(3)+'s · HASH '+seed.hash;
+        updateAliveCount();
         soundManager.playWin();
 
         let html = '';
@@ -2327,55 +2115,49 @@
           </div>`;
         });
         winnerList.innerHTML = html;
-        resultTimer = setTimeout(() => { winnerOverlay.classList.add('show'); createConfetti(); }, 500);
+        winnerList.scrollTop = 0;
+        resultTimer=setTimeout(()=>{
+          winnerOverlay.classList.add('show');
+          document.querySelector('.container').inert=true;
+          document.getElementById('confirm').focus({preventScroll:true});
+          createConfetti();
+          lockControls(false);
+        },950);
         updateRanking();
-        startBtn.disabled = false;
       }
 
       function closeResult() {
         winnerOverlay.classList.remove('show');
-        winnerOverlay.querySelector('.result-confetti')?.remove();
+        document.querySelector('.container').inert=false;
+        cancelAnimationFrame(celebrationId);
       }
 
       function createConfetti() {
-        const colors = ['#ff0055', '#ff4500', '#ffcc00', '#aa00ff', '#ffffff'];
-        const layer = document.createElement('div');
-        layer.className = 'result-confetti';
-        layer.setAttribute('aria-hidden', 'true');
-        for (let i = 0; i < 50; i++) {
-          const confetti = document.createElement('div');
-          confetti.style.cssText = `
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            left: ${Math.random() * 100}vw;
-            top: -20px;
-            background: ${colors[Math.floor(Math.random() * colors.length)]};
-            z-index: 999;
-            pointer-events: none;
-            animation: confettiFall 3s linear ${i * 30}ms both;
-          `;
-          layer.appendChild(confetti);
+        const layer=document.getElementById('celebCanvas');
+        layer.width=innerWidth;layer.height=innerHeight;
+        if(reduced.matches)return;
+        const c=layer.getContext('2d');
+        const flakes=Array.from({length:110},()=>({x:fxRand()*innerWidth,s:fxRand()*460+180}));
+        const start=performance.now();
+        function frame(now) {
+          const t=(now-start)/1000;
+          c.clearRect(0,0,layer.width,layer.height);
+          if(t>5)return;
+          flakes.forEach(({x,s},i)=>{
+            c.fillStyle=['#fc484a','#ffc84d','#ce9eff'][i%3];
+            c.fillRect(x+Math.sin(t*3+i)*32,t*s-i*3,7,11*Math.cos(t*4+i));
+          });
+          celebrationId=requestAnimationFrame(frame);
         }
-        winnerOverlay.appendChild(layer);
-        setTimeout(() => layer.remove(), 4500);
+        celebrationId=requestAnimationFrame(frame);
       }
 
-      function resetGame() {
-        clearTimeout(resultTimer);
-        gameRunning = false;
-        cancelAnimationFrame(animationId);
-        participants = []; devil = null; eliminationOrder = []; survivors = []; effects = []; textEffects = []; eliminatedParticipants = [];
-        document.getElementById('koLog').innerHTML = '';
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        drawRing();
-        gameStatus.textContent = '😈 악마가 타겟을 노리고 있습니다!';
-        aliveCount.innerHTML = '생존자: <span>0</span> / 0';
-        rankingList.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:20px;">
-            생존자들을 입력하고<br>지옥문을 여세요!
-          </div>`;
-        closeResult();
-        startBtn.disabled = false;
+      function resetGame(fresh=true) {
+        clearTimeout(resultTimer);gameRunning=false;cancelAnimationFrame(animationId);
+        closeResult();lockControls(false);
+        const names=parseParticipants();
+        prepare(names||[],false,false,fresh);
+        gameStatus.textContent=names?'돌진과 화염을 피해 살아남으세요!':'참여자는 최대 60명입니다.';
       }
 
       async function copyResult() {
@@ -2384,9 +2166,10 @@
           return;
         }
         let result = '😈 악마로부터 살아남기 결과\n━━━━━━━━━━━━━━━━━━\n\n🏆 생존자:\n';
+        result = 'HASH '+seed.hash+' · '+battle.time.toFixed(3)+'s\n'+result;
         survivors.forEach((p, i) => { result += `- ${p.name}\n`; });
         result += '\n💀 탈락자 순위:\n';
-        [...eliminationOrder].reverse().forEach((p, i) => { result += `${survivors.length + i + 1}위: ${p.name}\n`; });
+        [...eliminationOrder].reverse().forEach((p, i) => { result += `${survivors.length + i + 1}위: ${p.name} (${p.outAt.toFixed(3)}s)\n`; });
         try {
           await navigator.clipboard.writeText(result);
           showToast('결과가 복사되었습니다!');
@@ -2401,9 +2184,10 @@
         setTimeout(() => toast.classList.remove('show'), 2500);
       }
 
-      participantsInput.addEventListener('input', saveSettings);
-      winnerCountInput.addEventListener('change', saveSettings);
-      startHPSelect.addEventListener('change', saveSettings);
+      function changed() { resetGame(false); saveSettings(); }
+      participantsInput.addEventListener('input', changed);
+      winnerCountInput.addEventListener('change', changed);
+      startHPSelect.addEventListener('change', changed);
       startBtn.addEventListener('click', () => {
         const started = initGame();
         if (started && window.innerWidth <= 768) requestAnimationFrame(() => {
@@ -2413,16 +2197,25 @@
           });
         });
       });
-      resetBtn.addEventListener('click', resetGame);
+      resetBtn.addEventListener('click', () => resetGame());
       copyResultBtn.addEventListener('click', copyResult);
       helpBtn.addEventListener('click', () => helpModal.classList.add('show'));
       closeHelp.addEventListener('click', () => helpModal.classList.remove('show'));
       helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.remove('show'); });
-      winnerOverlay.addEventListener('click', closeResult);
-      window.addEventListener('resize', () => { if (!gameRunning) resizeCanvas(); });
-
+      document.getElementById('replay').onclick=()=>initGame(true);
+      document.getElementById('confirm').onclick=closeResult;
+      winnerOverlay.addEventListener('click', e=>{if(e.target===winnerOverlay)closeResult()});
+      window.addEventListener('keydown',e=>{
+        if(e.key==='Escape'){helpModal.classList.remove('show');closeResult()}
+      });
+      window.addEventListener('resize',resizeCanvas);
+      if(qa)window.__DEVIL_QA__={snapshot:()=>({
+        time:battle.time,alive:getSurvivors().map(p=>[p.name,p.hp]),
+        out:battle.out.map(p=>[p.name,p.outAt]),hash:seed.hash,running:gameRunning
+      })};
       loadSettings();
       resizeCanvas();
+      resetGame();
       requestAnimationFrame(idleRender);
     })();
   </script>
