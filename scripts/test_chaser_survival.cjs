@@ -105,3 +105,59 @@ test('Small games open with light punches, switch targets and only hit one playe
     if (kind === 'rush') assert.equal(time, 10);
   }
 });
+
+test('KO flight follows the strike, rebounds and settles without moving the race clock', () => {
+  const names = Array.from({ length: 6 }, (_, id) => ({ id, label: '선수 ' + id }));
+  const game = Chase.match(names, 1, 3, 3);
+  while (game.alive.length > 1 && game.tick < 6000) game.step();
+  const p = game.out.at(-1);
+  const { x, y, koTime, rank, fall } = p;
+  const winners = game.winners().map((q) => q.id);
+  assert.equal(game.hunter.attack.type, 'straight');
+  assert.ok(fall.vx * p.vx + fall.vy * p.vy > 0);
+  const peaks = [0, 0];
+  let reflected = false;
+  for (let i = 0; i < Chase.koTicks; i++) {
+    const vx = fall.vx,
+      vy = fall.vy;
+    game.stepFalls();
+    assert.ok(fall.x >= game.bounds.left && fall.x <= game.bounds.right);
+    assert.ok(fall.y >= game.bounds.top && fall.y <= game.bounds.bottom);
+    assert.ok(fall.z >= 0 && Number.isFinite(fall.angle));
+    if (fall.hits < 2) peaks[fall.hits] = Math.max(peaks[fall.hits], fall.z);
+    if (fall.impact?.age === p.age && fall.impact.wall) {
+      reflected = true;
+      assert.ok(fall.vx * vx < 0 || fall.vy * vy < 0);
+      assert.ok(Math.hypot(fall.vx, fall.vy) < Math.hypot(vx, vy));
+    }
+  }
+  assert.ok(reflected);
+  assert.ok(peaks[0] > peaks[1] && peaks[1] > 0);
+  assert.equal(fall.hits, 2);
+  assert.equal(fall.z, 0);
+  assert.equal(fall.vz, 0);
+  assert.equal(game.airborne.length, 0);
+  assert.equal(game.time, koTime);
+  assert.deepEqual([p.x, p.y, p.rank], [x, y, rank]);
+  assert.deepEqual(
+    game.winners().map((q) => q.id),
+    winners,
+  );
+});
+
+test('Simultaneous slam KOs exchange momentum only when close in height', () => {
+  const names = Array.from({ length: 14 }, (_, id) => ({ id, label: String(id) }));
+  const game = Chase.match(names, 1, 1, 4);
+  while (game.airborne.length < 2 && game.tick < 1000 && game.alive.length > 1) game.step();
+  assert.equal(game.hunter.attack.type, 'slam');
+  assert.ok(game.airborne.length >= 2);
+  const [a, b] = game.airborne.map((p) => p.fall);
+  for (const z of [150, 0]) {
+    Object.assign(a, { x: 900, y: 500, z: 30, vx: 250, vy: 0, vz: 100 });
+    Object.assign(b, { x: 935, y: 500, z: 30 + z, vx: -250, vy: 0, vz: 100 });
+    game.stepFalls();
+    assert.equal(a.vx + b.vx, 0);
+    if (z) assert.equal(a.vx, 250);
+    else assert.ok(a.vx < 0 && b.vx > 0);
+  }
+});

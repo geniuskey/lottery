@@ -14,6 +14,102 @@ const Chase = (() => {
   };
   const strikes = ['jab', 'straight', 'body', 'hook', 'upper'];
   const slamRadius = 265;
+  const koTicks = 60;
+  // Horizontal impulse multiplier, upward velocity and angular velocity (radians/s).
+  const launch = {
+    jab: [0.67, 640, 11],
+    straight: [0.86, 710, 10],
+    body: [0.72, 550, 13],
+    hook: [0.62, 760, 16],
+    upper: [0.4, 925, 9],
+    slam: [0.57, 785, 12],
+  };
+
+  // Only the KO body moves after contact. Original runner positions, timers and RNG
+  // stay in the match, including during the last second after the clock stops.
+  function launchKO(p, type, approachX, approachY) {
+    const [force, lift, spin] = launch[type];
+    const side = Math.sign(p.vx || p.dir);
+    const curve = type === 'hook' ? side * 0.4 : 0;
+    return {
+      x: p.x,
+      y: p.y,
+      z: 0,
+      vx: ((p.vx - curve * p.vy) * force + approachX * 0.24) / dt,
+      vy: ((p.vy + curve * p.vx) * force + approachY * 0.24) / dt,
+      vz: lift,
+      angle: 0,
+      spin: side * spin,
+      hits: 0,
+      impact: null,
+    };
+  }
+
+  function fly(p) {
+    const b = p.fall;
+    p.age++;
+    b.x += b.vx * dt;
+    b.y += (b.vy * dt) / depth;
+    b.angle += b.spin * dt;
+    if (b.hits === 2) {
+      const drag = Math.exp(-10 * dt);
+      b.vx *= drag;
+      b.vy *= drag;
+      b.spin *= drag;
+      return;
+    }
+    b.vz -= 2600 * dt;
+    b.z += b.vz * dt;
+    if (b.z <= 0) {
+      b.z = 0;
+      b.hits++;
+      b.impact = { x: b.x, y: b.y, z: 0, age: p.age, wall: false };
+      b.vz = b.hits === 1 ? -b.vz * 0.32 : 0;
+      b.vx *= 0.55;
+      b.vy *= 0.55;
+      b.spin *= 0.52;
+    }
+  }
+
+  function collide(a, b, diameter) {
+    const dx = b.x - a.x,
+      dy = (b.y - a.y) * depth,
+      dz = b.z - a.z;
+    const reachSq = diameter * diameter - dz * dz;
+    const dSq = dx * dx + dy * dy;
+    if (dSq >= reachSq) return;
+    const d = Math.sqrt(dSq);
+    const nx = d ? dx / d : 1,
+      ny = d ? dy / d : 0;
+    const push = (Math.sqrt(reachSq) - d) / 2;
+    a.x -= nx * push;
+    a.y -= (ny * push) / depth;
+    b.x += nx * push;
+    b.y += (ny * push) / depth;
+    const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+    if (closing <= 0) return;
+    const impulse = 0.78 * closing;
+    a.vx -= nx * impulse;
+    a.vy -= ny * impulse;
+    b.vx += nx * impulse;
+    b.vy += ny * impulse;
+  }
+
+  function rebound(p, bounds) {
+    const b = p.fall;
+    const x = clamp(b.x, bounds.left, bounds.right);
+    const y = clamp(b.y, bounds.top, bounds.bottom);
+    if (x === b.x && y === b.y) return;
+    const hitX = (b.x - x) * b.vx > 0;
+    const hitY = (b.y - y) * b.vy > 0;
+    b.x = x;
+    b.y = y;
+    if (!hitX && !hitY) return;
+    if (hitX) b.vx *= -0.62;
+    if (hitY) b.vy *= -0.62;
+    b.spin *= hitX ? -0.78 : 0.87;
+    b.impact = { x, y, z: b.z, age: p.age, wall: true };
+  }
   // In sprite coordinates both arm segments keep a fixed length. Solve the elbow
   // on the outside of the guard, limiting the wrist to the reachable circle.
   const armLength = 7.5;
@@ -98,6 +194,18 @@ const Chase = (() => {
       p.wander = 0;
     }
     const out = [];
+    const airborne = [];
+    function stepFalls() {
+      if (!airborne.length) return;
+      const diameter = clamp(220 / Math.sqrt(alive.length), 32, 77);
+      for (const p of airborne) fly(p);
+      for (let i = 0; i < airborne.length; i++) {
+        const p = airborne[i];
+        for (let j = i + 1; j < airborne.length; j++) collide(p.fall, airborne[j].fall, diameter);
+        rebound(p, bounds);
+      }
+      while (airborne[0]?.age >= koTicks) airborne.shift();
+    }
     let tick = 0,
       alive = players.slice(),
       acceleration = 0,
@@ -246,11 +354,15 @@ const Chase = (() => {
         const angle = Math.atan2((p.y - h.y) * depth, p.x - h.x);
         p.dash = 0;
         p.stun = 14;
+        const approachX = p.vx,
+          approachY = p.vy;
         const speed = power >= 2 ? 22 : 15;
         p.vx = Math.cos(angle) * speed;
         p.vy = Math.sin(angle) * speed;
         if (!p.hp) {
           p.active = false;
+          p.fall = launchKO(p, a.type, approachX, approachY);
+          airborne.push(p);
           p.rank = alive.length;
           p.koTime = tick * dt;
           out.push(p);
@@ -345,7 +457,7 @@ const Chase = (() => {
         bounds.top = Math.min(388, bounds.top + 0.2);
         bounds.bottom = 1006 - bounds.top;
       }
-      for (const p of out) p.age++;
+      stepFalls();
       for (const p of alive) flee(p);
       separate();
       hunt();
@@ -353,6 +465,8 @@ const Chase = (() => {
     }
     return {
       step,
+      stepFalls,
+      airborne,
       players,
       hunter,
       out,
@@ -372,6 +486,6 @@ const Chase = (() => {
           .sort((a, b) => b.hp - a.hp || distance(hunter, b) - distance(hunter, a) || a.tie - b.tie),
     };
   }
-  return { match, lineup, boss, dt, depth, punches, slamRadius, armLength, armPose, clamp };
+  return { match, lineup, boss, dt, depth, punches, slamRadius, armLength, armPose, clamp, koTicks };
 })();
 if (typeof module !== 'undefined') module.exports = Chase;

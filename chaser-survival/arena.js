@@ -26,8 +26,8 @@ const Arena = (() => {
     shake = kick = 0;
     bursts = [];
   }
-  function unit(p) {
-    const depth = 0.98 + (p.y - 475) * 0.00036;
+  function unit(p, y = p.y) {
+    const depth = 0.98 + (y - 475) * 0.00036;
     const size = p.id === -1 ? 4.23 * Math.max(0.69, scale) : 2.82 * scale;
     return size * depth * Math.min(1.19, sy);
   }
@@ -47,6 +47,10 @@ const Arena = (() => {
         v = 80 + Math.random() * 260;
       drops.push({ vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - 110 });
     }
+    // A single count is more legible than stacked labels on a group slam.
+    const slamTime = ko && e.type === 'slam' ? p.koTime : null;
+    const group = slamTime !== null && bursts.find((s) => s.slamTime === slamTime);
+    if (group) group.label = 'K.O. ×' + ++group.count;
     bursts.push({
       x: p.x,
       y: p.y - (23 * u) / sy,
@@ -56,7 +60,9 @@ const Arena = (() => {
       strength,
       drops,
       t: 0,
-      label: ko ? 'K.O.!' : block ? 'DODGE!' : '−' + e.damage,
+      slamTime,
+      count: 1,
+      label: group ? '' : ko ? 'K.O.!' : block ? 'DODGE!' : '−' + e.damage,
     });
   }
   const labelY = (t) => -49 - Math.min(36, t * 140);
@@ -96,6 +102,10 @@ const Arena = (() => {
         ctx.lineTo(x + vx * 0.035, y + (vy + 960 * t) * 0.035);
       }
       ctx.stroke();
+      if (!label) {
+        ctx.restore();
+        continue;
+      }
       ctx.globalAlpha = clamp(1.6 - t * (ko ? 2.2 : 4), 0, 1);
       ctx.rotate(-0.12);
       ctx.font = 'italic ' + (ko ? 49 : 34) + 'px Anton';
@@ -138,6 +148,7 @@ const Arena = (() => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of bursts) {
+      if (!s.label) continue;
       const unit = (s.u * zoom) / 2.6;
       used.push({
         x: 600 + (s.x - camera.x) * zoom,
@@ -234,6 +245,68 @@ const Arena = (() => {
       ctx.stroke();
     }
   }
+
+  function drawKO(p, time) {
+    const b = p.fall;
+    const u = unit(p, b.y);
+    const altitude = Math.min(sy, 1.2) * clamp(0.68 + (b.y - 310) / 820, 0.68, 1.1);
+    const impact = b.impact;
+    const since = impact ? p.age - impact.age : Infinity;
+    const squash =
+      impact && !impact.wall ? (b.hits === 1 ? 0.28 : 0.13) * Math.max(0, 1 - since / 7) ** 2 : 0;
+    const base = b.y * sy - b.z * altitude;
+    const pivot = u * (17 + 6 * Math.abs(Math.cos(b.angle)));
+    ctx.save();
+    ctx.globalAlpha = clamp((Chase.koTicks - p.age) / 11, 0, 1);
+    if (since < 11) {
+      const t = since / 11;
+      ctx.save();
+      ctx.translate(impact.x, impact.y * sy - impact.z * altitude - (impact.wall ? 19 * u : 0));
+      ctx.globalAlpha *= 1 - t;
+      if (impact.wall) {
+        ctx.imageSmoothingEnabled = false;
+        const r = (21 + 20 * t) * u;
+        ctx.drawImage(spark, -r, -r, r * 2, r * 2);
+      } else {
+        const r = (16 + 23 * t) * u * (b.hits === 1 ? 1 : 0.67);
+        ellipse(0, 0, r, r * 0.21, null, '#fff6c0', 1.5 * u);
+        for (let i = 0; i < 10; i++) {
+          const dir = i % 2 ? -1 : 1;
+          ctx.fillStyle = i % 3 ? '#ffe273' : '#ff763e';
+          ctx.fillRect(
+            dir * (r + i * u * 0.7),
+            -Math.sin(t * Math.PI) * (5 + ((i * 7) % 13)) * u,
+            2 * u,
+            2 * u,
+          );
+        }
+      }
+      ctx.restore();
+    }
+    ctx.translate(b.x, base);
+    if (!b.hits && p.age > 1) {
+      // Keep the streak on the current side of a wall after a ricochet.
+      const lag = Math.min(5, p.age, since) * Chase.dt;
+      const dx = -b.vx * lag,
+        dy = (b.vz * altitude - (b.vy * sy) / Chase.depth) * lag;
+      ctx.save();
+      ctx.translate(0, -pivot);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.globalAlpha *= 0.63;
+      ctx.fillStyle = Sprites.get(p.id).kit[3];
+      for (const i of [-1, 0, 1]) {
+        ctx.fillRect(4 * u, (i * 7 - 1) * u, Math.hypot(dx, dy) * (i ? 0.75 : 1.15), 2 * u);
+      }
+      ctx.restore();
+    }
+    // Squash against the floor in world space, then rotate the articulated body.
+    ctx.scale(1 + squash * 0.6, 1 - squash);
+    ctx.translate(0, -pivot);
+    ctx.rotate(b.angle);
+    ctx.translate(0, 23 * u);
+    Sprites.draw(ctx, p, u, sy, time, true, false);
+    ctx.restore();
+  }
   function markers(h, time) {
     if (h.target?.active) {
       const p = h.target,
@@ -317,14 +390,19 @@ const Arena = (() => {
   const idleBoss = Chase.boss();
   function draw(players, game, time, dt, win) {
     const alive = game?.alive || players;
-    const hunter = game?.hunter || idleBoss;
+    const elapsed = win ? time - game.time : 0;
+    const hunterAlpha = 1 - 0.7 * clamp((elapsed - 0.15) / 0.36, 0, 1);
+    // Recover the final glove visually while the simulation clock stays stopped.
+    const hunter = win ? { ...game.hunter, attack: { ...game.hunter.attack } } : game?.hunter || idleBoss;
+    if (win) hunter.attack.age += Math.floor(elapsed / Chase.dt);
     const compact = width < 740 && alive.length > 10;
     const target =
       clamp(Math.sqrt(7 / Math.max(1, alive.length)), 0.33, 1) *
       (compact ? 0.83 : 1) *
       (game && !win ? 0.86 : 1);
     scale = game ? scale + (target - scale) * Math.min(1, dt * 4) : target;
-    if (game && !reduced.matches) follow(game, dt, win);
+    // Don't zoom away from the last punch before the runner lands.
+    if (game && !reduced.matches) follow(game, dt, win && elapsed >= 0.83);
     const dpr = canvas.width / 1200;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#111035';
@@ -347,14 +425,19 @@ const Arena = (() => {
       targetRunner?.active &&
       Math.abs(targetRunner.x - hunter.x) < unit(hunter) * 22 &&
       Math.abs(targetRunner.y - hunter.y) * sy < unit(hunter) * 36;
-    const sorted = players
-      .filter((p) => p.age < 36)
-      .concat(hunter)
-      .sort((a, b) => a.y - b.y);
+    const sorted = alive.concat(hunter).sort((a, b) => a.y - b.y);
+    const falling = game?.airborne || [];
     if (priority) sorted.push(...sorted.splice(sorted.indexOf(targetRunner), 1));
     for (const p of sorted) {
       const u = unit(p);
-      if (p.active || p === hunter) ellipse(p.x, p.y, u * 16, u * 3.4, '#07091d91');
+      ellipse(p.x, p.y, u * 16, u * 3.4, '#07091d91');
+    }
+    if (!reduced.matches) {
+      for (const p of falling) {
+        const { x, y, z } = p.fall;
+        const r = unit(p, y) * (1 - z / 330);
+        ellipse(x, y, r * 17, r * 3.6, '#050623a8');
+      }
     }
     if (game && !win) markers(hunter, time);
     let frontArms;
@@ -364,7 +447,7 @@ const Arena = (() => {
       ctx.translate(p.x, p.y * sy);
       if (p === hunter) {
         // A runner crossing behind the much larger chaser should stay visible.
-        if (win) ctx.globalAlpha = 0.3;
+        if (win) ctx.globalAlpha = hunterAlpha;
         else if (
           alive.some(
             (a) =>
@@ -386,12 +469,22 @@ const Arena = (() => {
       if (p === hunter) frontArms = arms;
       ctx.restore();
     }
+    for (const p of falling) {
+      if (reduced.matches) {
+        if (p.age >= 18) continue;
+        ctx.save();
+        ctx.globalAlpha = 1 - p.age / 18;
+        ctx.translate(p.x, p.y * sy);
+        Sprites.draw(ctx, p, unit(p), sy, time, true, false, false);
+        ctx.restore();
+      } else drawKO(p, time);
+    }
     if (frontArms) {
       const u = unit(hunter);
       ctx.save();
       ctx.translate(hunter.x, hunter.y * sy);
       ctx.scale(hunter.dir * u, u);
-      if (win) ctx.globalAlpha = 0.3;
+      ctx.globalAlpha = hunterAlpha;
       Sprites.drawFront(ctx);
       ctx.restore();
     }

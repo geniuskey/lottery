@@ -75,5 +75,19 @@ const ChaseAudio = (() => {
     voice(510, 105, 0.62, 0.25, pan, 0.005, 0.008, true);
     if (ko) voice(680, 150, 0.21, 0.67, pan, 0.03, 0.095, true);
   }
-  return { enable, play, cue };
+  let lastRebound = -1;
+  function rebound({ x, wall }, hits) {
+    if (!ctx || !enabled || ctx.currentTime - lastRebound < 0.085) return;
+    lastRebound = ctx.currentTime;
+    const pan = (x - 600) / 760;
+    if (wall) {
+      voice(670, 185, 0.12, 0.12, pan);
+      voice(3200, 600, 0.16, 0.1, pan, 0, 0.001, true);
+    } else {
+      const gain = hits === 1 ? 0.25 : 0.1;
+      voice(135, 42, gain, 0.19, pan);
+      voice(940, 110, gain, 0.15, pan, 0, 0.002, true);
+    }
+  }
+  return { enable, play, cue, rebound };
 })();

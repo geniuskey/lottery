@@ -440,20 +440,14 @@ const Sprites = (() => {
     const phase = idle ? time * 4 + p.id * 1.2 : p.step;
     const stride = idle || p.stun ? 0 : Math.sin(phase);
     const bounce = idle ? Math.sin(phase) * 0.9 : Math.abs(stride) * 2;
-    const ko = !p.active;
-    const age = ko ? p.age / 36 : 0;
-    const lift = ko ? 32 * Math.sin(age * Math.PI) : p.stun ? 8 * Math.sin((p.stun * Math.PI) / 14) : 0;
+    const ko = p.fall && trail;
+    const lift = p.active && p.stun ? 8 * Math.sin((p.stun * Math.PI) / 14) : 0;
     const bob = -bounce - lift + (p.dash ? 2 : 0);
     const dir = p.dir;
     ctx.save();
     ctx.scale(dir * u, u);
     ctx.imageSmoothingEnabled = false;
-    if (ko) {
-      ctx.globalAlpha *= 1 - age;
-      ctx.translate(p.vx * age * 1.5 * dir, 0);
-      ctx.rotate(age * 4);
-    }
-    if (p.stun > 9 && p.stun % 3) ctx.globalAlpha *= 0.6;
+    if (p.active && p.stun > 9 && p.stun % 3) ctx.globalAlpha *= 0.6;
     const lean = p.dash ? 7 : stride ? 4 : 0;
     function stamp(c, x, y, s = 1) {
       ctx.drawImage(
@@ -476,7 +470,8 @@ const Sprites = (() => {
       ctx.strokeStyle = kit[1];
       ctx.stroke();
     }
-    const wave = Math.sin(time * 10 + p.id) * 2;
+    const flail = ko ? Math.sin(p.age * 0.39) * Math.min(1, Math.abs(p.fall.spin) / 8) : 0;
+    const wave = ko ? flail * 2 : Math.sin(time * 10 + p.id) * 2;
     for (let j = 0; j < 2; j++)
       for (let i = 0; i < 4; i++) {
         const x = -8 - i * 4 + lean + j * 3,
@@ -487,6 +482,14 @@ const Sprites = (() => {
         ctx.fillRect(x, y, 6, 3);
       }
     for (const side of [1, -1]) {
+      if (ko) {
+        const angle = side * 0.68 + flail * 0.57;
+        const x = Math.sin(angle) * 10,
+          y = -11 + Math.cos(angle) * 10;
+        joint(0, -11, x, y, 7);
+        stamp(boot, x, y, 0.9);
+        continue;
+      }
       const x = side * (idle ? 5 : 2 + stride * 9),
         y = -4 - lift - Math.max(0, -side * Math.cos(phase)) * Math.abs(stride) * 10;
       joint(0, bob - 11, x, y, 7);
@@ -503,6 +506,14 @@ const Sprites = (() => {
         }
     }
     for (const side of [-1, 1]) {
+      if (ko) {
+        const angle = 0.46 + side * flail * 0.98;
+        const x = side * (6 + 10 * Math.cos(angle)),
+          y = -18 - 10 * Math.sin(angle);
+        joint(side * 6, -18, x, y, 6);
+        stamp(hand, x, y, 0.64);
+        continue;
+      }
       const x = win ? side * 14 : side * (10 - stride * 4) + lean * 0.5;
       const y = win ? -29 + bob * 2 : -14 + bob + stride * side * 5;
       joint(side * 6 + lean * 0.5, -18 + bob, x, y, 6);

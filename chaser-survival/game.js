@@ -224,6 +224,14 @@
       (ko ? ' KO · ' + p.rank + '위' : kind === 'miss' ? ' 회피!' : ' −' + e.damage + ' HP');
   }
   function draw(dt) {
+    if (game && !reduced.matches) {
+      for (const { fall } of game.airborne) {
+        if (fall.impact && !fall.impact.played) {
+          ChaseAudio.rebound(fall.impact, fall.hits);
+          fall.impact.played = true;
+        }
+      }
+    }
     Arena.draw(game?.players || players, game, game ? game.time + suspense : clock / 1000, dt, !!finishTime);
   }
   function loop(now) {
@@ -240,7 +248,11 @@
     } else if (freeze > 0) freeze -= dt;
     else if (finishTime) {
       suspense += dt;
-      for (const p of game.out) p.age += dt * 60;
+      carry += dt;
+      while (carry >= Chase.dt) {
+        carry -= Chase.dt;
+        game.stepFalls();
+      }
       draw(dt);
       if (suspense >= 1) return finish();
     } else {
@@ -257,6 +269,7 @@
         if (events.length || game.tick % 12 === 0) dirty = true;
         if (game.alive.length <= goal) {
           finishTime = game.time;
+          carry = 0;
           setPhase('SUSPENSE');
           break;
         }
