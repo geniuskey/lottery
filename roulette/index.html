@@ -2,16 +2,16 @@
 @game-meta
 {
   "id": "roulette",
-  "title": "네온 포춘 룰렛",
+  "title": "룰렛 추첨",
   "emoji": "🎡",
   "category": "classic",
-  "description": "황금 포인터와 네온 휠로 여러 당첨자를 무작위로 선정하는 룰렛",
+  "description": "최대 400명이 함께하는 연속 추첨 룰렛",
   "features": ["정밀 포인터 판정", "다중 당첨", "매회 랜덤 회전", "회전 기록"],
   "tags": ["룰렛", "추첨", "행운", "이벤트", "랜덤"],
-  "color": "purple",
-  "version": "1.2.0",
+  "color": "blue",
+  "version": "3.0.0",
   "created": "2025-12-23",
-  "updated": "2026-07-20",
+  "updated": "2026-12-22",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -41,693 +41,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#080622">
-  <meta name="description" content="매 회전 새로운 정지 위치와 당첨 순서를 만드는 네온 포춘 룰렛">
+  <meta name="theme-color" content="#305df4">
+  <meta name="description" content="매 회전 새로운 정지 위치와 당첨 순서를 만드는 룰렛 추첨">
   <meta name="robots" content="index, follow">
-  <title>네온 포춘 룰렛 | PLAYPICK</title>
+  <title>룰렛 추첨 | PLAYPICK</title>
   <link rel="canonical" href="https://pages.euiyun.com/lottery/roulette/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PLAYPICK">
-  <meta property="og:title" content="네온 포춘 룰렛 | PLAYPICK">
-  <meta property="og:description" content="황금 포인터 아래 정확히 멈추는 무작위 다중 당첨 룰렛">
+  <meta property="og:title" content="룰렛 추첨 | PLAYPICK">
+  <meta property="og:description" content="빨간 포인터 아래 정확히 멈추는 무작위 다중 당첨 룰렛">
   <meta property="og:url" content="https://pages.euiyun.com/lottery/roulette/">
   <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/roulette.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 포춘 룰렛 | PLAYPICK">
-  <meta name="twitter:description" content="매번 새롭게 돌아가는 네온 행운의 휠">
+  <meta name="twitter:title" content="룰렛 추첨 | PLAYPICK">
+  <meta name="twitter:description" content="매번 새롭게 돌아가는 행운의 휠">
   <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/roulette.webp">
-  <style>
-    :root {
-      --ink: #fcfaff;
-      --muted: #aaa7c8;
-      --panel: rgba(12,10,42,.95);
-      --panel-soft: rgba(255,255,255,.065);
-      --line: rgba(255,255,255,.13);
-      --cyan: #42dcff;
-      --blue: #4f72ff;
-      --purple: #9c56ff;
-      --pink: #ff4eb2;
-      --red: #ff4f68;
-      --orange: #ff9447;
-      --gold: #ffd45a;
-      --green: #4ff1a0;
-      --sidebar: 334px;
-    }
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; background: #060519; }
-    body {
-      min-height: 100dvh;
-      display: flex;
-      overflow: hidden;
-      color: var(--ink);
-      font-family: Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      word-break: keep-all;
-    }
-    button, input, textarea, select { font: inherit; }
-    button, select { color: inherit; }
-    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-      outline: 3px solid rgba(66,220,255,.75);
-      outline-offset: 2px;
-    }
-    .control-panel {
-      width: var(--sidebar);
-      flex: 0 0 var(--sidebar);
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 21px 19px 16px;
-      overflow-y: auto;
-      z-index: 20;
-      border-right: 1px solid var(--line);
-      background:
-        radial-gradient(circle at 3% 0%,rgba(156,86,255,.19),transparent 27%),
-        radial-gradient(circle at 100% 17%,rgba(255,78,178,.11),transparent 28%),
-        var(--panel);
-      box-shadow: 20px 0 50px rgba(0,0,0,.36);
-      scrollbar-width: thin;
-      scrollbar-color: rgba(156,86,255,.46) transparent;
-    }
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .brand-mark {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      border-radius: 15px;
-      font-size: 1.35rem;
-      background: linear-gradient(145deg,var(--purple),var(--pink) 56%,var(--orange));
-      box-shadow: 0 9px 25px rgba(156,86,255,.33),inset 0 1px rgba(255,255,255,.45);
-    }
-    .brand-copy { min-width: 0; flex: 1; }
-    .eyebrow { margin: 0 0 2px; color: var(--cyan); font-size: .62rem; font-weight: 950; letter-spacing: .2em; }
-    h1 { margin: 0; font-size: 1.26rem; letter-spacing: -.05em; }
-    .icon-btn {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel-soft);
-      cursor: pointer;
-      transition: transform .18s,background .18s,border-color .18s;
-    }
-    .icon-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.11); border-color: rgba(66,220,255,.48); }
-    .field { display: grid; gap: 6px; }
-    .field-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #dddaf0;
-      font-size: .77rem;
-      font-weight: 850;
-    }
-    .field-label small { color: var(--muted); font-weight: 650; }
-    textarea, select {
-      width: 100%;
-      border: 1px solid var(--line);
-      color: #fff;
-      background: rgba(255,255,255,.055);
-      transition: border-color .18s,background .18s;
-    }
-    textarea {
-      min-height: 72px;
-      max-height: 135px;
-      padding: 10px 11px;
-      resize: vertical;
-      border-radius: 13px;
-      font-size: .84rem;
-      line-height: 1.45;
-    }
-    textarea:hover, textarea:focus, select:hover, select:focus {
-      border-color: rgba(66,220,255,.48);
-      background: rgba(255,255,255,.08);
-    }
-    .input-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .68rem; }
-    .settings-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(3,3,22,.35);
-    }
-    .mini-field { display: grid; gap: 5px; }
-    .mini-field span { color: var(--muted); font-size: .66rem; font-weight: 750; }
-    select {
-      height: 38px;
-      padding: 0 28px 0 9px;
-      border-radius: 10px;
-      font-size: .76rem;
-      font-weight: 850;
-    }
-    select option { color: #17132d; }
-    .action-row { display: grid; grid-template-columns: 1fr 54px; gap: 8px; }
-    .primary-btn, .reset-btn {
-      height: 50px;
-      border: 0;
-      border-radius: 14px;
-      cursor: pointer;
-      font-weight: 950;
-      transition: transform .18s,filter .18s,opacity .18s;
-    }
-    .primary-btn {
-      color: #0d0a23;
-      background: linear-gradient(105deg,var(--cyan),#7472ff 48%,var(--pink));
-      box-shadow: 0 12px 29px rgba(79,114,255,.24);
-    }
-    .reset-btn { border: 1px solid var(--line); background: rgba(255,255,255,.09); font-size: 1.08rem; }
-    .primary-btn:hover:not(:disabled), .reset-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-    button:disabled, input:disabled, textarea:disabled, select:disabled { cursor: not-allowed; opacity: .48; }
-    .winner-card {
-      min-height: 155px;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: rgba(3,3,22,.4);
-    }
-    .winner-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: .76rem; font-weight: 900; }
-    .winner-title span:last-child { color: var(--green); font: 800 .65rem ui-monospace,monospace; }
-    .winner-history { display: grid; gap: 5px; max-height: 220px; overflow-y: auto; }
-    .history-item {
-      display: grid;
-      grid-template-columns: 28px minmax(0,1fr) auto;
-      align-items: center;
-      gap: 7px;
-      min-height: 33px;
-      padding: 6px 8px;
-      border-left: 3px solid var(--gold);
-      border-radius: 9px;
-      color: #fff0ad;
-      background: rgba(255,212,90,.08);
-      font-size: .73rem;
-    }
-    .history-rank { text-align: center; font-weight: 950; }
-    .history-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 850; }
-    .history-spin { color: var(--muted); font: 750 .6rem ui-monospace,monospace; }
-    .waiting-history { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .75rem; line-height: 1.6; }
-    .panel-footer { margin-top: auto; display: flex; justify-content: center; gap: 8px; }
-    .footer-link { color: var(--muted); text-decoration: none; }
-
-    .game-area {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      height: 100dvh;
-      overflow: hidden;
-      isolation: isolate;
-      background:
-        radial-gradient(circle at 50% 52%,rgba(156,86,255,.2),transparent 27%),
-        radial-gradient(circle at 10% 25%,rgba(66,220,255,.15),transparent 23%),
-        radial-gradient(circle at 91% 22%,rgba(255,78,178,.16),transparent 24%),
-        linear-gradient(#080621,#0d0931 56%,#07051c);
-    }
-    .game-area::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -5;
-      opacity: .58;
-      background:
-        radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.5px),
-        linear-gradient(120deg,transparent 8%,rgba(66,220,255,.1) 8.3%,transparent 9%),
-        linear-gradient(60deg,transparent 12%,rgba(255,78,178,.1) 12.3%,transparent 13%);
-      background-size: 38px 38px,45% 100%,48% 100%;
-    }
-    .cloud {
-      position: absolute;
-      z-index: -2;
-      width: 38%;
-      height: 24%;
-      border-radius: 50%;
-      filter: blur(18px);
-      opacity: .44;
-    }
-    .cloud-left { left: -10%; bottom: 2%; background: radial-gradient(circle,var(--cyan),var(--blue) 45%,transparent 70%); }
-    .cloud-right { right: -10%; bottom: 4%; background: radial-gradient(circle,var(--pink),var(--purple) 48%,transparent 72%); }
-    .arena-header {
-      position: absolute;
-      top: 17px;
-      left: 50%;
-      z-index: 8;
-      width: min(610px,63%);
-      text-align: center;
-      transform: translateX(-50%);
-    }
-    .arena-kicker { color: var(--cyan); font: 950 .62rem ui-monospace,monospace; letter-spacing: .22em; text-shadow: 0 0 16px rgba(66,220,255,.6); }
-    .arena-title {
-      margin-top: 6px;
-      padding: 9px 16px 10px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 15px;
-      background: linear-gradient(180deg,rgba(29,25,79,.88),rgba(7,6,28,.9));
-      box-shadow: 0 14px 35px rgba(0,0,0,.32),inset 0 0 22px rgba(66,220,255,.04);
-      font-size: clamp(1.12rem,2vw,1.75rem);
-      font-weight: 1000;
-      letter-spacing: -.05em;
-    }
-    .arena-proof { margin-top: 5px; color: #aaa7c8; font: 750 .59rem ui-monospace,monospace; }
-    .hud {
-      position: absolute;
-      top: 18px;
-      right: 19px;
-      z-index: 9;
-      display: grid;
-      grid-template-columns: repeat(2,91px);
-      gap: 8px;
-    }
-    .hud-stat {
-      padding: 9px 7px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: rgba(6,5,25,.76);
-      text-align: center;
-    }
-    .hud-stat strong { display: block; color: var(--gold); font: 950 1rem ui-monospace,monospace; }
-    .hud-stat span { color: var(--muted); font-size: .57rem; letter-spacing: .08em; }
-    .wheel-stage {
-      position: absolute;
-      inset: 92px 18px 76px;
-      display: grid;
-      place-items: center;
-      z-index: 3;
-    }
-    .wheel-machine {
-      position: relative;
-      width: var(--wheel-size,650px);
-      height: var(--wheel-size,650px);
-      filter: drop-shadow(0 28px 40px rgba(0,0,0,.5));
-    }
-    .wheel-glow {
-      position: absolute;
-      inset: -6%;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg,rgba(66,220,255,.36),rgba(156,86,255,.18),rgba(255,78,178,.35),rgba(255,212,90,.24),rgba(66,220,255,.36));
-      filter: blur(18px);
-      opacity: .72;
-      animation: glow-turn 8s linear infinite;
-    }
-    @keyframes glow-turn { to { transform: rotate(360deg); } }
-    .wheel-frame {
-      position: absolute;
-      inset: 0;
-      border: clamp(12px,1.6vw,20px) solid #131330;
-      border-radius: 50%;
-      background: #08071d;
-      box-shadow:
-        0 0 0 5px #f0a948,
-        0 0 0 9px #4c2c85,
-        0 0 0 12px #ffca5a,
-        inset 0 0 35px rgba(0,0,0,.6),
-        0 25px 45px rgba(0,0,0,.52);
-    }
-    #wheelCanvas {
-      position: absolute;
-      inset: 4.5%;
-      width: 91%;
-      height: 91%;
-      border-radius: 50%;
-      transform: rotate(0rad);
-      will-change: transform;
-    }
-    .studs { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-    .stud {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: clamp(8px,1vw,13px);
-      aspect-ratio: 1;
-      border: 2px solid #8d501e;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%,#fff1a0,#f7af3c 45%,#9d501b 78%);
-      box-shadow: 0 0 10px rgba(255,212,90,.62);
-      transform: translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--wheel-size,-650px) * -.47));
-    }
-    .wheel-pointer {
-      position: absolute;
-      left: 50%;
-      top: -4%;
-      z-index: 10;
-      width: clamp(54px,7vw,84px);
-      height: clamp(80px,10vw,112px);
-      transform: translateX(-50%);
-      filter: drop-shadow(0 10px 12px rgba(0,0,0,.4));
-    }
-    .wheel-pointer::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      clip-path: polygon(50% 100%,4% 30%,12% 9%,88% 9%,96% 30%);
-      background: linear-gradient(90deg,#b76c25,#ffe081 42%,#ffba43 67%,#9b521c);
-      box-shadow: inset 0 0 0 4px #fff0a0;
-    }
-    .wheel-pointer::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 11%;
-      width: 45%;
-      aspect-ratio: 1;
-      border: 3px solid #a45e20;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 28%,#fff3af,#f2a937 54%,#a5581d);
-      transform: translateX(-50%);
-    }
-    .wheel-pointer.tick { animation: pointer-tick .12s cubic-bezier(.2,.9,.3,1); }
-    @keyframes pointer-tick { 50% { transform: translateX(-50%) rotate(8deg) translateY(4px); } }
-    .wheel-hub {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      z-index: 8;
-      width: 21%;
-      aspect-ratio: 1;
-      border: 6px solid #f5b34a;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 35% 28%,#fff1a0,#d97d20 29%,#3c1c31 34%,#100d2d 58%,#b96422 64%,#ffd76b 74%,#3a1935 78%);
-      box-shadow: 0 0 0 5px #492078,0 10px 25px rgba(0,0,0,.48),0 0 25px rgba(255,212,90,.42);
-      transform: translate(-50%,-50%);
-    }
-    .wheel-base {
-      position: absolute;
-      left: 50%;
-      bottom: -8%;
-      z-index: -1;
-      width: 74%;
-      height: 18%;
-      border: 5px solid #d88a32;
-      border-radius: 50% 50% 18px 18px;
-      background: linear-gradient(#372064,#0c0a2b 68%,#06051c);
-      box-shadow: 0 17px 35px rgba(0,0,0,.52),0 0 25px rgba(66,220,255,.18);
-      transform: translateX(-50%) perspective(400px) rotateX(45deg);
-    }
-    .decor {
-      position: absolute;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      filter: drop-shadow(0 10px 14px rgba(0,0,0,.38));
-      animation: decor-float 3.6s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-    .decor-chip {
-      width: clamp(40px,5vw,72px);
-      aspect-ratio: 1.5;
-      border: 5px solid #f6af43;
-      border-radius: 50%;
-      background: radial-gradient(ellipse,#e54f74 0 40%,#791d57 42% 56%,#f9b33f 58% 72%,#39204e 73%);
-    }
-    .decor-gem {
-      width: clamp(36px,4vw,60px);
-      aspect-ratio: 1;
-      clip-path: polygon(50% 0,95% 30%,78% 90%,22% 90%,5% 30%);
-      background: linear-gradient(135deg,#ef9cff,#8b28f2 42%,#351069 74%);
-      box-shadow: inset 0 0 0 4px rgba(255,255,255,.26);
-    }
-    .decor-star {
-      width: clamp(38px,4.5vw,64px);
-      aspect-ratio: 1;
-      clip-path: polygon(50% 0,61% 34%,98% 35%,68% 56%,79% 93%,50% 71%,21% 93%,32% 56%,2% 35%,39% 34%);
-      background: linear-gradient(145deg,#fff1a0,#ffaf37 54%,#bd5a21);
-    }
-    .decor-a { left: 7%; top: 16%; transform: rotate(-22deg); }
-    .decor-b { right: 8%; top: 19%; animation-delay: -1.2s; }
-    .decor-c { right: 7%; bottom: 15%; animation-delay: -2.2s; }
-    @keyframes decor-float { to { translate: 0 -14px; rotate: 8deg; } }
-    .spin-reveal {
-      position: absolute;
-      left: 50%;
-      bottom: 19px;
-      z-index: 10;
-      min-width: min(540px,66%);
-      padding: 10px 18px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 15px;
-      color: #e8e4f4;
-      background: rgba(7,6,27,.84);
-      box-shadow: 0 12px 30px rgba(0,0,0,.34);
-      text-align: center;
-      transform: translateX(-50%);
-    }
-    .spin-reveal strong { color: var(--gold); font-size: 1rem; }
-    .spin-reveal.winner { border-color: rgba(255,212,90,.4); box-shadow: 0 0 28px rgba(255,212,90,.17),0 12px 30px rgba(0,0,0,.34); }
-    #celebrationCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; display: none; pointer-events: none; }
-    .result-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      place-items: center;
-      padding: 20px;
-      background: rgba(3,2,17,.57);
-      backdrop-filter: blur(18px) saturate(1.25);
-    }
-    .result-overlay.show { display: grid; animation: overlay-in .36s ease; }
-    @keyframes overlay-in { from { opacity: 0; } }
-    .result-card {
-      width: min(570px,100%);
-      max-height: min(740px,90dvh);
-      padding: 28px;
-      overflow-y: auto;
-      border: 1px solid rgba(255,255,255,.22);
-      border-radius: 27px;
-      background:
-        radial-gradient(circle at 50% 0%,rgba(255,212,90,.2),transparent 32%),
-        linear-gradient(145deg,rgba(38,29,92,.97),rgba(8,7,33,.97));
-      box-shadow: 0 30px 90px rgba(0,0,0,.6),0 0 55px rgba(156,86,255,.17);
-      text-align: center;
-    }
-    .result-icon { font-size: 3.8rem; filter: drop-shadow(0 0 25px rgba(255,212,90,.7)); }
-    .result-eyebrow { margin-top: 5px; color: var(--gold); font: 950 .68rem ui-monospace,monospace; letter-spacing: .2em; }
-    .result-card h2 { margin: 7px 0 15px; font-size: clamp(1.5rem,4vw,2.25rem); letter-spacing: -.06em; }
-    .result-winners { display: grid; gap: 7px; margin-bottom: 15px; }
-    .result-winner {
-      display: grid;
-      grid-template-columns: 36px minmax(0,1fr) auto;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border: 1px solid rgba(255,212,90,.28);
-      border-radius: 13px;
-      color: #fff1b4;
-      background: rgba(255,212,90,.08);
-      text-align: left;
-      font-weight: 900;
-    }
-    .result-winner span:last-child { color: var(--muted); font: 750 .62rem ui-monospace,monospace; }
-    .result-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 12px; }
-    .result-stat { padding: 10px 5px; border-radius: 11px; background: rgba(255,255,255,.06); }
-    .result-stat strong { display: block; color: var(--cyan); font-size: 1rem; }
-    .result-stat span { color: var(--muted); font-size: .6rem; }
-    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
-    .secondary-btn {
-      height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: rgba(255,255,255,.08);
-      cursor: pointer;
-      font-weight: 850;
-    }
-    .secondary-btn.accent { color: #100d25; border: 0; background: linear-gradient(110deg,var(--gold),var(--orange)); }
-    dialog {
-      width: min(530px,calc(100% - 30px));
-      max-height: 86dvh;
-      padding: 0;
-      overflow-y: auto;
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 22px;
-      color: #fcfaff;
-      background: linear-gradient(145deg,#292069,#09072c);
-      box-shadow: 0 30px 90px rgba(0,0,0,.66);
-    }
-    dialog::backdrop { background: rgba(2,2,15,.7); backdrop-filter: blur(8px); }
-    .help-content { padding: 24px; }
-    .help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .help-head h2 { margin: 0; }
-    .help-content ol { margin: 17px 0; padding-left: 22px; color: #d9d6ea; font-size: .86rem; line-height: 1.75; }
-    .help-note { padding: 11px; border-radius: 11px; color: #ffe69d; background: rgba(255,212,90,.08); font-size: .75rem; line-height: 1.55; }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 23px;
-      z-index: 100;
-      max-width: calc(100% - 30px);
-      padding: 10px 16px;
-      border: 1px solid rgba(66,220,255,.33);
-      border-radius: 99px;
-      color: #fff;
-      background: rgba(10,8,38,.95);
-      box-shadow: 0 12px 35px rgba(0,0,0,.43);
-      opacity: 0;
-      transform: translate(-50%,14px);
-      pointer-events: none;
-      transition: .23s;
-      font-size: .76rem;
-      font-weight: 850;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%,0); }
-    .copyright { position: absolute; right: 11px; bottom: 6px; z-index: 8; color: rgba(255,255,255,.25); font-size: .55rem; }
-    @media (prefers-reduced-motion: reduce) {
-      *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-    }
-    @media (max-width: 1100px) {
-      :root { --sidebar: 300px; }
-      .control-panel { padding-inline: 15px; }
-      .hud { right: 11px; grid-template-columns: repeat(2,76px); }
-      .arena-header { width: 58%; }
-    }
-    @media (max-width: 760px) {
-      html { max-width: 100%; overflow-x: hidden; }
-      body { display: block; overflow-x: hidden; overflow-y: auto; }
-      .control-panel {
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        padding: 15px;
-        overflow: visible;
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-      }
-      textarea { min-height: 64px; max-height: 105px; }
-      .winner-card { min-height: 116px; }
-      .winner-history { max-height: 142px; }
-      .panel-footer { margin-top: 0; }
-      .game-area { width: 100%; height: 790px; min-height: 790px; }
-      .arena-header { top: 12px; left: 10px; width: calc(100% - 178px); text-align: left; transform: none; }
-      .arena-kicker { font-size: .5rem; }
-      .arena-title { padding: 8px 10px; font-size: .96rem; }
-      .arena-proof { padding-left: 4px; font-size: .49rem; }
-      .hud { top: 12px; right: 8px; grid-template-columns: repeat(2,71px); }
-      .hud-stat { padding: 7px 4px; }
-      .wheel-stage { inset: 92px 6px 72px; }
-      .decor { opacity: .48; }
-      .decor-a { left: 1%; }
-      .decor-b { right: 1%; }
-      .decor-c { right: 1%; }
-      .spin-reveal { bottom: 14px; min-width: calc(100% - 20px); padding: 9px 12px; }
-      .copyright { display: none; }
-    }
-    @media (max-width: 390px) {
-      .control-panel { padding-inline: 12px; }
-      .game-area { height: 740px; min-height: 740px; }
-      .result-card { padding: 21px 15px; }
-    }
-    /* Let winner history consume the remaining sidebar height and anchor utility actions. */
-    .winner-card { flex: 1; min-height: 0; max-height: none; }
-    .winner-history { flex: 1; min-height: 0; max-height: none; align-content: start; }
-    .panel-footer { flex: none; margin-top: 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
-    .panel-footer .icon-btn { color: var(--muted); }
-    .panel-footer .icon-btn:hover { color: #fff; }
-    .panel-footer .icon-btn svg { display: block; width: 18px; height: 18px; }
-    @media (max-width:760px) {
-      .winner-card { flex: none; min-height: 150px; max-height: 260px; }
-      .winner-history { max-height: none; }
-      .panel-footer { padding-bottom: max(2px,env(safe-area-inset-bottom)); }
-    }
-    #rosterBtn {border:0;background:none;color:var(--cyan);font-weight:800;cursor:pointer;font-size:.78rem}
-    #rosterSearch {width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#100e2b;color:white;margin:16px 0;font-size:.9rem}
-    #rosterList {overflow:auto;max-height:52dvh;padding:0;margin:0;list-style:none}
-    #rosterList li {display:flex;gap:12px;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:.88rem}
-    #rosterList b {color:var(--gold);font:800 .9rem monospace}
-    .result-actions {grid-template-columns:repeat(3,minmax(0,1fr))}
-    .result-winner {overflow-wrap:anywhere}
-    .result-winner span:nth-child(2) {min-width:0}
-    .arena-proof,#resultProof {font:700 .74rem monospace;color:#cfc9f1}
-    .arena-title,.spin-reveal {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .spin-reveal {max-width:95%;font-size:.93rem}
-    .game-area.dense .spin-reveal {display:none}
-    #pointerStrip {display:none}
-    .dense #pointerStrip {
-      display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:7px;position:absolute;left:50%;bottom:20px;
-      transform:translateX(-50%);width:min(640px,96%);z-index:11;text-align:center;align-items:center;
-    }
-    #pointerStrip div {
-      padding:8px;min-width:0;border-radius:13px;background:#0d0a2bf5;border:1px solid #534889;
-      color:#b6b2d7;font-weight:800;font-size:.9rem;
-    }
-    #pointerStrip small {font:700 .74rem monospace;display:block;margin-bottom:4px;color:var(--ticket)}
-    #pointerStrip span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #pointerStrip div:nth-child(2) {background:#211750;border:2px solid var(--gold);color:white;font-size:1.25rem;box-shadow:0 0 20px #ffc04544}
-    .dense .wheel-hub {display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#493680,#0d0826 68%);color:var(--gold);font:900 clamp(1rem,2vw,1.7rem) monospace}
-    .landed .wheel-glow {opacity:1;background:var(--gold)}
-    .landed .stud {background:white;box-shadow:0 0 20px 5px gold}
-    .landed .wheel-hub,.landed #pointerStrip div:nth-child(2) {animation:award .62s cubic-bezier(.18,.88,.32,1.27)}
-    @keyframes award {0% {scale:.82;filter:brightness(2.4)} 52% {scale:1.08} 100% {scale:1}}
-    .result-overlay {backdrop-filter:blur(20px)}
-    #celebrationCanvas {z-index:81;opacity:.65}
-    .hud-stat span {font-size:.66rem}
-    @media(min-width:761px) and (max-width:1250px) {
-      .arena-header {left:15px;transform:none;width:calc(100% - 226px)}
-    }
-    @media(max-width:760px){
-      .game-area {height:clamp(560px,calc(95vw + 230px),800px);min-height:0}
-      .arena-header {width:calc(100% - 151px)}
-      .arena-title {font-size:.91rem}
-      .hud {grid-template-columns:repeat(2,60px)}
-      .arena-kicker {letter-spacing:.1em}
-      .wheel-stage {inset:96px 6px 104px}
-      .dense .wheel-hub {font-size:.9rem;border-width:3px}
-      #pointerStrip div {padding:8px 4px;font-size:.75rem}
-      #pointerStrip div:nth-child(2) {font-size:1rem}
-      #pointerStrip small {font-size:.68rem}
-      .secondary-btn {font-size:.8rem}
-    }
-  </style>
+  <link rel="icon" href="../favicon.svg">
+  <link rel="stylesheet" href="roulette.css">
   <script defer src="../assets/analytics.js"></script>
+  <script defer src="../assets/seeded-draw.js"></script>
+  <script defer src="roulette.js"></script>
 </head>
 <body>
-  <aside class="control-panel" aria-label="룰렛 게임 설정">
-    <div class="brand-row">
-      <div class="brand-mark" aria-hidden="true">🎡</div>
-      <div class="brand-copy">
-        <p class="eyebrow">PLAYPICK FORTUNE</p>
-        <h1>네온 포춘 룰렛</h1>
-      </div>
-      <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
-      <button class="icon-btn" id="helpBtn" type="button" aria-label="게임 도움말" title="도움말">?</button>
-    </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="star" viewBox="0 0 100 100">
+        <path d="M42 12Q50-2 58 12L69 31 90 35Q103 38 94 49L79 65 81 86Q82 98 69 93L50 84 31 93Q18 98 19 86L21 65 6 49Q-3 38 10 35L31 31Z" fill="#ffb427" stroke="#191932" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M42 12Q50-1 58 12L69 31 90 35Q99 37 94 43L75 60 77 80Q78 86 71 84L50 75 29 84Q22 86 23 80L25 60 6 43Q1 37 10 35L31 31Z" fill="#ffdf39"/>
+        <path d="M37 31 45 17Q49 10 53 15M13 42l10-2" fill="none" stroke="#fff9b6" stroke-width="5" stroke-linecap="round"/>
+        <g fill="#191932"><ellipse cx="36" cy="48" rx="4.2" ry="7.5"/><ellipse cx="64" cy="48" rx="4.2" ry="7.5"/></g>
+        <g fill="#ff8872"><ellipse cx="29" cy="58" rx="6" ry="3.8"/><ellipse cx="71" cy="58" rx="6" ry="3.8"/></g>
+        <path d="M42 57q8 14 16 0" stroke="#191932" fill="none" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="spark" viewBox="0 0 50 64"><path d="M25 2Q28 29 48 32 28 35 25 62 22 35 2 32 22 29 25 2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+      <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5q0 8-6 8T6 8ZM6 5H2q0 8 5.5 8M18 5h4q0 8-5.5 8M12 16v5m-5 0h10"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    </defs>
+  </svg>
+  <header class="brand">
+    <svg class="logo" viewBox="0 0 50 50" aria-hidden="true">
+      <g transform="rotate(15 25 25)" stroke="#191932" stroke-width="2.6" stroke-linejoin="round">
+        <circle cx="25" cy="27" r="21" fill="#ffd03c"/>
+        <path d="M25 27 10.15 12.15A21 21 0 0 0 4 27h42a21 21 0 0 0-6.15-14.85L10.15 41.85A21 21 0 0 0 25 48V6a21 21 0 0 1 0 42V27Z" fill="#ff735d"/>
+        <path d="M25 27V6a21 21 0 0 0-14.85 6.15l29.7 29.7A21 21 0 0 0 46 27Z" fill="#82deff"/>
+        <circle cx="25" cy="27" r="6" fill="#fffdf1"/>
+        <path d="M19 2h12l-6 12Z" fill="#ff5341"/>
+      </g>
+    </svg>
+    <div><strong>PLAYPICK</strong><h1>룰렛 추첨</h1></div>
+    <button class="icon-btn" id="soundBtn" aria-label="소리 끄기" title="소리 끄기">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+    <button class="icon-btn" id="helpBtn" aria-label="도움말" title="도움말"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3v.1"/></svg></button>
+  </header>
 
-    <label class="field">
-      <span class="field-label">참가자 <small>최대 400명 · 이름*인원</small></span>
-      <textarea id="participants" maxlength="8000" spellcheck="false" aria-describedby="participantHint">영수, 영호, 영식, 영철, 광수, 상철</textarea>
-      </label>
-    <div class="input-meta" id="participantHint">
-      <span>쉼표 또는 줄바꿈으로 구분</span>
-      <button id="rosterBtn" type="button">명단 보기 · <strong id="participantCount">6 / 400</strong></button>
+  <aside class="control-panel" aria-label="룰렛 설정">
+    <div class="line">
+      <label for="participants"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="4"/><path d="M2 21v-2q0-4 7-4t7 4v2M16 4a4 4 0 0 1 0 7.5m2 4q4 .5 4 4v1.5"/></svg>참가자 <span id="participantCount"></span></label>
+      <button id="rosterBtn">명단 보기 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-
-    <section class="settings-card" aria-label="세부 설정">
-      <label class="mini-field">
-        <span>🏆 당첨자</span>
+    <textarea id="participants" maxlength="14000" spellcheck="false" aria-describedby="participantHint" placeholder="이름을 입력하세요">지민, 서준, 하윤, 도윤,
+수빈, 지우, 민준, 예은</textarea>
+    <small id="participantHint">쉼표나 줄바꿈으로 구분 · 최대 400명</small>
+    <div class="settings">
+      <label><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cup"/></svg>당첨자 수</span>
         <select id="winnerCount">
           <option value="1">1명</option><option value="2">2명</option><option value="3">3명</option>
           <option value="4">4명</option><option value="5">5명</option>
         </select>
       </label>
-      <label class="mini-field">
-        <span>⏱️ 스핀 시간</span>
+      <label><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 4v4l3 1.5"/></svg>회전 시간</span>
         <select id="spinDuration">
           <option value="3">3초</option><option value="5" selected>5초</option><option value="7">7초</option>
         </select>
       </label>
-    </section>
-
-    <div class="action-row">
-      <button class="primary-btn" id="startBtn" type="button">✨ 룰렛 돌리기</button>
-      <button class="reset-btn" id="resetBtn" type="button" aria-label="게임 초기화" title="초기화">↺</button>
     </div>
-
-    <section class="winner-card" aria-labelledby="winnerHistoryTitle">
-      <div class="winner-title" id="winnerHistoryTitle"><span>🏆 당첨 기록</span><span id="liveState">READY</span></div>
-      <div class="winner-history" id="winnerHistory" aria-live="polite"></div>
+    <div class="actions">
+      <button class="primary" id="startBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4q0-2 2-1l13 8q2 1 0 2L7 21q-2 1-2-1Z"/></svg><span>룰렛 돌리기</span></button>
+      <button id="resetBtn" aria-label="추첨 초기화" title="추첨 초기화"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 .8 6M4 4v6h6"/></svg></button>
+    </div>
+    <section class="history" aria-labelledby="historyTitle">
+      <div class="line">
+        <h2 id="historyTitle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0"/></svg>당첨 기록</h2>
+        <span id="winnerProgress"></span>
+      </div>
+      <div id="winnerHistory" aria-live="polite"></div>
+      <div class="empty">
+        <svg viewBox="0 0 120 85" aria-hidden="true">
+          <g stroke="#858caa" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="rotate(-16 60 42)">
+              <path d="M27 28q0-5 5-5h60q5 0 5 5v10a7 7 0 0 0 0 14v10q0 5-5 5H32q-5 0-5-5V52a7 7 0 0 0 0-14Z" fill="#d4d9ef"/>
+              <path d="M24 24q0-5 5-5h60q5 0 5 5v10a7 7 0 0 0 0 14v10q0 5-5 5H29q-5 0-5-5V48a7 7 0 0 0 0-14Z" fill="#f0f2ff"/>
+              <path d="M74 21v40" stroke-dasharray="4 6"/>
+              <path d="m51 28 4 8 9 2-7 6 2 9-8-4-8 4 2-9-7-6 9-2Z" fill="#ced5f2"/>
+            </g>
+            <path d="M14 15v12m-6-6h12m83 29v10m-5-5h10M38 9v4m-2-2h4m44 57v6m-3-3h6"/>
+          </g>
+        </svg>
+        <p>첫 당첨자를 기다리고 있어요</p>
+      </div>
     </section>
-
     <nav class="panel-footer" aria-label="바로가기">
       <a class="icon-btn footer-link" href="../" aria-label="추첨 포털 홈" title="추첨 포털 홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></a>
       <button class="icon-btn" id="copyResultBtn" type="button" aria-label="결과 복사" title="결과 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
@@ -736,882 +149,67 @@
     </nav>
   </aside>
 
-  <main class="game-area" id="gameArea">
-    <div class="cloud cloud-left"></div><div class="cloud cloud-right"></div>
-    <header class="arena-header">
-      <div class="arena-kicker">PLAYPICK · FORTUNE</div>
-      <div class="arena-title" id="arenaTitle" aria-live="assertive">룰렛 준비 완료</div>
-      <div class="arena-proof" id="arenaProof">RANDOM · READY</div>
-    </header>
-    <div class="hud">
-      <div class="hud-stat"><strong id="spinNumber">0</strong><span>SPIN</span></div>
-      <div class="hud-stat"><strong id="winnerProgress">0/1</strong><span>WINNERS</span></div>
+  <main id="gameArea">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="streamers" aria-hidden="true"></div>
+    <div id="arenaTitle" role="status"></div>
+    <button id="expand" class="icon-btn" aria-label="화면 확대" title="화면 확대"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+    <img class="marquee" src="lucky-spin.svg" alt="Lucky Spin">
+    <div class="wheel" id="wheelMachine">
+      <div class="rim"></div>
+      <canvas id="wheelCanvas" aria-label="참가자 룰렛"></canvas>
+      <div id="nameLayer" aria-hidden="true"></div>
+      <div id="studs" aria-hidden="true"></div>
+      <button id="hub" title="룰렛 돌리기" aria-label="룰렛 가운데를 눌러 돌리기">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>
+      </button>
+      <svg id="wheelPointer" viewBox="0 0 80 102" aria-hidden="true">
+        <path d="M8 39a32 32 0 1 1 64 0Q71 51 45 93q-5 7-10 0Q9 51 8 39Z" fill="#be2934" stroke="#191932" stroke-width="6"/>
+        <path d="M11 37a29 29 0 1 1 58 0q0 11-27 51Q15 50 11 37Z" fill="#ff5249"/>
+        <path d="M18 34Q21 17 37 15" fill="none" stroke="#ffb4a0" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="40" cy="37" r="11" fill="#fff7dc" stroke="#191932" stroke-width="4.5"/>
+      </svg>
     </div>
-
-    <div class="decor decor-chip decor-a" aria-hidden="true"></div>
-    <div class="decor decor-gem decor-b" aria-hidden="true"></div>
-    <div class="decor decor-star decor-c" aria-hidden="true"></div>
-
-    <section class="wheel-stage" aria-label="행운의 룰렛">
-      <div class="wheel-machine" id="wheelMachine">
-        <div class="wheel-glow"></div>
-        <div class="wheel-base"></div>
-        <div class="wheel-frame"></div>
-        <canvas id="wheelCanvas"></canvas>
-        <div class="studs" id="studs" aria-hidden="true"></div>
-        <div class="wheel-pointer" id="wheelPointer" aria-hidden="true"></div>
-        <div class="wheel-hub" aria-hidden="true"></div>
+    <div class="readout">
+      <div class="shortcut"><kbd>Space</kbd> 키로도 돌릴 수 있어요</div>
+      <div id="pointerStrip" aria-label="포인터 앞뒤의 참가자">
+        <div><small></small><span></span></div>
+        <div><small></small><span></span></div>
+        <div><small></small><span></span></div>
       </div>
-    </section>
-    <div id="pointerStrip" aria-label="포인터 앞뒤의 참가자">
-      <div><small></small><span></span></div>
-      <div><small></small><span></span></div>
-      <div><small></small><span></span></div>
     </div>
-    <div class="spin-reveal" id="spinReveal">참가자를 확인한 뒤 룰렛을 돌려주세요</div>
-    <div class="copyright">© 2026 Euiyun Edwin Kim · PLAYPICK</div>
+    <div id="arenaProof"></div>
   </main>
-
-  <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
-  <section class="result-overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <section id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
     <div class="result-card">
-      <div class="result-icon" aria-hidden="true">🌟</div>
-      <div class="result-eyebrow">FORTUNE WHEEL WINNERS</div>
-      <h2 id="resultTitle">최종 당첨자</h2>
-      <div class="result-winners" id="resultWinners"></div>
-      <div class="result-stats">
-        <div class="result-stat"><strong id="resultSpins">0</strong><span>SPINS</span></div>
-        <div class="result-stat"><strong id="resultTurns">0</strong><span>TURNS</span></div>
-        <div class="result-stat"><strong id="resultTime">0.000s</strong><span>SIM TIME</span></div>
-      </div>
-      <div id="resultProof"></div>
+      <svg class="prize" viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>
+      <h2 id="resultTitle">당첨을 축하합니다!</h2>
+      <div id="resultWinners"></div>
+      <div id="resultStats"></div>
       <div class="result-actions">
-        <button class="secondary-btn" id="replay" type="button">다시 보기</button>
-        <button class="secondary-btn" id="resultCloseBtn" type="button">룰렛 보기</button>
-        <button class="secondary-btn accent" id="resultCopyBtn" type="button">결과 복사</button>
+        <button id="replay">다시 보기</button>
+        <button id="resultCloseBtn">룰렛 보기</button>
+        <button class="primary" id="resultCopyBtn">결과 복사</button>
       </div>
     </div>
   </section>
-
   <dialog id="roster" aria-labelledby="rosterTitle">
-    <div class="help-content">
-      <div class="help-head">
-        <h2 id="rosterTitle">참가 번호</h2>
-        <button class="icon-btn" id="rosterClose" type="button" aria-label="명단 닫기">✕</button>
-      </div>
-      <input id="rosterSearch" type="search" aria-label="이름 또는 참가 번호 검색" placeholder="이름 또는 #번호 검색">
-      <ul id="rosterList"></ul>
+    <div class="line"><h2 id="rosterTitle">참가자 명단</h2>
+      <button class="icon-btn" id="rosterClose" aria-label="명단 닫기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
+    <input id="rosterSearch" type="search" aria-label="이름 또는 참가 번호 검색" placeholder="이름 또는 #번호 검색">
+    <ul id="rosterList"></ul>
   </dialog>
   <dialog id="helpDialog" aria-labelledby="helpTitle">
-    <div class="help-content">
-      <div class="help-head">
-        <h2 id="helpTitle">포춘 룰렛 방법</h2>
-        <button class="icon-btn" id="helpCloseBtn" type="button" aria-label="도움말 닫기">✕</button>
-      </div>
-      <ol>
-        <li>참가자와 당첨자 수, 회전 시간을 설정합니다.</li>
-        <li>한 번 시작하면 설정한 당첨자 수만큼 자동으로 연속 회전합니다.</li>
-        <li>당첨자는 다음 회전에서 제외되어 중복 당첨되지 않습니다.</li>
-        <li>각 회전은 포인터가 당첨 조각의 정중앙을 가리키도록 수학적으로 계산됩니다.</li>
-      </ol>
-      <div class="help-note">인원이 많으면 휠에 일부 참가 번호를 표시합니다. 포인터 아래의 번호와 하단 가운데 이름이 현재 조각입니다. 다시 보기는 같은 순서로 재생하고 다시 돌리기는 새로 추첨합니다.</div>
+    <div class="line"><h2 id="helpTitle">룰렛 추첨 방법</h2>
+      <button class="icon-btn" id="helpCloseBtn" aria-label="도움말 닫기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
+    <p>이름을 쉼표나 줄바꿈으로 구분해 2~400명까지 입력하세요. 이름은 32자까지 사용합니다. <b>지민*3</b>은 3장의 추첨권이 됩니다. 같은 이름은 번호로 구분합니다.</p>
+    <p>당첨자 수와 회전 시간을 고르고 <b>룰렛 돌리기</b>나 가운데 별을 누르세요. 빨간 포인터가 가리킨 추첨권이 당첨되면 다음 회전에서 빠집니다.</p>
+    <p>긴 이름은 참가 번호로 표시하고 참가자가 많으면 일부 번호만 표시합니다. 아래 가운데 칸에서 현재 이름을, <b>명단 보기</b>에서 전체 번호를 확인하세요.</p>
+    <p><b>다시 보기</b>는 같은 해시로 결과를 재생합니다. <b>다시 돌리기</b>는 새로 추첨합니다. 초기화 버튼으로 추첨을 중단해도 입력한 명단은 남습니다.</p>
   </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="../assets/seeded-draw.js"></script>
-  <script>
-    (() => {
-      'use strict';
-      const GAME_VERSION = '2.0.0';
-      const drawSeed = new SeededDraw('roulette-'+GAME_VERSION);
-      const MAX_PARTICIPANTS = 400;
-      const MAX_NAME_LENGTH = 32;
-      const STORAGE_PREFIX = 'playpick-roulette-';
-      const QA_MODE = new URLSearchParams(location.search).has('qa');
-      const TIME_SCALE = QA_MODE ? .018 : 1;
-      const REAL_MOTION_SCALE = reducedMotionValue();
-      const TAU = Math.PI * 2;
-      const COLORS = ['#ff4f68','#42dcff','#ffd45a','#9c56ff','#4ff1a0','#ff4eb2','#4f72ff','#ff9447'];
-      const byId = id => document.getElementById(id);
-      const els = {
-        participants:byId('participants'),participantCount:byId('participantCount'),
-        winnerCount:byId('winnerCount'),spinDuration:byId('spinDuration'),
-        startBtn:byId('startBtn'),resetBtn:byId('resetBtn'),soundBtn:byId('soundBtn'),helpBtn:byId('helpBtn'),
-        winnerHistory:byId('winnerHistory'),liveState:byId('liveState'),copyResultBtn:byId('copyResultBtn'),
-        gameArea:byId('gameArea'),arenaTitle:byId('arenaTitle'),arenaProof:byId('arenaProof'),
-        spinNumber:byId('spinNumber'),winnerProgress:byId('winnerProgress'),
-        wheelMachine:byId('wheelMachine'),wheelCanvas:byId('wheelCanvas'),studs:byId('studs'),
-        wheelPointer:byId('wheelPointer'),spinReveal:byId('spinReveal'),
-        celebrationCanvas:byId('celebrationCanvas'),resultOverlay:byId('resultOverlay'),
-        resultWinners:byId('resultWinners'),resultSpins:byId('resultSpins'),
-        resultTurns:byId('resultTurns'),resultTime:byId('resultTime'),
-        resultCloseBtn:byId('resultCloseBtn'),resultCopyBtn:byId('resultCopyBtn'),
-        helpDialog:byId('helpDialog'),helpCloseBtn:byId('helpCloseBtn'),toast:byId('toast')
-      };
-      const state = {
-        players:[],winners:[],audit:[],running:false,phase:'READY',
-        rng:null,targetWinners:1,durationMs:5000,rotation:0,
-        simulatedMs:0,totalTurns:0,token:0,pending:new Map(),animationFrame:0,
-        animationResolve:null,inputTimer:0,toastTimer:0,celebrationFrame:0,lastResult:'',wheelPlayers:[]
-      };
-      function reducedMotionValue() {
-        if (QA_MODE) return TIME_SCALE;
-        return matchMedia('(prefers-reduced-motion: reduce)').matches ? .16 : 1;
-      }
-      const storage = {
-        get(key,fallback='') { try { return localStorage.getItem(STORAGE_PREFIX + key) ?? fallback; } catch { return fallback; } },
-        set(key,value) { try { localStorage.setItem(STORAGE_PREFIX + key,String(value)); } catch {} }
-      };
-      const sound = {
-        enabled:storage.get('sound','true') !== 'false',context:null,
-        init() {
-          if (!this.enabled) return;
-          if (!this.context) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) this.context = new AudioContext();
-          }
-          if (this.context?.state === 'suspended') this.context.resume();
-        },
-        tone(frequency,duration=.07,type='sine',volume=.035,delay=0) {
-          if (!this.enabled) return;
-          this.init();
-          if (!this.context) return;
-          const at = this.context.currentTime + delay;
-          const oscillator = this.context.createOscillator();
-          const gain = this.context.createGain();
-          oscillator.type = type;
-          oscillator.frequency.setValueAtTime(frequency,at);
-          gain.gain.setValueAtTime(volume,at);
-          gain.gain.exponentialRampToValueAtTime(.0001,at + duration);
-          oscillator.connect(gain).connect(this.context.destination);
-          oscillator.start(at);
-          oscillator.stop(at + duration);
-        },
-        start() { [330,495,660].forEach((note,index) => this.tone(note,.16,'triangle',.04,index * .06)); },
-        tick() { this.tone(760,.045,'square',.024); },
-        winner() { [523,659,784].forEach((note,index) => this.tone(note,.26,'triangle',.047,index * .09)); },
-        finish() { [523,659,784,1047].forEach((note,index) => this.tone(note,.34,'triangle',.052,index * .12)); }
-      };
-      function setSoundUi() {
-        els.soundBtn.textContent = sound.enabled ? '🔊' : '🔇';
-        els.soundBtn.setAttribute('aria-label',sound.enabled ? '소리 끄기' : '소리 켜기');
-      }
-      function parseParticipants(value=els.participants.value) {
-        state.overflow = false;
-        const names = [];
-        for (const rawToken of value.split(/[,\n]/)) {
-          const token = rawToken.trim();
-          if (!token) continue;
-          const match = token.match(/^(.*?)(?:\*(\d+))?$/);
-          const rawName = (match?.[1] || '').trim();
-          if (!rawName) continue;
-          const name = rawName.slice(0,MAX_NAME_LENGTH);
-          const requested = match?.[2] ? Number.parseInt(match[2],10) : 1;
-          if (names.length + Math.max(1,requested) > MAX_PARTICIPANTS) state.overflow = true;
-          const count = Math.min(Math.max(1,requested),MAX_PARTICIPANTS-names.length);
-          for (let index=0; index<count && names.length<MAX_PARTICIPANTS; index+=1) names.push(name);
-        }
-        const labels = SeededDraw.labels(names);
-        return names.map((name,id)=>({id,name,label:labels[id],status:'active'}));
-      }
-      function settings() {
-        return [state.players.map(p=>p.label),els.winnerCount.value,els.spinDuration.value];
-      }
-      const cards = [...byId('pointerStrip').children];
-      const hub = document.querySelector('.wheel-hub');
-      function showPointer(index) {
-        const players = state.wheelPlayers;
-        if (!state.dense || !players.length) return;
-        cards.forEach((card,i)=>{
-          const p = players[(index+i-1+players.length)%players.length];
-          card.style.setProperty('--ticket',COLORS[p.id%COLORS.length]);
-          card.firstElementChild.textContent = (i===1 ? (els.gameArea.classList.contains('landed') ? '당첨 ' : '▼ ') : '') + '#' + (p.id+1);
-          card.lastElementChild.textContent = p.label;
-          card.title = p.label;
-        });
-        hub.textContent = '#' + (players[index].id+1);
-      }
-      function renderRoster() {
-        const query = byId('rosterSearch').value.trim().toLowerCase();
-        const list = document.createDocumentFragment();
-        for (const p of state.players) {
-          const id = '#' + (p.id+1);
-          if (!p.label.toLowerCase().includes(query) && id !== query) continue;
-          const row = document.createElement('li');
-          const number = document.createElement('b');
-          number.textContent = id;
-          row.append(number,p.label);
-          list.append(row);
-        }
-        if (!list.childElementCount) list.append('일치하는 참가자가 없습니다.');
-        byId('rosterList').replaceChildren(list);
-      }
-      function activePlayers() { return state.players.filter(player => player.status === 'active'); }
-      function normalizeAngle(angle) { return ((angle % TAU) + TAU) % TAU; }
-      function formatTime(ms) { return `${(ms / 1000).toFixed(3)}s`; }
-      function setPhase(phase) { state.phase = phase; els.liveState.textContent = phase; }
-      function setControlsLocked(locked) {
-        [els.participants,els.winnerCount,els.spinDuration,els.startBtn]
-          .forEach(control => { control.disabled = locked; });
-      }
-      function saveSettings() {
-        storage.set('participants',els.participants.value);
-        storage.set('winner-count',els.winnerCount.value);
-        storage.set('duration',els.spinDuration.value);
-      }
-      function restoreSettings() {
-        const participants = storage.get('participants',null);
-        let winnerCount = storage.get('winner-count');
-        let duration = storage.get('duration');
-        if (!winnerCount && !duration) {
-          try {
-            const legacy = JSON.parse(localStorage.getItem('rouletteSettings') || '{}');
-            winnerCount = legacy.winnerCount || '';
-            duration = legacy.spinDuration || '';
-          } catch {}
-        }
-        if (participants !== null) els.participants.value = participants;
-        if (winnerCount) els.winnerCount.value = winnerCount;
-        if (duration) els.spinDuration.value = duration;
-      }
-      function cancelRun() {
-        state.token += 1;
-        state.pending.forEach((resolve,timeout) => { clearTimeout(timeout); resolve(false); });
-        state.pending.clear();
-        cancelAnimationFrame(state.animationFrame);
-        state.animationFrame = 0;
-        if (state.animationResolve) state.animationResolve(false);
-        state.animationResolve = null;
-      }
-      function pause(duration,token) {
-        state.simulatedMs += duration;
-        return new Promise(resolve => {
-          const timeout = setTimeout(() => {
-            state.pending.delete(timeout);
-            resolve(token === state.token);
-          },Math.max(1,Math.round(duration * TIME_SCALE)));
-          state.pending.set(timeout,resolve);
-        });
-      }
-      function updateWinnerOptions(count) {
-        const maximum = Math.max(1,Math.min(5,count - 1 || 1));
-        [...els.winnerCount.options].forEach(option => { option.disabled = Number(option.value) > maximum; });
-        if (Number(els.winnerCount.value) > maximum) els.winnerCount.value = String(maximum);
-      }
-      function renderLobby() {
-        if (state.running) return;
-        state.players = parseParticipants();
-        state.winners = [];
-        updateWinnerOptions(state.players.length);
-        state.rotation = 0;
-        state.lastResult = '';
-        els.wheelCanvas.style.transform = 'rotate(0rad)';
-        els.gameArea.classList.remove('landed');
-        els.spinReveal.classList.remove('winner');
-        els.spinReveal.textContent = '참가자를 확인한 뒤 룰렛을 돌려주세요';
-        els.arenaProof.textContent = 'HASH ' + drawSeed.prepare(settings(),drawSeed.used);
-        els.arenaTitle.textContent = state.overflow ? '400명 초과' : state.players.length<2 ? '2명 이상 입력' : '룰렛 준비 완료';
-        els.participantCount.textContent = state.overflow ? '400명 초과' : `${state.players.length} / ${MAX_PARTICIPANTS}`;
-        els.winnerProgress.textContent = `0/${els.winnerCount.value}`;
-        els.spinNumber.textContent = '0';
-        renderWinnerHistory();
-        resizeWheel();
-        drawWheel(state.players);
-        setPhase(state.players.length >= 2 ? 'READY' : 'NEED 2+');
-      }
-      function renderWinnerHistory() {
-        els.winnerHistory.replaceChildren();
-        if (!state.winners.length) {
-          const waiting = document.createElement('div');
-          waiting.className = 'waiting-history';
-          waiting.textContent = '룰렛을 돌리면 당첨 순서가 여기에 기록됩니다.';
-          els.winnerHistory.appendChild(waiting);
-          return;
-        }
-        const fragment = document.createDocumentFragment();
-        state.winners.forEach((player,index) => {
-          const item = document.createElement('div');
-          item.className = 'history-item';
-          const rank = document.createElement('span');
-          rank.className = 'history-rank';
-          rank.textContent = index + 1;
-          const name = document.createElement('span');
-          name.className = 'history-name';
-          name.textContent = player.label;
-          const spin = document.createElement('span');
-          spin.className = 'history-spin';
-          spin.textContent = `#${player.id+1}`;
-          item.append(rank,name,spin);
-          fragment.appendChild(item);
-        });
-        els.winnerHistory.appendChild(fragment);
-      }
-      function buildStuds() {
-        els.studs.replaceChildren();
-        const fragment = document.createDocumentFragment();
-        for (let index=0; index<18; index+=1) {
-          const stud = document.createElement('span');
-          stud.className = 'stud';
-          stud.style.setProperty('--angle',`${index * 20}deg`);
-          fragment.appendChild(stud);
-        }
-        els.studs.appendChild(fragment);
-      }
-      function wheelSize() {
-        const rect = els.gameArea.getBoundingClientRect();
-        const mobile = rect.width <= 760;
-        return Math.floor(Math.max(250,Math.min(
-          rect.width * (mobile ? .88 : .69),
-          rect.height * (mobile ? .65 : .72),
-          720
-        )));
-      }
-      function resizeWheel() {
-        const size = wheelSize();
-        els.wheelMachine.style.setProperty('--wheel-size',`${size}px`);
-        buildStuds();
-      }
-      function drawWheel(players) {
-        state.wheelPlayers = [...players];
-        const canvas = els.wheelCanvas;
-        const size = wheelSize() * .91;
-        const dpr = Math.min(devicePixelRatio || 1,2);
-        canvas.width = Math.round(size * dpr);
-        canvas.height = Math.round(size * dpr);
-        canvas.style.width = `${size}px`;
-        canvas.style.height = `${size}px`;
-        const context = canvas.getContext('2d');
-        context.setTransform(dpr,0,0,dpr,0,0);
-        context.clearRect(0,0,size,size);
-        const center = size / 2;
-        const radius = center - 3;
-        if (!players.length) {
-          state.dense = false;
-          els.gameArea.classList.remove('dense');
-          hub.textContent = '';
-          context.fillStyle = '#18143f';
-          context.beginPath();
-          context.arc(center,center,radius,0,TAU);
-          context.fill();
-          return;
-        }
-        const slice = TAU / players.length;
-        // Only put full names on the wheel when a readable font fits.
-        const showLabels = players.length <= Math.floor(radius*2*Math.PI*.52/23);
-        state.dense = !showLabels;
-        els.gameArea.classList.toggle('dense',state.dense);
-        hub.textContent = '';
-        showPointer(pointerIndex(state.rotation,players.length));
-        const markerStep = Math.ceil(players.length / Math.max(6,Math.floor(radius/17)));
-        const showDividers = players.length <= 120;
-        players.forEach((player,index) => {
-          const start = -Math.PI / 2 + index * slice;
-          const end = start + slice;
-          const gradient = context.createRadialGradient(center,center,radius * .12,center,center,radius);
-          const color = COLORS[player.id % COLORS.length];
-          gradient.addColorStop(0,'#fff0a4');
-          gradient.addColorStop(.12,color);
-          gradient.addColorStop(.68,color);
-          gradient.addColorStop(1,'#171033');
-          context.beginPath();
-          context.moveTo(center,center);
-          context.arc(center,center,radius,start,end);
-          context.closePath();
-          context.fillStyle = gradient;
-          context.fill();
-          if (showDividers) {
-            context.strokeStyle = 'rgba(255,226,139,.82)';
-            context.lineWidth = Math.max(1.4,size * .004);
-            context.stroke();
-          }
-          if (!showLabels) return;
-
-          const middle = start + slice / 2;
-          context.save();
-          context.translate(center,center);
-          context.rotate(middle);
-          const maxChars = Math.min(9,Math.max(3,Math.floor(radius*.53/14)));
-          const graphemes = Array.from(player.label);
-          const label = graphemes.length > maxChars
-            ? [...graphemes.slice(0,maxChars - 1),'…']
-            : graphemes;
-          const innerLabelRadius = radius * .31;
-          const outerLabelRadius = radius * .84;
-          const labelRadius = (innerLabelRadius + outerLabelRadius) / 2;
-          const radialSpace = outerLabelRadius - innerLabelRadius;
-          const sliceWidth = 2 * labelRadius * Math.sin(slice / 2);
-          const fontSize = Math.max(10,Math.min(
-            38,
-            size * .068,
-            sliceWidth * .72,
-            radialSpace / Math.max(1,label.length * 1.06)
-          ));
-          const lineHeight = fontSize * 1.06;
-          context.translate(labelRadius,0);
-          context.rotate(Math.PI / 2);
-          context.font = `900 ${fontSize}px Pretendard, sans-serif`;
-          context.textAlign = 'center';
-          context.textBaseline = 'middle';
-          context.fillStyle = '#fff';
-          context.strokeStyle = '#1e103db0';
-          context.lineWidth = Math.max(2,fontSize*.13);
-          context.shadowColor = 'rgba(0,0,0,.65)';
-          context.shadowBlur = 4;
-          label.forEach((character,characterIndex) => {
-            const offset = (characterIndex - (label.length - 1) / 2) * lineHeight;
-            context.strokeText(character,0,offset);
-            context.fillText(character,0,offset);
-          });
-          context.restore();
-        });
-        if (!showLabels) {
-          context.font = '800 '+Math.max(13,Math.round(size*.03))+'px monospace';
-          context.textAlign = 'center';
-          context.textBaseline = 'middle';
-          // Align the winning marker with the pointer and keep numbers upright at rest.
-          const landed = els.gameArea.classList.contains('landed');
-          const anchor = landed ? pointerIndex(state.rotation,players.length) : 0;
-          for (let offset=0;offset<players.length;offset+=markerStep) {
-            if (players.length-offset < markerStep*.75) break;
-            const i = (anchor+offset)%players.length;
-            const a = (i+.5)*slice-Math.PI/2;
-            const x = center+radius*.60*Math.cos(a), y = center+radius*.60*Math.sin(a);
-            const label = String(players[i].id+1);
-            const width = context.measureText(label).width+12;
-            context.save();
-            context.translate(x,y);
-            if (landed) context.rotate(-state.rotation);
-            context.fillStyle = landed && i===anchor ? '#ffdb65' : '#0d092be8';
-            context.beginPath(); context.roundRect(-width/2,-13,width,26,8); context.fill();
-            context.fillStyle = landed && i===anchor ? '#130927' : '#fff';
-            context.fillText(label,0,0);
-            context.restore();
-          }
-        }
-        context.strokeStyle = '#ffd45a';
-        context.lineWidth = Math.max(4,size * .013);
-        context.beginPath();
-        context.arc(center,center,radius - context.lineWidth / 2,0,TAU);
-        context.stroke();
-      }
-      function pointerIndex(rotation,count) {
-        if (!count) return -1;
-        const slice = TAU / count;
-        const wheelAngleAtPointer = normalizeAngle(-Math.PI / 2 - rotation);
-        const relative = normalizeAngle(wheelAngleAtPointer + Math.PI / 2);
-        return Math.floor(relative / slice) % count;
-      }
-      function targetRotationForIndex(index,count,startRotation,turns) {
-        const slice = TAU / count;
-        const targetNormalized = normalizeAngle(-(index + .5) * slice);
-        const currentNormalized = normalizeAngle(startRotation);
-        const delta = normalizeAngle(targetNormalized - currentNormalized);
-        return startRotation + turns * TAU + delta;
-      }
-      function easeOutQuint(value) { return 1 - Math.pow(1 - value,5); }
-      function tickPointer() {
-        els.wheelPointer.classList.remove('tick');
-        void els.wheelPointer.offsetWidth;
-        els.wheelPointer.classList.add('tick');
-        sound.tick();
-      }
-      function animateWheel(startRotation,endRotation,duration,contestantCount,token) {
-        state.simulatedMs += duration;
-        const realDuration = Math.max(1,duration * REAL_MOTION_SCALE);
-        let lastIndex = pointerIndex(startRotation,contestantCount);
-        // With many slices the pointer crosses hundreds of segments per second;
-        // throttle the tick feedback so it stays a ratchet, not a machine gun.
-        const minTickGap = contestantCount > 40 ? 45 : 0;
-        let lastTickAt = -Infinity, lastReadAt = -Infinity, lastReadIndex = -1;
-        return new Promise(resolve => {
-          const started = performance.now();
-          state.animationResolve = resolve;
-          const frame = timestamp => {
-            if (token !== state.token) {
-              state.animationResolve = null;
-              resolve(false);
-              return;
-            }
-            const progress = Math.min(1,(timestamp - started) / realDuration);
-            const eased = easeOutQuint(progress);
-            const rotation = startRotation + (endRotation - startRotation) * eased;
-            state.rotation = rotation;
-            els.wheelCanvas.style.transform = `rotate(${rotation}rad)`;
-            const index = pointerIndex(rotation,contestantCount);
-            if (index !== lastReadIndex && (timestamp-lastReadAt>80 || progress>.7)) {
-              showPointer(index);
-              lastReadIndex = index;
-              lastReadAt = timestamp;
-            }
-            if (index !== lastIndex) {
-              lastIndex = index;
-              if (timestamp - lastTickAt >= minTickGap) {
-                lastTickAt = timestamp;
-                tickPointer();
-              }
-            }
-            if (progress < 1) {
-              state.animationFrame = requestAnimationFrame(frame);
-            } else {
-              state.rotation = endRotation;
-              els.wheelCanvas.style.transform = `rotate(${endRotation}rad)`;
-              state.animationFrame = 0;
-              state.animationResolve = null;
-              resolve(true);
-            }
-          };
-          state.animationFrame = requestAnimationFrame(frame);
-        });
-      }
-      async function performSpin(token) {
-        const contestants = activePlayers();
-        const spinIndex = state.winners.length + 1;
-        state.rotation = 0;
-        els.wheelCanvas.style.transform = 'rotate(0rad)';
-        els.gameArea.classList.remove('landed');
-        drawWheel(contestants);
-        const winnerIndex = Math.floor(state.rng() * contestants.length);
-        const turns = 8 + Math.floor(state.rng() * 5);
-        const targetRotation = targetRotationForIndex(winnerIndex,contestants.length,0,turns);
-        const expectedWinner = contestants[winnerIndex];
-        els.spinNumber.textContent = spinIndex;
-        els.arenaTitle.textContent = `회전 ${spinIndex} · ${contestants.length}명`;
-        els.spinReveal.classList.remove('winner');
-        els.spinReveal.textContent = `${contestants.length}개 조각 · ${state.durationMs / 1000}초 스핀`;
-        setPhase('SPINNING');
-        sound.start();
-        const continued = await animateWheel(0,targetRotation,state.durationMs,contestants.length,token);
-        if (!continued || token !== state.token) return false;
-        const landedIndex = pointerIndex(state.rotation,contestants.length);
-        const landedWinner = contestants[landedIndex];
-        const valid = landedWinner?.id === expectedWinner.id;
-        if (!valid) throw new Error(`Pointer mismatch: expected ${winnerIndex}, landed ${landedIndex}`);
-        els.gameArea.classList.add('landed');
-        drawWheel(contestants);
-        expectedWinner.status = 'winner';
-        state.winners.push(expectedWinner);
-        state.totalTurns += turns;
-        state.audit.push({
-          spin:spinIndex,contestants:contestants.map(player => player.id),
-          expectedIndex:winnerIndex,landedIndex,winnerId:expectedWinner.id,
-          turns,durationMs:state.durationMs,finalRotation:state.rotation,timeMs:state.simulatedMs
-        });
-        els.winnerProgress.textContent = `${state.winners.length}/${state.targetWinners}`;
-        els.arenaTitle.textContent = `🌟 ${expectedWinner.label} 당첨!`;
-        els.spinReveal.textContent = `축하합니다 · ${expectedWinner.label}`;
-        els.spinReveal.classList.add('winner');
-        setPhase('WINNER');
-        renderWinnerHistory();
-        sound.winner();
-        return true;
-      }
-      async function runDraw(token) {
-        while (state.winners.length < state.targetWinners && token === state.token) {
-          if (!await performSpin(token)) return;
-          if (state.winners.length < state.targetWinners) {
-            if (!await pause(900,token)) return;
-          }
-        }
-        if (token !== state.token) return;
-        if (!await pause(900,token) || token !== state.token) return;
-        setPhase('COMPLETE');
-        els.arenaTitle.textContent = '추첨 완료';
-
-        els.spinReveal.textContent = '당첨 · ' + state.winners.at(-1).label;
-        state.lastResult = buildResultText();
-        sound.finish();
-        if (!await pause(350,token) || token !== state.token) return;
-        finishGame();
-      }
-      function buildResultText() {
-        return [
-          '🌟 PLAYPICK 네온 포춘 룰렛 결과',
-          ...state.winners.map((player,index) => `${index + 1}. ${player.label} (#${player.id+1})`),'',
-          `스핀 수: ${state.audit.length}`,`총 회전: ${state.totalTurns}바퀴`,
-          `시뮬레이션 시간: ${formatTime(state.simulatedMs)}`,
-          `HASH ${drawSeed.hash} · v${GAME_VERSION}`
-        ].join('\\n');
-      }
-      function renderResult() {
-        byId('resultProof').textContent = 'HASH '+drawSeed.hash;
-        els.resultWinners.replaceChildren();
-        const medals = ['🥇','🥈','🥉','🏅','🏅'];
-        const fragment = document.createDocumentFragment();
-        state.winners.forEach((player,index) => {
-          const row = document.createElement('div');
-          row.className = 'result-winner';
-          const medal = document.createElement('span');
-          medal.textContent = medals[index] || '🏅';
-          const name = document.createElement('span');
-          name.textContent = player.label;
-          const spin = document.createElement('span');
-          spin.textContent = `#${player.id+1}`;
-          row.append(medal,name,spin);
-          fragment.appendChild(row);
-        });
-        els.resultWinners.appendChild(fragment);
-        els.resultSpins.textContent = state.audit.length;
-        els.resultTurns.textContent = state.totalTurns;
-        els.resultTime.textContent = formatTime(state.simulatedMs);
-      }
-      function finishGame() {
-        state.running = false;
-        setControlsLocked(false);
-        els.startBtn.textContent = '✨ 다시 돌리기';
-        renderResult();
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startCelebration();
-        els.resultOverlay.classList.add('show');
-        document.querySelector('.control-panel').inert = true;
-        els.gameArea.inert = true;
-        els.resultOverlay.querySelector('.result-card').scrollTop=0;
-        els.resultCloseBtn.focus({ preventScroll:true });
-      }
-      async function startGame(replay = false) {
-        if (state.running) return;
-        flushInput();
-        const players = parseParticipants();
-        if (state.overflow) {
-          showToast('참가자는 최대 400명입니다. 명단을 확인해주세요.');
-          els.participants.focus();
-          return;
-        }
-        if (players.length < 2) {
-          showToast('참가자를 2명 이상 입력해주세요.');
-          els.participants.focus();
-          return;
-        }
-        const targetWinners = Number(els.winnerCount.value);
-        if (targetWinners < 1 || targetWinners >= players.length) {
-          showToast('당첨자 수는 참가자 수보다 적어야 합니다.');
-          return;
-        }
-        sound.init();
-        cancelRun();
-        const token = state.token;
-        state.running = true;
-        state.players = players;
-        state.winners = [];
-        state.audit = [];
-        state.targetWinners = targetWinners;
-        state.durationMs = Number(els.spinDuration.value) * 1000;
-        state.rng = drawSeed.start(settings(),replay);
-        state.rotation = 0;
-        state.simulatedMs = 0;
-        state.totalTurns = 0;
-        state.lastResult = '';
-        saveSettings();
-        setControlsLocked(true);
-        stopCelebration();
-        els.resultOverlay.classList.remove('show');
-        document.querySelector('.control-panel').inert = false;
-        els.gameArea.inert = false;
-        els.startBtn.textContent = '룰렛 진행 중…';
-        els.spinNumber.textContent = '0';
-        els.winnerProgress.textContent = `0/${targetWinners}`;
-        els.gameArea.classList.remove('landed');
-        els.spinReveal.classList.remove('winner');
-        els.wheelCanvas.style.transform = 'rotate(0rad)';
-        renderWinnerHistory();
-        resizeWheel();
-        drawWheel(players);
-        if (innerWidth <= 760) {
-          requestAnimationFrame(() => els.gameArea.scrollIntoView({
-            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'
-          }));
-        }
-        els.arenaProof.textContent = 'HASH '+drawSeed.hash;
-        els.arenaTitle.textContent = `${players.length}명 · ${targetWinners}개의 행운`;
-        els.spinReveal.textContent = '포인터와 조각을 정렬했습니다';
-        setPhase('LOCKED');
-        if (!await pause(650,token)) return;
-        await runDraw(token);
-      }
-      function resetGame() {
-        cancelRun();
-        state.running = false;
-        state.winners = [];
-        state.audit = [];
-        state.rotation = 0;
-        state.simulatedMs = 0;
-        state.totalTurns = 0;
-        state.lastResult = '';
-        setControlsLocked(false);
-        stopCelebration();
-        els.resultOverlay.classList.remove('show');
-        document.querySelector('.control-panel').inert = false;
-        els.gameArea.inert = false;
-        els.wheelCanvas.style.transform = 'rotate(0rad)';
-        els.startBtn.textContent = '✨ 룰렛 돌리기';
-        drawSeed.prepare(settings(),true);
-        renderLobby();
-      }
-      async function copyResult() {
-        if (!state.lastResult) {
-          showToast('완료된 룰렛 결과가 없습니다.');
-          return;
-        }
-        try { await navigator.clipboard.writeText(state.lastResult); }
-        catch {
-          const textarea = document.createElement('textarea');
-          textarea.value = state.lastResult;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand('copy');
-          textarea.remove();
-        }
-        showToast('당첨 결과와 검증 해시를 복사했습니다.');
-      }
-      function showToast(message) {
-        clearTimeout(state.toastTimer);
-        els.toast.textContent = message;
-        els.toast.classList.add('show');
-        state.toastTimer = setTimeout(() => els.toast.classList.remove('show'),2200);
-      }
-      function resizeCelebrationCanvas() {
-        const canvas = els.celebrationCanvas;
-        const dpr = Math.min(devicePixelRatio || 1,2);
-        canvas.width = Math.round(innerWidth * dpr);
-        canvas.height = Math.round(innerHeight * dpr);
-        canvas.style.width = `${innerWidth}px`;
-        canvas.style.height = `${innerHeight}px`;
-        canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
-      }
-      function startCelebration() {
-        stopCelebration();
-        resizeCelebrationCanvas();
-        els.celebrationCanvas.style.display = 'block';
-        const context = els.celebrationCanvas.getContext('2d');
-        const rng = Math.random;
-        const particles = Array.from({ length:130 },(_,index) => ({
-          x:innerWidth * (.18 + rng() * .64),y:innerHeight * (.32 + rng() * .1),
-          vx:(rng() - .5) * (290 + rng() * 330),vy:-200 - rng() * 420,
-          gravity:440 + rng() * 180,rotation:rng() * Math.PI,vr:(rng() - .5) * 10,
-          size:4 + rng() * 8,color:COLORS[index % COLORS.length],life:3 + rng() * 2
-        }));
-        let last = performance.now();
-        let elapsed = 0;
-        const frame = now => {
-          const dt = Math.min((now - last) / 1000,.05);
-          last = now;
-          elapsed += dt;
-          context.clearRect(0,0,innerWidth,innerHeight);
-          particles.forEach(particle => {
-            particle.life -= dt;
-            if (particle.life <= 0) return;
-            particle.vy += particle.gravity * dt;
-            particle.x += particle.vx * dt;
-            particle.y += particle.vy * dt;
-            particle.rotation += particle.vr * dt;
-            context.save();
-            context.globalAlpha = Math.min(1,particle.life);
-            context.translate(particle.x,particle.y);
-            context.rotate(particle.rotation);
-            context.fillStyle = particle.color;
-            context.fillRect(-particle.size,-particle.size * .4,particle.size * 2,particle.size * .8);
-            context.restore();
-          });
-          if (elapsed < 5.6) state.celebrationFrame = requestAnimationFrame(frame);
-          else stopCelebration();
-        };
-        state.celebrationFrame = requestAnimationFrame(frame);
-      }
-      function stopCelebration() {
-        cancelAnimationFrame(state.celebrationFrame);
-        state.celebrationFrame = 0;
-        const context = els.celebrationCanvas.getContext('2d');
-        context.clearRect(0,0,els.celebrationCanvas.width,els.celebrationCanvas.height);
-        els.celebrationCanvas.style.display = 'none';
-      }
-
-      els.participants.addEventListener('input',() => {
-        storage.set('participants',els.participants.value);
-        clearTimeout(state.inputTimer);
-        state.inputTimer = setTimeout(()=>{state.inputTimer=0;renderLobby();},170);
-      });
-      [els.winnerCount,els.spinDuration].forEach(control => {
-        control.addEventListener('change',() => { saveSettings(); renderLobby(); });
-      });
-      els.startBtn.addEventListener('click',()=>startGame());
-      byId('replay').onclick = ()=>startGame(true);
-      function flushInput() {
-        if (!state.inputTimer) return;
-        clearTimeout(state.inputTimer);
-        state.inputTimer = 0;
-        renderLobby();
-      }
-      byId('rosterBtn').onclick = ()=>{
-        flushInput();
-        byId('rosterSearch').value = '';
-        renderRoster();
-        byId('roster').showModal();
-      };
-      byId('rosterClose').onclick = ()=>byId('roster').close();
-      byId('rosterSearch').oninput = renderRoster;
-      els.resetBtn.addEventListener('click',resetGame);
-      els.soundBtn.addEventListener('click',() => {
-        sound.enabled = !sound.enabled;
-        storage.set('sound',sound.enabled);
-        setSoundUi();
-        if (sound.enabled) { sound.init(); sound.tone(640,.1); }
-      });
-      els.helpBtn.addEventListener('click',() => els.helpDialog.showModal());
-      els.helpCloseBtn.addEventListener('click',() => els.helpDialog.close());
-      els.helpDialog.addEventListener('click',event => { if (event.target === els.helpDialog) els.helpDialog.close(); });
-      document.addEventListener('keydown',event=>{
-        if (event.key==='Escape' && els.resultOverlay.classList.contains('show')) els.resultCloseBtn.click();
-      });
-      els.resultCloseBtn.addEventListener('click',() => {
-        els.resultOverlay.classList.remove('show');
-        document.querySelector('.control-panel').inert = false;
-        els.gameArea.inert = false;
-        els.startBtn.focus({preventScroll:true});
-        stopCelebration();
-      });
-      els.copyResultBtn.addEventListener('click',copyResult);
-      els.resultCopyBtn.addEventListener('click',copyResult);
-      let resizeTimer = 0;
-      addEventListener('resize',() => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          resizeWheel();
-          drawWheel(state.wheelPlayers.length ? state.wheelPlayers : state.players);
-          if (els.celebrationCanvas.style.display === 'block') resizeCelebrationCanvas();
-        },100);
-      },{ passive:true });
-      if ('ResizeObserver' in window) {
-        const wheelObserver = new ResizeObserver(() => {
-          if (!state.running) {
-            resizeWheel();
-            drawWheel(state.wheelPlayers.length ? state.wheelPlayers : state.players);
-          }
-        });
-        wheelObserver.observe(els.gameArea);
-      }
-
-      if (QA_MODE) {
-        window.__ROULETTE_QA__ = {
-          start:startGame,reset:resetGame,
-          pointerIndex:(rotation,count) => pointerIndex(rotation,count),
-          snapshot:() => ({
-            running:state.running,phase:state.phase,
-            winners:state.winners.map(player => ({ id:player.id,label:player.label })),
-            players:state.players.map(player => ({ id:player.id,label:player.label,status:player.status })),
-            audit:structuredClone(state.audit),rotation:state.rotation,
-            simulatedMs:state.simulatedMs,totalTurns:state.totalTurns,
-            pendingTimers:state.pending.size,animationActive:Boolean(state.animationFrame),
-            resultOpen:els.resultOverlay.classList.contains('show'),
-            overflowX:document.documentElement.scrollWidth - document.documentElement.clientWidth
-          })
-        };
-      }
-      restoreSettings();
-      setSoundUi();
-      renderLobby();
-    })();
-  </script>
+  <div id="toast" role="status"></div>
 </body>
 </html>
