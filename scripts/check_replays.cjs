@@ -153,6 +153,10 @@ async function devil(browser) {
   await page.selectOption('#startHP', '5');
   await page.selectOption('#winnerCount', '3');
   const hash = await page.textContent('#proof');
+  const firstPlayer = page.locator('#rankingList .row').first();
+  await firstPlayer.click();
+  assert.equal(await firstPlayer.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.textContent('#proof'), hash);
   await page.click('#startBtn');
   const result = await compareReplay(page, '#winnerOverlay', () => window.__DEVIL_QA__.snapshot());
   assert.equal('HASH ' + result.hash, hash);
