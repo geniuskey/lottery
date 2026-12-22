@@ -1,0 +1,77 @@
+// With Playwright and Chromium installed, run node scripts/check_home.cjs
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const home = pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href;
+const snapshot = {
+  source: 'ga4', generatedAt: new Date().toISOString(),
+  startDate: '2026-01-15', endDate: '2026-12-22', rankingStartDate: '2026-12-01',
+  site: { totalUsers: 300, pageViews: 600 },
+  games: { roulette: { activeUsers: 25, pageViews: 50 } }
+};
+
+async function check(browser, viewport) {
+  const page = await browser.newPage({ viewport, locale: 'ko-KR' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let online = true;
+  await page.route(/^https?:/, route => online && route.request().url().endsWith('/traffic.json')
+    ? route.fulfill({ json: snapshot, headers: { 'Access-Control-Allow-Origin': '*' } })
+    : route.abort());
+  await page.goto(home);
+  await page.locator('#lifetimeTraffic').waitFor({ timeout: 3000 });
+  const links = () => page.locator('.game:visible a').evaluateAll(cards => cards.map(c => c.getAttribute('href')));
+  const order = await links();
+  assert.equal(new Set(order).size, 21);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.selectOption('#gameSort', 'popular');
+  assert.equal((await links())[0], './roulette/');
+  assert.equal(await page.locator('.card-badge:visible').count(), 1);
+  await page.locator('.game').first().locator('.save').click();
+  await page.click('#favorites');
+  assert.deepEqual(await links(), ['./roulette/']);
+  await page.click('#favorites');
+  await page.selectOption('#players', '101');
+  assert.deepEqual(await links(), ['./roulette/', './group-rps/']);
+  await page.click('[data-filter="race"]');
+  assert.equal(await page.locator('#empty').isVisible(), true);
+  assert.equal(await page.locator('#randomGame').isDisabled(), true);
+  await page.click('#reset');
+  await page.selectOption('#gameSort', 'default');
+  assert.deepEqual(await links(), order);
+  if (viewport.width < 680) await page.click('#openSearch');
+  else await page.keyboard.press('/');
+  await page.keyboard.type('UFO');
+  assert.deepEqual(await links(), ['./ufo-abduction/']);
+  await page.fill('#query', '다트토너먼트');
+  assert.deepEqual(await links(), ['./dart-tournament/']);
+  await page.fill('#query', '');
+  await page.selectOption('#players', '401');
+  online = false;
+  await page.reload();
+  assert.deepEqual(await links(), ['./group-rps/']);
+  assert.equal(await page.locator('#lifetimeTraffic').isHidden(), true);
+  await page.selectOption('#players', '0');
+  assert.deepEqual(await links(), order);
+  await page.click('#favorites');
+  assert.deepEqual(await links(), ['./roulette/']);
+  const navigation = page.waitForRequest(request => request.isNavigationRequest());
+  await page.route('**/roulette/', route => route.fulfill({ contentType: 'text/html', body: 'OK' }));
+  await page.click('#randomGame');
+  assert.equal((await navigation).url(), new URL('./roulette/', home).href);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('Home passed at', viewport);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    await check(browser, { width: 1440, height: 900 });
+    await check(browser, { width: 390, height: 844 });
+  } finally {
+    await browser.close();
+  }
+})();

@@ -43,7 +43,8 @@
 
   function setOrder() {
     const byVisits = select.value === 'popular';
-    grid.append(...(byVisits ? ranked.map(({ card }) => card) : randomOrder));
+    const order = byVisits ? ranked.map(({ card }) => card) : randomOrder;
+    grid.append(...order.map(card => card.closest('.game')));
     note.hidden = !byVisits;
     for (const badge of visitBadges) badge.hidden = !byVisits;
   }
