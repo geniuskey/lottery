@@ -1,0 +1,9 @@
+# 좀비 아레나 아트
+
+경기장 배경 `cemetery.webp`는 내장 이미지 생성 도구로 제작한 원본을 WebP로 인코딩한 파일입니다. 타이틀은 `logo.js`, 캐릭터와 초상화는 `actors.js`, 경기장 경계와 효과는 `render.js`에서 그립니다.
+
+글꼴은 Galmuri11 Bold 2.40.3을 사용합니다. 저작권과 사용 조건은 [Galmuri-OFL.md](Galmuri-OFL.md)에 있습니다.
+
+## 배경 생성 프롬프트
+
+Use case: stylized-concept. Asset type: full bleed landscape 5:4 background plate for a beautiful 16-bit pixel art arcade zombie survival video game. ONLY THE ENVIRONMENT, no game UI and no characters. Gorgeous vibrant indigo violet night cemetery next to an abandoned city under a huge glowing coral-red blood moon at x=78%, y=19%, partially streaked by thin magenta clouds, tiny stars and a few tiny bat silhouettes. Silhouetted crooked apartment blocks with tiny lit amber windows, ominous church spire on the LEFT and distant purple skyscrapers, tangled bare trees framing the two edges. Thin layer of glowing cyan ground fog behind an iron cemetery fence with mossy tombstones, crooked stone crosses, flickering orange lanterns. Strong depth of receding silhouettes. The sky and skyline and fence take the TOP 40 percent ONLY. The entire BOTTOM 60% of the picture is a huge wide FLAT EMPTY OPEN playable courtyard of dark desaturated midnight blue-purple weathered stone pavers seen at steep downward angle, scattered thin cracks and occasional tiny violet grass tufts. Sparse broken headstones and glowing little mint ghost flames frame OUTERMOST left and right edges of floor and bottom corners. Keep floor center very open, dark, very low contrast, flat uniform brightness for game sprites. No paths, no circles, no large markings. Classic premium handcrafted pixel clusters, strong clean shapes, visible square pixels, old school console pixel art at 480x384 upscaled nearest neighbor, rich atmospheric palette, beautiful dramatic rim lighting. Avoid smooth painterly illustration. NO TEXT, no symbols, no title, no logos, no people, no zombies.
