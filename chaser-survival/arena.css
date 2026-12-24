@@ -1,5 +1,10 @@
 /* Share the portal's boxing layout, dialogs, navigation and display font. */
 @import url('../punch-survival/arena.css');
+@font-face {
+  font-family: Galmuri;
+  src: url('../zombie-arena/Galmuri11-Bold.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
   --gold: #4df4ed;
   --line: #323353;
@@ -200,5 +205,106 @@ h1 {
   }
   #resultTitle {
     font-size: 40px;
+  }
+}
+
+/* Match captions and commentary, in the same pixel type as the shouts on the roof. */
+#caption {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-family: Galmuri, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  width: 96%;
+  line-height: 1.2;
+}
+#caption b {
+  display: block;
+  font-weight: 400;
+  font-size: min(6.4cqw, 10.5cqh);
+  color: #fff;
+  -webkit-text-stroke: 0.16em #0d0b26;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #ef2259;
+  overflow-wrap: anywhere;
+}
+#caption span {
+  display: inline-block;
+  margin-top: 0.5em;
+  font-size: clamp(12px, 2cqw, 20px);
+  padding: 0.35em 0.9em;
+  background: #0b0a22e6;
+  color: #d9f7ff;
+}
+#caption span:empty {
+  display: none;
+}
+#caption[data-tone='hot'] b {
+  color: #ffdf44;
+}
+#caption[data-tone='dark'] b {
+  color: #c7bcff;
+  text-shadow: 0 0.08em 0 #3a2a86;
+}
+#caption[data-tone='gold'] b {
+  color: #6ffbf2;
+  text-shadow: 0 0.08em 0 #1544b4;
+  font-size: min(5.8cqw, 9.5cqh);
+}
+#caption.in {
+  opacity: 1;
+  animation: slam-in 0.24s steps(5) both;
+}
+@keyframes slam-in {
+  from {
+    transform: translate(-50%, -50%) scale(1.7);
+    opacity: 0;
+  }
+}
+#talk {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4%;
+  transform: translateX(-50%);
+  max-width: 94%;
+  width: max-content;
+  font: 400 clamp(13px, 1.95cqw, 21px) / 1.35 Galmuri, sans-serif;
+  text-align: center;
+  color: #fff;
+  background: #0b0a22ea;
+  border-left: 5px solid #55fffa;
+  padding: 0.5em 1em 0.5em 0.85em;
+  pointer-events: none;
+  opacity: 0;
+}
+#talk.in {
+  opacity: 1;
+  animation: talk-in 0.14s steps(3) both;
+}
+#talk[data-tone='hot'] {
+  border-color: #ff3b62;
+  color: #ffd9c9;
+}
+#talk[data-tone='gold'] {
+  border-color: #ffda47;
+  color: #fff3b8;
+}
+#talk[data-tone='gas'] {
+  border-color: #45ef99;
+  color: #d3ffe6;
+}
+@keyframes talk-in {
+  from {
+    transform: translate(-50%, 40%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #caption.in,
+  #talk.in {
+    animation: none;
   }
 }
