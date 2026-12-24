@@ -6,12 +6,12 @@
   "title": "교실에서 춤을!",
   "emoji": "💃",
   "category": "서바이벌",
-  "description": "선생님이 수학 문제를 풀 때 몰래 춤을 추세요! 정답을 쓰고 뒤돌아볼 때 멈추지 못하면 탈락!",
-  "features": ["🏫 교실 테마", "🕺 댄스 애니메이션", "🔢 수학 문제 모드", "🎲 시드로 다시 보기"],
+  "description": "선생님이 칠판을 볼 때만 춤추세요! 순찰, 파리, 친구의 고자질까지 견디고 끝까지 안 움직이면 우승",
+  "features": ["🟨 경고 두 번이면 퇴장", "🪰 순찰과 파리", "👀 코앞 눈싸움 결승", "🎲 시드로 다시 보기"],
   "color": "mugunghwa",
   "badge": "NEW",
-  "version": "2.0.0",
-  "updated": "2026-12-14",
+  "version": "3.0.0",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -37,7 +37,7 @@
   <title>교실에서 춤을! — PLAYPICK</title>
 
   <!-- SEO 기본 -->
-  <meta name="description" content="선생님 몰래 춤을 추고 최후의 댄싱퀸/킹이 되세요! 무궁화 꽃이 피었습니다 방식의 온라인 서바이벌 추첨 게임.">
+  <meta name="description" content="선생님이 칠판을 볼 때만 춤추세요! 순찰, 파리, 친구의 고자질까지 견디고 끝까지 안 움직이면 우승">
   <meta name="author" content="Euiyun Edwin Kim">
   <meta name="keywords" content="무궁화 꽃이 피었습니다, 댄스 게임, 교실에서 춤을, 서바이벌 게임, 추첨 게임, 온라인 추첨, 랜덤 선택">
 
@@ -45,14 +45,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PLAYPICK">
   <meta property="og:title" content="💃 교실에서 춤을! - 스릴 넘치는 댄스 추첨">
-  <meta property="og:description" content="선생님이 뒤돌아보는 순간, 당신의 춤을 멈추세요! 긴장백배 서바이벌 추첨.">
+  <meta property="og:description" content="선생님이 칠판을 볼 때만 춤추세요! 순찰, 파리, 친구의 고자질까지 견디고 끝까지 안 움직이면 우승">
   <meta property="og:url" content="https://pages.euiyun.com/lottery/school-dance/">
   <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/school-dance.webp">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="💃 교실에서 춤을! - 스릴 넘치는 댄스 추첨">
-  <meta name="twitter:description" content="선생님이 뒤돌아보는 순간, 당신의 춤을 멈추세요! 긴장백배 서바이벌 추첨.">
+  <meta name="twitter:description" content="선생님이 칠판을 볼 때만 춤추세요! 순찰, 파리, 친구의 고자질까지 견디고 끝까지 안 움직이면 우승">
   <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/school-dance.webp">
 
   <!-- 추가 SEO -->
@@ -197,9 +197,56 @@
     #speed { min-width: 48px; font-size: .94rem }
     /* The wall and the desk grid resize independently. */
     .classroom {
-      flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column;
+      flex: 1; overflow: hidden; position: relative; min-height: 0;
       container-type: size; isolation: isolate; background: #efb672;
     }
+    .scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      isolation: isolate; transform-origin: 0 0;
+    }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3 }
+    .spot {
+      position: absolute; inset: 0; opacity: 0; transition: opacity .5s; pointer-events: none;
+      background: radial-gradient(ellipse 62% 74% at 50% 62%, #fff3b826 0 42%, #1a1030d9 100%);
+    }
+    .duel { position: absolute; inset: 0; pointer-events: none; z-index: 2 }
+    .final #speechBubble { visibility: hidden }
+    .final .spot { opacity: 1 }
+    .final .students-area { opacity: 0; transition: opacity .35s }
+    .duel .duelist {
+      position: absolute; height: min(47cqh, 43cqw); width: min(50cqh, 45.8cqw); bottom: 15%;
+      left: calc(50% + var(--place) * min(26cqw, 43cqh)); margin-left: calc(min(50cqh, 45.8cqw) / -2);
+    }
+    @container (aspect-ratio < 1/1) {
+      .duel .duelist {
+        height: 50cqw; width: 53.3cqw; margin-left: -26.6cqw; bottom: 27%;
+        left: calc(50% + var(--place) * 27cqw);
+      }
+      .final #banner { top: 17% }
+    }
+    .duel .duelist { transition: left .4s cubic-bezier(.3,0,.2,1), scale .4s }
+    .duel .duelist.champion { scale: 1.12; transform-origin: 50% 92%; z-index: 1 }
+    .duelist .pupil { height: 100cqh; max-height: none }
+    .duelist :is(.chair, .table) { display: none }
+    .duelist .student-name { top: 93%; font-size: clamp(14px, 9cqh, 34px); max-width: 100% }
+    #banner {
+      position: absolute; left: 50%; top: 21%; transform: translate(-50%, -50%); z-index: 4;
+      width: max-content; max-width: 92%; padding: .25em .9em .35em; text-align: center; pointer-events: none;
+      background: #b62f3d; color: #fffdef; border: 4px solid #fff3d2; border-radius: 16px;
+      box-shadow: 0 8px 24px #3a162559; font-weight: 900; line-height: 1.2; opacity: 0;
+      font-size: clamp(25px, min(6.2cqw, 9cqh), 68px); letter-spacing: -.05em;
+    }
+    #banner.cool { background: #215c54 }
+    #banner.gold { background: #e29a1c }
+    #banner small { display: block; font-size: max(.36em, 13px); font-weight: 750; letter-spacing: -.02em; color: #ffeeb4 }
+    .final #banner { top: 10%; font-size: clamp(22px, min(5cqw, 7cqh), 54px) }
+    #say {
+      position: absolute; bottom: 1.6%; left: 50%; transform: translateX(-50%); z-index: 4; display: none;
+      width: max-content; max-width: 96%; padding: .32em .9em; border-radius: .7em; pointer-events: none;
+      background: #21192fe8; color: #fff6d2; border: 2px solid #f6c65b; text-align: center; text-wrap: balance;
+      font-weight: 850; font-size: clamp(14px, min(2.5cqw, 4cqh), 30px); line-height: 1.3;
+    }
+    .final #say:not(:empty) { display: block }
     .wall {
       position: relative; flex: none; height: 40%; container-type: size;
       background: linear-gradient(120deg,#fffae0,transparent 66%), linear-gradient(#f6ddb4,#fff0c6 74%,#99c9b5 74%);
@@ -244,11 +291,15 @@
     }
     .board-problem:empty::after { display: none }
     #speechBubble {
-      font-weight: 750; font-size: clamp(12px,min(1.85cqw,6.2cqh),23px);
-      max-width: 75%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+      font-weight: 750; font-size: clamp(12px,min(2.45cqw,8cqh),30px);
+      max-width: 88%; min-height: 1.35em; line-height: 1.3; text-wrap: balance; word-break: keep-all;
       color: #fff2b5; margin-top: 1.6cqh;
     }
-    .teacher { position: absolute; bottom: -10%; left: 21%; transform: translateX(-50%); height: min(85cqh,26cqw); overflow: visible; z-index: 1 }
+    /* She has a layer of her own, so that she can leave the board. Feet are the pivot. */
+    .teacher {
+      position: absolute; bottom: calc(56% + 8px); left: 21%; height: min(34cqh,26cqw);
+      transform: translateX(-50%); transform-origin: 42.9% 95%; overflow: visible; z-index: 2;
+    }
     .floor {
       flex: 1; min-height: 0; position: relative; z-index: -1; overflow: hidden;
       background: linear-gradient(110deg,#ffdc97,#f3b975 64%,#e9a465);
@@ -281,16 +332,38 @@
     .student-name button { flex: 0 1 auto; min-width: 0; gap: 0 }
     .student-name button:focus-visible { outline-offset: -1px }
     .student-name button:active { transform: none }
-    .champion .badge { transform: translate(31px,22px) rotate(27deg); transform-origin: 80px 0 }
+    .champion .badge { transform: translate(9px,8px) rotate(10deg); transform-origin: 80px 0 }
     @container (height < 68px) {
       .student .pupil { height: min(82cqh, 94cqw); transform: translateY(-5%) }
       .student .student-name { top: 61%; font-size: 11px; line-height: 1.25; border-width: 1px }
     }
+    .student .kid { transform-origin: 80px 96px }
     .student .blink { animation: blink 5s var(--delay) infinite; transform-origin: 80px 44px }
     @keyframes blink { 0%,93%,97%,100% { transform: scaleY(1) } 95% { transform: scaleY(.05) } }
-    .student :is(.groove,.notes,.zzz,.chat,.oops,.badge,.sleepy,.hands), .shock, .cry { display: none }
+    .student :is(.groove,.notes,.zzz,.chat,.oops,.badge,.sleepy,.hands,.breath,.tongue,.burst,.blush,.accuse,.toss,.sweat), .shock, .cry { display: none }
+    :is(.hold,.startle,.teasing,.moved,.toss-now) .groove, .hold .breath, .startle .shock, .teasing .tongue,
+    .moved .burst, .shaky :is(.blush,.sweat), .asked .shock, .accusing .accuse, .tossing .toss { display: initial }
+    :is(.hold,.startle,.teasing,.moved) .seated, :is(.hold,.startle,.teasing,.moved,.asked,.beaten) .awake, .beaten :is(.seated,.groove) { display: none }
+    .beaten :is(.cry,.hands) { display: initial }
+    .hold .arm, .startle .arm, .moved .arm { transform-origin: 63px 71px; transform: rotate(var(--a1, 0deg)) }
+    :is(.hold,.startle,.moved) .arm.other { transform: rotate(var(--a2, 0deg)) }
+    .teasing .arm { transform-origin: 63px 71px; animation: wave .16s ease-in-out infinite alternate }
+    .accuse { transform: scaleX(var(--to, 1)); transform-origin: 80px 70px }
+    .tossing .toss { transform-origin: 63px 71px; animation: toss .3s ease-out }
+    .sweat path { animation: drip .7s ease-in infinite }
+    .sweat path + path { animation-delay: -.35s }
+    @keyframes drip { 0% { transform: translateY(-3px); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(17px); opacity: 0 } }
+    @keyframes toss { from { transform: rotate(-70deg) } 45% { transform: rotate(30deg) } }
+    .carded .student-name { border-color: #ffd41f; background: #6b4512 }
+    .carded .student-name::before {
+      content: ''; flex: none; align-self: center; width: .58em; height: .84em; margin-right: .32em;
+      background: #ffdc27; border: 1.5px solid #fff7c9; border-radius: 2px; transform: rotate(9deg);
+    }
+    .watched .student-name { box-shadow: 0 0 0 3px #ff7a3c, 0 2px 5px #4720243d }
+    .student.asked .student-name { background: #1f6a5f }
     .dancing :is(.groove,.notes), .chatting .chat, .sleeping :is(.zzz,.sleepy), .caught .shock, .champion .badge { display: initial }
     .dancing .seated, .sleeping .awake, :is(.caught,.eliminated,.out) .awake { display: none }
+    .champion.dancing .badge { display: initial }
     :is(.out,.eliminated) .cry, .apology .hands, .eliminated:not(.apology) .oops { display: initial }
     /* The hips stay behind the desk. Both arms follow the same beat as the torso. */
     .dancing .kid, .dancing .arm {
@@ -356,7 +429,8 @@
     @keyframes handsUp { from { transform: scaleY(.25) } }
     @keyframes sob { from { transform: rotate(-4deg) } to { transform: translateY(4px) rotate(4deg) } }
     @keyframes tears { 0% { opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(13px); opacity: 0 } }
-    .champion .student-name { color: #422710; background: var(--sun); border-color: white }
+    .student.champion .student-name { color: #422710; background: var(--sun); border-color: white }
+    .champion .student-name::before { display: none }
     .champion .pupil { filter: drop-shadow(0 0 7px #ffffb8) }
     .impact { animation: shake .25s ease-out }
     @keyframes shake { 25% { transform: translate(3px,-2px) } 65% { transform: translate(-3px,2px) } }
@@ -457,9 +531,9 @@
       .notice { right: -8% }
       .window { left: -9% }
       .board { left: 13%; width: 74%; padding-left: 10%; gap: 4cqh }
-      .teacher { left: 15%; height: min(73cqh,32cqw) }
+      .teacher { left: 15%; height: min(25.5cqh,32cqw); bottom: calc(61.5% + 8px) }
       .board-problem { font-size: min(6.8cqw,17cqh) }
-      #speechBubble { max-width: 93%; font-size: clamp(12px,3.3cqw,17px) }
+      #speechBubble { max-width: 96%; font-size: clamp(12px,4.6cqw,17px) }
       .doodles { opacity: .5 }
     }
     @media (max-width: 525px), (min-width: 801px) and (max-width: 870px) {
@@ -515,6 +589,31 @@
         <path d="M59 44l13 1m16 0 13-1m-40-4 8-3m22 0 8 3" stroke="#382735" fill="none"/>
         <path d="M73 58q7-15 14 0-7 4-14 0z" fill="#da5a74" stroke="#4c283a"/>
       </g>
+      <!-- Holding the breath: round eyes that stare ahead, puffed cheeks. -->
+      <g id="holding" stroke="#452e36" stroke-width="2.2" stroke-linecap="round">
+        <g fill="#fff"><circle cx="66" cy="43" r="6.6"/><circle cx="94" cy="43" r="6.6"/></g>
+        <path stroke-width="4.6" d="M66 43h.1m28 0h.1"/>
+        <path stroke="#f0937f" stroke-width="9" opacity=".75" d="M60 54h.1m40 0h.1"/>
+        <path d="M75 57q2.5-3 5 0t5 0" fill="none" stroke-width="2.6"/>
+        <path d="M60 32l9 1m31-1-9 1" stroke="#392931" fill="none"/>
+      </g>
+      <g id="teasing" stroke="#452e36" stroke-width="2.3" stroke-linecap="round">
+        <path d="M60 44q6-7 12 0" fill="none"/>
+        <circle cx="94" cy="44" r="7" fill="#fff"/><path stroke-width="4.6" d="M94 45h.1"/>
+        <path d="M87 53q7 5 14 0" stroke="#e06a5e" fill="none"/>
+        <path d="M71 52q9 5 18 0-2 5-5 5v4q-4 6-8 0v-4q-4 0-5-5z" fill="#ff7f92"/>
+      </g>
+      <g id="bursting" stroke="#452e36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 39l10 5-10 5m40-10-10 5 10 5" fill="none"/>
+        <path d="M69 52h22q0 13-11 13T69 52z" fill="#a83e50"/>
+        <path d="M74 61q6-4 12 0-2 3-6 3t-6-3z" fill="#ff9aa6" stroke="none"/>
+        <path stroke="#fff6cf" d="M54 60l-9 5m61-5 9 5m-60 3-6 7m52-7 6 7"/>
+      </g>
+      <g id="accusing" stroke="#443143" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M98 74L122 72 141 68" stroke-width="17" fill="none"/>
+        <path d="M98 74L122 72 141 68" stroke="var(--shirt)" stroke-width="12" fill="none"/>
+        <path fill="var(--skin)" stroke-width="2.3" d="M139 60q7-4 11 0l13-1q4 2 0 5l-11 2q0 8-9 8-7-1-6-7z"/>
+      </g>
       <g id="raisedHand" stroke="#443143" stroke-linecap="round" stroke-linejoin="round">
         <path d="M63 71Q34 81 26 42" stroke-width="18" fill="none"/>
         <path d="M63 71Q34 81 26 42" stroke="var(--shirt)" stroke-width="13" fill="none"/>
@@ -569,7 +668,7 @@
       <svg class="pupil" viewBox="0 0 160 150" aria-hidden="true">
         <ellipse cx="80" cy="137" rx="66" ry="9" fill="#994919" opacity=".27"/>
         <g stroke="#443143" stroke-width="2.6" stroke-linejoin="round">
-          <rect x="49" y="68" width="62" height="42" rx="6" fill="#a55d3e"/>
+          <rect class="chair" x="49" y="68" width="62" height="42" rx="6" fill="#a55d3e"/>
           <path fill="#47526b" d="M60 89h40l-3 40H85l-5-28-5 28H63z"/>
           <path fill="#42364a" d="M75 124v9H57q0-11 18-9zm10 0v9h18q0-11-18-9z"/>
           <path stroke="#fffbdf" d="M57 132h18m10 0h18"/>
@@ -588,13 +687,20 @@
             <path fill="white" stroke-width="1.8" d="M68 64l6 11 6-5 6 5 6-11z"/>
             <path fill="#fffcd5" stroke="none" d="M89 77h8v6l-4 3-4-3z"/>
             <path class="seated" stroke-width="2" fill="var(--skin)" d="M51 86q4-12 13-3l1 5H51zm44 2q2-12 11-6l3 6z"/>
+            <use class="accuse" href="#accusing"/>
+            <use class="toss" href="#raisedHand"/>
             <g class="portrait">
               <use class="hair-back"/>
               <use href="#face"/>
               <use class="awake blink" href="#smile"/>
               <path class="sleepy" d="M61 46q5 5 10 0m18 0q5 5 10 0m-21 9h4" stroke-linecap="round" fill="none"/>
               <use class="hair-front"/>
+              <use class="breath" href="#holding"/>
+              <use class="tongue" href="#teasing"/>
+              <use class="burst" href="#bursting"/>
+              <path class="blush" fill="#f4543f" opacity=".3" stroke="none" d="M54 40q26-14 52 0-2 28-26 29T54 40z"/>
               <use class="shock" href="#startled"/>
+              <g class="sweat" fill="#74d3fb" stroke="#2f77ab" stroke-width="1.6"><path d="M50 27q-8 11 0 11t0-11z"/><path d="M111 22q-8 11 0 11t0-11z"/></g>
               <g class="cry">
                 <use href="#sobbing"/>
                 <path class="drops" stroke="#307eac" stroke-width="1.5" fill="#81e0ff" d="M61 59q-8 10 0 10 7 0 0-10m38 1q-8 10 0 10 7 0 0-10"/>
@@ -603,7 +709,7 @@
             </g>
           </g>
         </g>
-        <use href="#desk"/>
+        <use class="table" href="#desk"/>
         <g class="notes" fill="#ed4d75" stroke="#fffbec" stroke-width="2" paint-order="stroke">
           <path d="M15 35V13l14-4v9l-9 3v13c-1 9-16 11-16 4 0-5 6-7 11-3z"/>
           <path fill="#7345cd" d="M140 29V7l14-4v9l-9 3v13c-1 9-16 11-16 4 0-5 6-7 11-3z"/>
@@ -710,6 +816,7 @@
       </div>
     </div>
     <div class="classroom" id="classroom">
+     <div class="scene" id="scene">
       <div class="wall">
         <svg class="window" viewBox="0 0 240 340" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -777,7 +884,7 @@
             <path stroke="#ffe573" d="M91 39l5 11 12 2-10 8 2 12-10-6-11 6 3-13-9-7 12-2zM526 101q1 13 13 15-12 2-13 15-2-13-13-15 11-2 13-15z"/>
             <path stroke="#b1ebcf" d="M137 87l-2-12m10 17 10-10m-10 18 14 1M488 54l8-21m-2 26 14-11"/>
             <path stroke="#fff4ce" d="M523 66l49-27-14 43-12-12-10 7 2-12 34-26m-34 26-15 1"/>
-            <path stroke="#ffaea1" d="M476 149l14-4 1 6-13 3m-2-5v17q-10-3-9 4 2 3 9-3m15-17v12q-10-4-9 3 2 3 9-2"/>
+            <path stroke="#ffaea1" transform="translate(66 -22)" d="M476 149l14-4 1 6-13 3m-2-5v17q-10-3-9 4 2 3 9-3m15-17v12q-10-4-9 3 2 3 9-2"/>
           </svg>
           <div class="subject" id="subject">수학 시간</div>
           <div class="board-problem" id="boardProblem"></div>
@@ -789,6 +896,10 @@
             <path d="M81 17h56" stroke-width="8" stroke="#29383a"/>
           </svg>
         </div>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="students-area" id="studentsArea"></div>
+      <div class="spot"></div>
         <svg id="teacher" class="teacher" viewBox="0 0 154 200" aria-hidden="true">
           <defs>
             <path id="teacherLeg" fill="#ffe0b9" d="M-6-25H6V-5H-6z"/>
@@ -868,17 +979,20 @@
             </g>
           </g>
         </svg>
-      </div>
-      <div class="floor" aria-hidden="true"></div>
-      <div class="students-area" id="studentsArea"></div>
+      <div class="duel" id="duel"></div>
+      <canvas id="fx" aria-hidden="true"></canvas>
+     </div>
+      <div id="banner" aria-hidden="true"></div>
+      <div id="say" aria-hidden="true"></div>
       <div class="copyright">© 2025 Euiyun Edwin Kim.</div>
     </div>
   </main>
   <dialog id="helpModal" aria-labelledby="helpTitle">
     <h2 id="helpTitle">게임 방법</h2>
-    <p>참여자와 최종 생존자 수를 정하고 시작하세요. 학생들이 자동으로 움직이는 추첨 게임입니다.</p>
-    <p>선생님이 칠판을 볼 때 학생들은 춤을 추거나, 잡담을 하거나, 잠을 자요. 선생님이 돌아볼 때까지 제자리에 앉지 못한 학생은 탈락합니다.</p>
-    <p>첫 라운드는 연습이에요. 3라운드부터 수업 속도가 빨라집니다. 배속을 바꾸거나 결과를 바로 봐도 추첨 결과는 같습니다.</p>
+    <p>참여자와 최종 생존자 수를 정하고 시작하세요. 자리는 매 게임 새로 섞이고, 학생들은 자동으로 움직입니다.</p>
+    <p>선생님이 칠판을 볼 때는 춤추고, 돌아보면 얼음! 멈춘 뒤에도 흔들리다 움직이면 옐로카드를 받고, 두 번째에는 퇴장입니다. 돌아보는 척하거나 연달아 돌아보기도 해요.</p>
+    <p>친구에게 종이공을 던지거나 “쟤가 그랬어요!” 하고 떠넘기는 학생도 있습니다. 책상 사이 순찰, 코에 앉는 파리, 갑작스러운 지목도 조심하세요. 지목된 문제를 맞히면 경고가 지워집니다.</p>
+    <p>마지막 수업에는 경고 없이 바로 퇴장! 결승에는 두 명이 앞으로 불려 나와 선생님 코앞에서 겨루고, 먼저 움직이는 사람이 탈락합니다. 배속을 바꾸거나 결과를 바로 봐도 추첨 결과는 같습니다.</p>
     <p>같은 순서의 명단과 생존자 수로 다시 추첨하려면 HASH 버튼에서 이전 시드를 입력하세요.</p>
     <form method="dialog" class="row actions"><button class="primary" id="modalCloseBtn">확인</button></form>
   </dialog>
@@ -911,6 +1025,7 @@
   </dialog>
   <div id="toast" popover="manual" role="status"></div>
 
+  <script src="lesson.js"></script>
   <script>
     const MAX_PARTICIPANTS = 36;
     const qa = new URLSearchParams(location.search).has('qa');
@@ -921,6 +1036,8 @@
         this.ctx = null;
         try { this.enabled = localStorage.getItem('school-dance-sound') !== 'off'; }
         catch (error) { this.enabled = true; }
+        this.heard = {};
+        this.beat = -1;
         this.setupToggleButton();
       }
       syncToggleButton() {
@@ -938,95 +1055,158 @@
             this.enabled = !this.enabled;
             try { localStorage.setItem('school-dance-sound', this.enabled ? 'on' : 'off'); } catch (error) { /* 저장 불가 */ }
             this.syncToggleButton();
-            if (this.enabled && this.ctx && this.ctx.state === 'suspended') {
-              this.ctx.resume();
-            }
+            if (this.bus) this.bus.gain.value = this.enabled ? .85 : 0;
+            if (this.enabled && this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
           };
         }
       }
       init() {
         if (this.ctx) return;
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) this.ctx = new AudioContextClass();
+        if (!AudioContextClass) return;
+        this.ctx = new AudioContextClass();
+        // One bus with a limiter keeps a whole class from overloading the speakers.
+        this.bus = this.ctx.createGain();
+        this.bus.gain.value = .85;
+        const limit = this.ctx.createDynamicsCompressor();
+        limit.threshold.value = -14;
+        limit.ratio.value = 8;
+        limit.attack.value = .003;
+        this.bus.connect(limit).connect(this.ctx.destination);
+        this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+        const data = this.noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      ready() {
+        if (!this.enabled) return false;
+        this.init();
+        return Boolean(this.ctx);
+      }
+      tone(hz, length, gain, type = 'sine', delay = 0, end = hz) {
+        if (!this.ready()) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator(), volume = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(hz, t);
+        osc.frequency.exponentialRampToValueAtTime(end, t + length);
+        volume.gain.setValueAtTime(0, t);
+        volume.gain.linearRampToValueAtTime(gain, t + .008);
+        volume.gain.exponentialRampToValueAtTime(.0001, t + length);
+        osc.connect(volume).connect(this.bus);
+        osc.start(t); osc.stop(t + length);
+      }
+      hiss(from, to, length, gain, delay = 0, q = .8, attack = .004) {
+        if (!this.ready()) return;
+        const t = this.ctx.currentTime + delay;
+        const source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), volume = this.ctx.createGain();
+        source.buffer = this.noise;
+        source.loop = true;
+        filter.type = 'bandpass';
+        filter.Q.value = q;
+        filter.frequency.setValueAtTime(from, t);
+        filter.frequency.exponentialRampToValueAtTime(to, t + length);
+        volume.gain.setValueAtTime(0, t);
+        volume.gain.linearRampToValueAtTime(gain, t + attack);
+        volume.gain.exponentialRampToValueAtTime(.0001, t + length);
+        source.connect(filter).connect(volume).connect(this.bus);
+        source.start(t, Math.random() * .5); source.stop(t + length);
+      }
+      // Many things happen at once in a big class; each kind of noise needs a gap.
+      room(key, gap) {
+        const now = performance.now();
+        if (now - (this.heard[key] ?? -1e4) < gap) return false;
+        return (this.heard[key] = now, true);
+      }
+      gasp(gain, length = .8) {
+        this.hiss(900, 1500, length, gain, 0, .9, length * .25);
+        this.hiss(2300, 1700, length * .8, gain * .4, 0, 1.4, length * .2);
       }
       playStart() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.1);
-      }
-      playTick() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(150, this.ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.05);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.05);
-      }
-      playWarning() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.2);
-      }
-      playCaught() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        // A startled squeak followed by a drooping note as the hands go up.
-        const now = this.ctx.currentTime;
-        const beat = .34 / speed;
-        for (const [delay, start, end, length] of [[0, 480, 830, beat * .45], [beat, 370, 135, .38]]) {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          const t = now + delay;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(start, t);
-          osc.frequency.exponentialRampToValueAtTime(end, t + length);
-          gain.gain.setValueAtTime(0, t);
-          gain.gain.linearRampToValueAtTime(.12, t + .015);
-          gain.gain.exponentialRampToValueAtTime(.001, t + length);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + length);
-        }
+        this.beat = -1;
+        [784, 659, 523, 659].forEach((hz, i) => { this.tone(hz, .34, .12, 'triangle', i * .13); this.tone(hz * 2, .3, .04, 'sine', i * .13); });
       }
       playWin() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
-        notes.forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.15);
-          gain.gain.setValueAtTime(0.1, this.ctx.currentTime + i * 0.15);
-          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + i * 0.15 + 0.5);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + i * 0.15);
-          osc.stop(this.ctx.currentTime + i * 0.15 + 0.5);
-        });
+        [523, 659, 784, 1047].forEach((hz, i) => { this.tone(hz, .5, .11, 'triangle', i * .12); this.tone(hz / 2, .5, .07, 'triangle', i * .12); });
+      }
+      // The band follows the lesson clock: it breaks off when she turns and gets
+      // restless as the lesson goes on. In the finale only a clock and a heart are left.
+      follow(lesson) {
+        const { phase, duel, t, round } = lesson;
+        const dancing = phase === 'write' && !lesson.fake || phase === 'duel' && (duel.stage === 'groove' && !(duel.scare > 0));
+        const bpm = dancing ? 124 + Math.min(5, round) * 9 : 0;
+        const stage = phase === 'duel' ? duel.stage : phase;
+        if (this.stage !== stage) { this.stage = stage; this.beat = -1; }
+        const clock = phase === 'duel' ? duel.t : t;
+        const rate = dancing ? bpm / 30 : stage === 'stare' ? (duel ? 3.4 : 2.6) : stage === 'edge' ? 7 : 0;
+        if (!rate) return;
+        const beat = Math.floor(clock * rate);
+        if (beat === this.beat) return;
+        this.beat = beat;
+        if (dancing) {
+          const tune = duel ? [440, 523, 494, 659, 440, 523, 698, 659] : [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1047, 784, 659, 392];
+          const lift = 2 ** (Math.min(4, round - 1) / 12), hz = tune[(beat + round * 3) % tune.length] * lift;
+          this.tone(hz, .2, .085, 'triangle');
+          this.tone(hz * 2, .09, .03, 'square');
+          this.hiss(7200, 8200, .04, beat % 2 ? .1 : .05);
+          if (!(beat % 2)) {
+            this.tone(150, .15, .25, 'sine', 0, 48);
+            this.tone([131, 110, 87, 98][(beat >> 2) % 4] * lift, .25, .13, 'triangle');
+            if (beat % 4 === 2) this.hiss(2200, 1500, .11, .2);
+          }
+        } else if (stage === 'edge') {
+          if (beat % 3 === 0) this.tone(74, .3, .5, 'sine', 0, 38);
+          if (beat % 3 === 1) this.tone(66, .22, .3, 'sine', 0, 36);
+        } else {
+          this.tone(beat % 2 ? 1250 : 1600, .045, duel ? .13 : .08, 'square', 0, beat % 2 ? 900 : 1200);
+          if (duel && beat % 4 === 0) { this.tone(82, .25, .3, 'sine', 0, 42); this.tone([220, 233, 208, 247][(beat >> 2) % 4], .9, .04, 'sawtooth'); }
+        }
+      }
+      hear(e) {
+        const few = lesson.few;
+        switch (e.type) {
+          case 'write': for (let i = 0; i < 3; i++) this.hiss(3200, 2400, .05, .12, i * .06, 2); break;
+          case 'fake': this.hiss(500, 1700, .18, .3, 0, 1.4); this.tone(330, .3, .1, 'triangle', .05, 349); break;
+          case 'fooled': this.tone(392, .16, .07, 'triangle', 0, 294); break;
+          case 'turn':
+            this.hiss(400, 3600, .2, .5, 0, 1.2);
+            this.tone(196, .5, .15, 'sawtooth', .2, 185); this.tone(277, .5, .1, 'sawtooth', .2, 262);
+            break;
+          case 'throw': if (this.room('throw', 90)) this.hiss(1500, 3200, .16, .16); break;
+          case 'hit': if (this.room('hit', 90)) { this.tone(520, .09, .16, 'sine', 0, 210); this.hiss(1800, 700, .07, .24); } break;
+          case 'save': if (this.room('save', 180)) [587, 784].forEach((hz, i) => this.tone(hz, .15, .08, 'triangle', i * .06)); if (e.final) this.gasp(.2, .6); break;
+          case 'twitch': if (this.room('twitch', 110)) { this.tone(480, .2, .16, 'triangle', 0, 830); if (few) this.gasp(.17, .5); } break;
+          case 'blame': this.tone(660, .1, .1, 'square', 0, 700); this.tone(880, .16, .1, 'square', .11, 930); break;
+          case 'framed': this.tone(740, .5, .13, 'triangle', 0, 180); this.gasp(.2); break;
+          case 'backfire': this.tone(300, .4, .1, 'sawtooth', 0, 150); break;
+          case 'card': if (this.room('card', 100)) { this.tone(1900, .12, .06, 'square'); this.tone(1900, .26, .06, 'square', .14); } break;
+          case 'out': if (this.room('out', 120)) { this.tone(2100, .4, .06, 'square'); this.tone(392, .5, .16, 'triangle', .12, 98); this.tone(98, .25, .32, 'sine', .3, 42); } break;
+          case 'walk': for (let i = 0; i < 4; i++) { this.tone(190, .06, .24, 'square', i * .16, 90); this.hiss(1100, 500, .05, .2, i * .16); } break;
+          case 'inspect': this.tone(233, .9, .08, 'sawtooth', 0, 247); this.tone(349, .9, .05, 'triangle', 0, 330); break;
+          case 'spin': this.hiss(500, 4200, .16, .45, 0, 1.4); this.tone(523, .26, .12, 'sawtooth', .1, 466); break;
+          case 'land': case 'hop': case 'puff':
+            if (e.type === 'puff') this.hiss(1300, 2600, .24, .3);
+            if (this.room('fly', 260)) this.tone(205, .42, .07, 'sawtooth', 0, 236);
+            break;
+          case 'point': this.tone(700, .06, .11, 'square'); break;
+          case 'asked': this.tone(880, .4, .1, 'triangle', 0, 466); break;
+          case 'right': [784, 988, 1319].forEach((hz, i) => this.tone(hz, .2, .1, 'triangle', i * .08)); break;
+          case 'wrong': [175, 165].forEach((hz, i) => this.tone(hz, .28, .14, 'sawtooth', i * .16)); break;
+          case 'call': [392, 392, 311].forEach((hz, i) => this.tone(hz, i === 2 ? .8 : .22, .13, 'sawtooth', i * .24)); this.gasp(.24, 1.2); break;
+          case 'lean': this.tone(196, .5, .08, 'sawtooth', 0, 220); break;
+          case 'tease': [740, 880, 740, 880].forEach((hz, i) => this.tone(hz, .09, .07, 'square', i * .08)); break;
+          case 'away': this.hiss(1500, 600, .7, .16, 0, .8, .2); break;
+          case 'edge': this.hiss(3000, 200, .5, .24); break;
+          case 'lurch': this.tone(420, .3, .15, 'triangle', 0, 690); this.gasp(.3, .8); break;
+          case 'moved':
+            if (e.how === 'sneeze') { this.hiss(1400, 4800, .1, .7); this.hiss(3200, 700, .4, .6, .1); }
+            else if (e.how === 'laugh') for (let i = 0; i < 5; i++) this.tone(620 - i * 40, .12, .16, 'square', i * .11, 430 - i * 30);
+            else { this.tone(720, .5, .18, 'triangle', 0, 120); this.tone(90, .3, .5, 'sine', .4, 40); }
+            this.gasp(.3, 1.2);
+            break;
+          case 'win':
+            [523, 659, 784, 1047, 1319].forEach((hz, i) => { this.tone(hz, .45, .11, 'triangle', .1 + i * .1); this.tone(hz / 2, .5, .06, 'sawtooth', .1 + i * .1); });
+            this.gasp(.42, 2.2);
+        }
       }
     }
 
@@ -1090,7 +1270,7 @@
     let participants = [], seats = [], eliminated = new Map(), winners = [], roundAudit = [];
     const roster = new Map();
     let drawSeed, hash, words, speed, currentRound, simulationTimeMs;
-    let gameRunning = false, paused = false, frame, lastFrame, elapsed, events = [], cursor;
+    let gameRunning = false, paused = false, frame, lastFrame;
     let toastTimer, celebrationAnimationId;
 
     function readStorage(key, fallback = '') {
@@ -1162,7 +1342,7 @@
 
     function setDraw(seed) {
       drawSeed = seed || $('seed').value.trim() || Array.from(crypto.getRandomValues(new Uint32Array(2)), hex).join('');
-      words = hashWords(JSON.stringify(['school-dance-v2', drawSeed, participants, Number(wCount.value)]));
+      words = hashWords(JSON.stringify(['school-dance-v3', drawSeed, participants, Number(wCount.value)]));
       hash = words.map(hex).join('').slice(0, 10);
       $('proof').textContent = ($('seed').value.trim() ? '고정 ' : 'HASH ') + hash;
       $('currentSeed').textContent = '현재 시드 ' + drawSeed;
@@ -1215,6 +1395,7 @@
     // Choose the grid that leaves the largest square for each desk. Half-cell
     // columns let the last row stay centered without changing seat order.
     function layoutSeats() {
+      if (desk.length !== seats.length) desk = [...seats];
       const { clientWidth: width, clientHeight: height } = sArea;
       let cols = 1, score = 0;
       for (let i = 1; i <= seats.length; i++) {
@@ -1225,7 +1406,7 @@
       }
       const lastRow = seats.length % cols || cols;
       sArea.style.gridTemplateColumns = 'repeat(' + (2 * cols) + ', minmax(0, 1fr))';
-      seats.forEach((seat, i) => {
+      desk.forEach((seat, i) => {
         const offset = i >= seats.length - lastRow ? cols - lastRow : 0;
         seat.style.gridColumn = (i % cols * 2 + offset + 1) + ' / span 2';
         seat.style.gridRow = Math.floor(i / cols) + 1;
@@ -1257,12 +1438,13 @@
       $('aliveCount').textContent = remaining + ' / ' + participants.length;
       $('rankSummary').textContent = (winners.length ? '최종 ' : '생존 ') + remaining + '명 · 탈락 ' + eliminated.size + '명';
       const list = $('rankingList');
-      const alive = participants.filter(name => !eliminated.has(name));
+      const carded = new Set(lesson ? lesson.pupils.filter(p => p.cards === 1).map(p => participants[p.who]) : []);
+      const alive = participants.filter(name => !eliminated.has(name)).sort((a, b) => winners.length ? 0 : carded.has(a) - carded.has(b));
       const rows = [...alive, ...Array.from(eliminated.keys()).reverse()].map(name => {
         const info = eliminated.get(name);
         const { row, status } = roster.get(name);
         row.className = 'ranking-item ' + (info ? 'out' : winners.length ? 'winner' : 'alive');
-        status.textContent = info ? 'R' + info.round + ' · ' + info.reason : winners.length ? '최종 생존' : gameRunning ? '생존' : '준비';
+        status.textContent = info ? 'R' + info.round + ' · ' + info.reason : winners.length ? '최종 생존' : carded.has(name) ? '🟨 경고' : gameRunning ? '생존' : '준비';
         return row;
       });
       list.replaceChildren(...rows);
@@ -1368,12 +1550,12 @@
 
     // The chalk stays in the right hand throughout. The book passes behind
     // the jacket while the near hand sweeps down and across the chest.
-    function turnBody(yaw, lift, lean) {
+    function turnBody(yaw, lift, lean, stride = 0) {
       const angle = Math.PI * yaw, side = Math.sin(angle), facing = Math.cos(angle);
       const front = ease(.52, .04, yaw);
       const step = side * 5;
-      shoe(rig.farShoe, rig.farToe, 66 + 12 * facing, 190 - step, Math.min(1, facing + side));
-      shoe(rig.nearShoe, rig.nearToe, 66 - 12 * facing, 190, Math.min(1, side - facing));
+      shoe(rig.farShoe, rig.farToe, 66 + 12 * facing + stride, 190 - step, Math.min(1, facing + side));
+      shoe(rig.nearShoe, rig.nearToe, 66 - 12 * facing - stride, 190, Math.min(1, side - facing));
       pose(rig.teacherBody, `translate(0 ${-lift}) rotate(${lean} 66 160)`);
       pose(rig.jacket, `translate(66 0) scale(${1 - .21 * side} 1) translate(-66 0)`);
       reveal(rig.collar, front > .1);
@@ -1398,65 +1580,539 @@
     function teacherAction(action, start = 0, caught = false, stop = Infinity) {
       motion = { action, start, caught, stop };
       teacher.setAttribute('class', 'teacher ' + action);
-      renderTeacher(start);
+      if (action === 'ready') Object.assign(her, { x: 0, y: 0, size: 1, face: 1, yaw: 0, lean: 0, home: true, stride: 0 });
+      renderTeacher(start, 0);
     }
 
-    function renderTeacher(now) {
+    // Where she stands (relative to the board), how big she is and which way she leans.
+    // `face` runs from -1 to 1; a negative one mirrors her.
+    const her = { x: 0, y: 0, size: 1, face: 1, yaw: 0, lean: 0, home: true, stride: 0 };
+    let layout = null;
+
+    function measure() {
+      const width = classroom.clientWidth, height = classroom.clientHeight;
+      const tall = teacher.clientHeight || teacher.getBoundingClientRect().height;
+      const box = getComputedStyle(teacher), high = parseFloat(box.height), left = parseFloat(box.left), low = parseFloat(box.bottom);
+      const wide = high * .77;
+      layout = {
+        width, height, high: high || tall,
+        foot: { x: left - wide / 2 + wide * .429, y: height - low - high * .05 },
+        desks: seats.map(seat => {
+          const w = seat.clientWidth, h = seat.clientHeight;
+          const tall = Math.min(h * .93, w * .95, 245);
+          return { x: sArea.offsetLeft + seat.offsetLeft + w / 2, top: sArea.offsetTop + seat.offsetTop + (h - tall) / 2, tall };
+        })
+      };
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      if (fx.width !== Math.round(width * ratio) || fx.height !== Math.round(height * ratio)) {
+        fx.width = Math.round(width * ratio);
+        fx.height = Math.round(height * ratio);
+      }
+      ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ink.lineJoin = ink.lineCap = 'round';
+    }
+
+    // Screen place of a pupil: the desk, or the big one in front of the class.
+    function spotOf(slot) {
+      if (actors.has(slot)) {
+        const seat = actors.get(slot);
+        return { x: seat.offsetLeft + seat.clientWidth / 2, top: seat.offsetTop, tall: seat.clientHeight };
+      }
+      return layout.desks[seats.indexOf(desk[slot])] || { x: layout.width / 2, top: layout.height * .6, tall: 60 };
+    }
+    const faceOf = slot => { const s = spotOf(slot); return { x: s.x, y: s.top + s.tall * .27, size: s.tall / 150 }; };
+    const actorFor = slot => actors.get(slot) || desk[slot];
+
+    function teacherGoal() {
+      const goal = { x: 0, y: 0, size: 1, face: 1, yaw: 0, lean: 0 };
+      if (!lesson) return goal;
+      const { stop, duel, phase, gaze } = lesson;
+      const over = phase === 'win' || phase === 'done';
+      if (duel && (!over || lesson.goal === 1)) {
+        const { width: w, height: h } = layout;
+        const first = actors.size ? spotOf(lesson.pair[0].slot) : { top: h * .4, tall: h * .45 };
+        const tall = first.tall * 1.28;
+        const reach = Math.min(w * .11, h * .17);
+        if (over && duel.loser) {
+          // The winner takes the middle; she stands back, on the side that became free.
+          const side = duel.loser === lesson.pair[0] ? 1 : -1, away = Math.abs(spotOf(duel.loser.slot).x - w / 2);
+          return { x: w / 2 + side * away * 1.12 - layout.foot.x, y: first.top + first.tall * .8 - layout.foot.y, size: tall * .9 / layout.high, face: -side, yaw: .16, lean: 3 };
+        }
+        const face = duel.stage === 'call' ? 0 : duel.face;
+        return { x: w / 2 + face * reach - layout.foot.x, y: first.top + first.tall * .84 - layout.foot.y, size: tall / layout.high, face: face || her.face * .02, yaw: Math.abs(face) * .2, lean: Math.abs(face) * 11 };
+      }
+      if (stop && stop.at >= 0) {
+        const p = spotOf(stop.at), tall = p.tall * (lesson.few ? 1.24 : 1.7);
+        const right = p.x < p.tall * 1.05 || stop.at % 2 === 1 && p.x < layout.width - p.tall * 1.05;
+        const face = right ? -1 : 1;
+        goal.x = p.x - face * p.tall * .64 - layout.foot.x;
+        goal.y = p.top + p.tall * .94 - layout.foot.y;
+        goal.size = tall / layout.high;
+        goal.face = face;
+        goal.yaw = .24;
+        goal.lean = stop.stage === 'inspect' ? 13 : 0;
+        if (stop.stage === 'spin') {
+          goal.face = faceOf(gaze).x < p.x - face * p.tall * .55 ? -1 : 1;
+          goal.yaw = .2;
+        }
+        return goal;
+      }
+      if (gaze >= 0 && phase !== 'write') {
+        const at = faceOf(gaze);
+        goal.yaw = Math.max(0, Math.min(.24, (at.x - layout.foot.x) / layout.width * .34));
+        goal.lean = goal.yaw * 14;
+      }
+      return goal;
+    }
+
+    function place() {
+      const side = her.face < 0 ? -1 : 1;
+      teacher.style.transform = `translate(calc(-50% + ${her.x.toFixed(2)}px), ${her.y.toFixed(2)}px) scale(${(side * her.size).toFixed(4)}, ${her.size.toFixed(4)})`;
+    }
+
+    function renderTeacher(now, dt) {
+      if (!layout) return;
       const { action, start, caught } = motion;
       const ms = now - start;
-      // During the writing loop only the hand and head move.
-      if (action === 'writing' && ms > 0) {
-        if (!reducedMotion.matches) {
-          const wave = Math.sin(ms / 75) * ease(0, 110, ms) * ease(0, 100, motion.stop - now);
-          moveChalk(-1, 0, 1, wave);
-          pose(rig.teacherHead, `translate(66 0) rotate(${wave * 1.6} 0 88)`);
-        }
+      const goal = teacherGoal(), k = 1 - Math.exp(-dt * 7);
+      const walk = Math.hypot(goal.x - her.x, goal.y - her.y);
+      const speedy = Math.max(goal.size, her.size) * layout.high;
+      for (const key of ['x', 'y', 'size']) her[key] += (goal[key] - her[key]) * k;
+      her.face += (goal.face - her.face) * (1 - Math.exp(-dt * 11));
+      const walking = walk > speedy * .06 && !lesson?.duel;
+      her.stride = walking ? her.stride + dt * 13 : 0;
+      if (walk > .3 || her.placed !== her.face + her.x) { place(); her.placed = her.face + her.x; }
+
+      // While writing only the hand and head move.
+      if (action === 'writing' && ms > 0 && !walking) {
+        if (!motion.still) { motion.still = true; pose(rig.teacherBody, ''); turnBody(1, 0, 0); turnHead(1, false, 0); reveal(rig.alertLines, false); }
+        const wave = reducedMotion.matches ? 0 : Math.sin(ms / 75) * ease(0, 110, ms);
+        moveChalk(-1, 0, 1, wave);
+        pose(rig.teacherHead, `translate(66 0) rotate(${wave * 1.6} 0 88)`);
         return;
       }
       let head = 0, body = 0, tilt = 0, lean = 0, lift = 0, flash = 0;
+      const still = reducedMotion.matches;
       if (action === 'writing') {
         head = body = 1;
       } else if (action === 'returning') {
-        if (!reducedMotion.matches) {
-          head = ease(0, 335, ms);
-          body = ease(60, toBoardMs, ms);
-          tilt = 5 * Math.sin(head * Math.PI);
-          lift = 3 * Math.sin(body * Math.PI);
-        }
-      } else if (action === 'turning' || action === 'watching') {
-        if (reducedMotion.matches) {
-          head = body = action === 'turning' ? 1 : 0;
-        } else {
-          // Hold the chalk for a beat. Eyes lead the shoulders, then the
-          // trailing foot settles just after the gaze reaches the class.
-          const t = action === 'turning' ? ms - lookAheadMs : ms;
-          head = 1 - ease(-345, 0, t);
-          body = 1 - ease(-270, 115, t);
-          const windup = ease(-lookAheadMs, -295, t) - ease(-295, -160, t);
-          const settle = ease(-80, 36, t) - ease(36, 235, t);
-          tilt = 5 * windup - 7 * Math.sin(head * Math.PI) + 4 * settle;
-          lean = 3 * windup + 5 * Math.sin(body * Math.PI) - 3 * settle;
-          lift = 4 * Math.sin(body * Math.PI) - 2 * settle;
-          flash = ease(0, 78, t) - ease(105, 320, t);
-        }
+        const from = motion.from || 0;
+        head = still ? 1 : mix(from, 1, ease(0, 335, ms));
+        body = still ? 1 : ease(60, toBoardMs, ms);
+        tilt = 5 * Math.sin(head * Math.PI);
+        lift = 3 * Math.sin(body * Math.PI);
+      } else if (action === 'fake') {
+        // Only half a turn: a look over the shoulder that comes to nothing.
+        const t = ease(0, 150, ms) - ease(390, 550, ms);
+        head = 1 - .46 * t;
+        body = 1 - .16 * t;
+        tilt = -5 * t;
+        lean = 3 * t;
+      } else if (action === 'turning') {
+        const t = ms - lookAheadMs;
+        head = still ? 0 : 1 - ease(-345, 0, t);
+        body = still ? 0 : 1 - ease(-270, 115, t);
+        const windup = ease(-lookAheadMs, -295, t) - ease(-295, -160, t);
+        const settle = ease(-80, 36, t) - ease(36, 235, t);
+        tilt = 5 * windup - 7 * Math.sin(head * Math.PI) + 4 * settle;
+        lean = 3 * windup + 5 * Math.sin(body * Math.PI) - 3 * settle;
+        lift = 4 * Math.sin(body * Math.PI) - 2 * settle;
+        flash = ease(0, 78, t) - ease(105, 320, t);
+        her.yaw = her.lean = 0;
+        if (t > 320) motion.action = 'watching';
+      } else {
+        her.yaw += (goal.yaw - her.yaw) * (1 - Math.exp(-dt * 9));
+        her.lean += (goal.lean - her.lean) * (1 - Math.exp(-dt * 9));
+        head = walking ? .34 : her.yaw;
+        body = walking ? .42 : her.yaw * .8;
+        lean = her.lean;
+        lift = walking ? Math.abs(Math.sin(her.stride)) * 5 : 0;
+        tilt = her.lean * .4;
       }
-      pose(rig.teacherHead, `translate(${66 + lean * 1.2 + 5 * Math.sin(head * Math.PI)} ${-lift}) rotate(${tilt} 0 88)`);
-      turnBody(body, lift, lean);
-      turnHead(head, caught, flash);
-      reveal(rig.alertLines, caught && flash > 0);
+      pose(rig.teacherHead, `translate(${66 + lean * 1.7 + 5 * Math.sin(head * Math.PI)} ${-lift + Math.abs(lean) * .25}) rotate(${tilt} 0 88)`);
+      turnBody(body, lift, lean, walking ? Math.sin(her.stride) * 9 : 0);
+      turnHead(head, caught || motion.stern, flash);
+      reveal(rig.alertLines, flash > 0);
       if (flash > 0) {
         rig.alertLines.style.opacity = flash;
         pose(rig.alertLines, `translate(${flash * 5} ${-flash * 3})`);
       }
     }
 
+    // ---------------------------------------------------------------- effects
+    const fx = $('fx'), ink = fx.getContext('2d');
+    let marks = [], dirtyInk = false;
+    const mark = (kind, slot, length, more) => marks.push({ kind, slot, length, t: 0, ...more });
+
+    function drawEffects(dt, clock) {
+      if (!layout) return;
+      if (dirtyInk) ink.clearRect(0, 0, layout.width, layout.height);
+      dirtyInk = false;
+      if (!lesson) return;
+      const { gaze, phase, duel, fly, balls } = lesson;
+      if (gaze >= 0 && !duel && phase === 'stare' && motion.action !== 'turning') beam(gaze);
+      for (const b of balls) if (b.u <= 1) {
+        const from = faceOf(b.i), to = faceOf(b.on), u = b.u, high = Math.max(40, Math.hypot(to.x - from.x, to.y - from.y) * .3);
+        paper(mix(from.x, to.x, u), mix(from.y, to.y, u) - Math.sin(u * Math.PI) * high, 8 * Math.max(.75, to.size), u * 11);
+      }
+      if (fly && fly.at >= 0) drawFly(fly.from, fly.at, fly.u, clock);
+      if (duel && duel.fly >= 0) { duel.view = Math.min(1, (duel.view ?? 0) + dt * 2.6); drawFly(duel.was ?? -1, duel.fly, duel.view, clock); }
+      for (const m of marks) { m.t += dt; if (m.t < m.length) drawMark(m, m.t / m.length); }
+      marks = marks.filter(m => m.t < m.length);
+      dirtyInk ||= marks.length > 0;
+    }
+
+    function beam(slot) {
+      const to = faceOf(slot), side = her.face < 0 ? -1 : 1, s = her.size * layout.high / 200;
+      const x = layout.foot.x + her.x + side * (12 + her.lean) * s, y = layout.foot.y + her.y - 124 * s;
+      const angle = Math.atan2(to.y - y, to.x - x), wide = 34 * to.size + 8;
+      const light = ink.createLinearGradient(x, y, to.x, to.y);
+      light.addColorStop(0, '#ffd23aa0');
+      light.addColorStop(1, '#fff07a38');
+      ink.fillStyle = light;
+      ink.beginPath();
+      ink.moveTo(x, y);
+      ink.lineTo(to.x - Math.sin(angle) * wide, to.y + Math.cos(angle) * wide);
+      ink.arc(to.x, to.y, wide, angle + Math.PI / 2, angle - Math.PI / 2, true);
+      ink.fill();
+      dirtyInk = true;
+    }
+
+    function paper(x, y, r, turn) {
+      ink.save();
+      ink.translate(x, y);
+      ink.rotate(turn);
+      ink.beginPath();
+      for (let i = 0; i < 8; i++) ink.lineTo(Math.cos(i * .785) * r * (i % 2 ? .86 : 1.08), Math.sin(i * .785) * r * (i % 3 ? 1 : .85));
+      ink.closePath();
+      ink.fillStyle = '#fffef4';
+      ink.strokeStyle = '#4b3a4a';
+      ink.lineWidth = Math.max(1.5, r * .2);
+      ink.fill();
+      ink.stroke();
+      ink.lineWidth = 1.3;
+      ink.beginPath();
+      ink.moveTo(-r * .5, -r * .2); ink.lineTo(r * .1, r * .1); ink.lineTo(r * .5, -r * .4);
+      ink.moveTo(-r * .2, r * .5); ink.lineTo(r * .1, r * .1);
+      ink.stroke();
+      ink.restore();
+      dirtyInk = true;
+    }
+
+    function drawFly(from, to, u, clock) {
+      const end = faceOf(to), size = Math.max(1, end.size * 1.15);
+      const start = from >= 0 ? faceOf(from) : { x: -20, y: layout.height * .2 };
+      const go = u * u * (3 - 2 * u), loop = Math.sin(u * Math.PI);
+      const x = mix(start.x, end.x + 2, go) + Math.sin(u * 15) * 26 * loop * size;
+      const y = mix(start.y, end.y + 7 * end.size, go) - loop * 60 + Math.cos(u * 11) * 14 * loop;
+      ink.save();
+      ink.translate(x, y);
+      ink.scale(size, size);
+      ink.rotate(u < 1 ? .3 : Math.sin(clock * 5) * .18);
+      const flap = u < 1 ? Math.sin(clock * 90) * .7 : Math.sin(clock * 24) * .14;
+      ink.strokeStyle = '#2a2433';
+      ink.lineWidth = 1.1;
+      ink.fillStyle = '#d9f2ffd0';
+      for (const side of [-1, 1]) {
+        ink.save();
+        ink.rotate(side * (.75 + flap));
+        ink.beginPath();
+        ink.ellipse(0, -7, 3.1, 6.4, 0, 0, 7);
+        ink.fill();
+        ink.stroke();
+        ink.restore();
+      }
+      ink.fillStyle = '#2b2a3c';
+      ink.beginPath(); ink.ellipse(0, 1.5, 3.4, 5.2, 0, 0, 7); ink.fill();
+      ink.beginPath(); ink.arc(0, -4.2, 3, 0, 7); ink.fill();
+      ink.fillStyle = '#ff4d4d';
+      ink.beginPath(); ink.arc(-1.8, -5, 1.4, 0, 7); ink.arc(1.8, -5, 1.4, 0, 7); ink.fill();
+      ink.restore();
+      dirtyInk = true;
+    }
+
+    function lettering(text, x, y, size, fill, edge = '#33203c') {
+      ink.font = `900 ${size}px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+      ink.textAlign = 'center';
+      ink.textBaseline = 'middle';
+      ink.lineWidth = size * .24;
+      ink.strokeStyle = edge;
+      ink.strokeText(text, x, y);
+      ink.fillStyle = fill;
+      ink.fillText(text, x, y);
+    }
+
+    function drawMark(m, u) {
+      if (m.kind === 'confetti') {
+        for (const c of m.bits) {
+          const t = m.t, x = c.x + c.vx * t, y = c.y + c.vy * t + 330 * t * t;
+          ink.save();
+          ink.globalAlpha = Math.min(1, (1 - u) * 4);
+          ink.translate(x, y);
+          ink.rotate(c.turn + t * c.spin);
+          ink.fillStyle = c.color;
+          ink.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+          ink.restore();
+        }
+        return;
+      }
+      const f = faceOf(m.slot), s = Math.max(.62, f.size), pop = Math.min(1, u * 6), fade = Math.min(1, (1 - u) * 5);
+      const grow = pop < 1 ? pop * 1.25 : 1 + .25 * Math.max(0, 1 - (u - .166) * 9);
+      ink.save();
+      ink.globalAlpha = fade;
+      ink.translate(f.x, f.y);
+      ink.scale(s, s);
+      if (m.kind === 'card') {
+        const left = m.red && actors.has(m.slot) && f.x < layout.width / 2;
+        ink.translate(m.red ? (left ? -58 : 58) : 38, m.red ? 30 - pop * 8 : -40 - pop * 8);
+        ink.rotate(.16 + Math.sin(m.t * 9) * .06);
+        ink.scale(grow, grow);
+        ink.fillStyle = m.red ? '#f04545' : '#ffdc27';
+        ink.strokeStyle = '#4a2d23';
+        ink.lineWidth = 3;
+        ink.beginPath();
+        ink.roundRect(-13, -19, 26, 38, 4);
+        ink.fill();
+        ink.stroke();
+        ink.fillStyle = '#ffffff70';
+        ink.fillRect(-8, -14, 5, 27);
+      } else if (m.kind === 'wow') {
+        ink.scale(grow, grow);
+        lettering('!', 34, -40, 42, '#ff5b3a', '#fff9da');
+      } else if (m.kind === 'word') {
+        lettering(m.text, 0, -46 - u * 10, m.size || 21, m.color || '#fff6cf');
+      } else if (m.kind === 'bang') {
+        ink.strokeStyle = '#fff5b8';
+        ink.lineWidth = 4;
+        ink.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = i * .785 + .3, near = 14 + u * 16, far = 24 + u * 26;
+          ink.moveTo(Math.cos(a) * near, Math.sin(a) * near);
+          ink.lineTo(Math.cos(a) * far, Math.sin(a) * far);
+        }
+        ink.stroke();
+      } else if (m.kind === 'right' || m.kind === 'wrong') {
+        ink.scale(grow, grow);
+        ink.lineWidth = 15;
+        for (const [color, width] of [['#fffdf0', 15], [m.kind === 'right' ? '#18a878' : '#e0404a', 9]]) {
+          ink.strokeStyle = color;
+          ink.lineWidth = width;
+          ink.beginPath();
+          if (m.kind === 'right') ink.arc(0, 2, 34, 0, 7);
+          else { ink.moveTo(-28, -26); ink.lineTo(28, 30); ink.moveTo(28, -26); ink.lineTo(-28, 30); }
+          ink.stroke();
+        }
+      } else if (m.kind === 'puff') {
+        const to = faceOf(m.on), a = Math.atan2(to.y - f.y, to.x - f.x);
+        ink.rotate(a);
+        ink.strokeStyle = '#ffffffd8';
+        ink.lineWidth = 4;
+        for (let i = -1; i < 2; i++) { ink.beginPath(); ink.moveTo(24 + u * 40, i * 9); ink.lineTo(44 + u * 62, i * 13); ink.stroke(); }
+      }
+      ink.restore();
+    }
+
+    function confetti(slots) {
+      const colors = ['#ff5d9e', '#8c63ff', '#57dcff', '#ffd36a', '#ff8a4c', '#5fe0a5'];
+      const bits = Array.from({ length: 90 }, (_, i) => {
+        const at = faceOf(slots[i % slots.length]);
+        if (actors.size) at.x = layout.width / 2;
+        return { x: at.x, y: at.y, vx: (Math.random() - .5) * 620, vy: -170 - Math.random() * 370, turn: Math.random() * 6, spin: (Math.random() - .5) * 12, size: 7 + Math.random() * 8, color: colors[i % 6] };
+      });
+      marks.push({ kind: 'confetti', length: 2.4, t: 0, bits });
+    }
+
+    // ---------------------------------------------------------------- words
+    // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+    function josa(word, pair) {
+      const [closed, open] = pair.split('/'), bare = word.trim().replace(/\(\d+\)$/, m => m.slice(1, -1));
+      const ch = [...bare].at(-1) || '', code = ch.charCodeAt(0);
+      const pick = shut => word + (shut ? closed : open);
+      if (code >= 0xac00 && code <= 0xd7a3) return pick((code - 0xac00) % 28 && !(closed === '으로' && (code - 0xac00) % 28 === 8));
+      if (/\d/.test(ch)) return pick('013678'.includes(ch));
+      if (/[a-z]/i.test(ch)) return pick(/[lmnr]/i.test(ch));
+      return word + closed + '(' + open + ')';
+    }
+    const one = list => list[Math.floor(Math.random() * list.length)];
+    const nameOf = slot => {
+      const name = participants[lesson.pupils[slot].who];
+      return [...name].length > 9 ? [...name].slice(0, 8).join('') + '…' : name;
+    };
+    const sayBox = $('say'), bannerBox = $('banner');
+    let line = { until: 0, level: 0 };
+    // Stronger lines interrupt; equal ones wait until the last could be read.
+    function say(text, level = 1) {
+      const now = performance.now();
+      if (now < line.until && level <= line.level) return;
+      line = { until: now + (level > 2 ? 1500 : 1000) / Math.sqrt(speed), level };
+      bubble.textContent = sayBox.textContent = text;
+      if (!reducedMotion.matches && lesson?.duel) sayBox.animate([{ transform: 'translate(-50%,7px) scale(.95)', opacity: .3 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 150 });
+    }
+    function announce(text, sub, tone = '', hold = 1350) {
+      bannerBox.className = tone;
+      bannerBox.textContent = text;
+      const small = document.createElement('small');
+      small.textContent = sub;
+      bannerBox.append(small);
+      bannerBox.getAnimations().forEach(a => a.cancel());
+      bannerBox.animate([
+        { opacity: 0, transform: 'translate(-50%,-50%) scale(.6) rotate(-3deg)' },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1.06) rotate(1deg)', offset: .12 },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .2 },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .86 },
+        { opacity: 0, transform: 'translate(-50%,-62%) scale(.96)' }
+      ], { duration: hold / Math.sqrt(speed), easing: 'ease-out' });
+    }
+
+    // ---------------------------------------------------------------- pupils
+    let lesson = null, desk = [], actors = new Map(), sorry = [], cam = { x: 0, y: 0, s: 1 };
+    const dressed = new WeakMap();
+
+    function dress(slot) {
+      const p = lesson.pupils[slot], seat = actorFor(slot);
+      let css = 'student';
+      const big = actors.has(slot);
+      if (big) css += ' duelist';
+      if (p.state === 'act' || p.state === 'dare') css += ' ' + types[p.act || 'dance'].css + (p.act === 'chat' && p.side < 0 ? ' chat-left' : '');
+      else if (p.state === 'startle') css += ' startle';
+      else if (p.state === 'hold') css += p.teasing > 0 ? ' teasing' : ' hold';
+      else if (p.state === 'busted') css += ' caught' + (p.blame >= 0 ? ' accusing' : '');
+      else if (p.state === 'asked') css += ' asked';
+      else if (p.state === 'moved') css += ' moved';
+      else if (p.state === 'win') css += ' champion dancing';
+      else if (p.state === 'out') css += big ? ' beaten' : ' eliminated' + (sorry.some(s => s.slot === slot) ? ' apology' : '');
+      if (p.state === 'hold' && p.w > .66) css += ' shaky';
+      if (p.cards === 1) css += ' carded';
+      if (p.tossing > lesson.age) css += ' tossing';
+      if (lesson.gaze === slot && !big && lesson.phase === 'stare') css += ' watched';
+      let info = dressed.get(seat);
+      if (!info) dressed.set(seat, info = { kid: seat.querySelector('.kid') });
+      if (info.css !== css) {
+        seat.className = info.css = css;
+        if (/hold|startle|moved/.test(css) && info.pose !== lesson.round + css.slice(8, 15)) {
+          // Everybody freezes in the middle of some move.
+          info.pose = lesson.round + css.slice(8, 15);
+          const bend = p.act === 'dance' ? 8 + 26 * p.diff : 6;
+          const look = (slot + lesson.round) % 4;
+          seat.style.setProperty('--a1', [bend, -bend * 1.7, bend * .4, -bend][look] + 'deg');
+          seat.style.setProperty('--a2', [-bend * 1.5, bend * .5, bend * 1.3, -bend][look] + 'deg');
+          info.lean = (slot + lesson.round) % 2 ? 1 : -1;
+        }
+      }
+      if (p.state === 'hold' || p.state === 'moved') {
+        // The shake grows with the square of the trouble: calm until it suddenly is not.
+        const t = clock, w = p.w, calm = reducedMotion.matches ? 0 : 1;
+        let angle = info.lean * (3 + 9 * p.diff) + calm * (Math.sin(t * 4.1 + slot * 2) * w * 6 + Math.sin(t * 43 + slot) * w * w * 3.4);
+        let down = 0;
+        if (p.state === 'moved') {
+          const u = Math.min(1, lesson.duel.t / .45), how = lesson.duel.how;
+          angle = how === 'slip' ? info.lean * mix(10, 38, u) : how === 'sneeze' ? info.lean * mix(-14, 26, u) : Math.sin(t * 40) * 9;
+          down = how === 'slip' ? u * 12 : how === 'sneeze' ? Math.sin(u * Math.PI) * 9 : -Math.abs(Math.sin(t * 22)) * 6;
+        }
+        info.kid.style.transform = `translate(0px,${down.toFixed(2)}px) rotate(${angle.toFixed(2)}deg)`;
+        info.moved = true;
+      } else if (info.moved) {
+        info.kid.style.transform = '';
+        info.moved = false;
+      }
+    }
+
+    function excuse(slot, reason) {
+      const kind = lesson.pupils[slot].cause;
+      const lines = excuses[kind] || excuses.dance;
+      // Punchlines rotate without touching the stream of the draw.
+      const said = Array.from(eliminated.values()).filter(info => info.kind === kind).length;
+      const [reply, short] = lines[(words[1] + said) % lines.length];
+      return { kind, reason, reply, short };
+    }
+
+    function showApology(slot, reply, shortReply) {
+      const seat = desk[slot], line = document.createElement('div');
+      line.className = 'excuse';
+      line.setAttribute('role', 'status');
+      line.setAttribute('aria-label', participants[lesson.pupils[slot].who] + ' “' + reply + '”');
+      for (const [size, text] of [['long', reply], ['short', shortReply]]) {
+        const span = document.createElement('span');
+        span.className = size;
+        span.textContent = text;
+        line.append(span);
+      }
+      seat.append(line);
+      sorry.push({ slot, line, until: lesson.age + 1.9 });
+    }
+
+    function endApology(all) {
+      sorry = sorry.filter(s => {
+        if (!all && s.until > lesson.age) return true;
+        s.line.remove();
+        return false;
+      });
+    }
+
+    function forward(slots) {
+      const stage = $('duel');
+      stage.replaceChildren(...slots.map((slot, i) => {
+        const seat = desk[slot].cloneNode(true);
+        seat.querySelectorAll('.excuse').forEach(node => node.remove());
+        seat.removeAttribute('id');
+        seat.style.gridColumn = seat.style.gridRow = '';
+        seat.style.setProperty('--place', i ? 1 : -1);
+        seat.querySelector('.kid').style.transform = '';
+        actors.set(slot, seat);
+        if (!reducedMotion.matches) seat.animate([
+          { transform: `translate(${i ? 60 : -60}%, 40%) scale(.5)`, opacity: 0 },
+          { transform: 'translate(0,-9%) scale(1.03)', opacity: 1, offset: .75 },
+          { transform: 'none' }
+        ], { duration: 620 / speed, delay: 140 / speed, easing: 'ease-out', fill: 'backwards' });
+        return seat;
+      }));
+      classroom.classList.add('final');
+    }
+
+    function sweepStage() {
+      classroom.classList.remove('final');
+      $('duel').replaceChildren();
+      actors.clear();
+    }
+
+    // The camera leans in where it matters, and only then.
+    function shoot(dt) {
+      const { width: w, height: h } = layout;
+      let x = w / 2, y = h / 2, s = 1;
+      if (lesson && !reducedMotion.matches) {
+        const { duel, phase, gaze, stop } = lesson;
+        if (duel && actors.size) {
+          y = h * .58;
+          if (phase === 'win' || phase === 'done') { s = 1.05; }
+          else if (duel.stage === 'edge') s = 1.12 + .1 * Math.min(1, duel.t);
+          else if (duel.stage === 'moved' || duel.stage === 'verdict') { x = mix(w / 2, faceOf(duel.loser.slot).x, .35); s = 1.17; }
+          else if (duel.stage === 'stare') s = 1.07;
+        } else if (lesson.few && gaze >= 0 && phase === 'stare') {
+          const at = faceOf(gaze);
+          x = mix(w / 2, at.x, .7);
+          y = mix(h / 2, at.y, .7);
+          s = stop ? 1.2 : 1.09;
+        }
+      }
+      const k = 1 - Math.exp(-dt * 4.5);
+      cam.s += (s - cam.s) * k;
+      const goalX = Math.max(w * (1 - s), Math.min(0, w / 2 - x * s)), goalY = Math.max(h * (1 - s), Math.min(0, h / 2 - y * s));
+      cam.x = Math.max(w * (1 - cam.s), Math.min(0, cam.x + (goalX - cam.x) * k));
+      cam.y = Math.max(h * (1 - cam.s), Math.min(0, cam.y + (goalY - cam.y) * k));
+      const next = cam.s < 1.002 ? 'none' : `translate(${cam.x.toFixed(1)}px,${cam.y.toFixed(1)}px) scale(${cam.s.toFixed(3)})`;
+      if (next !== cam.css) $('scene').style.transform = cam.css = next;
+    }
+
+    let clock = 0;
     function resetGame(seed) {
       cancelAnimationFrame(frame);
       if (winnerOverlay.open) winnerOverlay.close();
       stopCelebration();
       paused = gameRunning = false;
-      events = []; eliminated.clear(); winners = []; roundAudit = [];
-      simulationTimeMs = currentRound = 0;
+      if (lesson) endApology(true);
+      sweepStage();
+      lesson = null; marks = []; eliminated.clear(); winners = []; roundAudit = [];
+      simulationTimeMs = currentRound = clock = 0;
       const names = parseParticipants(pInput.value);
       const changed = names.length !== participants.length || names.some((name, i) => name !== participants[i]);
       participants = names;
@@ -1465,182 +2121,266 @@
       writeStorage('school-dance-winner-count', wCount.value);
       setDraw(seed);
       syncControls();
-      teacherAction('ready');
-      endApology();
       counter.textContent = '준비 중';
       counter.classList.remove('fast');
       classroom.classList.remove('impact');
       $('subject').textContent = '수학 시간';
       boardProblem.textContent = '수업 준비!';
+      line = { until: 0, level: 0 };
       bubble.textContent = '선생님이 돌아보면 얼음!';
+      sayBox.textContent = '';
+      bannerBox.getAnimations().forEach(a => a.cancel());
       if (changed) renderStudents();
-      else seats.forEach(seat => { seat.className = 'student'; });
+      seats.forEach(seat => { seat.className = 'student'; seat.querySelector('.kid').style.transform = ''; dressed.delete(seat); });
+      desk = [...seats];
+      layoutSeats();
+      measure();
+      teacherAction('ready');
+      cam = { x: 0, y: 0, s: 1 };
+      $('scene').style.transform = 'none';
+      drawEffects(0, 0);
       updateRanking();
       $('rankingList').scrollTop = 0;
     }
 
-    // Build the entire lesson in virtual milliseconds. The renderer only
-    // consumes events, so slow frames, pausing and skipping cannot change a draw.
-    function buildLesson(random, target) {
-      const timeline = [];
-      const add = (time, kind, data) => timeline.push({ time, kind, data });
-      let live = [...participants], time = 450, round = 0;
-      while (live.length > target) {
-        round++;
-        const roll = round === 1 ? 1 : random();
-        const type = roll < .33 ? 'chat' : roll < .66 ? 'sleep' : 'dance';
-        const peaceful = round === 1 || (round < 6 && random() < .16);
-        const limit = Math.min(live.length - target, Math.max(1, Math.floor(live.length / 3)));
-        const count = peaceful ? 0 : 1 + Math.floor(random() * limit);
-        const shuffled = [...live];
-        for (let i = shuffled.length - 1; i > 0; --i) {
-          const j = Math.floor(random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        const actorCount = type === 'dance' ? Math.ceil(live.length * .68)
-          : type === 'chat' ? 2 * Math.ceil(Math.max(count, 1) / 2) : Math.max(count, 1);
-        const actors = shuffled.slice(0, actorCount);
-        const targets = actors.slice(0, count);
-        let a = 1 + Math.floor(random() * 20), b = 1 + Math.floor(random() * 20);
-        const plus = random() < .5;
-        if (!plus && a < b) [a, b] = [b, a];
-        const problem = [String(a), plus ? '+' : '−', String(b), '=', String(plus ? a + b : a - b)];
-        const lesson = { round, type, peaceful, problem: problem.join(' '), targets, eliminated: targets };
-        add(time - toBoardMs, 'returning');
-        const begin = time;
-        const pace = Math.max(155, 355 - 22 * (round - 1) - 6 * (participants.length - live.length));
-        for (let i = 0; i < problem.length; ++i) {
-          time += Math.round(pace + random() * 75);
-          add(time, 'write', { text: problem.slice(0, i + 1).join(' '), warning: i === 3 });
-          if (i === 3) {
-            // Those who get back to their seats before the turn are safe.
-            for (const name of actors.slice(count)) add(time + 75 + Math.floor(random() * 175), 'sit', name);
-          }
-        }
-        time += 220;
-        add(begin, 'begin', { round, type, actors, stopWriting: time - lookAheadMs });
-        add(time - lookAheadMs, 'turning');
-        add(time, 'turn', lesson);
-        time += 340;
-        add(time, 'record', lesson);
-        time += count ? 1100 : 750;
-        live = live.filter(name => !targets.includes(name));
-      }
-      add(time, 'finish', live);
-      return timeline.sort((a, b) => a.time - b.time);
-    }
-
-    const seatFor = name => seats[participants.indexOf(name)];
-
-    function showApology(seat, name, reply, shortReply) {
-      const line = document.createElement('div');
-      line.className = 'excuse';
-      line.setAttribute('role', 'status');
-      line.setAttribute('aria-label', name + ' “' + reply + '”');
-      for (const [size, text] of [['long', reply], ['short', shortReply]]) {
-        const span = document.createElement('span');
-        span.className = size;
-        span.textContent = text;
-        line.append(span);
-      }
-      seat.classList.add('apology');
-      seat.append(line);
-      sArea.classList.add('speaking');
-    }
-
-    function endApology() {
-      sArea.classList.remove('speaking');
-      sArea.querySelectorAll('.excuse').forEach(line => {
-        line.parentNode.classList.remove('apology');
-        line.remove();
+    // Everybody gets a new desk: the seating plan is the only thing the shuffle decides.
+    function takeSeats(quiet) {
+      const before = seats.map(seat => [seat.offsetLeft, seat.offsetTop]);
+      desk = lesson.order.map(who => seats[who]);
+      layoutSeats();
+      measure();
+      if (quiet || reducedMotion.matches) return;
+      seats.forEach((seat, i) => {
+        const x = before[i][0] - seat.offsetLeft, y = before[i][1] - seat.offsetTop;
+        seat.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 850 / speed, easing: 'cubic-bezier(.5,0,.2,1)' });
       });
     }
 
-    function applyEvent({ time, kind, data }, skip) {
-      simulationTimeMs = time;
-      if (kind === 'record') {
-        currentRound = data.round;
-        const lines = excuses[data.type];
-        // Rotate punchlines without drawing any numbers from the lottery stream.
-        const offset = data.type === 'sleep' ? 0 : words[data.type === 'chat' ? 1 : 2];
-        const turn = offset + roundAudit.filter(item => item.type === data.type && item.eliminated.length).length;
-        roundAudit.push(data);
-        data.eliminated.forEach((name, i) => {
-          const [reply, shortReply] = lines[(turn + i) % lines.length];
-          eliminated.set(name, { reason: types[data.type].reason, round: data.round, time: time / 1000, reply });
-          const seat = seatFor(name);
-          seat.className = 'student eliminated';
-          if (!skip) showApology(seat, name, reply, shortReply);
-        });
-        if (skip) return;
-        if (!data.eliminated.length) bubble.textContent = '아무도 안 걸렸어요!';
-        updateRanking();
-      } else if (kind === 'finish') {
-        endApology();
-        winners = data;
-        for (const name of winners) seatFor(name).className = 'student champion';
-        teacherAction('ready');
-        boardProblem.textContent = '수업 끝!';
-        $('subject').textContent = '최종 생존 ' + winners.length + '명';
-        counter.textContent = currentRound + 'R 종료';
-        counter.classList.remove('fast');
-        bubble.textContent = '축하합니다!';
-        $('rankingList').scrollTop = 0;
-        updateRanking();
-      } else if (!skip) {
-        if (kind === 'returning' || kind === 'turning') {
-          teacherAction(kind, time);
-        } else if (kind === 'begin') {
-          endApology();
-          currentRound = data.round;
-          teacherAction('writing', time, false, data.stopWriting);
+    const kinds = {
+      calm: ['연습 시간', '음악 나온다! 몰래 춤추는 중!'],
+      plain: ['수학 시간', '들키면 옐로카드, 두 번이면 퇴장!'],
+      double: ['수학 시간', '선생님 눈치가 심상치 않습니다'],
+      patrol: ['순찰 시간', '뒤에서 발소리가 들립니다…'],
+      fly: ['수학 시간', '어디선가 윙윙 소리가…'],
+      quiz: ['발표 시간', '선생님이 누굴 시킬까요?'],
+      strict: ['마지막 수업', '이제 한 번만 움직여도 퇴장!']
+    };
+
+    function react(e) {
+      const name = e.i >= 0 ? nameOf(e.i) : '', other = e.on >= 0 ? nameOf(e.on) : '';
+      const few = lesson.few, now = lesson.age * 1000;
+      sound.hear(e);
+      switch (e.type) {
+        case 'round':
+          endApology(true);
+          currentRound = e.n;
+          teacherAction('writing', now);
           counter.textContent = currentRound + '라운드';
-          counter.classList.toggle('fast', currentRound >= 3);
+          counter.classList.toggle('fast', e.n >= 3);
           classroom.classList.remove('impact');
-          $('subject').textContent = currentRound === 1 ? '연습 시간' : currentRound >= 6 ? '초고속 수업' : currentRound >= 3 ? '가속 수업' : '수학 시간';
-          bubble.textContent = types[data.type].action;
+          $('subject').textContent = kinds[e.kind][0];
           boardProblem.textContent = '';
-          data.actors.forEach((name, i) => {
-            const seat = seatFor(name);
-            seat.classList.add(types[data.type].css);
-            if (data.type === 'chat' && i % 2) seat.classList.add('chat-left');
-          });
-        } else if (kind === 'write') {
-          boardProblem.textContent = data.text;
-          if (data.warning) { bubble.textContent = '다들 제자리로!'; sound.playWarning(); }
-          else sound.playTick();
-        } else if (kind === 'sit') {
-          seatFor(data).className = 'student';
-        } else if (kind === 'turn') {
-          teacherAction('watching', time, data.targets.length > 0);
-          if (data.targets.length) {
-            sound.playCaught();
-            classroom.classList.add('impact');
-            data.targets.forEach(name => { seatFor(name).className = 'student caught'; });
-            bubble.textContent = '';
+          line = { until: 0, level: 0 };
+          say(kinds[e.kind][1], 2);
+          if (e.kind === 'strict') announce('이제 경고 없음!', '움직이면 바로 퇴장', '', 1500);
+          roundAudit.push({ round: e.n, type: e.kind, eliminated: [] });
+          updateRanking();
+          break;
+        case 'write': boardProblem.textContent = e.text; break;
+        case 'fake':
+          if (!lesson.duel || lesson.duel.stage === 'groove') teacherAction('fake', now);
+          say(one(['돌아본다?!', '들켰나…?', '분필이 멈췄습니다…']), 3);
+          break;
+        case 'fooled':
+          teacherAction('writing', now - 1);
+          line.until = 0;
+          say(one(['휴, 고개만 돌렸네요', '속았다! 다시 춤춥니다', '그냥 창밖을 봤습니다']), 2);
+          break;
+        case 'turn':
+          motion.still = false;
+          teacherAction('turning', now, lesson.kind === 'strict');
+          if (!e.final) boardProblem.textContent = lesson.problem.join(' ');
+          line.until = 0;
+          say(e.final ? e.again ? '바로 다시 돌아봤습니다!!' : '돌아봤습니다! 얼음!!' : e.again ? '또 돌아봤습니다!!' : '얼음!!', 4);
+          if (e.again && !e.final) announce('또 돌아봤다!', '방심한 순간을 노렸습니다', '', 1100);
+          break;
+        case 'stare':
+          classroom.classList.add('impact');
+          if (e.kind === 'patrol') announce('순찰!', '선생님이 책상 사이로 옵니다', 'cool');
+          if (e.kind === 'fly') announce('파리 출현!', '코에 앉아도 움직이면 안 돼요', 'gold');
+          if (e.kind === 'quiz') announce('지목!', '맞히면 경고가 지워집니다', 'cool');
+          break;
+        case 'gaze': if (few) say(josa(name, '을/를') + one([' 노려봅니다…', ' 빤히 쳐다봅니다', ' 수상하게 봅니다']), 1); break;
+        case 'save':
+          if (few || lesson.gaze === e.i) mark('word', e.i, e.final ? 1.1 : .8, { text: '휴~', color: '#c9f6ff', size: e.final ? 26 : 21 });
+          if (few) say(name + one([', 휘청하다 버팁니다!', ', 간신히 참았습니다!', ', 숨을 꾹 참습니다!']), e.final ? 5 : 2);
+          break;
+        case 'throw':
+          lesson.pupils[e.i].tossing = lesson.age + .3;
+          if (few) say(josa(name, '이/가') + ' ' + other + '에게 종이공을 던집니다!', 3);
+          break;
+        case 'hit':
+          mark('bang', e.i, .35);
+          mark('word', e.i, .7, { text: '톡!', color: '#ffe66b' });
+          if (few) say(name + ', 머리에 맞고 흔들립니다!', 3);
+          break;
+        case 'missed': if (few) say('종이공이 빗나갔습니다', 2); break;
+        case 'twitch':
+          mark('wow', e.i, .7);
+          if (few) say(name + { fly: ', 파리를 못 참았습니다!', sleep: ', 졸다가 움찔!', chat: ', 말이 새어 나왔습니다!' }[e.cause] || name + one([', 움직였습니다!!', ', 어깨가 들썩!', ', 딱 걸렸습니다!']), 4);
+          break;
+        case 'blame': {
+          const seat = actorFor(e.i);
+          seat.style.setProperty('--to', faceOf(e.on).x < faceOf(e.i).x ? -1 : 1);
+          mark('word', e.i, 1, { text: '쟤예요!', color: '#ffd0d0', size: 24 });
+          say(name + ': “' + josa(other, '이/가') + ' 그랬어요!”', 5);
+          break;
+        }
+        case 'framed': line.until = 0; say('선생님이 믿었습니다! ' + josa(name, '이/가') + ' 누명을 씁니다!', 6); break;
+        case 'backfire': line.until = 0; say('거짓말이 들통났습니다!', 5); break;
+        case 'card':
+          mark('card', e.i, 1.1);
+          if (few) say(name + ', 옐로카드! 한 번 더면 퇴장', 5);
+          else say('여기저기서 옐로카드가 나옵니다!', 3);
+          updateRanking();
+          break;
+        case 'mercy': say(josa(name, '은/는') + ' 한 번만 봐줍니다', 4); break;
+        case 'out': {
+          const p = lesson.pupils[e.i], full = participants[p.who], told = excuse(e.i, e.reason);
+          eliminated.set(full, { reason: e.reason, round: p.round, time: p.out, reply: told.reply, kind: told.kind });
+          roundAudit.at(-1)?.eliminated.push(full);
+          if (!actors.size) {
+            mark('card', e.i, 1.1, { red: true });
+            showApology(e.i, told.reply, told.short);
+            line.until = 0;
+            say(few ? name + ' 퇴장! ' + e.left + '명 남았습니다' : '줄줄이 퇴장! ' + e.left + '명 남았습니다', few ? 6 : 4);
           }
+          updateRanking();
+          break;
+        }
+        case 'inspect': if (few) say(name + ' 코앞에서 멈췄습니다…', 4); break;
+        case 'cheeky': say('그 뒤에서 ' + josa(name, '이/가') + ' 춤을 춥니다!!', 5); break;
+        case 'spin': line.until = 0; mark('wow', e.i, .7); say('휙! 뒤를 돌아봅니다! ' + name + '!!', 6); break;
+        case 'land':
+          if (e.final) { lesson.duel.view = 0; lesson.duel.was = -1; }
+          say('파리가 ' + name + ' 코에 앉았습니다!', 5);
+          break;
+        case 'puff':
+          if (e.final) { lesson.duel.view = 0; lesson.duel.was = e.i; }
+          mark('puff', e.i, .4, { on: e.on });
+          mark('word', e.i, .7, { text: '후~', color: '#e2fbff' });
+          say(josa(name, '이/가') + ' 파리를 ' + other + '에게 날려 보냅니다!', 5);
+          break;
+        case 'asked':
+          boardProblem.textContent = e.problem + ' ?';
+          mark('word', e.i, 1, { text: '저요?', color: '#fff6cf', size: 24 });
+          line.until = 0;
+          say(name + '! 답이 뭐지?', 5);
+          break;
+        case 'right':
+          boardProblem.textContent = lesson.problem.slice(0, 4).join(' ') + ' ' + e.answer;
+          mark('right', e.i, .9);
+          line.until = 0;
+          say(e.wiped ? name + ' 정답! 경고가 지워졌습니다!' : name + ' 정답! 위기를 넘겼습니다', 6);
+          updateRanking();
+          break;
+        case 'wrong':
+          mark('wrong', e.i, .8);
+          line.until = 0;
+          say(name + ': “' + e.answer + '…요?” 오답입니다!', 5);
+          break;
+        case 'settle': if (!e.met) say('아무도 안 걸렸습니다!', 3); break;
+        case 'back':
+          motion.still = false;
+          teacherAction('returning', now);
+          if (e.again) say('돌아섰습니다… 다시 춤을?', 3);
+          break;
+        case 'call':
+          endApology(true);
+          currentRound = lesson.round;
+          counter.textContent = '결승';
+          counter.classList.add('fast');
+          $('subject').textContent = '최후의 눈싸움';
+          boardProblem.textContent = '';
+          forward([e.i, e.on]);
+          teacherAction('watching', now);
+          roundAudit.push({ round: lesson.round, type: 'final', eliminated: [] });
+          line.until = 0;
+          say(name + ', ' + other + '! 둘 다 앞으로 나와!', 6);
+          announce('결승!', '먼저 움직이는 사람이 탈락', '', 1700);
+          break;
+        case 'groove': teacherAction('writing', now); line.until = 0; say('등 돌린 선생님 바로 뒤에서 춤춥니다!', 5); break;
+        case 'lean': say('선생님이 ' + name + ' 코앞까지 다가갑니다…', 2); break;
+        case 'tease': mark('word', e.i, .8, { text: '메롱~', color: '#ffc4d4', size: 24 }); say(josa(name, '이/가') + ' 안 보이게 ' + josa(other, '을/를') + ' 웃깁니다!', 4); break;
+        case 'away': motion.still = false; teacherAction('returning', now); line.until = 0; say('“흠, 아니었나…” 선생님이 돌아섭니다', 6); break;
+        case 'edge': line.until = 0; say('둘 다 한계입니다… 누가 먼저 움직일까요', 7); break;
+        case 'lurch': mark('wow', e.i, .5); line.until = 0; say(name + ', 휘청!!!', 8); break;
+        case 'moved':
+          line.until = 0;
+          mark('word', e.i, 1, { text: { sneeze: '에취!!', laugh: '푸하하!', slip: '어어어?!' }[e.how], color: '#ffe15c', size: 34 });
+          say(name + { sneeze: ', 재채기가 터졌습니다!!', laugh: ', 웃음이 터졌습니다!!', slip: ', 다리가 풀렸습니다!!' }[e.how], 9);
+          classroom.classList.remove('impact');
+          void classroom.offsetWidth;
+          classroom.classList.add('impact');
+          break;
+        case 'verdict': mark('card', e.i, 1.2, { red: true }); break;
+        case 'win': {
+          winners = e.left.map(slot => participants[lesson.pupils[slot].who]);
+          // One winner stays in the spotlight; several celebrate with the class.
+          if (e.left.length > 1) sweepStage();
+          else actors.get(e.left[0])?.style.setProperty('--place', 0);
+          teacherAction('watching', now);
+          boardProblem.textContent = '수업 끝!';
+          $('subject').textContent = '최종 생존 ' + winners.length + '명';
+          counter.textContent = currentRound + 'R 종료';
+          counter.classList.remove('fast');
+          line.until = 0;
+          say(winners.length === 1 ? josa(nameOf(e.left[0]), '이/가') + ' 끝까지 버텼습니다! 우승!!' : winners.length + '명이 끝까지 살아남았습니다!!', 10);
+          if (winners.length === 1) announce(nameOf(e.left[0]) + ' 우승!', '선생님도 인정한 얼음', 'gold', 2400);
+          confetti(e.left);
+          updateRanking();
         }
       }
     }
 
-    function advance(timestamp) {
-      const dt = Math.max(0, Math.min(100, timestamp - lastFrame));
-      lastFrame = timestamp;
-      // Leave time for the punchline without changing the recorded draw times.
-      const playback = sArea.classList.contains('speaking') ? .22 * (speed + 1) : speed;
-      elapsed += dt * (cursor === events.length ? 1 : playback) * (qa ? 40 : 1);
-      while (cursor < events.length && events[cursor].time <= elapsed) applyEvent(events[cursor++], false);
-      if (motion.action !== 'ready' && !motion.settled) {
-        renderTeacher(elapsed);
-        motion.settled = motion.action === 'watching' && elapsed - motion.start >= 320;
+    function render(dt) {
+      if (motion.action !== 'ready') {
+        motion.stern = lesson.pending() || lesson.kind === 'strict' && lesson.phase === 'stare' || lesson.phase === 'duel' && lesson.duel.stage === 'verdict';
+        renderTeacher(lesson.age * 1000 + carry * 1000, dt);
       }
-      if (cursor === events.length && elapsed >= simulationTimeMs + 950) showWinner();
+      endApology();
+      for (const p of lesson.pupils) dress(p.slot);
+      shoot(dt);
+      drawEffects(dt, clock);
+    }
+
+    let carry = 0;
+    function advance(timestamp) {
+      const wall = Math.max(0, Math.min(100, timestamp - lastFrame)) / 1000 * speed * (qa ? 40 : 1);
+      lastFrame = timestamp;
+      const before = lesson.age;
+      carry += wall * lesson.slow;
+      while (carry >= School.DT && lesson.phase !== 'done') {
+        const slow = lesson.slow;
+        lesson.step();
+        carry -= School.DT;
+        for (const e of lesson.events.splice(0)) react(e);
+        // What is left over from full speed must not rush through the slow part.
+        if (lesson.slow < slow) carry *= lesson.slow / slow;
+      }
+      const dt = lesson.age - before;
+      clock = lesson.age + carry;
+      sound.follow(lesson);
+      // The view moves on in real frames even when a slow step has not happened yet.
+      render(lesson.slow < 1 ? wall * lesson.slow : dt || wall);
+      if (lesson.phase === 'done') showWinner();
       else frame = requestAnimationFrame(advance);
     }
 
     function togglePause() {
       paused = !paused;
       syncControls();
+      for (const node of classroom.getAnimations({ subtree: true })) if (!(node instanceof CSSAnimation) && !(node instanceof CSSTransition) && node.playState !== 'finished') paused ? node.pause() : node.play();
       if (paused) cancelAnimationFrame(frame);
       else { lastFrame = performance.now(); frame = requestAnimationFrame(advance); }
     }
@@ -1652,9 +2392,14 @@
       sound.playStart();
       gameRunning = true;
       syncControls();
+      lesson = new School.Lesson(participants.length, Number(wCount.value), randomStream(words));
+      takeSeats();
+      counter.textContent = '자리 바꾸기';
+      boardProblem.textContent = '자리 바꾸기!';
+      line = { until: 0, level: 0 };
+      say('오늘의 자리를 새로 정합니다', 1);
       updateRanking();
-      events = buildLesson(randomStream(words), Number(wCount.value));
-      elapsed = cursor = 0;
+      carry = clock = 0;
       if (innerWidth <= 800) window.scrollTo(0, 0);
       lastFrame = performance.now();
       frame = requestAnimationFrame(advance);
@@ -1663,13 +2408,28 @@
     function skipToEnd() {
       if (!gameRunning) return;
       cancelAnimationFrame(frame);
-      while (cursor < events.length) applyEvent(events[cursor++], true);
+      const muted = sound.enabled;
+      sound.enabled = false;
+      while (lesson.phase !== 'done') {
+        lesson.step();
+        for (const e of lesson.events.splice(0)) react(e);
+      }
+      sound.enabled = muted;
+      endApology(true);
+      marks = [];
+      bannerBox.getAnimations().forEach(a => a.cancel());
+      carry = 0;
+      clock = lesson.age;
+      render(1);
       showWinner();
     }
 
     function showWinner() {
+      simulationTimeMs = lesson.age * 1000;
       paused = gameRunning = false;
       syncControls();
+      updateRanking();
+      $('rankingList').scrollTop = 0;
       sound.playWin();
       $('winnerNames').textContent = winners.join(' · ');
       $('resultStats').textContent = currentRound + '라운드 · ' + (simulationTimeMs / 1000).toFixed(3) + '초';
@@ -1797,7 +2557,13 @@
     $('seed').value = readStorage('school-dance-seed');
     setSpeed(Number(readStorage('school-dance-speed')));
     resetGame();
-    new ResizeObserver(layoutSeats).observe(sArea);
+    new ResizeObserver(() => {
+      layoutSeats();
+      measure();
+      place();
+      // Nothing else redraws a paused or finished lesson.
+      if (lesson && (paused || !gameRunning)) render(paused ? 0 : 1);
+    }).observe(classroom);
     window.addEventListener('resize', () => { if (winnerOverlay.open) resizeCelebrationCanvas(); });
     if (qa) {
       window.__schoolDanceGame = {
@@ -1805,7 +2571,7 @@
         snapshot: () => ({
           winners: [...winners], eliminated: [...eliminated.keys()], eliminationRounds: Object.fromEntries(eliminated),
           rounds: currentRound, simulatedSeconds: (simulationTimeMs / 1000).toFixed(3),
-          audit: roundAudit, running: gameRunning, paused, seed: drawSeed, hash
+          audit: roundAudit, order: lesson && [...lesson.order], phase: lesson?.phase, lesson, running: gameRunning, paused, seed: drawSeed, hash
         }),
         resultText: getResultText
       };
