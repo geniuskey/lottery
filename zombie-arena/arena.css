@@ -373,7 +373,7 @@ button.primary:hover:enabled {
   flex: 1;
   min-width: 0;
   container-type: size;
-  background: #211941 url(cemetery.webp) center/100% 100% no-repeat;
+  background: #211941;
 }
 #gameCanvas,
 #celebCanvas {
@@ -483,6 +483,101 @@ button.primary:hover:enabled {
 #action.hot {
   color: #ffcc66;
 }
+/* Match captions and commentary, in the pixel type of the title. */
+#caption {
+  position: absolute;
+  left: 50%;
+  top: 23%;
+  transform: translate(-50%, -50%);
+  width: 96%;
+  text-align: center;
+  font-family: var(--pixel);
+  line-height: 1.2;
+  pointer-events: none;
+  opacity: 0;
+}
+#caption b {
+  display: block;
+  font-size: min(6.6cqw, 9.5cqh);
+  color: #caff62;
+  -webkit-text-stroke: 0.16em #10091f;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 #2c7a4a;
+  overflow-wrap: anywhere;
+}
+#caption span {
+  display: inline-block;
+  margin-top: 0.5em;
+  padding: 0.35em 0.9em;
+  font-size: clamp(12px, 2cqw, 20px);
+  color: #efe7ff;
+  background: #100b24e6;
+}
+#caption[data-tone='hot'] b {
+  color: #ff7488;
+  text-shadow: 0 0.08em 0 #7a1238;
+}
+#caption[data-tone='gold'] b {
+  color: #ffe05d;
+  text-shadow: 0 0.08em 0 #a2561b;
+}
+#caption.in {
+  opacity: 1;
+  animation: slam-in 0.24s steps(5) both;
+}
+@keyframes slam-in {
+  from {
+    transform: translate(-50%, -50%) scale(1.7);
+    opacity: 0;
+  }
+}
+#talk {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  padding: 0.5em 1em 0.5em 0.85em;
+  text-align: center;
+  font: 700 clamp(13px, 1.95cqw, 21px) / 1.35 var(--pixel);
+  color: #fff;
+  background: #100b24ea;
+  border-left: 5px solid #a77bff;
+  pointer-events: none;
+  opacity: 0;
+}
+#talk.in {
+  opacity: 1;
+  animation: talk-in 0.14s steps(3) both;
+}
+#talk[data-tone='hot'] {
+  border-color: #ff4263;
+  color: #ffd9d9;
+}
+#talk[data-tone='gold'] {
+  border-color: #ffe05d;
+  color: #fff3b8;
+}
+#talk[data-tone='gas'] {
+  border-color: #38e8a0;
+  color: #d3ffe6;
+}
+@keyframes talk-in {
+  from {
+    transform: translate(-50%, 40%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #caption.in,
+  #talk.in {
+    animation: none;
+  }
+}
+.row.sick em {
+  color: #caff62;
+}
 #proof,
 small {
   position: absolute;
@@ -556,6 +651,7 @@ dialog button {
   object-fit: contain;
 }
 #winnerName {
+  word-break: keep-all;
   display: block;
   font-size: clamp(26px, 5vw, 60px);
   overflow-wrap: anywhere;

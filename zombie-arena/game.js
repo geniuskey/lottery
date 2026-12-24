@@ -25,7 +25,7 @@
 const MAX_PARTICIPANTS = 60;
 
 const $ = (id) => document.getElementById(id);
-const seed = new SeededDraw('zombie-arena-v3');
+const seed = new SeededDraw('zombie-arena-v4');
 const words = {
   title: ['좀비 아레나', 'Zombie Arena', '僵尸竞技场'],
   participants: ['참여자 명단', 'Participants', '参与者名单'],
@@ -53,9 +53,8 @@ const words = {
   win: ['최후 생존', 'Winner', '获胜'],
   follow: ['경기장에서 강조하기', 'Highlight in the arena', '在场上高亮显示'],
   infected: ['감염', 'Infected', '已感染'],
-  shrink: ['안전 구역 축소', 'Zone shrinking', '安全区缩小'],
-  faster: ['좀비 가속!', 'Zombies are faster!', '僵尸加速！'],
-  last: ['최후의 대결', 'Final chase', '最终对决'],
+  sick: ['물림', 'Bitten', '被咬'],
+  dose: ['백신', 'Vaccine', '疫苗'],
   finalSurvivor: ['최후의 생존자', 'Last standing', '最后的幸存者'],
   time: ['생존 시간', 'Survival time', '生存时间'],
   order: ['감염 순서', 'Infection order', '感染顺序'],
@@ -68,9 +67,14 @@ const words = {
     '输入 2–60 个名字。输入小明*3可重复三次。角色自动移动，剩下指定人数时结束。',
   ],
   helpMove: [
-    '좀비가 다가오면 전력 질주하지만 지치면 느려집니다. 느낌표가 뜨면 좀비가 돌진합니다. 물리면 잠시 후 좀비가 되어 추격에 합류합니다. 8초마다 안전 구역이 좁아집니다.',
-    'Survivors sprint until tired. An exclamation mark signals a lunge. Anyone bitten joins the chase as a zombie. The arena shrinks every 8 seconds.',
-    '幸存者会冲刺，疲劳后减速。出现感叹号时僵尸将猛扑。被咬后会变成僵尸。每 8 秒安全区缩小。',
+    '좀비에게 붙잡히면 뿌리치거나 물립니다. 물린 사람은 막대가 다 줄기 전에 해독제를 마셔야 하고, 늦으면 좀비가 되어 옛 친구들을 쫓습니다. 건강한 사람이 해독제를 먼저 가져가면 다음 한 번을 막아 줍니다.',
+    'A grab is a struggle: shake it off or get bitten. The bitten need an antidote before their bar runs out, or they rise to hunt old friends. A healthy person who takes the bottle first is safe from the next bite.',
+    '被抓住后要么挣脱，要么被咬。被咬的人须在计时条耗尽前喝到解药，否则会变成僵尸追赶老朋友。健康的人先拿到解药，可以抵挡下一次撕咬。',
+  ],
+  helpGate: [
+    '10초쯤 좀비 떼가 묘지 문으로 몰려옵니다. 모두 막아 보지만 문은 결국 부서지고, 그 뒤로 독안개가 안전 구역을 좁힙니다. 마지막 자리는 함께 물린 두 사람이 하나 남은 해독제를 두고 다툽니다. 여섯 명 이하가 남으면 한 번에 한 명씩만 감염됩니다.',
+    'After about ten seconds a horde reaches the cemetery gate. Everyone holds it, but it breaks, and poison fog closes in. The last place is a race: two bitten people, one antidote, and dawn. With six or fewer left, people turn one at a time.',
+    '约 10 秒后，尸群涌向墓地大门。大家合力顶住，但门终会被撞破，随后毒雾缩小安全区。最后一个名额由两名同时被咬的人争夺唯一的解药。剩下六人或更少时，每次只会有一人变成僵尸。',
   ],
   helpSeed: [
     '결과 화면에서 다시 보기를 누르면 같은 경기를 재현합니다. 새 경기를 시작하면 추첨 해시가 바뀝니다.',
@@ -94,6 +98,98 @@ const words = {
     '幸存者人数必须少于参与者人数。',
   ],
 };
+// Shouts over the heads, captions for the set pieces, and the commentary.
+const shouts = {
+  shake: ['뿌리쳤다!', 'Broke free!', '挣脱了！'],
+  rescue: ['구했다!', 'Got you!', '救到了！'],
+  immune: ['백신 효과!', 'Immune!', '免疫！'],
+  bitten: ['물렸다!', 'Bitten!', '被咬了！'],
+  shove: ['네가 먼저 가!', 'You first!', '你先上！'],
+  elbow: ['비켜!', 'Move!', '让开！'],
+  snatch: ['내 거야!', 'Mine!', '归我了！'],
+  cure: ['살았다!', 'Saved!', '得救了！'],
+  groan: ['으어어…', 'Uurgh…', '呃啊…'],
+  friend: ['같이 놀자…', 'Play with me…', '一起玩吧…'],
+  desert: ['난 간다!', "I'm out!", '我先走！'],
+  leap: ['크아앙!', 'Graaah!', '嗷！'],
+  smack: ['퍽!', 'WHACK!', '啪！'],
+  pull: ['어딜 가!', 'Not so fast!', '休想走！'],
+  ankle: ['발목!!', 'My ankle!!', '脚踝！！'],
+  grasp: ['내 거야!!', 'MINE!!', '是我的！！'],
+};
+const captions = {
+  siege: [
+    ['좀비 떼가 온다', '문을 막으세요!'],
+    ['THE HORDE', 'Hold the gate!'],
+    ['尸群来袭', '顶住大门！'],
+  ],
+  burst: [
+    ['문이 뚫렸다', '흩어지세요!'],
+    ['GATE DOWN', 'Run!'],
+    ['大门被撞破', '快跑！'],
+  ],
+  duel: [
+    ['{a} vs {b}', '해가 뜰 때까지 버티세요'],
+    ['{a} vs {b}', 'Hold out until dawn'],
+    ['{a} vs {b}', '坚持到天亮'],
+  ],
+  last: [
+    ['해독제는 하나', '먼저 마시는 사람만 삽니다'],
+    ['ONE ANTIDOTE', 'Only one of them can drink it'],
+    ['解药只有一瓶', '先喝到的人才能活'],
+  ],
+};
+const lines = {
+  start: ['무덤이 움직입니다. 누군가 나옵니다…', 'The graves are moving. Something climbs out…', '坟墓在动，有什么爬出来了……'],
+  grab: ['{a이} 붙잡혔습니다! 뿌리칠 수 있을까요?', '{a} is caught! Can they shake it off?', '{a}被抓住了！能挣脱吗？'],
+  shake: ['{a이} 간신히 뿌리쳤습니다!', '{a} breaks free!', '{a}勉强挣脱了！'],
+  rescue: ['{a이} 달려와 {b을} 구해 냅니다!', '{a} rushes in and saves {b}!', '{a}冲过来救下了{b}！'],
+  swap: ['{b을} 구하려던 {a이} 대신 붙잡혔습니다!', '{a} saved {b}, and got caught instead!', '{a}想救{b}，自己却被抓住了！'],
+  immune: ['백신 덕분입니다! {a은} 물려도 끄떡없습니다!', 'The vaccine works! {a} shrugs it off!', '疫苗起作用了！{a}安然无恙！'],
+  shove: ['{a이} {b을} 좀비 앞으로 밀었습니다!', '{a} shoves {b} at the zombie!', '{a}把{b}推向了僵尸！'],
+  bite: ['{a이} 물렸습니다! 해독제를 찾아야 합니다!', '{a} is bitten and needs an antidote!', '{a}被咬了！必须找到解药！'],
+  elbow: ['{a이} 해독제 앞에서 {b을} 밀쳐 냅니다!', '{a} elbows {b} away from the antidote!', '{a}在解药前推开了{b}！'],
+  snatch: ['{a이} 해독제를 먼저 챙겼습니다! {b은} 어떡합니까!', '{a} grabs the antidote first! What about {b}?', '{a}先抢走了解药！{b}怎么办？'],
+  cure: ['{a이} 해독제를 마셨습니다! 살았습니다!', '{a} drinks the antidote and lives!', '{a}喝下解药，得救了！'],
+  turn: ['{a이} 좀비가 되었습니다! {n}명 남았습니다', '{a} has turned! {n} left', '{a}变成了僵尸！还剩 {n} 人'],
+  friend: ['좀비가 된 {a이} 옛 친구 {b을} 쫓아갑니다!', 'Undead {a} goes after old friend {b}!', '变成僵尸的{a}去追老朋友{b}了！'],
+  hold: ['모두 온몸으로 문을 막고 있습니다!', 'Everybody leans on the gate!', '所有人用身体顶住大门！'],
+  knock: ['문밖에서 {a의} 목소리가 들립니다. "열어 줘…"', '{a} is outside. "Let me in…"', '门外传来{a}的声音：“开门……”'],
+  desert: ['{a이} 문을 버리고 혼자 달아납니다!', '{a} abandons the gate!', '{a}丢下大门独自逃跑！'],
+  reach: ['문틈으로 나온 손이 {a을} 붙잡았습니다!', 'A hand through the bars grabs {a}!', '门缝里伸出的手抓住了{a}！'],
+  burst: ['문이 부서졌습니다! 좀비 떼가 쏟아집니다!!', 'The gate is down! The horde pours in!!', '大门破了！尸群涌进来了！！'],
+  fog: ['독안개가 밀려옵니다! 안쪽으로!', 'Poison fog is closing in!', '毒雾逼近！往里走！'],
+  duel: ['{a과} {b이} 등을 맞대고 섰습니다', '{a} and {b} stand back to back', '{a}和{b}背靠背站在一起'],
+  smack: ['{a이} 삽으로 날려 버립니다!', '{a} bats one away!', '{a}一铲子拍飞！'],
+  both: ['둘 다 물렸습니다!!', 'They are both bitten!!', '两个人都被咬了！！'],
+  last: ['저기 해독제가 하나 있습니다. 단 하나!', 'There is an antidote over there. Just one!', '那边有一瓶解药，只有一瓶！'],
+  race: ['{a과} {b이} 동시에 뛰기 시작합니다!', '{a} and {b} start to run!', '{a}和{b}同时起跑！'],
+  lead: ['{a이} 앞서갑니다!', '{a} is ahead!', '{a}领先！'],
+  turned: ['뒤집혔습니다! {a이} 앞으로 나섭니다!!', '{a} takes the lead!!', '反超！{a}冲到前面！！'],
+  pull: ['{a이} {b의} 다리를 붙잡았습니다!!', '{a} grabs {b} by the leg!!', '{a}抓住了{b}的腿！！'],
+  ankle: ['땅속의 손이 {a의} 발목을 잡았습니다!', 'A hand from the ground holds {a}!', '地下的手抓住了{a}的脚踝！'],
+  reach2: ['둘이 함께 손을 뻗습니다…!', 'Both of them reach for it…!', '两人同时伸出手……！'],
+  final: ['{b이} 마셨습니다! {a은} 늦었습니다…', '{b} drinks it! Too late for {a}…', '{b}喝到了！{a}晚了一步……'],
+  win: ['해가 떴습니다! {a이} 살아남았습니다!!', 'The sun is up! {a} made it!!', '太阳升起！{a}活下来了！！'],
+  wins: ['해가 떴습니다! {a까지} {n}명이 살아남았습니다!!', 'The sun is up! {a} and company made it: {n} survivors!!', '太阳升起！包括{a}在内共 {n} 人生还！！'],
+};
+// Korean particles depend on the last sound of the name.
+const particles = { 이: ['이', '가'], 을: ['을', '를'], 은: ['은', '는'], 과: ['과', '와'], 의: ['의', '의'], 까지: ['까지', '까지'] };
+function josa(name, pair) {
+  const ch = Array.from(name.trim()).at(-1) || '',
+    code = ch.charCodeAt(0);
+  let closed;
+  if (code >= 0xac00 && code <= 0xd7a3) closed = (code - 0xac00) % 28 > 0;
+  else if (/\d/.test(ch)) closed = '013678'.includes(ch);
+  else if (/[a-z]/i.test(ch)) closed = /[lmnr]/i.test(ch);
+  else return name + (pair[0] === pair[1] ? pair[0] : pair[0] + '(' + pair[1] + ')');
+  return name + pair[closed ? 0 : 1];
+}
+function fill(text, names) {
+  return text.replace(/\{([abn])([^}]*)\}/g, (_, key, particle) =>
+    particle ? josa(String(names[key]), particles[particle]) : names[key],
+  );
+}
 function read(key, fallback) {
   try {
     return localStorage.getItem('zombie-arena-' + key) ?? fallback;
@@ -121,31 +217,7 @@ function toast(text) {
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2400);
 }
 
-const audio = {
-  enabled: read('sound', 'on') !== 'off',
-  init() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!this.enabled || !Audio) return;
-    this.ctx ??= new Audio();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-  },
-  play(notes, type = 'square', duration = 0.18) {
-    if (!this.enabled || !this.ctx) return;
-    notes.forEach((hz, i) => {
-      const osc = this.ctx.createOscillator(),
-        gain = this.ctx.createGain();
-      const at = this.ctx.currentTime + i * 0.104;
-      osc.type = type;
-      osc.frequency.value = hz;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.055, at + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-      osc.connect(gain).connect(this.ctx.destination);
-      osc.start(at);
-      osc.stop(at + duration);
-    });
-  },
-};
+audio.enabled = read('sound', 'on') !== 'off';
 
 function parseParticipants(text) {
   const names = [];
@@ -176,6 +248,7 @@ class ZombieSurvival {
       this.celebCanvas.height = innerHeight;
       this.draw();
     }).observe(this.view.canvas);
+    this.view.ready = () => this.draw();
     document.fonts.ready.then(() => {
       this.view.labels.clear();
       this.draw();
@@ -221,6 +294,10 @@ class ZombieSurvival {
     this.accumulator = 0;
     this.lastTimestamp = 0;
     this.view.labels.clear();
+    this.view.clear();
+    this.hush();
+    this.cheered = false;
+    audio.music('off');
     $('count').textContent =
       this.participants.length > MAX_PARTICIPANTS ? MAX_PARTICIPANTS + '+' : this.participants.length;
     $('proof').textContent = 'HASH ' + seed.hash;
@@ -238,8 +315,9 @@ class ZombieSurvival {
       return toast(t('invalid'));
     if (this.goal >= this.participants.length) return toast(t('goalError'));
     audio.init();
-    audio.play([262, 392, 523]);
+    audio.cue('start');
     this.setup(seed.start(this.settings, replay), true);
+    this.talk('start', {}, 3);
     if (innerWidth <= 760) this.view.canvas.scrollIntoView({ block: 'start' });
     return true;
   }
@@ -284,21 +362,139 @@ class ZombieSurvival {
     const minutes = String(Math.floor(time / 60)).padStart(2, '0');
     const seconds = String(Math.floor(time % 60)).padStart(2, '0');
     put('timerDisplay', minutes + ':' + seconds);
-    let message = '';
-    if (this.paused) message = t('pause');
-    else if (this.gameStarted) {
-      if (!this.isRunning) message = t('finalSurvivor');
-      else if (hit && time - hit.time < 1.2) message = hit.name + ' · ' + t('infected');
-      else if (time % 8 >= 6) message = t('shrink') + '  ' + Math.ceil(8 - (time % 8));
-      else if (time >= 8 && time % 8 < 2) message = t('faster');
-      else if (alive === this.goal + 1) message = t('last');
-      else message = 'WAVE 0' + (1 + this.sim.phase);
+    put('action', this.paused ? t('pause') : '');
+  }
+
+  // One line at a time: bigger news may interrupt, everything else is dropped.
+  talk(key, names, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < this.line.until && level <= this.line.level) return;
+    const text = fill(lines[key][languages.indexOf(language)], names);
+    this.line = { level, until: now + Math.min(2200, 900 + text.length * 32) };
+    const box = $('talk');
+    box.textContent = text;
+    box.dataset.tone = tone;
+    box.classList.remove('in');
+    void box.offsetWidth;
+    box.classList.add('in');
+    clearTimeout(this.talkTimer);
+    this.talkTimer = setTimeout(() => box.classList.remove('in'), 2800);
+  }
+  caption(key, names, tone, ms = 1600) {
+    const [title, sub] = captions[key][languages.indexOf(language)];
+    const box = $('caption');
+    $('captionTitle').textContent = fill(title, names);
+    $('captionSub').textContent = sub;
+    box.dataset.tone = tone;
+    box.classList.remove('in');
+    void box.offsetWidth;
+    box.classList.add('in');
+    clearTimeout(this.captionTimer);
+    this.captionTimer = setTimeout(() => box.classList.remove('in'), ms);
+  }
+  hush() {
+    clearTimeout(this.talkTimer);
+    clearTimeout(this.captionTimer);
+    this.line = { level: 0, until: 0 };
+    $('talk').classList.remove('in');
+    $('talk').textContent = '';
+    $('caption').classList.remove('in');
+  }
+
+  // Every event gets a sound, a picture and, if it matters, a word.
+  report(e) {
+    const { p, rival } = e;
+    const names = { a: p?.name, b: rival?.name, n: this.sim.left };
+    const few = this.sim.left <= 12;
+    this.view.react(e, this.sim, (key) => shouts[key][languages.indexOf(language)]);
+    if (e.type !== 'turn' || few || this.sim.tick % 3 === 0) audio.cue(e.type, e);
+    const say = (level, tone, key = e.type) => this.talk(key, names, level, tone);
+    switch (e.type) {
+      case 'grab':
+        if (few) say(1, 'hot');
+        break;
+      case 'shake':
+      case 'immune':
+        if (few) say(2, 'gas');
+        break;
+      case 'rescue':
+      case 'swap':
+      case 'shove':
+      case 'elbow':
+        if (few) say(4, 'gold');
+        break;
+      case 'bite':
+        if (few) say(4, 'hot');
+        break;
+      case 'snatch':
+        if (few && rival) say(5, 'gold');
+        break;
+      case 'cure':
+        if (few) say(4, 'gas');
+        break;
+      case 'turn':
+        if (e.last) {
+          this.line.until = 0;
+          say(10, 'hot', 'final');
+        } else if (few || e.place % 8 === 0) say(6, 'hot');
+        break;
+      case 'friend':
+        if (few) say(5, 'hot');
+        break;
+      case 'siege':
+        this.caption('siege', names, 'hot', 1900);
+        say(7, 'hot', 'hold');
+        break;
+      case 'hold':
+        if (p) say(8, 'hot', 'knock');
+        break;
+      case 'desert':
+      case 'reach':
+        say(8, e.type === 'desert' ? 'gold' : 'hot');
+        break;
+      case 'burst':
+        this.line.until = 0;
+        this.caption('burst', names, 'hot', 1300);
+        say(9, 'hot');
+        break;
+      case 'fog':
+        say(5, 'gas');
+        break;
+      case 'duel':
+        this.line.until = 0;
+        this.caption('duel', names, 'gold', 1900);
+        say(9);
+        break;
+      case 'smack':
+        say(8, 'gold');
+        break;
+      case 'last':
+        this.line.until = 0;
+        this.caption('last', names, 'gold', 1500);
+        say(9, 'gas');
+        break;
+      case 'both':
+      case 'race':
+      case 'pull':
+      case 'ankle':
+      case 'reach2':
+        this.line.until = 0;
+        say(10, e.type === 'both' ? 'hot' : 'gold');
+        break;
+      case 'lead':
+        say(9, 'gold', e.turn ? 'turned' : 'lead');
+        break;
     }
-    put('action', message);
-    $('action').classList.toggle(
-      'hot',
-      this.isRunning && (time % 8 >= 6 || (!!hit && time - hit.time < 1.2)),
-    );
+  }
+  score() {
+    const { duel, siege, broken, time } = this.sim;
+    if (!this.isRunning) return audio.music(this.cheered ? 'morning' : 'off');
+    if (duel) {
+      if (duel.phase === 'race') return audio.music('race', Math.max(...duel.pos));
+      return audio.music(duel.phase === 'reach' ? 'off' : 'stand');
+    }
+    if (siege) return audio.music('siege', 1 - siege.hp);
+    audio.music(broken ? 'chase' : 'night', broken ? (time - broken / 60) / 14 : time / 12);
   }
 
   updateRanking() {
@@ -333,7 +529,8 @@ class ZombieSurvival {
       name.title = e.name;
       status.textContent = out
         ? t('infected') + ' ' + format(e.time)
-        : t(won ? 'win' : this.gameStarted ? 'alive' : 'wait');
+        : t(won ? 'win' : !this.gameStarted ? 'wait' : e.poison ? 'sick' : e.dose ? 'dose' : 'alive');
+      if (!out && this.gameStarted && e.poison) row.classList.add('sick');
       row.append(
         actors.portrait(e.index, false, out ? 'dizzy' : won ? 'victory' : 'idle'),
         name,
@@ -362,30 +559,44 @@ class ZombieSurvival {
       this.requestFrame();
       return;
     }
-    if (!this.isRunning) return;
+    if (!this.isRunning) {
+      // The survivors own the picture until the result opens.
+      if (!this.resultTimer) return;
+      if (!this.cheered && this.view.after > 1.1) this.cheer();
+      this.score();
+      this.draw(timestamp);
+      this.requestFrame();
+      return;
+    }
     if (!this.lastTimestamp) this.lastTimestamp = timestamp;
     this.accumulator += Math.max(0, Math.min(0.1, (timestamp - this.lastTimestamp) / 1000));
     this.lastTimestamp = timestamp;
-    const before = this.infectedOrder.length;
-    while (this.accumulator >= 1 / 60 && this.isRunning) {
-      this.accumulator -= 1 / 60;
-      if (this.sim.advance()) this.finish();
-      if (
-        this.isRunning &&
-        this.settings[0].length - this.infectedOrder.length === this.goal + 1 &&
-        this.sim.tick % 54 === 0
-      )
-        audio.play([94, 72], 'sine', 0.24);
-      if (this.sim.tick % 480 === 360 || this.sim.tick % 480 === 420)
-        audio.play([330], 'triangle', 0.35);
+    let news = false;
+    // Slow motion stretches a step. Which steps are stretched is part of the match.
+    while (this.accumulator >= 1 / 60 / this.sim.tempo && this.isRunning) {
+      this.accumulator -= 1 / 60 / this.sim.tempo;
+      const over = this.sim.advance();
+      for (const e of this.sim.events) {
+        this.report(e);
+        if (['turn', 'bite', 'cure', 'snatch', 'immune', 'both'].includes(e.type)) news = true;
+      }
+      if (over) this.finish();
     }
-    if (this.infectedOrder.length !== before) {
-      audio.play([145, 73, 42], 'sawtooth', 0.25);
-      this.updateRanking();
-    }
+    if (news) this.updateRanking();
+    this.score();
     this.draw(timestamp);
     this.hud();
-    if (this.isRunning) this.requestFrame();
+    this.requestFrame();
+  }
+
+  cheer() {
+    this.cheered = true;
+    const { duel, left } = this.sim;
+    const last = duel.a.isZombie ? duel.b : duel.a;
+    this.view.react({ type: 'win' }, this.sim, () => '');
+    audio.cue('win');
+    this.line.until = 0;
+    this.talk(left > 1 ? 'wins' : 'win', { a: last.name, n: left }, 11, 'gold');
   }
 
   finish() {
@@ -409,9 +620,10 @@ class ZombieSurvival {
       $('winnerOverlay').showModal();
       $('winnerOverlay').classList.add('show');
       $('closeWinnerBtn').focus();
-      audio.play([392, 523, 659, 784, 1046], 'triangle', 0.55);
+      this.hush();
+      audio.music('off');
       if (!this.reducedMotion) this.startCelebration();
-    }, 950);
+    }, 3300);
     this.updateUI();
   }
 
@@ -540,7 +752,7 @@ $('soundToggle').onclick = () => {
   save('sound', audio.enabled ? 'on' : 'off');
   syncTools();
   audio.init();
-  audio.play([523, 784]);
+  audio.cue('tap');
 };
 $('expand').hidden = !document.fullscreenEnabled;
 $('expand').onclick = async () => {

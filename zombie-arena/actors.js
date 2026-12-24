@@ -96,13 +96,20 @@ const actors = (() => {
 
   function expression(e, playing, finished, time) {
     if (e.isZombie) {
-      if (e.rest > 24) return 'dizzy';
+      if (e.down || e.rest > 24) return 'dizzy';
+      if (e.biting || e.state === 'grab') return 'bite';
+      if (e.state === 'outside') return 'hungry';
       if (e.rest) return 'chew';
       if (e.charge > 14) return 'hungry';
       if (e.charge) return 'bite';
       return 'zombie';
     }
     if (finished) return 'victory';
+    if (e.lying) return 'dizzy';
+    if (e.state === 'held' || e.reach) return 'panic';
+    if (e.poison) return 'sick';
+    if (e.push === true || e.swing || e.state === 'help' || e.guard) return 'grit';
+    if (e.state === 'shoved') return 'panic';
     if (playing && e.tired) return 'tired';
     if (playing && e.running) return 'panic';
     if (time && (time + e.index * 1.17) % 3.8 < 0.16) return 'blink';
@@ -168,6 +175,17 @@ const actors = (() => {
         }
         sweat(6 + (frame % 4));
         stamp(['.aa', 'ad.'], 1, 14);
+      } else if (mood === 'sick') {
+        pair(style % 2 ? 'dizzy' : 'squeeze', 11);
+        mouth(style % 3 ? 'drool' : 'tongue');
+        stamp(['.g.', 'ggg', '.g.'], 4, 6 + (frame % 4));
+        stamp(['gg', 'gg'], 29, 9 - (frame % 4));
+      } else if (mood === 'grit') {
+        pair('dot');
+        stamp(['##...', '.####'], 12, 11);
+        stamp(['...##', '####.'], 22, 11);
+        mouth('teeth');
+        sweat(8 + (frame % 4));
       } else if (mood === 'tired') {
         pair('squeeze', 12);
         mouth('drool');
@@ -196,7 +214,9 @@ const actors = (() => {
 
   function pose(index, zombie = false, frame = 0, mood = 'idle') {
     const attack = mood === 'bite' || mood === 'chew';
-    const id = index % (zombie ? 3 : colors.length);
+    // Whoever was one of us keeps the hair and the clothes, so old friends can be told apart.
+    const friend = zombie === 'friend';
+    const id = index % (zombie && !friend ? 3 : colors.length);
     const key = [id, zombie, frame, mood].join('/');
     if (cache.has(key)) return cache.get(key);
     const image = sheet(36);
@@ -211,9 +231,9 @@ const actors = (() => {
     };
     const step = [0, 2, 4, 2, 0, -2, -4, -2][frame];
     const lift = Math.abs(step) === 4 ? 1 : 0;
-    const shirt = zombie ? ['#923749', '#68499e', '#497099'][id] : colors[id];
-    const skin = zombie ? ['#a1ec6c', '#76d998', '#c0dd60'][id] : skins[id % 6];
-    const dark = zombie ? '#35724a' : hair[id];
+    const shirt = zombie && !friend ? ['#923749', '#68499e', '#497099'][id] : colors[id];
+    const skin = zombie ? ['#a1ec6c', '#76d998', '#c0dd60'][id % 3] : mood === 'sick' ? '#cfdc86' : skins[id % 6];
+    const dark = zombie && !friend ? '#35724a' : hair[id];
     const shade = '#230f3d55';
     const light = '#fff8d462';
     const style = id % 6;
@@ -226,7 +246,7 @@ const actors = (() => {
       rect(x, y - 1, 4, 2, zombie ? dark : shirt);
     }
     c.translate(attack ? 3 : 0, -lift);
-    if (!zombie && [1, 3].includes(style)) {
+    if ((!zombie || friend) && [1, 3].includes(style)) {
       box(5, 10, 7, 12, dark);
       rect(4, 15, 3, 4, dark);
       rect(7, 12, 1, 7, light);
@@ -245,9 +265,9 @@ const actors = (() => {
         box(x + 6, y - 1, 5, 3, skin);
         rect(x + 6, y + 1, 4, 1, shade);
         rect(x + 10, y + 2, 1, 1, skin);
-      } else if (mood === 'panic' || mood === 'victory') {
+      } else if (mood === 'panic' || mood === 'victory' || mood === 'grit') {
         const x = side > 0 ? 25 : 6;
-        const y = 18 + (mood === 'panic' ? (side * step) / 2 : -2);
+        const y = 18 + (mood === 'victory' ? -2 : mood === 'grit' ? 1 : (side * step) / 2);
         box(x - side * 2, 21, 6, 4, shirt);
         box(x, y, 4, 23 - y, shirt);
         box(x, y - 2, 4, 4, skin);
@@ -268,7 +288,7 @@ const actors = (() => {
     rect(13, 20, 11, 1, shade);
     box(7, 14, 3, 4, skin);
     rect(9, 14, 2, 3, skin);
-    if (zombie) {
+    if (zombie && !friend) {
       box(10, 5, 14, 4, skin);
       rect(11, 7, 14, 4, skin);
       rect(10, 8, 2, 6, dark);
@@ -333,7 +353,12 @@ const actors = (() => {
         rect(23, 8, 4, 3, dark);
       }
     }
-    drawFace(rect, zombie, style, mood, frame);
+    if (friend) {
+      rect(18, 6, 5, 3, '#a33960');
+      rect(19, 6, 3, 1, '#ff7a89');
+      rect(12, 24, 5, 3, '#35724a');
+    }
+    drawFace(rect, zombie, friend ? style % 3 : style, mood, frame);
     cache.set(key, image);
     return image;
   }
@@ -344,5 +369,43 @@ const actors = (() => {
     canvas.setAttribute('aria-hidden', 'true');
     return canvas;
   }
-  return { pose, portrait, colors, sheet, expression };
+  // Things people fight over, and with.
+  function prop(rows, inks) {
+    const image = sheet(Math.max(...rows.map((row) => row.length)), rows.length);
+    const c = image.getContext('2d');
+    rows.forEach((row, y) =>
+      [...row].forEach((ch, x) => {
+        if (!inks[ch]) return;
+        c.fillStyle = inks[ch];
+        c.fillRect(x, y, 1, 1);
+      }),
+    );
+    return image;
+  }
+  const inks = {
+    '#': ink,
+    c: '#d59a55',
+    C: '#ffca82',
+    g: '#38e8a0',
+    G: '#a8ffd8',
+    w: '#ffffff',
+    s: '#8fa2c8',
+    S: '#e3edff',
+    b: '#8a5634',
+    k: '#5c6bc0',
+    r: '#ff4263',
+  };
+  const vial = prop(
+    ['...###...', '..#cC#...', '..#cc#...', '.##..##..', '.#w...#..', '#wGgggg#.', '#wGgggg#.', '#Gggwgg#.', '#Gwwwgg#.', '#GgwggG#.', '#gggggg#.', '.######..'],
+    { ...inks, '.': null },
+  );
+  const shovel = prop(
+    ['..####..', '.#bbbb#.', '..#bb#..', '..#bb#..', '..#bb#..', '..#bb#..', '..#bb#..', '..#bb#..', '..#bb#..', '..#bb#..', '.######.', '#SSssss#', '#Ssssss#', '#Ssssss#', '#Ssssss#', '#Ssssss#', '.#ssss#.', '..####..'],
+    inks,
+  );
+  const hand = prop(
+    ['..#.#.#..', '.#g#g#g#.', '.#g#g#g##', '.#ggggg#g#'.slice(0, 9), '.#ggggg##', '..#gggg#.', '..#ggg#..', '..#ggg#..', '..#ggg#..'],
+    { ...inks, g: '#8fe070' },
+  );
+  return { pose, portrait, colors, sheet, expression, vial, shovel, hand };
 })();
