@@ -1,0 +1,561 @@
+/* Shared portal layout, mobile ordering, display face and dialogs. */
+@import url('../punch-survival/arena.css');
+:root {
+  --gold: #ffd257;
+  --line: #3a2a68;
+  --soft: #b3a8d6;
+  --cyan: #5fe9ff;
+  --pink: #ff7fd0;
+}
+body {
+  background: #0e0728;
+}
+.panel {
+  background: linear-gradient(155deg, #2a1558, #120a30 62%);
+}
+#mascot {
+  width: 46px;
+  height: 46px;
+  transform: rotate(-10deg);
+}
+#soundToggle {
+  margin-left: auto;
+}
+#helpBtn {
+  font: bold 17px Arial;
+}
+button,
+.footer-button {
+  background: #281a55;
+  border-color: #4a3788;
+}
+textarea,
+select {
+  background-color: #0d0726;
+  border-color: #48377f;
+}
+#participantCount,
+.chip {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+#participantCount.invalid {
+  color: #ff90ad;
+}
+.chip {
+  color: #1c0c3c;
+  background: var(--cyan);
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-weight: 850;
+}
+.settings > div {
+  min-width: 0;
+}
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--cyan), #a06bff, var(--pink));
+  border: 1px solid #0d0726;
+}
+input[type='range']::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--cyan), #a06bff, var(--pink));
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid #3a1c08;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd257 45%, #b96c1c);
+}
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #3a1c08;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd257 45%, #b96c1c);
+}
+input[type='range']:disabled {
+  cursor: default;
+}
+select#mode {
+  flex: 0 0 116px;
+  width: 116px;
+  height: 48px;
+  font: inherit;
+  font-weight: 750;
+  letter-spacing: 0;
+  color: inherit;
+}
+.buttons #resetBtn {
+  flex: 0 0 48px;
+}
+#resetBtn svg {
+  width: 22px;
+  height: 22px;
+}
+.primary {
+  background: linear-gradient(#ff8fd3, #e8308e);
+  color: #fff;
+  border-color: #ffb0df;
+  box-shadow:
+    inset 0 1px #ffd3ee,
+    0 3px #7a1152;
+}
+.primary:hover:enabled {
+  background: #ff7cc8 !important;
+  color: #fff !important;
+}
+.rankings-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a3788 transparent;
+  color: var(--soft);
+}
+.row .no {
+  width: 30px;
+  font:
+    700 13px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+.row canvas,
+.winner canvas {
+  width: 30px;
+  height: 30px;
+  image-rendering: auto;
+  border-radius: 50%;
+}
+.row .name {
+  color: #f8f5ff;
+}
+.row .ring {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  visibility: hidden;
+}
+.row.safe .ring {
+  visibility: visible;
+}
+.row .hp {
+  font:
+    700 13px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #dcd4ff;
+}
+.row.hole .hp {
+  color: #ff7a93;
+}
+.row.lead {
+  background: linear-gradient(90deg, #ffd25724, transparent);
+}
+.row.lead .hp,
+.row.winner-row .hp,
+.row.winner-row .no {
+  color: var(--gold);
+}
+.row.out .hp {
+  color: var(--soft);
+  font-weight: 600;
+}
+#game {
+  background: #0b0728;
+}
+#stage {
+  width: 100%;
+}
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#gameCanvas.manual {
+  touch-action: none;
+}
+.branding {
+  top: 2.2%;
+  font-size: min(7cqw, 8cqh);
+}
+.logo span {
+  color: #6ff0ff;
+  text-shadow:
+    0 0.05em #1688d8,
+    0 0.1em #1b2a86;
+}
+.logo span + span {
+  color: #ffd257;
+  text-shadow:
+    0 0.05em #ef4c9b,
+    0 0.1em #7a1560;
+}
+.logo:before,
+.logo:after {
+  background: linear-gradient(
+    var(--cyan) 0 25%,
+    transparent 25% 37%,
+    #a06bff 37% 62%,
+    transparent 62% 74%,
+    var(--pink) 74%
+  );
+}
+.hud {
+  top: 11.8%;
+  border-color: #b98a3c;
+  background: linear-gradient(#2d1a62, #120930);
+  border-radius: 12px;
+  font-size: clamp(12px, min(1.35cqw, 2cqh), 22px);
+}
+.hud > div:first-child svg {
+  color: #7dffc4;
+}
+.hud > div:last-child {
+  color: var(--pink);
+  font-weight: 800;
+  width: 10.5em;
+}
+.hud > div:last-child b {
+  color: #fff;
+}
+#game:not([data-phase='READY']) .hud {
+  top: 1.4%;
+}
+#dangerUI {
+  position: absolute;
+  left: 50%;
+  top: 8.4%;
+  transform: translateX(-50%) skewX(-8deg);
+  white-space: nowrap;
+  pointer-events: none;
+  background: #e0287f;
+  color: #fff;
+  font: 850 clamp(12px, 1.5cqw, 19px) sans-serif;
+  padding: 3px 16px;
+}
+#dangerUI.safe {
+  background: #17a673;
+}
+#dangerUI:empty,
+#game:has(#banner:not([hidden])) #dangerUI {
+  display: none;
+}
+#banner {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%) skewX(-8deg);
+  width: max-content;
+  max-width: 94%;
+  padding: 0.16em 1.1em 0.3em;
+  text-align: center;
+  font-size: clamp(25px, min(5cqw, 8cqh), 58px);
+  background: linear-gradient(90deg, transparent, #c91f73f2 14% 86%, transparent);
+  pointer-events: none;
+}
+#banner[hidden] {
+  display: none;
+}
+#banner.blue {
+  background: linear-gradient(90deg, transparent, #1565c0f2 14% 86%, transparent);
+}
+#banner.gold {
+  background: linear-gradient(90deg, transparent, #14083af2 14% 86%, transparent);
+}
+#banner.green {
+  background: linear-gradient(90deg, transparent, #0f7f5cf2 14% 86%, transparent);
+}
+#banner strong {
+  display: block;
+  font:
+    italic 900 1em/1.14 Anton,
+    -apple-system,
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0.05em 0 #0007;
+}
+#banner.gold strong {
+  color: var(--gold);
+}
+#banner span {
+  display: block;
+  font-size: max(13px, 0.34em);
+  font-weight: 750;
+  color: #fbf4ff;
+}
+/* Who has gone, beside the table where there is room. */
+#deathInfoContainer {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  pointer-events: none;
+  max-width: calc((100% - 92cqh) / 2 - 20px);
+}
+#deathInfoContainer div {
+  background: #14083ad9;
+  border-right: 3px solid #ff6f86;
+  border-radius: 6px 0 0 6px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#game[data-phase='LAST'] #deathInfoContainer,
+#game[data-phase='WIN'] #deathInfoContainer {
+  display: none;
+}
+@container (max-width: 1100px) {
+  #deathInfoContainer {
+    display: none;
+  }
+}
+#controlHint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  background: #14083ad9;
+  border: 1px solid #b98a3c;
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
+#controlHint[hidden] {
+  display: none;
+}
+#controlHint kbd {
+  font: 800 12px sans-serif;
+  background: #ffd257;
+  color: #2a1006;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.mobile-hint {
+  display: none;
+}
+.copyright {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 11px;
+  color: #ffffff40;
+  pointer-events: none;
+  user-select: none;
+}
+footer {
+  background: #120930;
+}
+#status {
+  color: var(--gold);
+  font: 400 15px Anton;
+  letter-spacing: 0.06em;
+}
+#callout {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: clamp(16px, 1.55vw, 23px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+#callout.hot {
+  color: #ff8fa8;
+}
+#callout.gold {
+  color: #ffd257;
+}
+#callout.cool {
+  color: #8fe6ff;
+}
+#proof {
+  display: block !important;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  place-items: center;
+  background: #07031ab8;
+  backdrop-filter: blur(18px);
+}
+.overlay.show {
+  display: grid;
+}
+.overlay .sheet {
+  width: min(440px, 92vw);
+  background: linear-gradient(150deg, #331a6b, #130a33 75%);
+  border-color: #b98a3c;
+}
+#gameOverOverlay {
+  text-align: center;
+}
+#gameOverTitle {
+  font: italic 400 46px Anton;
+  color: var(--gold);
+  text-shadow: 0 3px #b0267a;
+  margin: 4px 0 15px;
+}
+#winnersList {
+  max-height: 42dvh;
+  overflow-y: auto;
+}
+.winner .name {
+  word-break: normal;
+}
+.winner .hp {
+  color: var(--gold);
+  font: 700 14px sans-serif;
+}
+.winner canvas {
+  width: 42px;
+  height: 42px;
+}
+.winner:only-child {
+  flex-direction: column;
+  text-align: center;
+  font-size: 24px;
+}
+.winner:only-child canvas {
+  width: 104px;
+  height: 104px;
+}
+#replay {
+  font-size: 14px;
+  color: #d9ccff;
+}
+#celebCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#helpTitle {
+  margin: 0;
+}
+#helpModal p {
+  margin: 14px 0;
+  line-height: 1.65;
+  color: #d5caf2;
+}
+#modalClose {
+  width: 100%;
+}
+#toast {
+  z-index: 30;
+}
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  #mascot {
+    width: 39px;
+    height: 39px;
+  }
+  .rankings-list {
+    max-height: 310px;
+    flex: auto;
+  }
+  #game {
+    height: min(122vw, 72dvh);
+  }
+  #stage {
+    max-height: none;
+  }
+  .branding {
+    top: 1.6%;
+    font-size: 8.5cqw;
+  }
+  .hud {
+    top: 12.2%;
+    font-size: clamp(11px, 2.9cqw, 14px);
+    border-radius: 8px;
+  }
+  .hud > div:last-child {
+    width: 10.2em;
+  }
+  #dangerUI {
+    top: 9.5%;
+  }
+  #banner {
+    top: 11%;
+  }
+  footer {
+    min-height: 50px;
+    gap: 8px;
+  }
+  #status {
+    font-size: 13px;
+  }
+  #fullscreen {
+    margin-left: 0 !important;
+  }
+  #callout {
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .desktop-hint {
+    display: none;
+  }
+  .mobile-hint {
+    display: inline;
+  }
+  #controlHint {
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .copyright {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #proof {
+    font-size: 9px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #game {
+    height: 100dvh;
+  }
+  #banner {
+    top: 14%;
+  }
+}
