@@ -5,13 +5,13 @@
   "title": "네온 원판 밀치기",
   "emoji": "🥏",
   "category": "survival",
-  "description": "좁아지는 네온 아레나에서 중앙 압력파와 충돌을 버티는 원판 서바이벌",
-  "features": ["고정 스텝 물리", "시드 리플레이", "원판 캐싱", "중앙 압력파"],
+  "description": "돌진하고, 매달리고, 기어오르는 네온 원판 서바이벌. 마지막 작은 원판에서 정면충돌로 승부를 가립니다",
+  "features": ["🧤 테두리에 매달려 부활", "🌀 붕괴·폭풍·소용돌이"],
   "tags": ["원판", "서바이벌", "물리", "추첨", "네온"],
   "color": "pink",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "created": "2025-01-15",
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -44,7 +44,7 @@
     <title>네온 원판 밀치기 | PLAYPICK</title>
     <meta
       name="description"
-      content="좁아지는 네온 아레나에서 무작위 충돌과 압력파를 버티는 원판 서바이벌 추첨 게임입니다."
+      content="네온 원판들이 돌진하고, 테두리에 매달리고, 다시 기어오릅니다. 마지막 작은 원판에서 정면충돌로 승부를 가리는 추첨 게임입니다."
     />
     <meta name="keywords" content="원판 밀치기,서바이벌 추첨,물리 게임,랜덤 추첨,PLAYPICK" />
     <meta name="author" content="Euiyun Edwin Kim" />
@@ -53,12 +53,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PLAYPICK" />
     <meta property="og:title" content="🥏 네온 원판 밀치기" />
-    <meta property="og:description" content="무작위 진행과 고정 스텝 물리로 펼쳐지는 네온 디스크 서바이벌" />
+    <meta property="og:description" content="밀려나도 끝이 아닙니다. 테두리에 매달려 다시 올라오는 네온 원판 서바이벌" />
     <meta property="og:url" content="https://pages.euiyun.com/lottery/disk-shove/" />
     <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/disk-shove.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="🥏 네온 원판 밀치기" />
-    <meta name="twitter:description" content="부딪히고, 밀어내고, 끝까지 살아남으세요." />
+    <meta name="twitter:description" content="밀어내고, 매달리고, 끝까지 살아남으세요." />
     <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/disk-shove.webp" />
     <link rel="canonical" href="https://pages.euiyun.com/lottery/disk-shove/" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
@@ -67,6 +67,7 @@
     <script defer src="battle.js"></script>
     <script defer src="art.js"></script>
     <script defer src="arena.js"></script>
+    <script defer src="sound.js"></script>
     <script defer src="game.js"></script>
   </head>
   <body>
@@ -229,6 +230,7 @@
             </div>
           </div>
           <div id="warning"></div>
+          <div id="banner" hidden><strong></strong><span></span></div>
           <strong id="cue"></strong>
         </div>
         <footer>
@@ -267,16 +269,20 @@
           이름이 길거나 참가자가 많으면 원판에 명단 번호가 표시됩니다.
         </p>
         <p>
-          원판은 자동으로 상대에게 돌진합니다. 충돌하면 잠시 방향을 바꿀 수 없어요. 원판의 중심이 빛나는
-          테두리 밖으로 밀리면 탈락합니다.
+          원판은 자동으로 힘을 모아 상대에게 돌진합니다. 상대가 피하면 멈추지 못하고 벼랑 끝까지 미끄러져요.
+          밀려난 원판이 다른 원판을 치면 연쇄로 튕겨 나갑니다.
         </p>
         <p>
-          가운데에서 퍼지는 압력파가 원판을 바깥으로 밀어냅니다. 첫 압력파는 급속 3초, 표준 4.5초, 시네마틱
-          6초에 출발합니다. 10초부터 경기장이 더 빨리 좁아지고 돌진이 강해집니다.
+          테두리 밖으로 밀리면 손으로 매달립니다. 이름표의 노란 점이 남은 매달리기 기회(1~2번)예요. 힘이 빠지거나
+          다른 원판에 걷어차이면 떨어져 탈락하고, 버티면 다시 올라옵니다.
         </p>
         <p>
-          목표 인원이 남으면 경기가 끝납니다. 동시에 경계를 넘으면 중심에서 먼 원판부터 탈락하고, 생존자는
-          중심에 가까울수록 순위가 높습니다. 거리가 같으면 시드로 추첨합니다.
+          가운데에서 압력파가 급속 3초, 표준 4.5초, 시네마틱 6초마다 퍼집니다. 바닥 붕괴, 압력파 폭풍, 경기장
+          기울기가 무작위 순서로 찾아오고, 중반에는 소용돌이가 모두를 가운데로 모아 매달릴 기회를 다시 채웁니다.
+        </p>
+        <p>
+          목표보다 한 명 많이 남으면 작은 마지막 원판에서 둘씩 정면충돌합니다. 부딪힐수록 더 멀리 밀려나고, 한
+          명이 떨어지면 끝납니다. 생존자 순위는 남은 기회, 밀어낸 인원, 부딪힌 횟수 순이며 같으면 시드로 추첨합니다.
         </p>
         <p>매 경기 새 시드를 뽑습니다. 결과창에서 같은 경기를 다시 보면 해시와 결과가 그대로 유지됩니다.</p>
         <button id="helpClose" class="primary">확인</button>

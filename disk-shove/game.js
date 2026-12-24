@@ -32,25 +32,6 @@
       if ([...el.options].some((o) => o.value === value)) el.value = value;
     }
   }
-  let audio,
-    lastHit = -1;
-  function tone(hz, end, duration, delay = 0) {
-    if (!sound || !window.AudioContext) return;
-    audio ??= new AudioContext();
-    if (audio.state === 'suspended') audio.resume();
-    const t = audio.currentTime + delay;
-    const osc = audio.createOscillator(),
-      gain = audio.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(hz, t);
-    osc.frequency.exponentialRampToValueAtTime(end, t + duration);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.16, t + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t);
-    osc.stop(t + duration);
-  }
   function soundIcon() {
     els.soundButton.querySelector('use').setAttribute('href', sound ? '#speaker' : '#mute');
     els.soundButton.setAttribute('aria-pressed', String(sound));
@@ -65,9 +46,12 @@
     previous = 0,
     carry = 0,
     delay = 0,
-    suspense = 0;
+    alpha = 1,
+    finishTime = 0,
+    line = { until: 0, level: 0 };
   let lastResult = '',
     toastTimer,
+    bannerTimer,
     party,
     resolveRun;
   function message(value) {
@@ -81,7 +65,7 @@
     phase = value;
     els.game.dataset.phase = value;
     els.mode.textContent = els.livePill.textContent =
-      { BATTLE: 'LIVE', SUSPENSE: 'K.O.', COMPLETE: 'FINAL' }[value] || value;
+      { BATTLE: 'LIVE', RUSH: 'LIVE', LAST: 'LAST', SUSPENSE: 'K.O.', COMPLETE: 'FINAL' }[value] || value;
   }
   function lock(on) {
     running = on;
@@ -112,23 +96,26 @@
         list.append(row);
       }
     }
-    const order = [...game.alive, ...game.out.slice().reverse()];
+    const order = [...game.ranked(), ...game.out.slice().reverse()];
     order.forEach((p, i) => {
       const row = rows[p.id];
       if (list.children[i] !== row) list.insertBefore(row, list.children[i] || null);
-      const danger = Math.hypot(p.x, p.y) > game.radius * 0.82;
+      const danger = Math.hypot(p.x, p.y) > game.radius * 0.8;
+      const lost = game.phase === 'battle' ? game.grips - p.grip : 0;
       const [state, status] = !p.alive
         ? ['out', format(p.eliminatedAt)]
         : phase === 'READY'
           ? ['', '대기']
           : p.rank
             ? ['win', '생존']
-            : danger
-              ? ['danger', '위험']
-              : p.boost
+            : p.state === 'cling'
+              ? ['hang', '매달림!']
+              : p.state === 'charge' || p.state === 'dash'
                 ? ['boost', '돌진']
-                : ['live', '생존'];
-      if (row.dataset.state === state) return;
+                : danger
+                  ? ['danger', '위험']
+                  : ['live', game.grips > 1 && lost ? '기회 ' + p.grip : '생존'];
+      if (row.dataset.state === state && row.lastChild.textContent === status) return;
       row.dataset.state = state;
       row.className = 'row ' + state;
       row.firstChild.textContent = p.rank ? p.rank + '위' : '#' + (p.id + 1);
@@ -141,8 +128,11 @@
   function prepare(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
     game = create(names || [], Number(els.winnerCount.value), els.tempo.value, seed);
     lastResult = '';
-    previous = carry = suspense = delay = 0;
-    lastHit = -1;
+    previous = carry = delay = finishTime = 0;
+    alpha = 1;
+    line = { until: 0, level: 0 };
+    banner('');
+    DiskSound.score(null);
     DiskArena.reset();
     els.proof.textContent = 'HASH ' + game.hash;
     els.timerValue.textContent = '0.000';
@@ -166,7 +156,8 @@
     els.winnerCount.value = Math.max(1, Math.min(+els.winnerCount.value, count - 1));
     els.participantCount.classList.toggle('invalid', !names);
     els.participantCount.textContent = names ? count + ' / ' + max : '60명 초과';
-    els.callout.textContent = '끝까지 버티면 승리!';
+    els.callout.className = '';
+    els.callout.textContent = '밀려나도 끝까지 매달리세요!';
     prepare();
   }
   function start(replay = false) {
@@ -184,33 +175,160 @@
     save();
     if (matchMedia('(max-width:800px),(max-height:540px) and (max-width:1024px)').matches)
       els.game.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
-    els.callout.textContent = names.length + '명 출전 · ' + game.goal + '명 생존 목표';
+    caster(names.length + '명 출전! ' + (game.goal > 1 ? game.goal + '명만' : '단 한 명만') + ' 원판 위에 남습니다', 3);
     els.cue.textContent = 'GO!';
     delay = 0.6;
-    tone(392, 392, 0.19);
-    tone(784, 784, 0.34, 0.11);
+    DiskSound.enable(sound && !qa);
+    DiskSound.go();
     frame = requestAnimationFrame(loop);
     return new Promise((resolve) => (resolveRun = resolve));
   }
-  function contact(e) {
-    if (e.kind === 'rush') {
-      setPhase('RUSH');
-      els.callout.textContent = '가속 모드 · 돌진 강화!';
-    } else if (e.kind === 'pulse') {
-      tone(330, 45, 0.45);
-      els.callout.textContent = game.waves + '번째 압력파!';
-    } else {
-      DiskArena.impact(e);
-      if (game.time - lastHit > 0.07) {
-        lastHit = game.time;
-        if (e.kind === 'out') tone(560, 65, 0.35);
-        else tone(e.heavy ? 290 : 180, 52, 0.13);
+  // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'),
+      ch = Array.from(word.trim()).at(-1) || '',
+      code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+    if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+    if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+    return word + closed + '(' + open + ')';
+  }
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  // Higher levels interrupt; equal ones wait until the line has been readable.
+  function caster(text, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < line.until && level <= line.level) return;
+    line = { until: now + (level > 2 ? 1500 : 1100), level };
+    els.callout.textContent = text;
+    els.callout.className = tone;
+    if (!reduced.matches && !qa)
+      els.callout.animate([{ transform: 'translateY(7px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], 170);
+  }
+  function banner(title, sub = '', tone = '', hold = 1500) {
+    clearTimeout(bannerTimer);
+    els.banner.hidden = !title;
+    els.banner.className = tone;
+    els.banner.children[0].textContent = title;
+    els.banner.children[1].textContent = sub;
+    if (!title) return;
+    if (!reduced.matches && !qa)
+      els.banner.animate(
+        [
+          { transform: 'translateX(-50%) skewX(-8deg) scaleY(.1)', opacity: 0 },
+          { transform: 'translateX(-50%) skewX(-8deg) scaleY(1.14)', opacity: 1, offset: 0.6 },
+          { transform: 'translateX(-50%) skewX(-8deg)' },
+        ],
+        { duration: 230, easing: 'ease-out' },
+      );
+    bannerTimer = setTimeout(() => (els.banner.hidden = true), hold);
+  }
+  const PIECES = {
+    crumble: ['바닥 붕괴!', '붉게 빛나는 테두리가 떨어집니다', 'red', '테두리가 무너집니다! 가장자리에서 벗어나야 합니다!'],
+    storm: ['압력파 폭풍!', '세 번 연속으로 몰아칩니다', 'red', '압력파가 세 번 연달아 터집니다!'],
+    tilt: ['경기장 기울기!', '모두 한쪽으로 미끄러집니다', 'blue', '경기장이 기울어집니다! 모두 미끄러집니다!'],
+  };
+  const list = (players) => players.map((p) => p.label).join(', ');
+  function tell(e) {
+    const few = game.alive.length <= 12,
+      final = game.phase !== 'battle',
+      p = e.p?.label,
+      q = e.q?.label;
+    switch (e.kind) {
+      case 'dash':
+        if (few && e.q) caster(pick([josa(p, '이/가') + ' ' + q + '에게 돌진합니다!', p + ', ' + josa(q, '을/를') + ' 노리고 달려듭니다!']), 0);
+        break;
+      case 'hit':
+        if (!few || !e.heavy || !p || !q) break;
+        if (e.chain > 1) caster(josa(q, '이/가') + ' 밀려난 원판에 연쇄로 튕겨 나갑니다!', 3, 'gold');
+        else if (e.both) caster(josa(p, '과/와') + ' ' + q + ', 정면충돌!', 2, 'hot');
+        else caster(pick([josa(p, '이/가') + ' ' + josa(q, '을/를') + ' 밀어냅니다!', p + '의 돌진에 ' + josa(q, '이/가') + ' 튕겨 나갑니다!']), 1);
+        break;
+      case 'miss':
+        if (few) caster(q + ' 살짝 비켰습니다! ' + p + ', 헛돌진으로 벼랑 끝!', 4, 'cool');
+        break;
+      case 'cling':
+        if (final) {
+          line.until = 0;
+          caster(josa(p, '이/가') + ' 테두리를 붙잡았습니다!! 버틸 수 있을까요?', 9, 'hot');
+        } else if (few) caster(pick([josa(p, '이/가') + ' 테두리에 매달렸습니다!', p + ', 손끝으로 버팁니다!']), 2, 'hot');
+        break;
+      case 'climb':
+        if (final) {
+          line.until = 0;
+          caster(p + ', 기어이 올라왔습니다!! 승부는 원점입니다!', 9, 'gold');
+        } else if (few) caster(josa(p, '이/가') + ' 다시 기어 올라옵니다!', 2, 'gold');
+        break;
+      case 'kick':
+        if (few) caster(josa(p, '이/가') + ' 매달린 ' + josa(q, '을/를') + ' 걷어찹니다!', 4, 'hot');
+        break;
+      case 'out':
+        if (e.p.rank === game.goal + 1) {
+          line.until = 0;
+          caster(p + ', 떨어졌습니다!!', 10, 'hot');
+        } else if (few) caster(p + ' 탈락! ' + e.p.rank + '위입니다', 3, 'hot');
+        else if (game.alive.length % 6 === 0) caster('줄줄이 떨어집니다! 남은 인원 ' + game.alive.length + '명!', 3, 'hot');
+        break;
+      case 'piece': {
+        const [title, sub, tone, text] = PIECES[e.type];
+        banner(title, sub, tone, 1600);
+        caster(text, 5, 'hot');
+        break;
       }
-      if (e.kind === 'out') els.callout.textContent = e.p.label + ' 탈락 · ' + e.p.rank + '위';
+      case 'vortex':
+        banner('소용돌이!', '모두 중앙으로, 매달릴 기회도 다시 채웁니다', 'blue', 1700);
+        caster('모두 가운데로 빨려 들어갑니다! 이제 다시 처음부터입니다!', 6, 'cool');
+        break;
+      case 'final':
+        banner('마지막 원판!', game.goal > 1 ? e.left + '명 중 한 명만 떨어집니다' : list(game.alive).replace(', ', ' 대 '), 'gold', 2200);
+        caster(game.goal > 1 ? '마지막 한 명이 떨어지면 끝납니다!' : '바깥 바닥이 모두 무너지고, 둘만 남았습니다!', 9, 'gold');
+        break;
+      case 'aim':
+        line.until = 0;
+        caster(
+          e.nth === 1
+            ? josa(e.a.label, '과/와') + ' ' + e.b.label + ', 서로를 향해 힘을 모읍니다…'
+            : e.nth === 2
+              ? '승부가 나지 않습니다! 더 강하게 부딪칩니다!'
+              : '이번이야말로 마지막입니다…!',
+          6,
+          'cool',
+        );
+        break;
+      case 'smash':
+        line.until = 0;
+        caster('정면충돌!! 둘 다 가장자리로 밀려납니다!!', 7, 'hot');
+        break;
+      case 'teeter':
+        line.until = 0;
+        caster(josa(p, '이/가') + ' 가장자리에서 휘청입니다…!', 8, 'hot');
+        break;
+      case 'tip':
+        line.until = 0;
+        caster(p + ', 중심을 잃습니다!!', 8, 'hot');
+        break;
+      case 'steady':
+        line.until = 0;
+        caster(p + ', 간신히 균형을 잡았습니다!', 8, 'gold');
+        break;
+      case 'win':
+        line.until = 0;
+        banner(game.goal > 1 ? '최종 생존!' : e.winners[0].label + ' 우승!', game.goal > 1 ? list(e.winners) : '끝까지 원판 위에 남았습니다', 'gold', 2600);
+        caster(game.goal > 1 ? '원판 위에 남은 ' + game.goal + '명입니다!' : josa(e.winners[0].label, '이/가') + ' 마지막 원판을 지켰습니다!!', 11, 'gold');
+        break;
+    }
+  }
+  function contact(e) {
+    if (!qa) DiskSound.play(e, game.alive.length);
+    DiskArena.event(e, game);
+    tell(e);
+    if (e.kind === 'win') {
+      finishTime = game.time;
+      setPhase('SUSPENSE');
     }
   }
   function loop(now) {
-    const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) * (qa ? 36 : 1) : 0;
+    const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0;
+    let moved = 0;
     previous = now;
     if (delay > 0) {
       delay -= elapsed;
@@ -219,55 +337,59 @@
         setPhase('BATTLE');
         ranking();
       }
-    } else if (phase === 'SUSPENSE') {
-      suspense += elapsed;
-      if (suspense >= 1) return finish();
     } else {
-      carry += elapsed;
-      let dirty = false;
-      while (carry >= dt) {
-        carry -= dt;
-        for (const event of game.step()) {
-          contact(event);
-          if (event.kind === 'out') dirty = true;
-        }
-        if (game.tick % 9 === 0) dirty = true;
-        if (game.alive.length === game.goal) {
-          setPhase('SUSPENSE');
+      let budget = elapsed * (qa ? 36 : 1),
+        dirty = false;
+      while (budget > 0) {
+        // Slow motion changes how long a step stays on screen, never what happens in it.
+        const need = (dt - carry) / game.slow;
+        if (budget < need) {
+          carry += budget * game.slow;
+          moved += budget * game.slow;
           break;
         }
+        budget -= need;
+        moved += dt - carry;
+        carry = 0;
+        for (const e of game.step()) {
+          contact(e);
+          if (e.kind === 'out' || e.kind === 'cling' || e.kind === 'win') dirty = true;
+        }
+        if (game.tick % 12 === 0) dirty = true;
+        if (game.phase === 'battle') {
+          const want = game.piece || game.vortex ? 'RUSH' : 'BATTLE';
+          if (phase !== want) setPhase(want);
+        } else if ((game.phase === 'gather' || game.phase === 'duel') && phase !== 'LAST') setPhase('LAST');
+        if (game.phase === 'done') return finish();
       }
+      alpha = carry / dt;
       if (dirty) ranking();
-      els.timerValue.textContent = game.time.toFixed(3);
-      const left = game.nextWave - game.tick;
-      els.warning.textContent =
-        phase === 'SUSPENSE'
-          ? ''
-          : left <= 60
-            ? '압력파 ' + (left * dt).toFixed(1) + '초'
-            : game.pulse
-              ? '압력파!'
-              : phase === 'RUSH'
-                ? '가속 모드'
-                : '';
+      els.timerValue.textContent = (finishTime || game.time).toFixed(3);
+      const left = game.due - game.tick;
+      const soon = game.phase === 'battle' && !game.vortex && left > 0 && left <= 60 ? '압력파 ' + (left * dt).toFixed(1) + '초' : '';
+      if (els.warning.textContent !== soon) els.warning.textContent = soon;
     }
-    DiskArena.draw(game, false, elapsed);
+    DiskArena.draw(game, false, elapsed, alpha, moved);
+    if (!qa) DiskSound.score(delay > 0 ? null : game);
     frame = requestAnimationFrame(loop);
   }
   function finish() {
     frame = 0;
     setPhase('COMPLETE');
     lock(false);
+    ranking();
     const best = game.alive;
+    DiskSound.score(null);
+    els.callout.className = 'gold';
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
     lastResult = [
       '🥏 PLAYPICK 네온 원판 밀치기',
-      ...best.map((p) => '🏆 ' + p.rank + '위. ' + p.label + ' · 생존'),
+      ...best.map((p) => '🏆 ' + p.rank + '위. ' + p.label + ' · 생존 · 밀어내기 ' + p.outs + '회'),
       ...game.out
         .slice()
         .reverse()
         .map((p) => p.rank + '위. ' + p.label + ' · ' + format(p.eliminatedAt)),
-      format(game.time) + ' · 충돌 ' + game.impacts + '회 · 압력파 ' + game.waves + '회',
+      format(finishTime) + ' · 충돌 ' + game.impacts + '회 · 압력파 ' + game.waves + '회',
       'HASH ' + game.hash + ' · v' + version,
     ].join('\n');
     els.resultTitle.textContent = best.length > 1 ? 'SURVIVORS' : 'SURVIVOR';
@@ -278,18 +400,17 @@
       row.innerHTML = '<canvas></canvas><span class="name"></span><span class="hp"></span>';
       DiskArt.portrait(row.firstChild, p.id);
       row.children[1].textContent = p.rank + '위 ' + p.label;
-      row.lastChild.textContent = '충돌 ' + p.hits + '회';
+      row.lastChild.textContent = '밀어내기 ' + p.outs + '회 · 매달림 ' + p.clings + '회';
       els.podium.append(row);
     }
-    els.resultTime.textContent = format(game.time);
+    els.resultTime.textContent = format(finishTime);
     els.resultImpacts.textContent = game.impacts;
     els.resultWaves.textContent = game.waves;
     els.help.close();
     els.result.showModal();
     els.result.querySelector('.sheet').scrollTop = 0;
     els.resultCloseButton.focus({ preventScroll: true });
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.36, 0.11 * i));
-    if (!reduced.matches) celebrate();
+    if (!reduced.matches && !qa) celebrate();
     resolveRun?.(true);
     resolveRun = null;
   }
@@ -345,7 +466,7 @@
 
   function resize() {
     DiskArena.resize();
-    if (game) DiskArena.draw(game, phase === 'READY');
+    if (game) DiskArena.draw(game, phase === 'READY', 0, alpha);
   }
   restore();
   DiskArt.portrait(els.mascot, 0);
@@ -374,7 +495,7 @@
     sound = !sound;
     save();
     soundIcon();
-    if (sound) tone(640, 640, 0.1);
+    DiskSound.enable(sound);
   };
   els.fullscreen.onclick = async () => {
     if (document.fullscreenElement) {

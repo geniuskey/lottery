@@ -330,10 +330,195 @@ const DiskArt = (() => {
     return deck;
   }
 
+  // The same platform with pieces of its rim missing. The sprite is cut, then the solid body
+  // is filled in from behind, so front notches show a wall and back notches show the sky.
+  const SECTOR = tau / DiskBattle.SECTORS,
+    INNER = DiskBattle.radius - DiskBattle.BITE;
+  let broken, brokenMask;
+  function wedge(c, i, inner = INNER, outer = 492) {
+    c.beginPath();
+    c.ellipse(0, 0, outer, outer * tilt, 0, i * SECTOR, (i + 1) * SECTOR);
+    c.ellipse(0, 0, inner, inner * tilt, 0, (i + 1) * SECTOR, i * SECTOR, true);
+    c.closePath();
+  }
+  function deckWith(sectors) {
+    let mask = 0;
+    sectors.forEach((s, i) => (mask |= s.gone ? 1 << i : 0));
+    if (!mask) return platform();
+    if (mask === brokenMask) return broken;
+    brokenMask = mask;
+    broken ??= canvas(2160, 1580);
+    const c = broken.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'copy';
+    c.drawImage(platform(), 0, 0);
+    c.setTransform(2, 0, 0, 2, 1080, 720);
+    c.globalCompositeOperation = 'destination-out';
+    const gone = sectors.flatMap((s, i) => (s.gone ? [i] : []));
+    for (const i of gone) {
+      const front = Math.sin((i + 0.5) * SECTOR) > 0;
+      for (let y = 0; y <= (front ? 84 : 0); y += 6) {
+        c.save();
+        c.translate(0, y);
+        wedge(c, i, INNER, 496);
+        c.fill();
+        c.restore();
+      }
+    }
+    // Cutting the front also hits the neighbours' floor, so that is put back.
+    c.globalCompositeOperation = 'source-over';
+    c.save();
+    c.beginPath();
+    sectors.forEach((s, i) => {
+      const r = s.gone ? INNER : 487;
+      c.ellipse(0, 0, r, r * tilt, 0, i * SECTOR, (i + 1) * SECTOR);
+    });
+    c.closePath();
+    c.clip();
+    c.drawImage(platform(), -540, -360, 1080, 790);
+    c.restore();
+    c.globalCompositeOperation = 'destination-over';
+    for (let y = 0; y <= 48; y += 3) {
+      c.beginPath();
+      sectors.forEach((s, i) => {
+        const r = s.gone ? INNER : 484;
+        c.ellipse(0, y, r, r * tilt, 0, i * SECTOR, (i + 1) * SECTOR);
+      });
+      c.closePath();
+      c.fillStyle = y < 4 ? '#8a4a6e' : y > 30 ? '#0b0a26' : '#2a1c5c';
+      c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    c.lineJoin = 'round';
+    for (const [width, tint, blur] of [
+      [9, '#ff5a2e', 20],
+      [3, '#ffe2a8', 0],
+    ]) {
+      c.lineWidth = width;
+      c.strokeStyle = c.shadowColor = tint;
+      c.shadowBlur = blur;
+      for (const i of gone) {
+        const [a, b] = [i * SECTOR, (i + 1) * SECTOR],
+          at = (r, t) => [r * Math.cos(t), r * tilt * Math.sin(t)];
+        c.beginPath();
+        if (sectors[(i + 15) % 16].gone) c.moveTo(...at(INNER, a));
+        else c.moveTo(...at(470, a));
+        c.ellipse(0, 0, INNER, INNER * tilt, 0, a, b);
+        if (!sectors[(i + 1) % 16].gone) c.lineTo(...at(470, b));
+        c.stroke();
+      }
+      c.shadowBlur = 0;
+    }
+    return broken;
+  }
+
   // Hue, saturation, lightness for the different disk finishes.
   const hues = [186, 346, 265, 40, 155, 215, 17, 309, 83, 235, 56, 170];
   const color = (id) => 'hsl(' + hues[id % hues.length] + ' 100% 65%)';
   const cache = new Map();
+  // Faces that every disk shares, whatever its everyday look.
+  function mood(c, face, line, ink) {
+    for (const sign of [-1, 1]) {
+      c.save();
+      c.scale(sign, 1);
+      ellipse(c, 57, 5, 12, 6, '#ff6e99b0');
+      if (face === 'joy') {
+        line(20, -12, 28, -24, 37, -27, 46, -24, 53, -12);
+      } else if (face === 'hang') {
+        line(22, -34, 50, -25);
+        line(24, -14, 49, -19);
+        line(24, -20, 49, -12);
+      } else if (face === 'dizzy') {
+        line(24, -29, 48, -7);
+        line(48, -29, 24, -7);
+      } else {
+        ellipse(c, 36, -20, 17, 19, '#fff', ink, 5);
+        ellipse(c, 34, face === 'scream' ? -26 : -14, 6, 7, ink);
+        if (face === 'fear') line(20, -43, 45, -50);
+      }
+      c.restore();
+    }
+    if (face === 'joy') {
+      c.beginPath();
+      c.moveTo(-24, -2);
+      c.quadraticCurveTo(0, 6, 24, -2);
+      c.quadraticCurveTo(20, 29, 0, 29);
+      c.quadraticCurveTo(-20, 29, -24, -2);
+      c.fillStyle = ink;
+      c.fill();
+      ellipse(c, 0, 20, 12, 7, '#ff749f');
+    } else if (face === 'scream') {
+      ellipse(c, 0, 14, 17, 18, ink);
+      ellipse(c, 0, 23, 10, 6, '#ff749f');
+    } else if (face === 'hang') {
+      c.fillStyle = '#fff';
+      c.strokeStyle = ink;
+      c.lineWidth = 5;
+      c.beginPath();
+      c.roundRect(-19, 3, 38, 16, 6);
+      c.fill();
+      c.stroke();
+      line(-7, 4, -7, 18);
+      line(7, 4, 7, 18);
+    } else line(-18, 12, -9, 6, 0, 12, 9, 6, 18, 12);
+  }
+  // A floating cartoon glove; (x, y) is the middle of the palm.
+  function glove(c, x, y, s, angle = 0, tint = '#43f6ff') {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(s, s);
+    c.lineWidth = 3;
+    c.strokeStyle = '#140d34';
+    c.fillStyle = tint;
+    c.beginPath();
+    c.roundRect(-8, 5, 16, 8, 3);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.roundRect(-11, -11, 22, 19, 8);
+    c.fill();
+    c.stroke();
+    c.lineWidth = 2;
+    c.beginPath();
+    for (const x of [-4, 3.5]) {
+      c.moveTo(x, -10);
+      c.lineTo(x, -3);
+    }
+    c.stroke();
+    c.restore();
+  }
+  function crown(c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.lineJoin = 'round';
+    c.lineWidth = 4;
+    c.strokeStyle = '#4a1d08';
+    c.fillStyle = gradient(c.createLinearGradient(0, -28, 0, 10), '#fff3a1', '#ffc42e', '#e2790f');
+    c.beginPath();
+    for (const [px, py] of [
+      [-30, 8],
+      [-35, -20],
+      [-17, -7],
+      [0, -30],
+      [17, -7],
+      [35, -20],
+      [30, 8],
+    ])
+      c.lineTo(px, py);
+    c.closePath();
+    c.stroke();
+    c.fill();
+    for (const [px, py, tint] of [
+      [-16, 2, '#3fe7ff'],
+      [0, 2, '#ff4f91'],
+      [16, 2, '#3fe7ff'],
+    ])
+      ellipse(c, px, py, 4, 4, tint);
+    c.restore();
+  }
   function sprite(id, face = 'idle') {
     const key = (id % hues.length) + face;
     if (cache.has(key)) return cache.get(key);
@@ -384,37 +569,41 @@ const DiskArt = (() => {
       c.stroke();
     }
     const style = id % 6;
-    for (const sign of [-1, 1]) {
-      c.save();
-      c.scale(sign, 1);
-      ellipse(c, 57, 5, 12, 6, '#ff6e99b0');
-      if (face === 'hit') line(47, -32, 25, -17, 47, -7);
-      else if (face === 'dash' || style === 0 || style === 4) {
-        ellipse(c, 35, -16, 10, 15, ink);
-        ellipse(c, 37, -21, 3.5, 4, 'white');
-        line(20, -20, 53, -37);
-      } else if (style === 2) {
-        polygon(c, ink, 0, -28, 65, -31, 56, -4, 26, 0, 11, -18, 0, -18);
-        line(0, -27, 62, -29, 56, -7, 46, -2, 23, -3, 12, -20);
-        polygon(c, '#a2deff', 31, -24, 42, -24, 27, -8, 21, -14);
-      } else if (style === 3 || (style === 5 && sign === 1)) line(21, -12, 35, -26, 48, -12);
-      else {
-        ellipse(c, 35, -17, 11, 17, ink);
-        ellipse(c, 37, -24, 4.5, 5, 'white');
+    const moods = { hang: 1, scream: 1, joy: 1, fear: 1, dizzy: 1 };
+    if (moods[face]) mood(c, face, line, ink);
+    else {
+      for (const sign of [-1, 1]) {
+        c.save();
+        c.scale(sign, 1);
+        ellipse(c, 57, 5, 12, 6, '#ff6e99b0');
+        if (face === 'hit') line(47, -32, 25, -17, 47, -7);
+        else if (face === 'dash' || style === 0 || style === 4) {
+          ellipse(c, 35, -16, 10, 15, ink);
+          ellipse(c, 37, -21, 3.5, 4, 'white');
+          line(20, -20, 53, -37);
+        } else if (style === 2) {
+          polygon(c, ink, 0, -28, 65, -31, 56, -4, 26, 0, 11, -18, 0, -18);
+          line(0, -27, 62, -29, 56, -7, 46, -2, 23, -3, 12, -20);
+          polygon(c, '#a2deff', 31, -24, 42, -24, 27, -8, 21, -14);
+        } else if (style === 3 || (style === 5 && sign === 1)) line(21, -12, 35, -26, 48, -12);
+        else {
+          ellipse(c, 35, -17, 11, 17, ink);
+          ellipse(c, 37, -24, 4.5, 5, 'white');
+        }
+        c.restore();
       }
-      c.restore();
-    }
-    if (face === 'hit') ellipse(c, 0, 10, 11, 13, ink);
-    else if (style === 1 || style === 3 || style === 4) {
-      ellipse(c, 0, 10, 17, 14, ink);
-      ellipse(c, 0, 16, 10, 5, '#ff749f');
-    } else {
-      c.beginPath();
-      c.moveTo(-15, 4);
-      c.quadraticCurveTo(0, style === 2 ? 22 : 27, 17, style === 2 ? 0 : 4);
-      c.strokeStyle = ink;
-      c.lineWidth = 6;
-      c.stroke();
+      if (face === 'hit') ellipse(c, 0, 10, 11, 13, ink);
+      else if (style === 1 || style === 3 || style === 4) {
+        ellipse(c, 0, 10, 17, 14, ink);
+        ellipse(c, 0, 16, 10, 5, '#ff749f');
+      } else {
+        c.beginPath();
+        c.moveTo(-15, 4);
+        c.quadraticCurveTo(0, style === 2 ? 22 : 27, 17, style === 2 ? 0 : 4);
+        c.strokeStyle = ink;
+        c.lineWidth = 6;
+        c.stroke();
+      }
     }
     cache.set(key, image);
     return image;
@@ -426,5 +615,5 @@ const DiskArt = (() => {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(sprite(id), -20, -16);
   }
-  return { sky, platform, tilt, sprite, portrait, color, ellipse };
+  return { sky, platform, deckWith, wedge, INNER, tilt, sprite, portrait, color, ellipse, glove, crown };
 })();
