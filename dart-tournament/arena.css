@@ -71,7 +71,7 @@ h2 svg,#result svg{color:var(--gold)}
 ol{padding:0;list-style:none;scrollbar-width:thin;scrollbar-color:#465169 transparent}
 #ranking{flex:1;min-height:0;overflow-y:auto}
 li.rank{
-  display:grid;grid-template-columns:24px 20px minmax(0,1fr) auto;align-items:center;gap:8px;
+  display:grid;grid-template-columns:24px 24px minmax(0,1fr) auto;align-items:center;gap:8px;
   padding:0 13px 0 7px;height:clamp(34px,5vh,49px);background:#ffffff08;
   border:1px solid #ffffff06;border-radius:8px;font-size:.875rem;font-weight:700;
 }
@@ -81,6 +81,9 @@ li.rank{
 .rank span,#player,#callout{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank b{font:700 .9rem system-ui;font-variant-numeric:tabular-nums}
 .rank b small{margin-left:4px;font-size:.7rem}
+.rank canvas{width:30px;height:30px;margin:-4px -3px -4px -4px}
+.rank.out{opacity:.5}.rank.out b{font-size:.74rem;color:var(--muted)}
+.rank.danger b{color:#ff8d9b}
 .rank.leader{background:#ffc65c10;border-color:#ffcb583b}
 .leader i,.leader b{color:var(--gold)}
 .rank.current{box-shadow:inset 3px 0 var(--cyan);background-color:#3bceff12}
@@ -91,7 +94,7 @@ li.rank{
 /* Arena */
 #game{
   position:relative;isolation:isolate;min-width:0;overflow:hidden;
-  display:grid;grid-template-rows:clamp(68px,9vh,102px) minmax(0,1fr) auto clamp(44px,6vh,66px);
+  display:grid;grid-template-rows:clamp(60px,8vh,92px) minmax(0,1fr) auto auto clamp(30px,4vh,46px);
   background:linear-gradient(#040813e6,transparent 24%,transparent 62%,#040812e8),url(arena.jpg) center/100% 100%,#050a12;
 }
 .top{position:relative;justify-content:space-between;padding:0 clamp(16px,2.3vw,42px);z-index:1}
@@ -113,14 +116,20 @@ li.rank{
 #banner{
   background:linear-gradient(90deg,transparent,#080d1df7 20% 80%,transparent);
   width:100%;padding:10px 0;font-size:clamp(36px,5vw,80px);letter-spacing:.04em;
-  transform:skew(-9deg);text-shadow:3px 4px var(--red)
+  transform:skew(-9deg);text-shadow:3px 4px var(--red);line-height:1.25
 }
+#banner b,#banner small{display:block;font-weight:400}
+#banner b{font-weight:900}
+#banner small{font:800 clamp(.95rem,1.5vw,1.5rem)/1.4 system-ui;letter-spacing:-.02em;color:#ffe3a4;text-shadow:0 2px 5px #000;padding:0 12px}
+#banner small:empty{display:none}
+#banner.gold{text-shadow:3px 4px #a5620a;color:#fff3d2}
+#banner.low{top:auto;bottom:4%}
 #hit{line-height:1;filter:drop-shadow(0 3px 6px #000);color:var(--gold);font-size:clamp(38px,5vw,86px)}
 #hit strong,#hit span{display:block;font-weight:400;transform:skew(-9deg);text-shadow:0 3px 0 #661627,0 0 16px #fa370050;-webkit-text-stroke:4px #0c101b;paint-order:stroke fill}
 #hit span{color:white;font-size:.41em;letter-spacing:.05em;margin-top:6px}
 .scorebar{
   position:relative;justify-self:center;width:min(680px,90%);padding:0 clamp(20px,3vw,46px);
-  height:clamp(84px,11vh,112px);border:1px solid #8aadd452;border-radius:17px;overflow:hidden;
+  height:clamp(70px,9vh,98px);border:1px solid #8aadd452;border-radius:17px;overflow:hidden;
   background:linear-gradient(110deg,#192940f5,#0e1626f7 45%,#10192af7);box-shadow:0 14px 36px #0007,inset 0 1px #ffffff0d;
 }
 .scorebar small{display:block;color:#b4c3d8;font-size:.78rem;font-weight:700;margin-bottom:4px}
@@ -137,7 +146,12 @@ li.rank{
 #darts b{font-size:1.45rem;color:white}
 #progress{position:absolute;left:0;bottom:0;background:var(--red);height:3px;transition:width .2s}
 .baseline{position:relative;justify-content:space-between;padding:0 2.3vw;font:600 .71rem ui-monospace,monospace;color:#a8b3c6}
-#callout{position:absolute;left:50%;transform:translateX(-50%);max-width:55%;font:600 .84rem system-ui;color:#e2ebff}
+#callout{
+  justify-self:center;margin:6px 0 9px;max-width:94%;min-height:1.6em;line-height:1.6;padding:0 20px;text-align:center;
+  font-weight:800;font-size:clamp(1rem,1.35vw,1.4rem);letter-spacing:-.02em;color:#eef4ff;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#0a1224d9 14% 86%,transparent);text-shadow:0 2px 6px #000;
+}
+#callout.hot{color:#ff9aa6}#callout.gold{color:var(--gold)}#callout.cool{color:#8fe6ff}#callout.good{color:#7df3bc}
 dialog{position:fixed;color:inherit;border:1px solid #62749673;border-radius:22px;background:#111929;padding:26px;width:min(440px,94vw);max-height:92dvh;box-shadow:0 20px 80px #0008}
 dialog::backdrop{background:#030714bc;backdrop-filter:blur(20px)}
 dialog h2{font-size:1.3rem}
@@ -167,13 +181,13 @@ dialog .primary{width:100%;margin-top:12px}
   .scorebar{padding:0 18px;width:94%}
   #player{font-size:1.3rem}.wordmark{font-size:20px}.round{font-size:.92rem;gap:5px}
   #state{font-size:.72rem}
-  .baseline{padding:0 12px;font-size:.625rem}#callout{max-width:45%;font-size:.76rem}
+  .baseline{padding:0 12px;font-size:.625rem}
 }
 @media(max-width:800px){
   .shell{height:auto;grid-template-columns:100%;background:#0e1421}
   .panel{display:contents}
   .brand{order:-2;padding:0 16px;height:62px}
-  #game{order:-1;height:clamp(430px,123vw,680px);grid-template-rows:48px minmax(0,1fr) auto 37px;border-bottom:1px solid var(--line)}
+  #game{order:-1;height:clamp(540px,152vw,760px);grid-template-rows:48px minmax(0,1fr) auto auto 28px;border-bottom:1px solid var(--line)}
   #game:fullscreen{height:100dvh}
   .wordmark{font-size:17px}#state{display:none}
   .round{position:static;transform:none;margin-left:auto;margin-right:15px}
@@ -190,7 +204,7 @@ dialog .primary{width:100%;margin-top:12px}
   .ranking{margin:0 16px;max-height:340px;min-height:116px}
   .footer{padding:12px 16px max(15px,env(safe-area-inset-bottom))}
   .baseline{gap:12px}
-  #callout{position:static;transform:none;max-width:none;text-align:center;flex:1}
+  #callout{margin:3px 0 6px;font-size:.94rem;padding:0 10px;max-width:100%}
   #dartHud{display:none}
   #result{padding:20px 15px}
 }
@@ -213,3 +227,4 @@ dialog .primary{width:100%;margin-top:12px}
   #game:fullscreen .round{margin-left:0}
   #game:fullscreen #stageStart{font-size:.8rem;height:34px}
 }
+@media(max-width:800px){#lead{top:3%;font-size:.98rem;padding:4px 14px}}

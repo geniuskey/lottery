@@ -5,12 +5,12 @@
   "title": "다트 토너먼트",
   "emoji": "🎯",
   "category": "physics",
-  "description": "라운드마다 세 발씩 던져 누적 점수로 우승자를 가리는 다트 경기",
-  "features": ["표준 다트 점수판", "해시 기반 다시 보기", "결승 슬로 모션", "실시간 순위"],
+  "description": "라운드마다 세 발, 하위권은 탈락! 마지막 두 명이 한 발씩 주고받아 우승을 가리는 다트 경기",
+  "features": ["🎯 한 발에 걸린 생존", "⚔️ 다트 강탈과 1:1 결승"],
   "tags": ["다트", "토너먼트", "점수", "물리", "추첨"],
   "color": "red",
-  "version": "2.0.0",
-  "updated": "2026-12-22",
+  "version": "3.0.0",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -31,16 +31,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0c101a">
-  <meta name="description" content="매 경기 새로운 투척 좌표와 표준 다트 점수로 겨루는 다트 토너먼트">
+  <meta name="description" content="라운드마다 세 발, 하위권은 탈락! 마지막 두 명이 한 발씩 주고받아 우승을 가리는 다트 경기">
   <meta property="og:title" content="다트 토너먼트 | PLAYPICK">
-  <meta property="og:description" content="매번 새로운 궤적과 점수로 진행되는 공정한 다트 토너먼트">
+  <meta property="og:description" content="상대 다트를 떨어뜨리고, 마지막 한 발로 살아남아라. 결승은 1:1 불 승부!">
   <meta property="og:image" content="../assets/thumbnails/dart-tournament.webp">
+  <meta property="og:url" content="https://pages.euiyun.com/lottery/dart-tournament/">
+  <link rel="canonical" href="https://pages.euiyun.com/lottery/dart-tournament/">
+  <meta name="robots" content="index, follow">
   <title>다트 토너먼트 | PLAYPICK</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="arena.css">
   <script defer src="../assets/analytics.js"></script>
   <script defer src="../assets/seeded-draw.js"></script>
   <script defer src="match.js"></script>
+  <script defer src="people.js"></script>
   <script defer src="arena.js"></script>
   <script defer src="sound.js"></script>
   <script defer src="game.js"></script>
@@ -116,10 +120,11 @@
     </header>
     <div id="stage">
       <canvas id="canvas" aria-label="다트 과녁과 투척 궤적"></canvas>
-      <div id="banner"></div>
+      <div id="banner"><b></b><small></small></div>
       <div id="lead"></div>
       <div id="hit"><strong></strong><span></span></div>
     </div>
+    <p id="callout" aria-live="polite"></p>
     <section class="scorebar" aria-label="현재 투척 정보">
       <div class="player"><small id="playerTitle">현재 선수</small><strong id="player"></strong></div>
       <div id="darts" aria-label="이번 라운드 투척 기록">
@@ -127,10 +132,10 @@
         <div><svg><use href="#dart"/></svg><b></b></div>
         <div><svg><use href="#dart"/></svg><b></b></div>
       </div>
-      <div class="score"><small>누적 점수</small><strong id="scoreHud">0</strong> 점</div>
+      <div class="score"><small id="scoreTitle">라운드 점수</small><strong id="scoreHud">0</strong> <span id="scoreUnit">점</span></div>
       <i id="progress"></i>
     </section>
-    <div class="baseline"><span id="proof"></span><span id="callout" aria-live="polite"></span><span id="dartHud"></span></div>
+    <div class="baseline"><span id="proof"></span><span id="dartHud"></span></div>
   </main>
 </div>
 <dialog id="result" aria-labelledby="resultTitle">
@@ -148,15 +153,16 @@
 </dialog>
 <dialog id="help" aria-labelledby="helpTitle">
   <h2 id="helpTitle">다트 토너먼트 경기 방법</h2>
-  <p>2~100명이 참가할 수 있어요. 예를 들어 ‘영수*3’은 영수 1, 영수 2, 영수 3으로 등록됩니다.</p>
-  <p>한 라운드에 한 명씩 세 발을 자동으로 던져요. 모든 라운드의 누적 점수가 가장 높은 선수가 우승합니다.</p>
+  <p><strong>라운드마다 세 발, 점수가 낮은 선수부터 탈락!</strong> 2~100명이 참가할 수 있어요. ‘영수*3’은 영수 1, 영수 2, 영수 3으로 등록됩니다.</p>
   <ul>
-    <li>정중앙은 50점, 그 바깥 불은 25점</li>
-    <li>안쪽 띠는 숫자의 3배, 바깥쪽 띠는 2배</li>
-    <li>나머지 칸은 표시된 숫자, 과녁 밖은 0점</li>
+    <li>첫 두 발은 모두 함께 던지고, 세 번째 발은 탈락선 아래 선수만 한 명씩 던져요. 누가 올라서면 밀려난 선수가 다시 던져야 합니다.</li>
+    <li>과녁에서 빛나는 칸에 맞으면 살아남아요. 흔들리는 조준원은 긴장했다는 뜻입니다.</li>
+    <li>상대 다트를 맞혀 떨어뜨리면 그 점수를 빼앗아요. 철사에 걸린 다트는 옆 칸으로 넘어가거나 튕겨 나오기도 합니다.</li>
+    <li>준결승의 세 번째 발은 점수가 2배! 셋이 남으면 동시에 불을 노려 가장 먼 한 명이 탈락합니다.</li>
+    <li>결승은 1:1. 한 발씩 던져 높은 점수가 세트를 따고, 마지막 세트는 불에 더 가까운 다트가 이깁니다.</li>
   </ul>
-  <p>동점이면 불 적중 횟수, 트리플 횟수, 한 발 최고점, 추첨 순으로 순위를 정합니다.</p>
-  <p>결과에서 같은 경기를 다시 보면 해시와 투척 위치가 유지돼요. 새 경기는 새로 추첨합니다.</p>
+  <p>정중앙 50점, 바깥 불 25점, 안쪽 띠 3배, 바깥쪽 띠 2배, 과녁 밖은 0점. 동점이면 불, 트리플, 한 발 최고점, 추첨 순으로 가립니다.</p>
+  <p>라운드 수에는 결승이 포함돼요. 인원이 적어 남는 라운드만큼 결승 세트가 늘어납니다. 자리와 순서는 매번 추첨하고, 같은 경기 다시 보기는 해시와 결과가 똑같아요.</p>
   <button class="primary" id="helpClose">확인</button>
 </dialog>
 <div id="toast" role="status"></div>

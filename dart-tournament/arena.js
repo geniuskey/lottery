@@ -2,6 +2,9 @@
 
 const Arena = (() => {
   const TAU = 2*Math.PI, R = 382;
+  const DISPLAY = 'Anton, Impact, sans-serif', TEXT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v)), mix = (a,b,k) => a+(b-a)*k;
+  const ease = k => { k = clamp(k,0,1); return k*k*(3-2*k); };
   const TWO_OCLOCK = -Math.PI / 6;
   // Direction from needle to tail in the artwork, relative to the horizontal.
   const DART_AXIS = Math.atan2(5-592,336-21);
@@ -133,118 +136,588 @@ const Arena = (() => {
 
   class Renderer {
     constructor(canvas) {
-      this.canvas=canvas;
-      this.ctx=canvas.getContext('2d');
-      this.master=makeBoard();
-      this.dart=document.getElementById('dartSprite');
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.master = makeBoard();
+      this.dart = document.getElementById('dartSprite');
+      this.sprites = new Map();
+      this.reset();
+    }
+    reset() {
+      People.restore();
+      this.cam = {x:0, y:0, z:1};
+      this.rowsAt = new Map(); this.moods = new Map(); this.pops = []; this.sparks = []; this.confetti = [];
+      this.hype = 0; this.dim = 0; this.kick = 0; this.flash = null; this.last = null; this.verdict = null;
+    }
+
+    // ---------------------------------------------------------------- darts
+    // The red flights take the colour of whoever threw the dart; the steel keeps its own.
+    sprite(id) {
+      const color = People.look(id).color;
+      if (this.sprites.has(color)) return this.sprites.get(color);
+      if (!this.dart.naturalWidth) return null;
+      const c = surface(200,300);
+      c.drawImage(this.dart,0,0,200,300);
+      c.globalCompositeOperation = color === '#e8ecf5' ? 'saturation' : 'hue';
+      c.fillStyle = color === '#e8ecf5' ? '#777' : color; c.fillRect(0,0,200,300);
+      c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .75; c.fillStyle = color; c.fillRect(0,0,200,300);
+      c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(this.dart,0,0,200,300);
+      this.sprites.set(color,c.canvas);
+      return c.canvas;
     }
     prepareDart() {
-      const shadow=surface(this.dart.naturalWidth,this.dart.naturalHeight);
-      shadow.filter='brightness(0) blur(10px)';
-      shadow.drawImage(this.dart,0,0);
-      this.shadow=shadow.canvas;
+      // A blurred silhouette by scaling down and up again, which every browser can do.
+      const small = surface(34,51), soft = surface(200,300);
+      small.drawImage(this.dart,0,0,34,51);
+      small.globalCompositeOperation = 'source-in'; small.fillStyle = '#000'; small.fillRect(0,0,34,51);
+      soft.imageSmoothingQuality = 'high'; soft.drawImage(small.canvas,0,0,200,300);
+      this.shadow = soft.canvas;
     }
-    resize() {
-      const {width,height}=this.canvas.getBoundingClientRect();
-      const dpr=Math.min(2,Math.max(1.5,devicePixelRatio || 1),2100/Math.max(width,height));
-      this.canvas.width=Math.round(width*dpr);
-      this.canvas.height=Math.round(height*dpr);
-      const size=Math.min(this.canvas.width,this.canvas.height);
-      if(size && this.board?.width!==size) {
-        const scaled=surface(size,size);
-        scaled.imageSmoothingQuality='high';
-        scaled.drawImage(this.master,0,0,size,size);
-        this.board=scaled.canvas;
-      }
-    }
-    drawDart(x,y,size,wobble=0,flying=false) {
-      if(!this.shadow) return;
-      const ctx=this.ctx;
+    drawDart(id, x, y, size, {tilt=0, flying=false, left=false, alpha=1}={}) {
+      const art = this.sprite(id);
+      if (!art || !this.shadow) return;
+      const ctx = this.ctx;
       ctx.save();
       ctx.translate(x,y);
-      ctx.rotate(TWO_OCLOCK-DART_AXIS+wobble);
-      // The needle ends at (21, 592) in the 400 × 600 rear-view sprite.
-      ctx.scale(size/600,size/600);
-      if(!flying) {
+      ctx.globalAlpha *= alpha;
+      if (left) ctx.scale(-1,1);
+      ctx.rotate(TWO_OCLOCK-DART_AXIS+tilt);
+      // The needle ends at (21, 592) in the 400 x 600 rear-view sprite.
+      ctx.scale(size/300,size/300);
+      if (!flying) {
         ctx.save();
         ctx.transform(1,0,-.19,.83,0,0);
-        ctx.globalAlpha=.38;
-        ctx.drawImage(this.shadow,-21,-592);
+        ctx.globalAlpha *= .38;
+        ctx.drawImage(this.shadow,-10.5,-296);
         ctx.restore();
       }
-      ctx.drawImage(this.dart,-21,-592);
+      ctx.drawImage(art,-10.5,-296);
       ctx.restore();
     }
-    draw({idle=false,landed=[],flight=null,age=1,zoom=1}) {
-      const {ctx,canvas}=this;
-      const w=canvas.width,h=canvas.height;
-      if(!w || !h) return;
-      const last=landed.at(-1);
-      const powerful=last && (last.score>=40 || last.band<2);
-      const recoil=reduce.matches ? 0 : Math.max(0,1-age/.21)**2*(powerful?16:8);
+
+    resize() {
+      const {width,height} = this.canvas.getBoundingClientRect();
+      const dpr = Math.min(2,Math.max(1.5,devicePixelRatio || 1),2100/Math.max(width,height,1));
+      this.canvas.width = Math.round(width*dpr);
+      this.canvas.height = Math.round(height*dpr);
+      this.dpr = dpr; this.W = width; this.H = height;
+      this.wide = (width-height)/2 >= 148;
+      const strip = this.wide ? 0 : clamp(height*.27,104,190), area = height-strip;
+      const side = Math.min(width,area);
+      this.box = {x:width/2, y:area/2, u:side/1000, strip, top:area, side:(width-side)/2};
+      const size = Math.round(side*dpr);
+      if (size && this.board?.width !== size) {
+        const scaled = surface(size,size);
+        scaled.imageSmoothingQuality = 'high';
+        scaled.drawImage(this.master,0,0,size,size);
+        this.board = scaled.canvas;
+      }
+    }
+
+    // ---------------------------------------------------------------- reactions
+    feel(id, mood, seconds, pose) { this.moods.set(id,{mood, pose, from:this.now, until:this.now+seconds}); }
+    handle(e, m) {
+      this.now = m.time;
+      switch (e.type) {
+        case 'shootout': People.kit(e.ids); this.pops = []; this.verdict = null; break;
+        case 'final': People.kit([e.a,e.b]); this.pops = []; this.verdict = null; break;
+        case 'round': this.pops = []; this.verdict = null; break;
+        case 'leg': this.pops = []; this.verdict = null; break;
+        case 'turn': this.verdict = null; this.last = null; if (e.heckler >= 0) this.feel(e.heckler,'cough',.9*m.pace,'cough'); break;
+        case 'land': {
+          const good = e.score >= 40 || e.band < 2 || e.victim >= 0;
+          this.last = {x:e.x, y:e.y, index:e.index, band:e.band, at:m.time, good, solo:!e.quiet, bounced:e.bounced};
+          if (e.quiet) { if (m.crowd <= 14 && m.phase !== 'shoot' || e.victim >= 0) this.pops.push({x:e.x, y:e.y, text:e.bounced ? '튕김!' : e.victim >= 0 ? '강탈 +'+e.worth : '+'+e.worth, color:People.look(e.id).color, at:m.time, big:e.victim >= 0}); }
+          else { this.kick = good ? 1 : .6; this.hype = Math.max(this.hype,good ? .8 : .35); }
+          if (e.victim >= 0) { this.feel(e.victim,'shock',1.6); this.feel(e.id,'joy',1.4); this.spark(e.x,e.y,People.look(e.victim).color,m.time,22); }
+          else this.spark(e.x,e.y,'#ffce7a',m.time,e.quiet ? 4 : good ? 26 : 14);
+          if (this.pops.length > 40) this.pops.splice(0,this.pops.length-40);
+          break;
+        }
+        case 'wobble': this.feel(e.id,'shock',3); if (e.rival >= 0) this.feel(e.rival,'shock',3); break;
+        case 'verdict': this.verdict = {id:e.id, safe:e.safe, at:m.time}; this.feel(e.id,e.safe ? 'joy' : 'sad',2.5,e.safe ? 'cheer' : 'slump'); if (e.pushed >= 0) this.feel(e.pushed,'shock',1.8); this.hype = e.safe ? 1 : .5; break;
+        case 'reach': this.feel(e.id,e.out ? 'sad' : 'joy',3,e.out ? 'slump' : 'cheer'); this.hype = e.nth > 1 ? 1 : .6; break;
+        case 'cut': this.hype = .8; break;
+        case 'tie': for (const p of m.duel.pair) this.feel(p.id,'shock',1); this.hype = .8; break;
+        case 'point': this.feel(e.id,'joy',1.6,'cheer'); this.feel(e.loser,e.over ? 'sad' : 'shock',1.6,e.over ? 'slump' : 'bite'); this.hype = 1; break;
+        case 'win': {
+          this.hype = 1; this.feel(e.id,'joy',99,'cheer'); this.feel(e.loser,'sad',99,'slump');
+          this.confetti = Array.from({length:130},(_,i) => ({x:(i*.618)%1, y:-((i*.377)%1)*.9, s:.28+((i*.71)%1)*.4, r:i*1.7, c:People.COLORS[i%12]}));
+        }
+      }
+    }
+    spark(x, y, color, at, count) {
+      if (reduce.matches) return;
+      this.sparks.push({x:x*R, y:y*R, color, at, count});
+      if (this.sparks.length > 24) this.sparks.shift();
+    }
+    mood(m, p, fallback='calm') {
+      const f = this.moods.get(p.id);
+      return f && m.time < f.until ? f : {mood:fallback, from:0};
+    }
+
+    // ---------------------------------------------------------------- camera
+    focus(m) {
+      const t = m.turn, s = m.shoot;
+      let x = 0, y = 0, z = 1, dark = 0;
+      const fit = gap => clamp(330/(gap*R+70),1.15,2.7);
+      if (m.phase === 'win') z = 1.1;
+      else if (s) {
+        dark = s.stage === 'ready' ? .2 : .55; z = s.stage === 'ready' ? 1 : s.stage === 'fly' ? 1.5 : 1.25;
+        if (s.ring) z = fit(s.ring.to);
+      } else if (m.duel?.measure) { dark = .7; z = fit(Math.max(...m.duel.measure.mm)/Darts.MM); }
+      else if (t) {
+        const bull = t.kind === 'bull' || t.kind === 'chase', k = clamp((m.time-t.t0)/Math.max(.01,t.dur),0,1);
+        dark = [.1,.25,.5,.72][t.heat];
+        if (t.stage === 'aim') { z = 1+[0,.06,.16,.3][t.heat]*k+(bull ? .3 : 0); x = t.aim.x*R*.35; y = t.aim.y*R*.35; }
+        else if (t.stage === 'fly') { z = [1.05,1.18,1.55,2.05][t.heat]; x = t.x*R*.75; y = t.y*R*.75; }
+        else if (t.stage === 'wobble') { z = 2.5; x = t.x*R*.95; y = t.y*R*.95; dark = .7; }
+        else { z = [1,1.08,1.25,1.4][t.heat]; x = t.x*R*.45; y = t.y*R*.45; dark *= .5; }
+      }
+      if (reduce.matches) return {x:0, y:0, z:1, dark:dark*.6};
+      // Never show empty stage beside the board while zoomed in.
+      const slack = 500*(1-1/z)*1.05;
+      return {x:clamp(x,-slack,slack), y:clamp(y,-slack,slack), z, dark};
+    }
+
+    draw(m, clock, dt=1/60) {
+      const {ctx,canvas} = this;
+      if (!canvas.width || !canvas.height || !this.board) return;
+      const now = this.now = m.time, b = this.box, target = this.focus(m);
+      const quick = m.turn?.stage === 'fly' ? 7 : m.turn?.stage === 'wobble' ? 9 : 5, k = 1-Math.exp(-dt*quick);
+      for (const key of ['x','y','z']) this.cam[key] = mix(this.cam[key],target[key],k);
+      this.dim = mix(this.dim,target.dark,1-Math.exp(-dt*4));
+      this.kick *= Math.exp(-dt*9); this.hype *= Math.exp(-dt*.9);
       ctx.setTransform(1,0,0,1,0,0);
-      ctx.clearRect(0,0,w,h);
-      const scale=Math.min(w,h)/1000*(reduce.matches ? 1 : zoom);
-      ctx.translate(w/2,h/2);
-      ctx.scale(scale,scale);
-      ctx.translate(-recoil*Math.cos(age*115),recoil*Math.sin(age*147));
-      ctx.drawImage(this.board,-500,-500,1000,1000);
-      if(idle) this.drawDart(0,0,184);
-      if (last && age<.55 && last.band<6) {
-        sector(ctx,last.index,last.band);
-        ctx.fillStyle='rgba(255,225,111,'+.8*(1-age/.55)+')';
-        ctx.fill();
-      }
-      for (const shot of landed) {
-        const wobble = shot===last && !reduce.matches ? .23*Math.sin(age*85)*Math.exp(-age*13):0;
-        this.drawDart(shot.x*R,shot.y*R,115,wobble);
-      }
-      if (flight) this.fly(flight);
-      if(last && age<.5 && !reduce.matches) this.burst(last,age,powerful);
-    }
-    fly({shot,progress}) {
-      if(reduce.matches) return;
-      const ctx=this.ctx;
-      const left=1-progress;
-      const distance=785*left;
-      const x=shot.x*R+distance*Math.cos(TWO_OCLOCK);
-      const y=shot.y*R+distance*Math.sin(TWO_OCLOCK);
-      const t=Math.min(1,left*4);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+      if (this.dim > .02) { ctx.fillStyle = `rgba(2,5,14,${this.dim*.75})`; ctx.fillRect(0,0,this.W,this.H); }
+      this.flashes(clock);
       ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(TWO_OCLOCK);
-      ctx.globalAlpha=t*t*(3-2*t);
-      ctx.fillStyle=gradient(ctx,['#fff','#ff4557aa','#ff344d00'],0,0,490,0);
-      ctx.fill(new Path2D('M0 0L510 -23V23Z'));
+      const shake = reduce.matches ? 0 : this.kick*13;
+      ctx.translate(b.x,b.y);
+      ctx.scale(b.u*this.cam.z,b.u*this.cam.z);
+      ctx.translate(-this.cam.x-shake*Math.cos(clock*115),-this.cam.y+shake*Math.sin(clock*147));
+      ctx.drawImage(this.cam.z > 1.35 ? this.master : this.board,-500,-500,1000,1000);
+      this.sectors(m,clock);
+      this.rings(m,clock);
+      this.darts(m,clock);
+      this.effects(m);
       ctx.restore();
-      this.drawDart(x,y,115+left*270,0,true);
+      if (this.dim > .3) {
+        const g = ctx.createRadialGradient(b.x,b.y,b.u*330,b.x,b.y,b.u*780);
+        g.addColorStop(0,'#02050e00'); g.addColorStop(1,`rgba(2,5,14,${this.dim*.75})`);
+        ctx.fillStyle = g; ctx.fillRect(0,0,this.W,this.H);
+      }
+      this.people(m,clock);
+      if (m.phase === 'win') this.party(m);
     }
-    burst(shot,age,powerful) {
-      const ctx=this.ctx,t=age/.5;
-      ctx.save();
-      if(powerful) {
+    // Camera flashes in the stands follow the mood of the hall.
+    flashes(clock) {
+      if (reduce.matches) return;
+      const {ctx,W,H} = this, n = Math.round(1+this.hype*16), beat = Math.floor(clock*9);
+      for (let i=0;i<n;i++) {
+        const h = Math.sin(beat*12.9+i*78.2)*43758.5, x = (h-Math.floor(h))*W, v = Math.sin(beat*3.7+i*39.3)*9631.7, y = H*(.42+.3*(v-Math.floor(v)));
+        const r = (.9+(i%3)*.7)*(1+this.hype*.8);
+        ctx.fillStyle = `rgba(220,238,255,${.25+.5*this.hype})`;
+        ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+        ctx.fillRect(x-r*4,y-.5,r*8,1); ctx.fillRect(x-.5,y-r*4,1,r*8);
+      }
+    }
+
+    // ---------------------------------------------------------------- on the board
+    // Everything that would save the thrower glows; the rest of the board goes dark.
+    sectors(m, clock) {
+      const t = m.turn, ctx = this.ctx;
+      if (t && t.good !== undefined && t.stage === 'wobble' || t && (t.kind === 'cut' || t.kind === 'answer') && t.stage !== 'settle') {
+        const lit = t.key || (t.key = new Set(t.lit)), pulse = .5+.5*Math.sin(clock*6), fade = t.stage === 'aim' ? ease((m.time-t.t0)*4) : 1;
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(0,0,466,0,TAU);
-        ctx.strokeStyle='rgba(255,185,50,'+(1-t)+')';
-        ctx.lineWidth=12;
-        ctx.stroke();
+        for (let band=0;band<6;band++) for (let i=0;i<(band<2 ? 1 : 20);i++) if (!lit.has(band<2 ? band*20 : band*20+i)) this.trace(i,band);
+        ctx.fillStyle = `rgba(3,7,20,${.66*fade})`; ctx.fill('evenodd');
+        ctx.beginPath();
+        for (let band=0;band<6;band++) for (let i=0;i<(band<2 ? 1 : 20);i++) if (lit.has(band<2 ? band*20 : band*20+i)) this.trace(i,band);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255,196,60,${(.12+.17*pulse)*fade})`; ctx.fill('evenodd');
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = `rgba(255,221,120,${(.5+.45*pulse)*fade})`; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.restore();
       }
-      ctx.translate(shot.x*R,shot.y*R);
-      ctx.globalCompositeOperation='lighter';
-      ctx.globalAlpha=(1-t)**2;
-      ctx.beginPath();
-      ctx.arc(0,0,8+155*t,0,TAU);
-      ctx.lineWidth=6*(1-t);
-      ctx.strokeStyle='#ffce7a';
-      ctx.stroke();
-      for(let i=0;i<(powerful?45:23);i++) {
-        ctx.rotate(2.4);
-        const speed=85+(i*37)%159;
-        const d=8+speed*(1-(1-t)**3);
-        ctx.fillStyle=i%2?'#fff8b8':'#ff7833';
-        ctx.fillRect(d,0,10+speed*.16*(1-t),2+i%4);
+      const l = this.last, age = l ? m.time-l.at : 1;
+      if (l && age < .55 && l.band < 6 && !l.bounced) {
+        sector(ctx,l.index,l.band);
+        ctx.fillStyle = `rgba(255,225,111,${(l.solo ? .8 : .4)*(1-age/.55)})`; ctx.fill();
       }
+    }
+    trace(index, band) {
+      const ctx = this.ctx, start = (index-.5)*slice-Math.PI/2, span = band<2 ? TAU : slice, a = radii[band]*R, z = radii[band+1]*R;
+      ctx.moveTo(Math.cos(start)*z,Math.sin(start)*z);
+      ctx.arc(0,0,z,start,start+span);
+      if (a) { if (band < 2) ctx.moveTo(Math.cos(start)*a,Math.sin(start)*a); ctx.arc(0,0,a,start+span,start,true); }
+      ctx.closePath();
+    }
+    rings(m, clock) {
+      const ctx = this.ctx, t = m.turn, z = this.cam.z;
+      const circle = (r,color,width) => { ctx.beginPath(); ctx.arc(0,0,Math.max(.1,r),0,TAU); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
+      if (t?.kind === 'chase' && !m.duel.measure) {
+        // The rival's distance: land inside this circle.
+        const r = t.ring*R, color = People.look(t.rival).color;
+        ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.arc(0,0,r,0,TAU,true); ctx.fillStyle = 'rgba(3,7,20,.6)'; ctx.fill();
+        circle(r,'#000b',9/z); circle(r,color,(4+2*Math.sin(clock*7))/z+1.5);
+      }
+      const gauge = m.shoot?.ring || m.duel?.measure;
+      if (gauge) {
+        const p = clamp((m.time-gauge.t0)/gauge.dur,0,1), r = gauge.to*R*(m.shoot ? p**.8 : 1-(1-p)**1.7);
+        ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.arc(0,0,r,0,TAU,true); ctx.fillStyle = 'rgba(3,7,20,.5)'; ctx.fill();
+        circle(r,'#0009',11/z+2); circle(r,'#ffd45e',5/z+1.5);
+        ctx.save(); ctx.globalAlpha = .4; circle(r,'#ffe9a8',16/z); ctx.restore();
+        this.label((r/R*Darts.MM).toFixed(1)+'mm',0,r+30/z,30/z,'#ffe08a');
+      }
+      if (t && t.stage !== 'settle' && t.stage !== 'wobble') {
+        const color = {calm:'#66e4ff', steady:'#ffffff', shaky:'#ff5469'}[t.nerve], live = t.stage === 'aim', k = clamp((m.time-t.t0)/t.dur,0,1);
+        if (t.aim.kind === 'steal') { ctx.save(); ctx.translate(t.aim.x*R,t.aim.y*R); ctx.rotate(clock*2); ctx.setLineDash([12,8]); ctx.beginPath(); ctx.arc(0,0,34,0,TAU); ctx.lineWidth = 5; ctx.strokeStyle = '#ff5469'; ctx.stroke(); ctx.restore(); }
+        // How far the hand really wanders: a wide, jumpy circle is a bad sign.
+        const sway = t.spread*R*(live ? 1-.35*k : .3), quick = t.nerve === 'shaky' ? 2.6 : t.nerve === 'calm' ? .8 : 1.4;
+        const x = t.aim.x*R+sway*(Math.sin(clock*3.1*quick)+.5*Math.sin(clock*7.3*quick))*.62, y = t.aim.y*R+sway*(Math.cos(clock*2.7*quick)+.5*Math.sin(clock*8.9*quick))*.62;
+        ctx.save(); ctx.globalAlpha = live ? 1 : .45*(1-k); ctx.translate(x,y);
+        for (const [ink,width] of [['#050a16cc',8],[color,3.6]]) {
+          ctx.strokeStyle = ink; ctx.lineWidth = width;
+          const r = t.spread*R*.95*(live ? 1.5-.5*ease(k*2) : 1);
+          ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();
+          ctx.beginPath(); for (const a of [0,1,2,3]) { const c = Math.cos(a*Math.PI/2), s = Math.sin(a*Math.PI/2); ctx.moveTo(c*(r-11),s*(r-11)); ctx.lineTo(c*(r+15),s*(r+15)); } ctx.stroke();
+          ctx.beginPath(); ctx.arc(0,0,3,0,TAU); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (m.shoot?.stage === 'aim') m.shoot.throws.forEach((s,i) => {
+        const a = clock*(2.2+i*.4)+i*2.1, d = s.spread*R*.9;
+        ctx.strokeStyle = People.look(s.id).color; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(Math.cos(a)*d,Math.sin(a*1.3)*d,s.spread*R*.8,0,TAU); ctx.stroke();
+      });
+    }
+    left(m, id) { return m.duel ? m.duel.pair[0].id === id : !!m.shoot; }
+    darts(m, clock) {
+      const size = 115*m.size, t = m.turn, few = this.cam.z > 1.3 ? this.cam.z**-.4 : 1;
+      for (const d of m.board) {
+        const left = this.left(m,d.id), x = d.x*R, y = d.y*R, age = m.time-d.at;
+        if (d.gone) {
+          const f = m.time-d.off;
+          if (f > 1 || reduce.matches) continue;
+          const out = d.why === 'bounce' ? 90 : (d.key%2 ? 260 : -260);
+          this.drawDart(d.id,x+out*f*(left ? -1 : 1),y-200*f+1500*f*f,size*few*(1+f*.35),{tilt:f*(d.key%2 ? 5 : -5), left, alpha:clamp((1-f)*3,0,1), flying:true});
+          continue;
+        }
+        const wobble = reduce.matches ? 0 : .23*Math.sin(age*85)*Math.exp(-age*13);
+        this.drawDart(d.id,x,y,size*few,{tilt:wobble, left});
+      }
+      for (const a of m.air) if (m.time >= a.at) this.fly(a.id,a.x,a.y,clamp((m.time-a.at)/a.dur,0,1),this.left(m,a.id),size,a.solo);
+      if (t?.stage === 'fly') {
+        const p = clamp((m.time-t.t0)/t.dur,0,1);
+        this.fly(t.id,t.x,t.y,t.heat > 1 ? 1-(1-p)**1.9 : p,t.from < 0,size*few,true);
+      }
+      if (t?.stage === 'wobble') {
+        // The point is held by one wire: it leans over, comes back, leans again.
+        const p = clamp((m.time-t.t0)/t.dur,0,1), lean = .5+.5*Math.sin(p*p*26-1.2), x = mix(t.x,t.lean.x,lean*.5), y = mix(t.y,t.lean.y,lean*.5);
+        this.drawDart(t.id,x*R,y*R,size*few,{tilt:(reduce.matches ? 0 : .16*Math.sin(clock*38)*(1-p*.4)+(lean-.5)*.5), left:t.from < 0});
+        const ctx = this.ctx; ctx.beginPath(); ctx.arc(t.x*R,t.y*R,24+4*Math.sin(clock*12),0,TAU); ctx.strokeStyle = '#ffd45e'; ctx.lineWidth = 3; ctx.stroke();
+      }
+    }
+    fly(id, tx, ty, progress, left, size, solo) {
+      if (reduce.matches) return;
+      const ctx = this.ctx, rest = 1-progress, side = left ? -1 : 1, distance = 785*rest;
+      const x = tx*R+distance*Math.cos(TWO_OCLOCK)*side, y = ty*R+distance*Math.sin(TWO_OCLOCK);
+      const t = Math.min(1,rest*4);
+      if (solo || size > 80) {
+        ctx.save();
+        ctx.translate(x,y); ctx.scale(side,1); ctx.rotate(TWO_OCLOCK);
+        ctx.globalAlpha = t*t*(3-2*t)*(solo ? 1 : .5);
+        const color = People.look(id).color;
+        ctx.fillStyle = gradient(ctx,['#fff',color+'aa',color+'00'],0,0,490,0);
+        ctx.fill(new Path2D('M0 0L510 -23V23Z'));
+        ctx.restore();
+      }
+      this.drawDart(id,x,y,size*(1+rest*2.35),{flying:true, left});
+    }
+    effects(m) {
+      const ctx = this.ctx;
+      this.sparks = this.sparks.filter(s => m.time-s.at < .55 && m.time >= s.at);
+      for (const s of this.sparks) {
+        const t = (m.time-s.at)/.55;
+        ctx.save(); ctx.translate(s.x,s.y); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1-t)**2;
+        ctx.beginPath(); ctx.arc(0,0,8+(s.count > 10 ? 150 : 50)*t,0,TAU); ctx.lineWidth = 6*(1-t)+.1; ctx.strokeStyle = s.color; ctx.stroke();
+        for (let i=0;i<s.count;i++) { ctx.rotate(2.4); const v = 85+(i*37)%159; ctx.fillStyle = i%2 ? '#fff8b8' : s.color; ctx.fillRect(8+v*(1-(1-t)**3),0,10+v*.16*(1-t),2+i%4); }
+        ctx.restore();
+      }
+      this.pops = this.pops.filter(p => m.time-p.at < (p.big ? 1.3 : .95));
+      for (const p of this.pops) {
+        const t = m.time-p.at, k = ease(t*7);
+        ctx.globalAlpha = clamp(((p.big ? 1.3 : .95)-t)*4,0,1);
+        this.label(p.text,p.x*R,p.y*R-34-t*46,(p.big ? 50 : 44)*mix(1.5,1,k),p.big ? '#fff' : p.color,'center',p.big ? p.color : null);
+        ctx.globalAlpha = 1;
+      }
+    }
+    label(text, x, y, size, color, align='center', plate=null, font=DISPLAY) {
+      const ctx = this.ctx;
+      ctx.font = `${font === DISPLAY ? 400 : 850} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      if (plate) { const w = ctx.measureText(text).width; ctx.fillStyle = '#070c1ae8'; ctx.beginPath(); ctx.roundRect(x-w/2-size*.35,y-size*.72,w+size*.7,size*1.4,size*.35); ctx.fill(); ctx.strokeStyle = plate; ctx.lineWidth = size*.09; ctx.stroke(); }
+      else { ctx.strokeStyle = '#060a16'; ctx.lineWidth = size*.2; ctx.strokeText(text,x,y); }
+      ctx.fillStyle = color; ctx.fillText(text,x,y+size*.03);
+    }
+    // Shrinks, then cuts, a name so that it always fits.
+    fit(text, x, y, size, width, color='#fff', align='left', font=TEXT) {
+      const ctx = this.ctx, weight = font === DISPLAY ? 400 : 800;
+      const set = s => ctx.font = `${weight} ${s}px ${font}`;
+      let s = size; set(s);
+      while (s > size*.72 && ctx.measureText(text).width > width) set(--s);
+      if (ctx.measureText(text).width > width) { const chars = [...text]; while (chars.length > 1 && ctx.measureText(chars.join('')+'…').width > width) chars.pop(); text = chars.join('')+'…'; }
+      ctx.strokeStyle = '#060a16cc'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.strokeText(text,x,y); ctx.fillText(text,x,y);
+      return ctx.measureText(text).width;
+    }
+    glass(x, y, w, h, edge='#8aadd455', fill='#0a1222d9', r=12) {
+      const ctx = this.ctx;
+      ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // ---------------------------------------------------------------- the people around it
+    person(p, x, y, size, facing, state) {
+      const ctx = this.ctx, k = size/240;
+      ctx.save(); ctx.translate(x,y); ctx.scale(facing*k,k);
+      People.bust(ctx,People.look(p.id),state);
       ctx.restore();
+    }
+    // What a player is doing right now, from the turn, the last event and the score.
+    acting(m, p, clock) {
+      const f = this.mood(m,p,null), t = m.turn;
+      const time = clock+p.id*.7;
+      if (t?.id === p.id && t.stage !== 'settle') {
+        const k = clamp((m.time-t.t0)/t.dur,0,1);
+        if (t.stage === 'aim') return {pose:'aim', mood:{shaky:'nervous',steady:'focus',calm:'calm'}[t.nerve], shake:t.nerve === 'shaky' ? 3.2 : t.nerve === 'steady' ? .8 : .2, k:k*1.6, time};
+        if (t.stage === 'fly') return {pose:'throw', mood:'focus', k:clamp((m.time-t.t0)*5,0,1), time};
+        return {pose:'bite', mood:'shock', shake:2, time};
+      }
+      if (m.shoot && m.shoot.stage === 'ready') return {pose:'wait', mood:'calm', time};
+      if (m.shoot && m.shoot.stage !== 'measure') {
+        const s = m.shoot.throws.find(q => q.id === p.id), fly = m.shoot.stage === 'fly' && m.air.every(a => a.id !== p.id || m.time >= a.at);
+        if (s) return fly ? {pose:'throw', mood:'focus', k:clamp((m.time-m.shoot.t0-m.shoot.dur)*4,0,1), time} : {pose:'aim', mood:s.nerve === 'shaky' ? 'nervous' : 'focus', shake:s.nerve === 'shaky' ? 3 : .7, k:1, time};
+      }
+      if (f.mood) return {pose:f.pose || 'idle', mood:f.mood, k:(m.time-f.from)*1.2, time};
+      if (m.shoot) return {pose:'bite', mood:'nervous', shake:1, time};
+      if (t?.rival === p.id) return {pose:'bite', mood:t.odds > .4 ? 'nervous' : 'angry', shake:1.4, time};
+      return {pose:'wait', mood:'calm', time};
+    }
+    people(m, clock) {
+      const b = this.box, ctx = this.ctx, few = m.players.length;
+      if (!few) return;
+      if (b.strip) {
+        ctx.fillStyle = gradient(ctx,['#060a1700','#060a17e6','#060a17f7'],0,b.top-34,0,b.top+26);
+        ctx.fillRect(0,b.top-34,this.W,this.H);
+      }
+      if (m.phase === 'win') this.champion(m,clock);
+      else if (m.duel) this.versus(m,clock);
+      else if (m.shoot) this.trio(m,clock);
+      else {
+        const solo = m.turn;
+        if (this.wide) { this.ladder(m,clock); this.guest(m,clock); }
+        else if (solo) this.stripSolo(m,clock);
+        else this.stripLadder(m,clock);
+      }
+    }
+    // Rows around the line, sliding whenever somebody overtakes.
+    listed(m, room) {
+      const list = m.phase === 'cut' ? [...m.standing, ...m.players.filter(p => !p.alive && p.outRound === m.round).sort((a,b) => a.place-b.place)] : m.standing;
+      const line = m.phase === 'start' ? 0 : m.line;
+      if (list.length <= room) return {list, start:0, line};
+      const focus = m.turn ? Math.max(line,Math.min(list.findIndex(p => p.id === m.turn.id),line+room-3)) : line;
+      const start = clamp(Math.round((line+focus)/2-room/2),0,list.length-room);
+      return {list:list.slice(start,start+room), start, line};
+    }
+    ladder(m, clock) {
+      const b = this.box, ctx = this.ctx, x = 12, w = Math.min(320,b.side-(b.side > 220 ? 26 : 6)), top = 18, h = this.H-26;
+      const room = Math.min(9,Math.floor((h-30)/44)), {list,start,line} = this.listed(m,room), rowH = Math.min(h > 640 ? 68 : 58,(h-34)/Math.max(6,list.length+.6)), seen = new Set();
+      const cutAt = line-start, showLine = line > 0 && m.players.length > 2;
+      list.forEach((p,i) => {
+        const below = showLine && i >= cutAt, goal = top+i*rowH+(below ? 26 : 0), old = this.rowsAt.get(p.id), y = old == null ? goal : mix(old,goal,.16);
+        this.rowsAt.set(p.id,y); seen.add(p.id);
+        const gone = !p.alive, k = gone ? clamp((m.time-p.outAt-.25-(i-cutAt)*.05)*2,0,1) : 0;
+        const turn = m.turn?.id === p.id, rival = m.turn?.rival === p.id && m.turn.stage !== 'settle';
+        ctx.save();
+        ctx.globalAlpha = 1-k; ctx.translate(x-k*90,y+k*k*70);
+        if (gone) ctx.rotate(-.12*k);
+        const pulse = .5+.5*Math.sin(clock*9);
+        this.glass(0,0,w,rowH-6,turn ? '#63dbff' : rival ? `rgba(255,140,60,${.4+.6*pulse})` : below ? '#ff344d66' : '#8aadd440',turn ? '#12394fee' : below ? '#260d1ae0' : '#0a1222df',10);
+        ctx.fillStyle = People.look(p.id).color; ctx.fillRect(0,8,4,rowH-22);
+        const f = rowH-10, mood = this.mood(m,p,turn ? 'focus' : rival ? 'nervous' : below ? 'sad' : 'calm').mood;
+        ctx.drawImage(People.face(p.id,mood),24,1,f,f);
+        const big = clamp(rowH*.36,14,20);
+        ctx.textAlign = 'center'; ctx.fillStyle = below ? '#ff8d9b' : '#a5b4ca'; ctx.font = `700 ${big*.72}px ${TEXT}`; ctx.textBaseline = 'middle'; ctx.fillText(start+i+1,15,rowH/2-3);
+        ctx.font = `400 ${big*1.12}px ${DISPLAY}`; ctx.textAlign = 'right'; ctx.fillStyle = below ? '#ff96a3' : '#ffcb58'; ctx.fillText(p.total,w-10,rowH/2-2);
+        const sw = ctx.measureText(p.total).width;
+        this.fit(p.label,28+f,rowH/2-3,big*.88,w-44-f-sw,below ? '#e9b9c2' : '#fff');
+        ctx.restore();
+      });
+      for (const id of this.rowsAt.keys()) if (!seen.has(id)) this.rowsAt.delete(id);
+      if (showLine && cutAt >= 0 && cutAt <= list.length) {
+        const y = top+cutAt*rowH+10, pulse = .6+.4*Math.sin(clock*6);
+        ctx.save(); ctx.shadowColor = '#ff344d'; ctx.shadowBlur = 12*pulse; ctx.fillStyle = '#ff344d'; ctx.fillRect(x,y-1.5,w,3); ctx.restore();
+        ctx.fillStyle = '#ff344d'; ctx.beginPath(); ctx.roundRect(x+w/2-40,y-10,80,20,6); ctx.fill();
+        this.fit('탈락선',x+w/2,y+.5,12.5,70,'#fff','center');
+      }
+      const heckler = m.turn?.heckler;
+      if (heckler >= 0 && m.turn.stage === 'aim' && m.time-m.turn.t0 < .95) this.heckle(m,m.byId[heckler],x+w*.55,this.H+16,170,-1,clock);
+    }
+    heckle(m, p, x, y, size, facing, clock) {
+      const k = ease((m.time-m.turn.t0)*6), ctx = this.ctx;
+      this.person(p,x,y+(1-k)*size,size,facing,{pose:'cough', mood:'cough', time:clock});
+      ctx.save(); ctx.globalAlpha = k;
+      this.label('에헴!',x+facing*-size*.36,y-size*.98,size*.17,'#0b1020','center');
+      ctx.restore();
+      this.label('에헴!',x+facing*-size*.36,y-size*.98,size*.17,'#ffd45e');
+    }
+    needText(m) {
+      const t = m.turn;
+      if (!t) return null;
+      if (t.kind === 'open') return ['높을수록 유리','먼저 던집니다'];
+      if (t.kind === 'bull') return ['불에 가깝게!','먼저 던집니다'];
+      if (t.kind === 'chase') return ['원 안에 꽂아라!',(t.ring*Darts.MM).toFixed(1)+'mm보다 가까이'];
+      const goal = t.kind === 'cut' ? '생존' : m.duel.target-1 === m.byId[t.rival].legs ? '기사회생' : '승리';
+      if (t.need === null) return ['다트를 뺏어야 '+goal,'점수로는 역부족'];
+      return [t.need+'점 이상',t.kind === 'cut' ? '생존 · '+(m.boost > 1 ? '점수 2배!' : '아니면 탈락') : goal+' · 아니면 '+(goal === '승리' ? '패배' : '끝')];
+    }
+    // The right-hand column: the thrower and what this dart must do.
+    guest(m, clock) {
+      const b = this.box, w = Math.min(350,b.side-8), x = this.W-w/2-4, base = this.H-116, solo = m.turn;
+      const p = solo ? m.byId[solo.id] : m.standing[0];
+      if (!p) return;
+      const size = Math.min(w*1.02,base*.66), act = solo ? this.acting(m,p,clock) : m.phase === 'start' || m.phase === 'card' ? {pose:'wait', mood:'calm', time:clock} : {pose:'idle', mood:this.mood(m,p,m.phase === 'volley' ? 'joy' : 'smug').mood, time:clock};
+      this.spot(x,base,w,People.look(p.id).color);
+      this.person(p,x-(act.pose === 'cheer' ? w*.06 : 0),base,size*(act.pose === 'cheer' ? .92 : 1),1,act);
+      const need = this.needText(m), y = base-4;
+      this.glass(x-w/2+2,y,w-8,112,People.look(p.id).color+'99','#0b1324f2',14);
+      this.fit(p.label,x,y+20,17,w-28,'#fff','center');
+      if (need) {
+        const good = this.verdict, text = good && solo.stage === 'settle' ? good.safe ? '생존!' : '탈락 위기' : need[0], color = good && solo.stage === 'settle' ? good.safe ? '#6ef0b4' : '#ff7d8c' : '#ffcb58';
+        this.fit(text,x,y+56,30,w-22,color,'center');
+        this.fit(need[1],x,y+90,14,w-24,'#c6d3ea','center');
+      } else {
+        this.fit(m.phase === 'start' ? '출전 준비' : m.phase === 'card' ? '첫 다트 준비' : p.total+'점',x,y+56,m.phase === 'start' || m.phase === 'card' ? 24 : 34,w-22,'#ffcb58','center');
+        this.fit(m.phase === 'start' ? '선수 '+m.players.length+'명' : m.phase === 'card' ? m.crowd+'명 중 '+m.line+'명 생존' : '현재 선두',x,y+90,14,w-24,'#c6d3ea','center');
+      }
+    }
+    spot(x, y, w, color) {
+      const ctx = this.ctx, g = ctx.createRadialGradient(x,y-w*.4,10,x,y-w*.4,w*.75);
+      g.addColorStop(0,color+'4d'); g.addColorStop(1,color+'00');
+      ctx.fillStyle = g; ctx.fillRect(x-w,y-w*1.4,w*2,w*1.5);
+    }
+    stripLadder(m, clock) {
+      const b = this.box, ctx = this.ctx, room = Math.max(5,Math.min(9,Math.floor(this.W/62))), {list,start,line} = this.listed(m,room), n = list.length;
+      const showLine = line > 0 && m.players.length > 2, gap = showLine ? 14 : 0, w = Math.min(92,(this.W-16-gap)/n), left = (this.W-w*n-gap)/2, y = b.top+8, f = Math.min(w-6,b.strip-56), seen = new Set();
+      list.forEach((p,i) => {
+        const below = showLine && i >= line-start, goal = left+i*w+(below ? gap : 0), old = this.rowsAt.get(p.id), x = old == null ? goal : mix(old,goal,.16);
+        this.rowsAt.set(p.id,x); seen.add(p.id);
+        const k = p.alive ? 0 : clamp((m.time-p.outAt-.25)*2,0,1);
+        ctx.save(); ctx.globalAlpha = 1-k; ctx.translate(x,y+k*k*60);
+        this.glass(2,0,w-4,f+44,below ? '#ff344d66' : '#8aadd440',below ? '#260d1ae0' : '#0a1222df',10);
+        ctx.drawImage(People.face(p.id,this.mood(m,p,below ? 'sad' : 'calm').mood),w/2-f/2,2,f,f);
+        this.fit(p.label,w/2,f+12,12.5,w-10,below ? '#e9b9c2' : '#fff','center');
+        ctx.font = `400 18px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = below ? '#ff96a3' : '#ffcb58'; ctx.fillText(p.total,w/2,f+31);
+        ctx.restore();
+      });
+      for (const id of this.rowsAt.keys()) if (!seen.has(id)) this.rowsAt.delete(id);
+      const at = line-start;
+      if (showLine && at >= 0 && at <= n) { const x = left+at*w+gap/2; ctx.save(); ctx.shadowColor = '#ff344d'; ctx.shadowBlur = 10; ctx.fillStyle = '#ff344d'; ctx.fillRect(x-1.5,y-6,3,f+56); ctx.restore(); }
+    }
+    stripSolo(m, clock) {
+      const b = this.box, t = m.turn, p = m.byId[t.id], r = t.rival >= 0 ? m.byId[t.rival] : null, size = Math.min(b.strip*1.18,this.W*.36), y = this.H;
+      const side = size*.42, need = this.needText(m), mid = this.W/2, room = this.W-side*4-4, good = this.verdict && t.stage === 'settle' ? this.verdict : null;
+      const act = this.acting(m,p,clock);
+      this.spot(this.W-side,y,size,People.look(p.id).color);
+      this.person(p,this.W-side,y-8,size,1,act);
+      if (r) { this.person(r,side,y-8,size*.86,-1,t.heckler === r.id && t.stage === 'aim' && m.time-t.t0 < .95 ? {pose:'cough',mood:'cough',time:clock} : this.acting(m,r,clock)); }
+      const top = b.top+b.strip*.14;
+      this.fit(p.label,mid,top+4,14,room,'#8fe3ff','center');
+      this.fit(good ? good.safe ? '생존!' : '탈락 위기' : need[0],mid,top+b.strip*.24,Math.min(25,b.strip*.2),room,good ? good.safe ? '#6ef0b4' : '#ff7d8c' : '#ffcb58','center');
+      this.fit(need[1],mid,top+b.strip*.43,12.5,room,'#c6d3ea','center');
+      if (r) this.fit((t.heckler === r.id ? '에헴! ' : '')+r.label+' 자리',mid,top+b.strip*.6,12.5,room,'#ffa06b','center');
+    }
+    trio(m, clock) {
+      const b = this.box, list = m.shoot.throws.map(s => m.byId[s.id]), order = m.shoot.ring?.order;
+      const passed = p => order && m.time >= m.shoot.ring.t0+m.shoot.ring.dur*(order.find(o => o.id === p.id).gap/order[2].gap)**1.25;
+      const told = p => { const i = order.findIndex(o => o.id === p.id); return [i < 2 ? '통과' : '탈락',(order[i].gap*Darts.MM).toFixed(1)+'mm',i < 2]; };
+      list.forEach((p,i) => {
+        const color = People.look(p.id).color, state = this.acting(m,p,clock);
+        if (this.wide) {
+          const w = Math.min(290,b.side-12), h = (this.H-24)/3, y = 12+i*h;
+          this.spot(10+w*.34,y+h,h*.9,color);
+          this.person(p,14+w*.36,y+h-10,Math.min(h*1.02,w*.86),-1,state);
+          this.glass(10,y+h-44,w,38,color+'99','#0b1324ee',10);
+          const done = passed(p) && told(p);
+          this.fit(p.label,20,y+h-25,16,w-(done ? 108 : 24));
+          if (done) this.fit(done[0]+' '+done[1],w,y+h-25,14,100,done[2] ? '#6ef0b4' : '#ff7d8c','right');
+        } else {
+          const w = this.W/3, x = w*i+w/2, size = Math.min(b.strip*.92,w*.95), done = passed(p) && told(p);
+          this.person(p,x+6,this.H-34,size,-1,state);
+          this.glass(w*i+4,this.H-40,w-8,36,color+'99','#0b1324ee',9);
+          this.fit(p.label,x,this.H-29,13,w-18,'#fff','center');
+          this.fit(done ? done[0]+' '+done[1] : '불을 노립니다',x,this.H-13,11,w-14,done ? done[2] ? '#6ef0b4' : '#ff7d8c' : '#a5b4ca','center');
+        }
+      });
+      if (this.wide) {
+        const w = Math.min(290,b.side-12), x = this.W-w/2-8, y = this.H/2-74;
+        this.glass(x-w/2,y,w,148,'#ffcb5899','#0b1324ee',14);
+        this.fit('불 쟁탈전',x,y+28,20,w-20,'#ffcb58','center');
+        this.fit('가장 먼 한 명',x,y+66,24,w-20,'#fff','center');
+        this.fit('탈락',x,y+104,32,w-20,'#ff6d7f','center');
+      }
+    }
+    versus(m, clock) {
+      const b = this.box, d = m.duel, t = m.turn, ctx = this.ctx;
+      if (this.finalOf !== m) { this.finalOf = m; this.finalAt = m.time; }
+      const intro = d.leg === 0 ? 1-ease((m.time-this.finalAt)*2) : 0;
+      d.pair.forEach((p,i) => {
+        const facing = i ? 1 : -1, color = People.look(p.id).color, on = t?.id === p.id;
+        const state = this.acting(m,p,clock);
+        const w = this.wide ? Math.min(300,b.side-8) : this.W*.36, x = (i ? this.W-w/2-4 : w/2+4)+(i ? 1 : -1)*intro*w, h = this.wide ? 112 : 46, base = this.H-h;
+        this.spot(x,base,w,color);
+        this.person(p,x,base+6,this.wide ? Math.min(w*1.04,base*.7) : Math.min(b.strip*.95,w*1.1),facing,state);
+        this.glass(x-w/2+2,base,w-4,h-4,on ? '#ffffffcc' : color+'99',on ? '#13304aee' : '#0b1324f2',this.wide ? 14 : 9);
+        this.fit(p.label,x,base+(this.wide ? 21 : 13),this.wide ? 18 : 13,w-20,'#fff','center');
+        // One lamp per leg needed.
+        const r = this.wide ? 9 : 5.5, gap = r*2.9;
+        for (let j=0;j<d.target;j++) { ctx.beginPath(); ctx.arc(x+(j-(d.target-1)/2)*gap,base+(this.wide ? 48 : 31),r,0,TAU); ctx.fillStyle = j < p.legs ? '#ffcb58' : '#ffffff1c'; ctx.fill(); ctx.strokeStyle = j < p.legs ? '#fff1c4' : '#ffffff55'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        if (this.wide) {
+          const thrown = p.darts.length, mark = d.bull ? thrown ? (Math.hypot(p.darts[0].x,p.darts[0].y)*Darts.MM).toFixed(1)+'mm' : '' : thrown ? p.total+'점' : '';
+          this.fit(on && t.stage !== 'settle' ? this.needText(m)[0] : d.measure && m.time < d.measure.t0+d.measure.dur ? '측정 중…' : mark || '대기',x,base+82,24,w-20,on || mark ? '#ffcb58' : '#7c8ba6','center');
+        }
+      });
+      if (!this.wide) {
+        const x = this.W/2, room = this.W*.26, y = b.top+b.strip*.2, need = this.needText(m);
+        this.fit(d.pair[0].legs+' : '+d.pair[1].legs,x,y,28,room,'#fff','center',DISPLAY);
+        if (need && t.stage !== 'settle') { this.fit(need[0],x,y+32,16,room,'#ffcb58','center'); this.fit(need[1],x,y+52,11,room,'#c6d3ea','center'); }
+      }
+      if (t?.heckler >= 0 && t.stage === 'aim' && m.time-t.t0 < .95) {
+        const i = d.pair.findIndex(p => p.id === t.heckler), w = this.wide ? Math.min(300,b.side-8) : this.W*.36;
+        this.label('에헴!',i ? this.W-w*.7 : w*.7,this.wide ? this.H-130-w*.92 : b.top-6,this.wide ? 30 : 20,'#ffd45e');
+      }
+    }
+    champion(m, clock) {
+      const ctx = this.ctx, b = this.box, p = m.champion, loser = m.duel.pair.find(q => q !== p), k = ease((m.time-m.wonAt)*2.4), size = Math.min(this.H*.74,this.W*.62,520);
+      const i = m.duel.pair.indexOf(p), home = i ? this.W-b.side/2 : b.side/2, x = mix(this.wide ? home : i ? this.W*.8 : this.W*.2,this.W/2,k), y = this.H+6;
+      ctx.fillStyle = `rgba(3,6,18,${.5*k})`; ctx.fillRect(0,0,this.W,this.H);
+      ctx.save(); ctx.translate(this.W/2,this.H*.52); ctx.rotate(clock*.18); ctx.globalCompositeOperation = 'lighter';
+      for (let j=0;j<12;j++) { ctx.rotate(TAU/12); ctx.fillStyle = `rgba(255,205,96,${.075*k})`; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(this.W,-this.W*.12); ctx.lineTo(this.W,this.W*.12); ctx.fill(); }
+      ctx.restore();
+      const w = this.wide ? Math.min(230,b.side) : this.W*.3;
+      this.person(loser,i ? w/2+6 : this.W-w/2-6,this.H+4,w*.95,i ? -1 : 1,this.acting(m,loser,clock));
+      this.person(p,x,y,mix(size*.6,size,k),i ? 1 : -1,{pose:'cheer', mood:'joy', time:clock});
+    }
+    party(m) {
+      if (reduce.matches) return;
+      const ctx = this.ctx, t = m.time-m.wonAt;
+      for (const p of this.confetti) {
+        ctx.save(); ctx.translate((p.x+Math.sin(t*2+p.r)*.02)*this.W,(p.y+t*p.s+.35*t*t*.4)*this.H); ctx.rotate(p.r+t*5);
+        ctx.fillStyle = p.c; ctx.fillRect(-5,-3,10,6*Math.abs(Math.cos(t*6+p.r))+1); ctx.restore();
+      }
     }
   }
   return Renderer;
