@@ -3,15 +3,15 @@
 {
   "id": "group-rps",
   "title": "단체 가위바위보",
-  "description": "네온 아레나에서 심판과 대결하고 결승 PvP로 최종 당첨자를 가리는 단체 가위바위보",
+  "description": "지면 하트를 잃고, 혼자 이기면 남의 하트를 빼앗는다! 심판과 겨루고 1:1 결승으로 끝내는 단체 가위바위보",
   "category": "tournament",
   "icon": "✊",
   "features": ["stadium", "team", "pvp", "random"],
   "tags": ["가위바위보", "단체게임", "토너먼트", "추첨", "아레나"],
-  "version": "1.2.0",
+  "version": "2.0.0",
   "author": "Euiyun Edwin Kim",
   "created": "2025-01-01",
-  "updated": "2026-12-20",
+  "updated": "2026-12-24",
   "technology": ["HTML5", "CSS3", "JavaScript", "Web Audio API", "Canvas API"],
   "requirements": {
     "minParticipants": 2,
@@ -35,18 +35,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#090b25">
-  <meta name="description" content="네온 아레나에서 매번 새롭게 펼쳐지는 단체 가위바위보 추첨 게임">
+  <meta name="description" content="지면 하트를 잃고, 혼자 이기면 남의 하트를 빼앗는다! 심판과 겨루고 1:1 결승으로 끝내는 단체 가위바위보">
   <title>단체 가위바위보 | PLAYPICK</title>
   <link rel="canonical" href="https://pages.euiyun.com/lottery/group-rps/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="단체 가위바위보 | PLAYPICK">
-  <meta property="og:description" content="심판 라운드와 결승 PvP로 당첨자를 가리는 네온 아레나 추첨">
+  <meta property="og:description" content="지면 하트를 잃고, 혼자 이기면 남의 하트를 빼앗는다! 심판과 겨루고 1:1 결승으로 끝내는 단체 가위바위보">
   <meta property="og:url" content="https://pages.euiyun.com/lottery/group-rps/">
   <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/group-rps.webp">
   <meta property="og:site_name" content="PLAYPICK">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="단체 가위바위보 | PLAYPICK">
-  <meta name="twitter:description" content="심판전부터 결승 맞대결까지 즐기는 단체 가위바위보">
+  <meta name="twitter:description" content="지면 하트를 잃고, 혼자 이기면 남의 하트를 빼앗는다! 심판과 겨루고 1:1 결승으로 끝내는 단체 가위바위보">
   <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/group-rps.webp">
   <style>
     :root {
@@ -120,24 +120,23 @@
     .live-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-size: .78rem; font-weight: 900; }
     .live-title span:last-child { color: var(--green); font: 800 .67rem ui-monospace,monospace; }
     .ranking { display: grid; gap: 5px; overflow-y: auto; padding-right: 2px; }
-    .rank-item {
-      display: grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items: center; gap: 7px;
+    .rank-item { content-visibility: auto; contain-intrinsic-size: auto 36px;
+      display: grid; grid-template-columns: 27px minmax(0,1fr) auto; align-items: center; gap: 7px;
       min-height: 31px; padding: 5px 8px; border-radius: 9px; color: #dfe0f2;
       background: rgba(255,255,255,.055); border-left: 3px solid var(--cyan); font-size: .76rem;
     }
     .rank-item.winner { color: #fff2ba; border-color: var(--gold); background: rgba(255,198,64,.1); }
-    .rank-icon { text-align: center; }
+    .rank-icon { width: 27px; height: 27px; }
     .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; }
     .rank-state { color: var(--muted); }
     .panel-footer { margin-top: auto; display: flex; justify-content: center; gap: 8px; padding-top: 2px; }
     .footer-link { color: var(--muted); text-decoration: none; }
 
-    .art { position: absolute; width: 0; height: 0; }
     .arena {
       --hot: #ff5aa6; --ice: #4feaff;
       position: relative; flex: 1; min-width: 0; height: 100dvh; display: grid; overflow: hidden;
       grid-template-columns: minmax(0,1fr);
-      grid-template-rows: clamp(50px,7dvh,76px) 40% 13% 1fr 24px;
+      grid-template-rows: clamp(50px,7dvh,76px) minmax(0,1fr) clamp(78px,12dvh,118px) 24px;
       background: radial-gradient(ellipse at 50% 30%, #222054, transparent 68%), #07091e;
     }
     .arena-top,.stats { display: flex; align-items: center; gap: clamp(8px,1.2vw,18px); }
@@ -154,7 +153,7 @@
     .stats span:last-of-type { padding-left: 1.4em; border-left: 1px solid #ffffff40; }
     #seats { color: var(--gold); }
     .stage {
-      position: relative; isolation: isolate; overflow: hidden; container-type: size;
+      position: relative; isolation: isolate; overflow: hidden; min-height: 0;
       background:
         radial-gradient(ellipse at 26% 55%,#158dff94,transparent 39%),
         radial-gradient(ellipse at 74% 55%,#fa28798c,transparent 39%),
@@ -169,53 +168,20 @@
       mask-image: radial-gradient(ellipse,#0003 15%,black 74%);
     }
     .stage::after {
+      opacity: 0; transition: opacity .25s;
       background: linear-gradient(109deg,transparent 48%,#65dfff88 49.6%,white 49.9% 50.1%,#ff9ccb99 50.4%,transparent 52%);
     }
-    .faceoff {
-      height: 100%; margin: auto; width: min(100%,1150px); display: flex; justify-content: space-around;
-      align-items: center; text-align: center;
+    .stage.duel::after { opacity: 1; }
+    #playersArea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .banner {
+      position: absolute; left: 0; right: 0; top: 46%; transform: translateY(-50%) skew(-9deg); padding: 12px 0 14px; text-align: center; pointer-events: none;
+      background: linear-gradient(90deg,transparent,#0a0c31f5 18% 82%,transparent); line-height: 1.25;
     }
-    .side {
-      --accent: var(--ice); --direction: 1; width: 40%; height: 100%; display: grid;
-      grid-template-columns: minmax(0,1fr); justify-items: center; align-content: center; gap: 1cqh; min-width: 0;
-    }
-    .side:last-child { --accent: var(--hot); --direction: -1; }
-    .side svg {
-      width: min(34cqw,70cqh,340px); aspect-ratio: 1; color: var(--accent);
-      transform: scaleX(var(--direction)) rotate(26deg);
-      filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 6px 0 #090d3d) drop-shadow(0 0 16px var(--accent));
-    }
-    .side-label {
-      min-width: 46%; max-width: 95%; padding: .2em .85em .28em;
-      color: white; background: #0a0c31f2; border: 1px solid var(--accent); border-left-width: 6px;
-      border-radius: 6px; transform: skewX(-8deg); box-shadow: 3px 4px 0 #07091b88;
-      font-size: clamp(1rem,min(2.6cqw,6.6cqh),2rem); font-weight: 950; line-height: 1.22;
-      white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
-    }
-    .versus {
-      position: absolute; top: 44%; left: 50%; transform: translate(-50%,-50%) skew(-12deg) rotate(-7deg);
-      font: 1000 min(11cqw,30cqh,140px)/1 system-ui,sans-serif; letter-spacing: -.08em;
-      color: #fff4a8; -webkit-text-stroke: .075em #130e37; paint-order: stroke fill;
-      text-shadow: 0 .05em #ff8b26,0 .1em #16123e,0 0 .3em #ff9f3e;
-    }
-    .stage:has(.side:only-child) .versus,.stage.triple .versus { display: none; }
-    .stage.triple::after { opacity: .25; }
-    .stage.triple .side:nth-child(2) svg { transform: none; }
-    .stage.triple .side { width: 33%; }
-    .stage.triple .side:nth-child(2) { --accent: var(--gold); }
-    .stage.triple svg { width: min(26cqw,62cqh); }
-    .windup svg { animation: pump .4s ease both; }
-    .thrown svg { animation: strike .4s cubic-bezier(.17,.86,.26,1.2); }
-    .stage:has(.thrown) .versus { animation: impact .38s ease-out; }
-    .stage.final { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 70px #ff992345; }
-    @keyframes pump {
-      45% { transform: scaleX(var(--direction)) translate(-5%,-8%) rotate(5deg); }
-    }
-    @keyframes strike {
-      0% { transform: scaleX(var(--direction)) translateX(-10%) rotate(0deg) scale(.76); }
-      45% { transform: scaleX(var(--direction)) translateX(13%) rotate(38deg) scale(1.07); }
-    }
-    @keyframes impact { 30% { scale: 1.2; filter: brightness(1.6); } }
+    .banner[hidden] { display: none; }
+    .banner b { display: block; font-weight: 1000; font-size: clamp(2rem,5.4vw,5rem); letter-spacing: -.045em; text-shadow: 3px 4px #3d6bff; }
+    .banner small { display: block; padding: 0 14px; font-weight: 850; font-size: clamp(.92rem,1.6vw,1.45rem); color: #cfe4ff; }
+    .banner.gold b { color: #fff4c4; text-shadow: 3px 4px #c4741a; }
+    .banner.hot b { text-shadow: 3px 4px #ff2f6d; }
     .callout {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
       border-block: 1px solid #ffffff24; background: linear-gradient(100deg,#131943,#10102c 46%,#211234);
@@ -229,60 +195,7 @@
     .arena[data-outcome="win"] #scoreText { color: var(--gold); }
     .arena[data-outcome="draw"] #scoreText { color: var(--ice); }
     .arena[data-outcome="out"] #scoreText { color: #ff97b8; }
-    .players-area {
-      min-height: 0; margin: clamp(10px,2.4dvh,26px) 3% 0; display: grid;
-      container-type: size; align-content: center; justify-content: center; gap: clamp(6px,1vw,14px);
-      grid-template-columns: repeat(var(--cols,3),minmax(0,1fr));
-      grid-template-rows: repeat(var(--rows,2),minmax(0,1fr));
-    }
-    .player-card,.crowd-pod {
-      position: relative; display: flex; align-items: center; justify-content: center; gap: 7%;
-      min-width: 0; min-height: 0; border-radius: 16px; padding: 0 4%; overflow: hidden;
-      background: radial-gradient(ellipse at 0 50%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 75%),linear-gradient(135deg,#20254b,#10122e);
-      border: 1px solid color-mix(in srgb,var(--accent) 45%,#12132f);
-      box-shadow: inset 0 -3px color-mix(in srgb,var(--accent) 55%,transparent);
-      transition: background-color .22s,border-color .22s;
-    }
-    .player-card { container-type: size; --accent: var(--color); }
-    .player-content { display: flex; width: 100%; height: 100%; justify-content: center; align-items: center; gap: 7%; }
-    .figure { font-size: min(23cqw,54cqh); line-height: 1; flex: none; color: var(--accent); }
-    .figure svg { display: block; width: 1.35em; height: 1.35em; animation: pop .26s ease-out; }
-    @keyframes pop { from { transform: scale(.6); } }
-    .identity { min-width: 0; max-width: 100%; display: grid; grid-template-columns: minmax(0,1fr); justify-items: start; gap: min(3cqw,6cqh); }
-    .player-name {
-      max-width: 100%; font-size: clamp(.85rem,min(12cqw,29cqh),2.7rem); line-height: 1.2;
-      font-weight: 950; letter-spacing: -.035em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .verdict {
-      color: var(--accent); font-size: clamp(.7rem,min(7.5cqw,15cqh),1.15rem); line-height: 1.25; font-weight: 900;
-    }
-    .players-area [data-status="eliminated"] { --accent: #ff85aa; background: #35162e; }
-    .players-area [data-status="winner"] { --accent: var(--gold); background: linear-gradient(110deg,#563419,#302040); border-color: var(--gold); }
-    .players-area [data-status="safe"] { --accent: var(--green); background: linear-gradient(110deg,#10403f,#111e36); }
-    @container (max-width: 110px) {
-      .player-content { gap: 4px; }
-      .identity { gap: 1px; }
-      .verdict .move-text { display: none; }
-      .player-name { font-size: .79rem; }
-    }
-    @container (max-height: 42px) {
-      .identity { gap: 0; }
-      .identity > * { line-height: 1.1; }
-    }
-    @container (max-width: 155px) and (min-height: 91px) {
-      .player-content { flex-direction: column; gap: 3px; }
-      .player-card .identity { justify-items: center; gap: 2px; }
-      .player-card .figure { font-size: min(32cqw,33cqh); }
-      .player-card .player-name { font-size: clamp(.82rem,16cqw,1.3rem); }
-    }
-    .players-area.dense { gap: 6px; }
-    .dense .player-card { border-radius: 9px; }
-    .players-area.crowd-mode { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: 1fr; }
-    .crowd-pod { --accent: var(--color); flex-direction: column; gap: 2cqh; }
-    .crowd-pod svg { width: min(40cqh,23cqw); color: var(--accent); }
-    .crowd-pod strong { font-size: min(6cqw,19cqh); font-variant-numeric: tabular-nums; }
-    .crowd-pod span { font-size: clamp(.85rem,2cqw,1.6rem); font-weight: 850; color: var(--accent); }
-    .arena-credit { display: grid; place-content: center end; padding-right: 3%; color: #8587ab; font-size: .62rem; }
+    .arena-credit { display: flex; align-items: center; justify-content: space-between; padding: 0 3%; color: #8587ab; font-size: .62rem; }
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
     }
@@ -318,7 +231,7 @@
     .result-row.winner strong { font-size: 1.25em; }
     .result-row.winner span { color: var(--gold); }
     .ranking .result-row { font-size: .76rem; padding: 7px; gap: 4px; }
-    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .result-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
     .secondary-btn { height: 45px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.08); cursor: pointer; font-weight: 850; }
     .secondary-btn.accent { color: #07091e; border: 0; background: linear-gradient(110deg,var(--gold),#ff8a5c); }
     dialog {
@@ -330,6 +243,7 @@
     .help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .help-head h2 { margin: 0; }
     .help-content ol { margin: 18px 0; padding-left: 22px; color: #d5d7eb; line-height: 1.7; font-size: .88rem; }
+    .help-rule { margin: 16px 0 0; font-weight: 900; color: #8feaff; }
     .help-note { padding: 11px; border-radius: 11px; color: #ffe39b; background: rgba(255,198,64,.08); font-size: .77rem; }
     .toast {
       position: fixed; left: 50%; bottom: 24px; z-index: 100; max-width: calc(100% - 32px); padding: 10px 16px;
@@ -340,7 +254,7 @@
     .toast.show { opacity: 1; transform: translate(-50%,0); }
     .live-card,.ranking { flex: 1; min-height: 0; }
     .ranking { align-content: start; scrollbar-width: thin; }
-    .rank-item { font-size: .85rem; min-height: 36px; }
+    .rank-item { content-visibility: auto; contain-intrinsic-size: auto 36px; font-size: .85rem; min-height: 36px; }
     .rank-item.eliminated { color: #bfc1d9; border-color: #ff759d; }
     .eliminated .rank-state { color: #ff98ba; }
     .winner .rank-state { color: var(--gold); }
@@ -369,17 +283,13 @@
       .panel-footer { order: 3; padding-bottom: max(14px,env(safe-area-inset-bottom)); }
       .arena {
         flex: none; margin-top: 14px; width: 100%; height: clamp(540px,calc(100svh - 78px),820px);
-        grid-template-rows: 46px 32% 12% 1fr 22px;
+        grid-template-rows: 46px minmax(0,1fr) 88px 22px;
       }
       .arena-top { font-size: .84rem; }
       #roundIndicator { padding: 4px 7px; }
       .stats { gap: 5px; }
       .stats b { font-size: 1.24em; }
       .stats span:last-of-type { padding-left: 7px; }
-      .side-label { padding-inline: .5em; border-left-width: 4px; font-size: clamp(.85rem,4vw,1.1rem); }
-      .side { gap: 3cqh; }
-      .players-area { gap: 7px; margin: 12px 10px 0; }
-      .player-card,.crowd-pod { border-radius: 12px; }
       .result-overlay { padding: 12px; }
       .result-card { padding: 18px 12px; }
       .result-row { font-size: .81rem; padding: 9px 7px; gap: 5px; }
@@ -390,12 +300,14 @@
       .brand-row { gap: 5px; }
       #detail { font-size: .8rem; }
     }
-    @media (max-height:680px) {
-      .players-area { gap: 4px; margin-top: 6px; }
-      .player-card { border-radius: 8px; }
-    }
   </style>
   <script defer src="../assets/analytics.js"></script>
+  <script defer src="../assets/seeded-draw.js"></script>
+  <script defer src="match.js"></script>
+  <script defer src="cast.js"></script>
+  <script defer src="stage.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="game.js"></script>
 </head>
 <body>
   <aside class="control-panel" aria-label="게임 설정">
@@ -432,62 +344,20 @@
       <a class="icon-btn footer-link" href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer" aria-label="커피 사주기" title="커피 사주기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364z"></path></svg></a>
     </nav>
   </aside>
-  <svg class="art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="glove" x2=".3" y2="1">
-        <stop stop-color="#fff"/><stop offset=".6" stop-color="#f2f5ff"/><stop offset="1" stop-color="#aebae6"/>
-      </linearGradient>
-      <g id="cuff" stroke="#101336" stroke-width="6" stroke-linejoin="round">
-        <rect x="52" y="143" width="97" height="39" rx="10" fill="currentColor"/>
-        <path fill="#161d59" opacity=".32" stroke="none" d="M55 162q45 12 91-9v17q0 9-9 9H64q-9 0-9-9z"/>
-        <path d="M61 153h78" stroke="white" stroke-width="4" opacity=".65" stroke-linecap="round"/>
-        <path fill="white" stroke-width="3" d="M100 149l5 9 11 2-8 8 2 10-10-5-10 5 2-10-8-8 11-2z"/>
-      </g>
-      <symbol id="ROCK" viewBox="0 0 200 200">
-        <g fill="url(#glove)" stroke="#101336" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M57 153Q23 123 30 86L39 59Q41 30 69 38Q81 18 103 32Q121 20 136 40Q164 36 165 63L162 103Q161 126 141 151Z"/>
-          <path fill="currentColor" opacity=".55" stroke="none" d="M45 110Q80 153 151 112L135 146H63Z"/>
-          <path d="M39 78L41 50Q44 31 68 38Q82 16 102 32Q124 19 135 40Q160 34 164 57L164 83Q157 99 136 89Q118 104 101 88Q79 96 68 80Z"/>
-          <path fill="none" d="M68 38L68 80M102 32L101 88M135 40L136 89"/>
-          <path stroke="none" fill="#616eaf" opacity=".28" d="M72 62q12 13 26 1v21q-16 8-26-6zm33 6q14 10 27-2v22q-13 10-27-1zm34-2q13 10 22 0v15q-5 11-22 6z"/>
-          <path d="M45 133Q17 106 36 77L46 65Q52 57 67 60L101 68Q112 71 105 85Q100 97 77 93L70 93Q88 104 86 122"/>
-        </g>
-        <use href="#cuff"/>
-      </symbol>
-      <symbol id="PAPER" viewBox="0 0 200 200">
-        <g fill="url(#glove)" stroke="#101336" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M63 154L26 99C14 78 32 67 46 80L62 96L45 38C41 20 65 14 71 32L86 78L84 24C84 5 111 5 111 24L113 77L126 32C132 14 156 21 152 39L139 87L159 60C170 46 189 59 180 76L158 120Q149 140 137 153Z"/>
-          <path fill="currentColor" opacity=".48" stroke="none" d="M48 120Q99 156 150 119L135 150H69Z"/>
-          <path fill="none" d="M62 96Q83 97 87 119M105 101L129 95"/>
-        </g>
-        <use href="#cuff"/>
-      </symbol>
-      <symbol id="SCISSORS" viewBox="0 0 200 200">
-        <g fill="url(#glove)" stroke="#101336" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M66 154Q28 122 49 86L31 37C22 14 51 5 60 24L89 82L108 22C115 2 145 11 139 34L125 87L165 101Q169 133 135 154Z"/>
-          <path fill="currentColor" opacity=".52" stroke="none" d="M58 120Q101 147 159 115L136 148H73Z"/>
-          <path d="M131 79C143 64 169 74 166 93L162 110C157 125 132 121 131 108Q113 125 99 108L101 88Q105 64 131 79L131 108"/>
-          <path d="M57 142Q28 111 49 86Q56 76 71 78L100 86Q111 91 102 103Q94 112 75 108Q87 115 88 128"/>
-        </g>
-        <use href="#cuff"/>
-      </symbol>
-    </defs>
-  </svg>
   <main class="arena" id="arena">
     <header class="arena-top">
       <strong id="roundIndicator">READY</strong><span id="phaseBanner">심판전</span>
       <div class="stats"><span id="countLabel">생존</span><b id="aliveCount"></b><span>당첨</span><b id="seats"></b></div>
     </header>
     <div class="stage" id="stage">
-      <div class="faceoff" id="faceoff"></div>
-      <div class="versus" aria-hidden="true">VS</div>
+      <canvas id="playersArea" role="img" aria-label="심판과 참가자들의 가위바위보 경기장"></canvas>
+      <div class="banner" id="banner" hidden><b></b><small></small></div>
     </div>
     <div class="callout" role="status" aria-atomic="true">
       <strong id="scoreText"></strong>
       <span id="detail"></span>
     </div>
-    <section class="players-area" id="playersArea" aria-label="이번 라운드 참가자"></section>
-    <div class="arena-credit">© 2026 Euiyun Edwin Kim · PLAYPICK</div>
+    <div class="arena-credit"><span id="proof"></span><span>© 2026 Euiyun Edwin Kim · PLAYPICK</span></div>
   </main>
   <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
   <section class="result-overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
@@ -497,6 +367,7 @@
       <div class="result-list" id="resultList" tabindex="0" role="list" aria-label="전체 참가자 순위"></div>
       <div class="result-actions">
         <button class="secondary-btn" id="resultCloseBtn" type="button">경기장 보기</button>
+        <button class="secondary-btn" id="replayBtn" type="button">다시 보기</button>
         <button class="secondary-btn accent" id="resultCopyBtn" type="button">결과 복사</button>
       </div>
     </div>
@@ -504,648 +375,21 @@
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="help-content">
       <div class="help-head"><h2 id="helpTitle">게임 방법</h2><button class="icon-btn" id="helpCloseBtn" type="button" aria-label="도움말 닫기">✕</button></div>
+      <p class="help-rule">지면 하트를 잃고, 혼자 이기면 남의 하트를 빼앗습니다.</p>
       <ol>
-        <li>참가자와 당첨자 수를 입력합니다.</li>
-        <li>예선에서는 심판에게 진 선수만 탈락합니다.</li>
-        <li>결승에서는 선수끼리 겨룹니다. 승리 팀이 남은 당첨 인원보다 많으면 승리 팀끼리 다시 겨룹니다.</li>
-        <li>승리 팀이 남은 당첨 인원보다 적으면 먼저 당첨되고, 나머지는 재도전합니다.</li>
-        <li>무승부가 연속되면 무작위 서든데스로 승부를 가립니다.</li>
-        <li>먼저 당첨되거나 늦게 탈락할수록 순위가 높습니다. 같은 라운드에 함께 당첨되거나 탈락하면 공동 순위입니다.</li>
+        <li>모두 하트 두 개로 심판과 겨룹니다. 하트를 다 잃으면 탈락합니다.</li>
+        <li>혼자만 심판을 이기면 하트가 가장 많은 사람의 하트 하나를 빼앗습니다.</li>
+        <li>늦게 내면 누군가 일러바칠 수 있어요. 걸리면 진 것으로 칩니다.</li>
+        <li>‘하나 빼기’에서는 두 손을 내고 하나를 거둡니다. ‘서든데스’에서는 이기지 못하면 탈락합니다.</li>
+        <li>마지막에 떨어진 두 명은 패자부활전으로 한 명만 돌아옵니다.</li>
+        <li>결승은 1:1, 두 점을 먼저 따면 이깁니다. 두 명이 시작하면 세 점입니다.</li>
+        <li>당첨자가 여럿이면 하트가 많은 순서로 먼저 확정하고, 마지막 한 자리는 1:1로 가립니다.</li>
+        <li>참가자가 많으면 먼저 예선을 치러 심판을 이긴 사람만 남깁니다. 이긴 사람이 모자라면 비긴 사람도 남습니다.</li>
       </ol>
-      <div class="help-note">각 경기를 시작할 때 새로운 무작위 흐름이 만들어지므로 같은 참가자와 설정으로도 결과가 달라질 수 있습니다.</div>
+      <div class="help-note">손은 모두 실제로 뽑아 그대로 보여 주고, 승부도 그 손으로만 가립니다. 같은 이름은 번호를 붙여 구분해요. ‘다시 보기’는 HASH가 같은 경기를 그대로 보여 줍니다.</div>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      'use strict';
-      const GAME_VERSION = '1.2.0';
-      const MAX_PARTICIPANTS = 600;
-      const MAX_CARDS = 60;
-      const MAX_NAME_LENGTH = 32;
-      const STORAGE_PREFIX = 'playpick-group-rps-';
-      const QA_MODE = new URLSearchParams(location.search).has('qa');
-      const TIME_SCALE = QA_MODE ? 0.018 : 1;
-      const MOVES = [{ key:'ROCK',icon:'✊',label:'바위' },{ key:'PAPER',icon:'🖐️',label:'보' },{ key:'SCISSORS',icon:'✌️',label:'가위' }];
-      const AVATARS = ['😀','😃','😄','😁','😆','😎','🤩','🥳','🦊','🐯','🐸','🐵'];
-      const PLAYER_COLORS = ['#4588ff','#ffc640','#f058ff','#42d9ff','#4fffb0','#ff6a8d'];
-      const $ = id => document.getElementById(id);
-      const els = {
-        participants:$('participants'), participantCount:$('participantCount'), winnerCount:$('winnerCount'), winnerValue:$('winnerValue'),
-        startBtn:$('startBtn'), resetBtn:$('resetBtn'), soundBtn:$('soundBtn'), helpBtn:$('helpBtn'),
-        rankingList:$('rankingList'), liveState:$('liveState'), copyResultBtn:$('copyResultBtn'),
-        arena:$('arena'), scoreText:$('scoreText'), detail:$('detail'), roundIndicator:$('roundIndicator'),
-        countLabel:$('countLabel'), aliveCount:$('aliveCount'), seats:$('seats'), stage:$('stage'), faceoff:$('faceoff'),
-        phaseBanner:$('phaseBanner'), playersArea:$('playersArea'),
-        resultOverlay:$('resultOverlay'), resultList:$('resultList'), resultStats:$('resultStats'),
-        resultCloseBtn:$('resultCloseBtn'), resultCopyBtn:$('resultCopyBtn'), helpDialog:$('helpDialog'),
-        helpCloseBtn:$('helpCloseBtn'), toast:$('toast'), celebrationCanvas:$('celebrationCanvas')
-      };
-      const state = {
-        players:[], winners:[], eliminated:[], audit:[], round:0, simulatedMs:0, running:false,
-        phase:'READY', rng:Math.random, visualRng:Math.random, staleRounds:0,
-        token:0, pending:new Map(), inputTimer:0, toastTimer:0, celebrationFrame:0, lastResult:''
-      };
-      const storage = {
-        get(key,fallback='') { try { return localStorage.getItem(STORAGE_PREFIX + key) ?? fallback; } catch { return fallback; } },
-        set(key,value) { try { localStorage.setItem(STORAGE_PREFIX + key,String(value)); } catch {} }
-      };
-      const sound = {
-        enabled:storage.get('sound','true') !== 'false', context:null,
-        init() {
-          if (!this.enabled) return;
-          if (!this.context) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) this.context = new AudioContext();
-          }
-          if (this.context?.state === 'suspended') this.context.resume();
-        },
-        tone(frequency,duration=.08,type='sine',volume=.045,delay=0) {
-          if (!this.enabled) return;
-          this.init();
-          if (!this.context) return;
-          const at = this.context.currentTime + delay;
-          const oscillator = this.context.createOscillator();
-          const gain = this.context.createGain();
-          oscillator.type = type;
-          oscillator.frequency.setValueAtTime(frequency,at);
-          gain.gain.setValueAtTime(volume,at);
-          gain.gain.exponentialRampToValueAtTime(.0001,at + duration);
-          oscillator.connect(gain).connect(this.context.destination);
-          oscillator.start(at); oscillator.stop(at + duration);
-        },
-        chant(step) { this.tone(90,.24,'sine',.16); this.tone(260 + step * 95,.13,'triangle',.065); },
-        reveal() { this.tone(70,.35,'sine',.18); this.tone(560,.12,'triangle',.055); this.tone(820,.1,'sine',.04,.06); },
-        eliminate() { this.tone(180,.24,'sawtooth',.045); },
-        win() { [523,659,784,1047].forEach((note,index) => this.tone(note,.3,'triangle',.05,index * .11)); }
-      };
-      function setSoundUi() {
-        els.soundBtn.textContent = sound.enabled ? '🔊' : '🔇';
-        els.soundBtn.setAttribute('aria-label',sound.enabled ? '소리 끄기' : '소리 켜기');
-      }
-      function parseParticipants(value=els.participants.value) {
-        const output = [];
-        for (const rawToken of value.split(/[,\n]/)) {
-          if (output.length >= MAX_PARTICIPANTS) break;
-          const token = rawToken.trim();
-          if (!token) continue;
-          const match = token.match(/^(.*?)(?:\*(\d+))?$/);
-          const rawName = (match?.[1] || '').trim();
-          if (!rawName) continue;
-          const name = rawName.slice(0,MAX_NAME_LENGTH);
-          const requested = match?.[2] ? Number.parseInt(match[2],10) : 1;
-          const count = Math.max(1,Math.min(Number.isFinite(requested) ? requested : 1,MAX_PARTICIPANTS - output.length));
-          for (let i=0; i<count && output.length<MAX_PARTICIPANTS; i+=1) output.push(name);
-        }
-        return output;
-      }
-      function makePlayers(names) {
-        return names.map((name,index) => ({ id:index,name,status:'active',move:null,eliminatedRound:null,qualifiedRound:null }));
-      }
-      function activePlayers() { return state.players.filter(player => player.status === 'active'); }
-      function remainingSlots() { return Math.max(0,Number(els.winnerCount.value) - state.winners.length); }
-      function beats(moveA,moveB) { return (moveA - moveB + 3) % 3 === 1; }
-      function losingMoveAgainst(move) { return (move + 2) % 3; }
-      function hand(move) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-        svg.setAttribute('aria-label',MOVES[move].label);
-        svg.setAttribute('role','img');
-        const use = document.createElementNS(svg.namespaceURI,'use');
-        use.setAttribute('href','#' + MOVES[move].key);
-        svg.append(use);
-        return svg;
-      }
-      function element(tag,className,text) {
-        const node = document.createElement(tag);
-        node.className = className;
-        if (text != null) node.textContent = text;
-        return node;
-      }
-      function faceoff(sides,animation='') {
-        els.stage.classList.toggle('triple',sides.length === 3);
-        els.faceoff.className = 'faceoff ' + animation;
-        els.faceoff.replaceChildren(...sides.map(([move,label]) => {
-          const side = element('div','side');
-          const caption = element('div','side-label',label);
-          caption.title = label;
-          side.append(hand(move),caption);
-          return side;
-        }));
-      }
-      function pendingSides(players,pvp) {
-        if (!pvp) return [[0,'심판'],[0,`도전자 ${players.length}명`]];
-        if (players.length === 2) return players.map(player => [0,player.name]);
-        return MOVES.map((move,index) => [index,move.label]);
-      }
-      function setScore(message,detail='',outcome='') {
-        els.scoreText.textContent = message;
-        els.detail.textContent = detail;
-        els.arena.dataset.outcome = outcome;
-        const complete = remainingSlots() === 0;
-        els.countLabel.textContent = complete ? '탈락' : '생존';
-        els.aliveCount.textContent = complete ? state.eliminated.length : activePlayers().length;
-        els.seats.textContent = `${state.winners.length} / ${els.winnerCount.value}`;
-      }
-      function setPhase(phase,label) {
-        state.phase = phase;
-        els.liveState.textContent = phase;
-        els.phaseBanner.textContent = label;
-        els.roundIndicator.textContent = state.round ? 'ROUND ' + String(state.round).padStart(2,'0') : 'READY';
-      }
-      function showOpening(players) {
-        const pvp = players.length <= remainingSlots() + 3;
-        const sides = pendingSides(players,pvp);
-        if (!pvp) sides[1][0] = 2;
-        els.stage.classList.remove('final');
-        faceoff(sides);
-        setPhase(state.running ? 'LOCKED' : 'READY',pvp ? '결승전' : '심판전');
-        if (players.length < 2) setScore('참가자를 입력하세요','2명부터 경기할 수 있어요');
-        else setScore(pvp ? '결승 맞대결' : '심판에게 지면 탈락!',`참가 ${players.length}명  ·  최종 당첨 ${remainingSlots()}명`);
-      }
-      // Keep the same seats from the countdown through the verdict. Regroup only between rounds.
-      let displayedPlayers = [];
-      function layoutPlayers(count) {
-        const area = els.playersArea;
-        if (!count || count > MAX_CARDS) return false;
-        const width = area.clientWidth, height = area.clientHeight;
-        let best = -Infinity, cols = 0;
-        for (let n = 1; n <= count; n++) {
-          const rows = Math.ceil(count / n);
-          if (count > 24 && (width / n < 90 || height / rows < 48)) continue;
-          const ratio = (width / n) / (height / rows);
-          const score = -Math.abs(Math.log(ratio / 1.85)) - (n * rows - count) / count;
-          if (score > best) { best = score; cols = n; }
-        }
-        if (!cols) return false;
-        area.style.setProperty('--cols',cols);
-        area.style.setProperty('--rows',Math.ceil(count / cols));
-        return true;
-      }
-      function renderPlayers(players) {
-        displayedPlayers = players;
-        const crowd = players.length > 0 && !layoutPlayers(players.length);
-        els.playersArea.classList.toggle('crowd-mode',crowd);
-        els.playersArea.classList.toggle('dense',!crowd && players.length > 24);
-        if (crowd) {
-          els.playersArea.replaceChildren(...MOVES.map((move,index) => {
-            const pod = element('div','crowd-pod');
-            pod.style.setProperty('--color',PLAYER_COLORS[index]);
-            pod.append(hand(index),element('strong','','—'),element('span','',move.label));
-            return pod;
-          }));
-        } else {
-          els.playersArea.replaceChildren(...players.map(player => {
-            const card = element('article','player-card');
-            card.id = 'player-' + player.id;
-            card.style.setProperty('--color',PLAYER_COLORS[player.id % PLAYER_COLORS.length]);
-            const name = element('div','player-name',player.name);
-            name.title = player.name;
-            const identity = element('div','identity');
-            identity.append(name,element('span','verdict',state.running ? '대기' : '준비'));
-            const content = element('div','player-content');
-            content.append(element('div','figure',AVATARS[player.id % AVATARS.length]),identity);
-            card.append(content);
-            return card;
-          }));
-        }
-      }
-      function resizePlayers() {
-        if (!displayedPlayers.length) return;
-        const cards = layoutPlayers(displayedPlayers.length);
-        if (cards === !els.playersArea.classList.contains('crowd-mode')) return;
-        renderPlayers(displayedPlayers);
-        if (displayedPlayers[0].move == null) return;
-        showMoves(displayedPlayers);
-        if (state.audit.at(-1)?.round === state.round) showMoves(displayedPlayers,true);
-      }
-      function verdict(player) {
-        if (player.status === 'winner') return { status:'winner', label:'당첨' };
-        if (player.status === 'eliminated') return { status:'eliminated', label:'탈락' };
-        if (state.audit.at(-1)?.note === 'DRAW') return { status:'draw', label:'재경기' };
-        return { status:'safe', label:'생존' };
-      }
-      function showMoves(players,resolved=false) {
-        if (els.playersArea.classList.contains('crowd-mode')) {
-          els.playersArea.querySelectorAll('.crowd-pod').forEach((pod,index) => {
-            const group = players.filter(player => player.move === index);
-            pod.querySelector('strong').textContent = group.length + '명';
-            const result = resolved && group.length ? verdict(group[0]) : null;
-            pod.dataset.status = result?.status || '';
-            pod.querySelector('span').textContent = MOVES[index].label + (result ? ' · ' + result.label : '');
-          });
-          return;
-        }
-        for (const player of players) {
-          const card = $('player-' + player.id);
-          const move = MOVES[player.move].label;
-          const caption = card.querySelector('.verdict');
-          if (!resolved) {
-            card.querySelector('.figure').replaceChildren(hand(player.move));
-            caption.textContent = move;
-          } else {
-            const result = verdict(player);
-            card.dataset.status = result.status;
-            caption.replaceChildren(element('span','move-text',move + ' · '),result.label);
-          }
-        }
-      }
-      function renderRanking() {
-        const fragment = document.createDocumentFragment();
-        for (const player of [...state.winners,...activePlayers(),...state.eliminated.slice().reverse()]) {
-          const item = element('div','rank-item ' + player.status);
-          item.setAttribute('role','listitem');
-          const icon = player.status === 'winner' ? '🏆' : player.move == null ? AVATARS[player.id % AVATARS.length] : MOVES[player.move].icon;
-          const name = element('span','rank-name',player.name);
-          name.title = player.name;
-          const status = player.status === 'winner' ? `R${player.qualifiedRound} 당첨` :
-            player.status === 'eliminated' ? `R${player.eliminatedRound} 탈락` : state.running ? '생존' : '대기';
-          item.append(element('span','rank-icon',icon),name,element('span','rank-state',status));
-          fragment.append(item);
-        }
-        els.rankingList.replaceChildren(fragment);
-      }
-      function updatePreview() {
-        if (state.running) return;
-        const names = parseParticipants();
-        const maxWinners = Math.max(1,Math.min(10,names.length - 1 || 1));
-        els.winnerCount.max = String(maxWinners);
-        if (Number(els.winnerCount.value) > maxWinners) els.winnerCount.value = String(maxWinners);
-        els.winnerValue.value = els.winnerCount.value; els.winnerValue.textContent = els.winnerCount.value;
-        els.participantCount.textContent = `${names.length} / ${MAX_PARTICIPANTS}`;
-        state.players = makePlayers(names); state.winners = []; state.eliminated = [];
-        state.round = 0; state.lastResult = '';
-        showOpening(state.players); renderPlayers(state.players); renderRanking();
-      }
-      function setControlsLocked(locked) {
-        els.participants.disabled = locked;
-        els.winnerCount.disabled = locked; els.startBtn.disabled = locked;
-      }
-      function cancelRun() {
-        state.token += 1;
-        state.pending.forEach((resolve,timeout) => { clearTimeout(timeout); resolve(false); });
-        state.pending.clear();
-      }
-      function pauseExact(duration,token) {
-        state.simulatedMs += duration;
-        return new Promise(resolve => {
-          const timeout = setTimeout(() => { state.pending.delete(timeout); resolve(token === state.token); },
-            Math.max(1,Math.round(duration * TIME_SCALE)));
-          state.pending.set(timeout,resolve);
-        });
-      }
-      function shuffle(items,rng=state.rng) {
-        const copy = [...items];
-        for (let i=copy.length - 1; i>0; i-=1) {
-          const j = Math.floor(rng() * (i + 1)); [copy[i],copy[j]] = [copy[j],copy[i]];
-        }
-        return copy;
-      }
-      function markEliminated(players) {
-        players.forEach(player => {
-          player.status = 'eliminated'; player.eliminatedRound = state.round; state.eliminated.push(player);
-        });
-      }
-      function markWinners(players) {
-        players.forEach(player => {
-          player.status = 'winner'; player.qualifiedRound = state.round; state.winners.push(player);
-        });
-      }
-      function auditRound(contenders,{ phase,forced,refereeMove=null,winners=[],eliminated=[],note='' }) {
-        state.audit.push({
-          round:state.round,phase,forced,referee:refereeMove == null ? null : MOVES[refereeMove].key,
-          winners:winners.map(player => player.id), eliminated:eliminated.map(player => player.id),
-          choices:contenders.map(player => ({ id:player.id,move:MOVES[player.move].key })),
-          timeMs:state.simulatedMs,note
-        });
-      }
-      async function countdown(players,pvp,token) {
-        state.round += 1;
-        const fast = !pvp && state.round >= 4;
-        const stageName = pvp ? (players.length === 2 ? '1:1 결승' : '결승전') : fast ? '예선 가속' : '심판전';
-        setPhase(pvp ? 'FINAL PVP' : fast ? 'ACCEL' : 'QUALIFIER',stageName);
-        els.stage.classList.toggle('final',pvp);
-        players.forEach(player => { player.move = null; });
-        renderPlayers(players);
-        renderRanking();
-        const hint = pvp ? `생존 ${players.length}명 · 남은 당첨 자리 ${remainingSlots()}개` : '심판에게 지면 탈락합니다';
-        const sides = pendingSides(players,pvp);
-        if (pvp && state.audit.at(-1)?.phase !== 'PVP') {
-          faceoff(sides);
-          setScore('결승 진출!',hint,'win');
-          sound.tone(392,.32,'triangle',.08);
-          sound.tone(587,.38,'triangle',.08,.14);
-          if (!await pauseExact(880,token)) return false;
-        }
-        for (let step = 0; step < 2; step++) {
-          faceoff(sides,'windup');
-          setScore(step ? '바위…' : '가위…',hint);
-          sound.chant(step);
-          if (!await pauseExact(pvp ? 620 + step * 180 : fast ? 400 : 500,token)) return false;
-        }
-        return true;
-      }
-      function reveal(players,sides,token) {
-        faceoff(sides,'thrown');
-        showMoves(players);
-        setScore('보!', '모두 공개');
-        sound.reveal();
-        return pauseExact(650,token);
-      }
-      function announce(players,title,detail,outcome,token) {
-        showMoves(players,true);
-        renderRanking();
-        setScore(title,detail,outcome);
-        if (outcome === 'draw') sound.tone(320,.32,'triangle');
-        else if (outcome === 'win') sound.tone(784,.3,'triangle',.07);
-        else sound.eliminate();
-        return pauseExact(outcome === 'draw' ? 1200 : 1600,token);
-      }
-      async function refereeRound(token) {
-        const contenders = activePlayers(); const slots = remainingSlots();
-        if (!await countdown(contenders,false,token)) return false;
-        const judgeMove = Math.floor(state.rng() * 3);
-        contenders.forEach(player => { player.move = Math.floor(state.rng() * 3); });
-        let losers = contenders.filter(player => beats(judgeMove,player.move));
-        const allowed = contenders.length - slots; let forced = false;
-        const tooMany = losers.length > allowed;
-        if (!losers.length || tooMany) { state.staleRounds += 1; losers = []; }
-        else state.staleRounds = 0;
-        if (state.staleRounds >= 2 && allowed > 0) {
-          forced = true; state.staleRounds = 0;
-          const dropCount = 1 + Math.floor(state.rng() * Math.min(3,allowed));
-          losers = shuffle(contenders).slice(0,dropCount);
-          const loserIds = new Set(losers.map(player => player.id));
-          contenders.forEach(player => { player.move = loserIds.has(player.id) ? losingMoveAgainst(judgeMove) : judgeMove; });
-          setPhase('SUDDEN','서든데스');
-        }
-        const losingMove = losingMoveAgainst(judgeMove);
-        const count = contenders.filter(player => player.move === losingMove).length;
-        const sides = [[judgeMove,'심판 · ' + MOVES[judgeMove].label],[losingMove,`${MOVES[losingMove].label} · ${count}명`]];
-        if (!await reveal(contenders,sides,token)) return false;
-        if (!losers.length) {
-          auditRound(contenders,{ phase:'REFEREE',forced:false,refereeMove:judgeMove,note:'DRAW' });
-          return announce(contenders,'전원 재경기',tooMany ? '남는 선수가 당첨 인원보다 적어요' : '심판에게 진 선수가 없어요','draw',token);
-        }
-        markEliminated(losers);
-        auditRound(contenders,{ phase:'REFEREE',forced,refereeMove:judgeMove,eliminated:losers });
-        return announce(contenders,`${MOVES[losingMove].label} ${losers.length}명 탈락`,`심판은 ${MOVES[judgeMove].label} · ${activePlayers().length}명 생존`,'out',token);
-      }
-      function resolvePvpGroups(contenders) {
-        const used = [...new Set(contenders.map(player => player.move))];
-        if (used.length !== 2) return null;
-        const winningMove = beats(used[0],used[1]) ? used[0] : used[1];
-        return {
-          winners:contenders.filter(player => player.move === winningMove),
-          losers:contenders.filter(player => player.move !== winningMove), winningMove
-        };
-      }
-      async function pvpRound(token) {
-        const contenders = activePlayers(); const slots = remainingSlots();
-        if (!await countdown(contenders,true,token)) return false;
-        contenders.forEach(player => { player.move = Math.floor(state.rng() * 3); });
-        let groups = resolvePvpGroups(contenders); let forced = false;
-        if (!groups) state.staleRounds += 1; else state.staleRounds = 0;
-        if (state.staleRounds >= 2) {
-          forced = true; state.staleRounds = 0;
-          const ordered = shuffle(contenders);
-          const winnerSize = Math.min(slots,Math.max(1,Math.floor(ordered.length / 2)));
-          const winnerIds = new Set(ordered.slice(0,winnerSize).map(player => player.id));
-          const winningMove = Math.floor(state.rng() * 3);
-          contenders.forEach(player => {
-            player.move = winnerIds.has(player.id) ? winningMove : losingMoveAgainst(winningMove);
-          });
-          groups = resolvePvpGroups(contenders);
-          setPhase('SUDDEN PVP','서든데스');
-        }
-        const sides = contenders.length === 2
-          ? contenders.map(player => [player.move,player.name])
-          : MOVES.flatMap((move,index) => {
-            const count = contenders.filter(player => player.move === index).length;
-            return count ? [[index,`${move.label} · ${count}명`]] : [];
-          });
-        if (!await reveal(contenders,sides,token)) return false;
-        if (!groups) {
-          auditRound(contenders,{ phase:'PVP',forced:false,note:'DRAW' });
-          return announce(contenders,'무승부!',sides.length === 3 ? '세 가지 손이 모두 나왔어요 · 재경기' : '모두 같은 손을 냈어요 · 재경기','draw',token);
-        }
-        const { winners:roundWinners,losers:roundLosers,winningMove } = groups;
-        const qualified = roundWinners.length <= slots;
-        const eliminated = roundWinners.length >= slots;
-        if (qualified) markWinners(roundWinners);
-        if (eliminated) markEliminated(roundLosers);
-        auditRound(contenders,{
-          phase:'PVP',forced,winners:qualified ? roundWinners : [],eliminated:eliminated ? roundLosers : [],
-          note:!qualified ? 'NARROWED' : eliminated ? 'FILLED' : 'QUALIFIED'
-        });
-        const title = contenders.length === 2 ? '승리 · ' + roundWinners[0].name : MOVES[winningMove].label + ' 팀 승리!';
-        const detail = qualified
-          ? `${MOVES[winningMove].label} ${roundWinners.length}명 당첨 · ${eliminated ? roundLosers.length + '명 탈락' : roundLosers.length + '명 재도전'}`
-          : `${roundWinners.length}명 생존 · ${roundLosers.length}명 탈락`;
-        return announce(contenders,title,detail,'win',token);
-      }
-      function finalizeRemaining() {
-        const slots = remainingSlots(); const contenders = activePlayers();
-        if (slots > 0 && contenders.length) markWinners(contenders.slice(0,slots));
-        activePlayers().forEach(player => markEliminated([player]));
-      }
-      async function runTournament(token) {
-        while (activePlayers().length > remainingSlots() && state.round < 60) {
-          const contenders = activePlayers(); const slots = remainingSlots();
-          const continued = contenders.length <= slots + 3 || state.round >= 6
-            ? await pvpRound(token) : await refereeRound(token);
-          if (!continued || token !== state.token) return;
-        }
-        if (token !== state.token) return;
-        const remaining = activePlayers();
-        finalizeRemaining();
-        setPhase('CHAMPION','경기 종료');
-        if (remaining.length) {
-          renderPlayers(state.winners);
-          showMoves(state.winners);
-          showMoves(state.winners,true);
-          renderRanking();
-        }
-        setScore(state.winners.length === 1 ? '당첨 · ' + state.winners[0].name : `${state.winners.length}명 당첨!`, '최종 결과 발표','win');
-        sound.win();
-        if (!await pauseExact(1000,token) || token !== state.token) return;
-        finishGame();
-      }
-      function formatTime(ms) { return `${(ms / 1000).toFixed(3)}s`; }
-      function finalStandings() {
-        const winners = new Map(), eliminated = new Map();
-        for (const player of state.players) {
-          const groups = player.status === 'winner' ? winners : eliminated;
-          const round = player.qualifiedRound ?? player.eliminatedRound;
-          if (!groups.has(round)) groups.set(round,[]);
-          groups.get(round).push(player);
-        }
-        const standings = [];
-        function appendGroup([round,players],decision) {
-          const place = (players.length > 1 ? '공동 ' : '') + (standings.length + 1) + '등';
-          const detail = `R${round} ${decision}`;
-          for (const player of players) standings.push({ player,place,detail });
-        }
-        [...winners].sort(([a],[b]) => a - b).forEach(group => appendGroup(group,'당첨'));
-        [...eliminated].sort(([a],[b]) => b - a).forEach(group => appendGroup(group,'탈락'));
-        return standings;
-      }
-      function buildResultText(standings) {
-        return [
-          '🏆 PLAYPICK 단체 가위바위보 결과',
-          `참가 ${standings.length}명 · 당첨 ${state.winners.length}명`,'',
-          ...standings.map(({ player,place,detail }) => `${place} ${player.name} (${detail})`),'',
-          `라운드: ${state.round}`,`시뮬레이션 시간: ${formatTime(state.simulatedMs)}`,`버전: ${GAME_VERSION}`
-        ].join('\n');
-      }
-      function renderResult(standings) {
-        els.resultStats.textContent = `참가 ${standings.length}명 · 당첨 ${state.winners.length}명 · ${state.round}라운드 · ${formatTime(state.simulatedMs)}`;
-        const fragment = document.createDocumentFragment();
-        standings.forEach(({ player,place,detail }) => {
-          const row = element('div','result-row ' + player.status);
-          row.setAttribute('role','listitem');
-          row.append(element('span','place',place),element('strong','',player.name),element('span','decision',detail));
-          fragment.append(row);
-        });
-        els.resultList.replaceChildren(fragment.cloneNode(true));
-        els.rankingList.replaceChildren(fragment);
-        els.rankingList.scrollTop = 0;
-      }
-      function finishGame() {
-        state.running = false; setControlsLocked(false); els.startBtn.textContent = '🎮 다시 경기';
-        const standings = finalStandings();
-        state.lastResult = buildResultText(standings);
-        renderResult(standings); startCelebration(); els.resultOverlay.classList.add('show');
-        els.resultList.scrollTop = 0;
-        els.resultCloseBtn.focus({ preventScroll:true });
-      }
-      function resetGame() {
-        cancelRun(); state.running = false; state.audit = []; state.simulatedMs = 0; state.staleRounds = 0;
-        els.resultOverlay.classList.remove('show'); stopCelebration(); setControlsLocked(false);
-        els.startBtn.textContent = '🎮 아레나 입장';
-        updatePreview();
-      }
-      function saveSettings() {
-        storage.set('participants',els.participants.value); storage.set('winner-count',els.winnerCount.value);
-      }
-      async function startGame() {
-        if (state.running) return;
-        clearTimeout(state.inputTimer);
-        const names = parseParticipants(); const winnerCount = Number.parseInt(els.winnerCount.value,10);
-        if (names.length < 2) { toast('참가자를 2명 이상 입력해주세요.'); els.participants.focus(); return; }
-        if (winnerCount < 1 || winnerCount >= names.length) { toast('당첨자 수는 참가자 수보다 적어야 합니다.'); return; }
-        sound.init(); cancelRun(); const token = state.token;
-        state.running = true; state.round = 0; state.simulatedMs = 0; state.winners = []; state.eliminated = [];
-        state.audit = []; state.staleRounds = 0; state.rng = Math.random; state.visualRng = Math.random; state.lastResult = '';
-        state.players = makePlayers(names); saveSettings(); setControlsLocked(true);
-        els.resultOverlay.classList.remove('show'); stopCelebration(); els.startBtn.textContent = '경기 진행 중…';
-        showOpening(state.players); renderPlayers(state.players); renderRanking();
-        els.rankingList.scrollTop = 0;
-        if (matchMedia('(max-width:760px)').matches) els.arena.scrollIntoView({block:'end'});
-        if (!await pauseExact(720,token)) return;
-        await runTournament(token);
-      }
-      async function copyResult() {
-        if (!state.lastResult) { toast('완료된 경기 결과가 없습니다.'); return; }
-        try { await navigator.clipboard.writeText(state.lastResult); }
-        catch {
-          const textarea = document.createElement('textarea'); textarea.value = state.lastResult;
-          textarea.style.position = 'fixed'; textarea.style.opacity = '0'; document.body.appendChild(textarea);
-          textarea.select(); document.execCommand('copy'); textarea.remove();
-        }
-        toast('경기 결과를 복사했습니다.');
-      }
-      function toast(message) {
-        clearTimeout(state.toastTimer); els.toast.textContent = message; els.toast.classList.add('show');
-        state.toastTimer = setTimeout(() => els.toast.classList.remove('show'),2200);
-      }
-      function resizeCelebrationCanvas() {
-        const canvas = els.celebrationCanvas; const dpr = Math.min(window.devicePixelRatio || 1,2);
-        canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
-        canvas.style.width = `${innerWidth}px`; canvas.style.height = `${innerHeight}px`;
-        canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
-      }
-      function startCelebration() {
-        stopCelebration();
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const canvas = els.celebrationCanvas; const context = canvas.getContext('2d');
-        const rng = state.visualRng;
-        resizeCelebrationCanvas(); canvas.style.display = 'block';
-        const colors = ['#42d9ff','#4588ff','#ffc640','#f058ff','#4fffb0','#ff507f'];
-        const particles = Array.from({ length:120 },(_,index) => ({
-          x:innerWidth * (.18 + rng() * .64), y:innerHeight * (.3 + rng() * .13),
-          vx:(rng() - .5) * (260 + rng() * 300), vy:-180 - rng() * 390, gravity:420 + rng() * 170,
-          rotation:rng() * Math.PI, vr:(rng() - .5) * 9, size:4 + rng() * 8,
-          color:colors[index % colors.length], life:2.8 + rng() * 2
-        }));
-        let lastTime = performance.now(); let elapsed = 0;
-        const frame = now => {
-          const dt = Math.min((now - lastTime) / 1000,.05); lastTime = now; elapsed += dt;
-          context.clearRect(0,0,innerWidth,innerHeight);
-          particles.forEach(particle => {
-            particle.life -= dt; if (particle.life <= 0) return;
-            particle.vy += particle.gravity * dt; particle.x += particle.vx * dt;
-            particle.y += particle.vy * dt; particle.rotation += particle.vr * dt;
-            context.save(); context.globalAlpha = Math.min(1,particle.life); context.translate(particle.x,particle.y);
-            context.rotate(particle.rotation); context.fillStyle = particle.color;
-            context.fillRect(-particle.size,-particle.size * .38,particle.size * 2,particle.size * .76); context.restore();
-          });
-          if (elapsed < 5.5) state.celebrationFrame = requestAnimationFrame(frame); else stopCelebration();
-        };
-        state.celebrationFrame = requestAnimationFrame(frame);
-      }
-      function stopCelebration() {
-        if (state.celebrationFrame) cancelAnimationFrame(state.celebrationFrame);
-        state.celebrationFrame = 0;
-        const context = els.celebrationCanvas.getContext('2d');
-        context.clearRect(0,0,els.celebrationCanvas.width,els.celebrationCanvas.height);
-        els.celebrationCanvas.style.display = 'none';
-      }
-      function restoreSettings() {
-        const savedParticipants = storage.get('participants',null); const savedWinnerCount = storage.get('winner-count');
-        if (savedParticipants !== null) els.participants.value = savedParticipants;
-        if (savedWinnerCount) { els.winnerCount.max = '10'; els.winnerCount.value = savedWinnerCount; }
-      }
-      els.participants.addEventListener('input',() => {
-        storage.set('participants',els.participants.value); clearTimeout(state.inputTimer);
-        state.inputTimer = setTimeout(updatePreview,180);
-      });
-      els.winnerCount.addEventListener('input',() => {
-        els.winnerValue.value = els.winnerCount.value; els.winnerValue.textContent = els.winnerCount.value;
-        storage.set('winner-count',els.winnerCount.value); updatePreview();
-      });
-      els.startBtn.addEventListener('click',startGame);
-      els.resetBtn.addEventListener('click',() => resetGame());
-      els.soundBtn.addEventListener('click',() => {
-        sound.enabled = !sound.enabled; storage.set('sound',sound.enabled); setSoundUi();
-        if (sound.enabled) { sound.init(); sound.tone(620,.1); }
-      });
-      els.helpBtn.addEventListener('click',() => els.helpDialog.showModal());
-      els.helpCloseBtn.addEventListener('click',() => els.helpDialog.close());
-      els.helpDialog.addEventListener('click',event => { if (event.target === els.helpDialog) els.helpDialog.close(); });
-      els.resultCloseBtn.addEventListener('click',() => { els.resultOverlay.classList.remove('show'); stopCelebration(); });
-      els.copyResultBtn.addEventListener('click',copyResult);
-      els.resultCopyBtn.addEventListener('click',copyResult);
-      window.addEventListener('resize',() => {
-        if (els.celebrationCanvas.style.display === 'block') resizeCelebrationCanvas();
-      },{ passive:true });
-      if (QA_MODE) {
-        window.__GROUP_RPS_QA__ = {
-          start:startGame, reset:() => resetGame(),
-          snapshot:() => ({
-            running:state.running, phase:state.phase,
-            winners:state.winners.map(player => ({ id:player.id,name:player.name,round:player.qualifiedRound })),
-            eliminated:state.eliminated.map(player => ({ id:player.id,name:player.name,round:player.eliminatedRound })),
-            round:state.round, simulatedMs:state.simulatedMs, audit:structuredClone(state.audit),
-            players:state.players.map(player => ({ id:player.id,name:player.name,status:player.status })),
-            pendingTimers:state.pending.size, resultOpen:els.resultOverlay.classList.contains('show'),
-            overflowX:document.documentElement.scrollWidth - document.documentElement.clientWidth
-          })
-        };
-      }
-      new ResizeObserver(resizePlayers).observe(els.playersArea);
-      restoreSettings(); setSoundUi(); updatePreview();
-    })();
-  </script>
 </body>
 </html>
