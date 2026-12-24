@@ -9,6 +9,10 @@ const Bingo = (() => {
     indices.map((i) => 4 + 4 * i),
   ];
 
+  // Cards are usually one ball from winning after about this share of the numbers.
+  const waiting = [0.21, 0.41, 0.52, 0.6];
+  const specials = { steal: '스틸 공', star: '별 공' };
+
   function parse(input) {
     const names = [];
     for (const token of input.split(/[,\n]/)) {
@@ -35,7 +39,7 @@ const Bingo = (() => {
 
   // FNV-1a and Mulberry32, as in space-race. Playback speed and UI never consume draws.
   function create(players, maxNumber, requiredLines, maxWinners, seed) {
-    const config = [seed, players.map((p) => p.label), maxNumber, requiredLines, maxWinners];
+    const config = ['bingo-3', seed, players.map((p) => p.label), maxNumber, requiredLines, maxWinners];
     let key = 2166136261;
     for (const byte of new TextEncoder().encode(JSON.stringify(config))) {
       key = Math.imul(key ^ byte, 16777619);
@@ -70,9 +74,19 @@ const Bingo = (() => {
         near: new Set(),
         winningNumbers: [],
         winnerRank: 0,
+        stars: new Set(),
+        lost: new Set(),
       };
     });
     const sequence = shuffle(pool);
+    const usual = maxNumber * (waiting[requiredLines - 1] - 0.045 * Math.log(Math.max(2, players.length) / 6));
+    // Which calls are special is fixed before the first ball. The number itself stays an ordinary draw.
+    const plan = new Map();
+    const kinds = shuffle(['steal', 'star', random() < 0.5 ? 'steal' : 'star']);
+    [0.34, 0.6, 0.86].forEach((share, i) => {
+      const call = Math.round(usual * share) + Math.floor(random() * 2);
+      if (call > 2) plan.set(call, kinds[i]);
+    });
     const game = {
       seed,
       hash,
@@ -84,18 +98,113 @@ const Bingo = (() => {
       called: [],
       audit: [],
       simulatedMs: 0,
+      tensionMs: 0,
       order: boards.slice(),
       draw,
       delay,
+      pace,
+      odds,
+      peek: () => sequence[game.called.length],
+      get special() {
+        return odds() ? '' : plan.get(game.called.length + 1) || '';
+      },
     };
 
-    function delay() {
-      if (!game.called.length) return 740;
+    // Chance that the next ball decides something, known to everybody who looks at the cards.
+    function odds() {
+      const wanted = new Set();
+      for (const b of boards) if (!b.winnerRank) for (const n of b.winningNumbers) wanted.add(n);
+      return wanted.size / Math.max(1, maxNumber - game.called.length);
+    }
+    // The tens digit is shown first; the last digit takes longer only when somebody can still win with it.
+    // Until the tens digit is out, the timing is the same for every number.
+    function pace() {
       const last = game.audit.at(-1);
-      if (last.winners.length) return 1350;
-      if (last.firstChance) return 1250;
-      const acceleration = Math.min(470, Math.max(0, game.simulatedMs - 10000) * 0.032);
-      return Math.round(880 - acceleration);
+      const left = Math.max(0, 50000 - game.simulatedMs);
+      const tense = odds() > 0;
+      const limit = Math.max(60, left * 0.16);
+      let lead = 0;
+      if (last?.playoff) lead = last.cut ? 4600 : 3400;
+      else if (last?.winners.length) lead = 1500;
+      else if (last?.special) lead = 1700;
+      else if (last?.firstChance) lead = 1500;
+      else if (tense) lead = 450;
+      let body = Math.min(1500, Math.max(200, 15000 / usual)) * (game.called.length < 4 ? 1.25 : 0.95);
+      let tens = 0;
+      if (tense) {
+        const spent = game.tensionMs;
+        body = Math.min(2100, 500 + left * 0.075) * (spent < 16000 ? 1 : spent < 24000 ? 0.7 : 0.45);
+        body = Math.min(body, limit * 0.85);
+        tens = 0.55;
+        const next = Math.floor(sequence[game.called.length] / 10);
+        if (boards.some((b) => !b.winnerRank && b.winningNumbers.some((n) => Math.floor(n / 10) === next))) {
+          tens /= 1.8;
+          body *= 1.8;
+        }
+      } else {
+        if (game.special) body += 1300;
+        body = Math.min(body, limit);
+      }
+      // A long match hurries up: whatever happens, the show stays below a minute.
+      lead = Math.min(lead, last?.playoff ? Math.max(2400, limit * 2.2) : limit);
+      return { lead: Math.round(lead), body: Math.round(body), tens, tense };
+    }
+    function delay() {
+      const { lead, body } = pace();
+      return lead + body;
+    }
+    function mark(b, index) {
+      b.marked.add(index);
+      count(b);
+    }
+    function count(b) {
+      b.complete = [];
+      b.near.clear();
+      const missing = new Map();
+      for (const line of lines) {
+        const gaps = line.filter((i) => !b.marked.has(i));
+        if (!gaps.length) b.complete.push(line);
+        if (gaps.length === 1) {
+          const i = gaps[0];
+          b.near.add(i);
+          missing.set(i, (missing.get(i) || 0) + 1);
+        }
+      }
+      // One intersection can close several lines on the same call. A stolen cell cannot be called again.
+      b.winningNumbers = [];
+      if (b.complete.length < requiredLines) {
+        for (const [i, closing] of missing) {
+          if (b.complete.length + closing >= requiredLines && !b.lost.has(i)) b.winningNumbers.push(b.grid[i]);
+        }
+      }
+    }
+    const pick = (items) => items[Math.floor(random() * items.length)];
+    function gift(b) {
+      const cell = pick(b.grid.map((_, i) => i).filter((i) => !b.marked.has(i)));
+      if (cell === undefined) return -1;
+      b.lost.delete(cell);
+      b.stars.add(cell);
+      mark(b, cell);
+      return cell;
+    }
+    function perform(event) {
+      const open = game.order.filter((b) => !b.winnerRank);
+      event.gifts = [];
+      if (event.special === 'star') {
+        for (const b of open.slice(-Math.ceil(open.length / 12))) event.gifts.push({ id: b.id, cell: gift(b) });
+        return;
+      }
+      // The lowest card holding the number takes a cell from the leader. Nobody loses more than two.
+      const victim = open.find((b) => b.lost.size < 2 && b.marked.size > 2);
+      const thief = open.filter((b) => event.hits.includes(b.id) && b !== victim).at(-1);
+      if (!victim || !thief) return;
+      const cell = pick([...victim.marked].filter((i) => i !== 12 && !victim.stars.has(i)));
+      if (cell === undefined) return;
+      victim.marked.delete(cell);
+      victim.lost.add(cell);
+      count(victim);
+      event.stolen = { from: victim.id, cell, by: thief.id };
+      event.gifts.push({ id: thief.id, cell: gift(thief) });
     }
 
     function compare(a, b) {
@@ -109,7 +218,10 @@ const Bingo = (() => {
 
     function draw() {
       if (game.winners.length === maxWinners) return null;
-      game.simulatedMs += delay();
+      const wait = delay();
+      const special = game.special;
+      game.simulatedMs += wait;
+      if (odds()) game.tensionMs += wait;
       const number = sequence[game.called.length];
       game.called.push(number);
       const event = {
@@ -119,6 +231,7 @@ const Bingo = (() => {
         hits: [],
         qualifiers: [],
         winners: [],
+        special,
         firstChance: false,
       };
       const hadChance = boards.some((b) => !b.winnerRank && b.winningNumbers.length);
@@ -127,43 +240,34 @@ const Bingo = (() => {
         const index = b.grid.indexOf(number);
         if (index === -1) continue;
         event.hits.push(b.id);
-        b.marked.add(index);
-        b.complete = [];
-        b.near.clear();
-        const missing = new Map();
-        for (const line of lines) {
-          const gaps = line.filter((i) => !b.marked.has(i));
-          if (!gaps.length) b.complete.push(line);
-          if (gaps.length === 1) {
-            const i = gaps[0];
-            b.near.add(i);
-            missing.set(i, (missing.get(i) || 0) + 1);
-          }
-        }
-        // One intersection can close several lines on the same call.
-        b.winningNumbers = [];
-        if (b.complete.length < requiredLines) {
-          for (const [i, count] of missing) {
-            if (b.complete.length + count >= requiredLines) b.winningNumbers.push(b.grid[i]);
-          }
-        }
+        mark(b, index);
       }
       game.order.sort(compare);
-      for (const b of game.order) {
-        if (b.winnerRank || b.complete.length < requiredLines) continue;
-        event.qualifiers.push(b.id);
-        if (game.winners.length === maxWinners) continue;
+      if (special) perform(event);
+      game.order.sort(compare);
+      const ready = game.order.filter((b) => !b.winnerRank && b.complete.length >= requiredLines);
+      event.qualifiers = ready.map((b) => b.id);
+      if (ready.length > 1) {
+        // Finished on the same ball: one fresh ball each, the highest number goes first.
+        const fresh = shuffle(Array.from({ length: Math.max(maxNumber, ready.length) }, (_, i) => i + 1));
+        event.playoff = ready.map((b, i) => ({ id: b.id, number: fresh[i] }));
+        event.cut = ready.length > maxWinners - game.winners.length;
+        const drawn = new Map(event.playoff.map((p) => [p.id, p.number]));
+        ready.sort((a, b) => drawn.get(b.id) - drawn.get(a.id));
+      }
+      for (const b of ready.slice(0, maxWinners - game.winners.length)) {
         game.winners.push(b);
         b.winnerRank = game.winners.length;
         b.wonAt = event.call;
         event.winners.push(b.id);
       }
+      game.order.sort(compare);
       event.firstChance = !hadChance && boards.some((b) => b.winningNumbers.length > 0);
       game.audit.push(event);
       return event;
     }
     return game;
   }
-  return { parse, create, maxPlayers };
+  return { parse, create, maxPlayers, specials };
 })();
 if (typeof module !== 'undefined') module.exports = Bingo;

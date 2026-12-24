@@ -74,10 +74,11 @@ test('Every card, call, frozen winner and leaderboard stays consistent at all ga
           called.add(call.number);
           for (const b of game.boards) {
             const draws = b.winnerRank ? game.called.slice(0, b.wonAt) : game.called;
-            assert.deepEqual(
-              [...b.marked],
-              [12, ...draws.map((n) => b.grid.indexOf(n)).filter((i) => i >= 0)],
-            );
+            // Stars are gifts, stolen cells are gone for good; everything else follows from the called numbers.
+            const cells = new Set([12, ...draws.map((n) => b.grid.indexOf(n)).filter((i) => i >= 0), ...b.stars]);
+            for (const i of b.lost) assert.ok(cells.delete(i) && !b.stars.has(i));
+            assert.ok(b.lost.size <= 2);
+            assert.deepEqual([...b.marked].sort(), [...cells].sort());
             assert.equal(b.complete.length, countLines(b));
             if (b.winnerRank) assert.ok(b.complete.length >= goal);
           }
@@ -98,24 +99,112 @@ test('A single intersection can finish multiple lines and simultaneous qualifier
     const game = Bingo.create(Bingo.parse('팀*12'), 25, 3, 1, String(round));
     while (!game.winners.length) {
       for (const b of game.boards) {
-        const needed = b.grid.filter((_, i) => !b.marked.has(i) && countLines(b, i) >= 3);
+        const needed = b.grid.filter((_, i) => !b.marked.has(i) && !b.lost.has(i) && countLines(b, i) >= 3);
         assert.deepEqual([...b.winningNumbers].sort(), needed.sort());
         if (needed.length && b.complete.length < 2) intersection = true;
       }
       const event = game.draw();
       if (event.qualifiers.length > 1) {
         tied = true;
-        const candidates = game.boards.filter((b) => countLines(b) >= 3);
-        candidates.sort(
-          (a, b) => countLines(b) - countLines(a) || b.marked.size - a.marked.size || a.priority - b.priority,
-        );
-        assert.deepEqual(
-          event.qualifiers,
-          candidates.map((b) => b.id),
-        );
-        assert.deepEqual(event.winners, [candidates[0].id]);
+        const finished = game.boards.filter((b) => countLines(b) >= 3).map((b) => b.id);
+        assert.deepEqual(event.qualifiers.slice().sort(), finished.sort());
+        // Everybody who finished on this ball gets a different fresh number; the highest one wins.
+        const extra = event.playoff;
+        assert.deepEqual(extra.map((p) => p.id), event.qualifiers);
+        assert.equal(new Set(extra.map((p) => p.number)).size, extra.length);
+        const best = extra.reduce((a, b) => (b.number > a.number ? b : a));
+        assert.deepEqual(event.winners, [best.id]);
       }
     }
   }
   assert.ok(intersection && tied);
+});
+
+const roster = (n) => Bingo.parse('참가*' + n);
+const chi = (counts, expected) => counts.reduce((sum, n) => sum + (n - expected) ** 2 / expected, 0);
+
+test('Special balls are announced before the draw and do what was announced', () => {
+  const seen = { steal: 0, star: 0 };
+  for (let round = 0; round < 60; round++) {
+    const game = Bingo.create(roster(8), 50, 3, 1, 'special' + round);
+    while (!game.winners.length) {
+      const announced = game.special;
+      const waiting = game.boards.some((b) => b.winningNumbers.length);
+      const before = game.boards.map((b) => new Set(b.marked));
+      const event = game.draw();
+      assert.equal(event.special, announced);
+      assert.ok(!waiting || !announced);
+      if (announced === 'star') {
+        assert.equal(event.gifts.length, 1);
+        seen.star++;
+      }
+      if (event.stolen) {
+        const { from, by, cell } = event.stolen;
+        assert.ok(event.hits.includes(by) && from !== by);
+        assert.ok(!game.boards[from].marked.has(cell));
+        seen.steal++;
+      }
+      const grown = game.boards.filter((b) => b.marked.size > before[b.id].size + 1).length;
+      assert.ok(announced ? grown <= 1 : grown === 0);
+    }
+  }
+  assert.ok(seen.steal > 20 && seen.star > 20);
+});
+
+test('Numbers are uniform draws without replacement, also while cards are waiting', () => {
+  const first = Array(50).fill(0);
+  let expected = 0;
+  let variance = 0;
+  let decided = 0;
+  for (let round = 0; round < 5000; round++) {
+    const game = Bingo.create(roster(6), 50, 3, 1, 'uniform' + round);
+    while (!game.winners.length) {
+      const p = game.odds();
+      const event = game.draw();
+      if (event.call === 1) first[event.number - 1]++;
+      if (!p) continue;
+      expected += p;
+      variance += p * (1 - p);
+      decided += event.winners.length > 0;
+    }
+  }
+  assert.ok(chi(first, 100) < 85.4, 'first ball'); // 49 degrees of freedom, p = 0.001
+  assert.ok(Math.abs(decided - expected) < 3.3 * Math.sqrt(variance), 'reach balls ' + decided + ' / ' + expected);
+});
+
+test('Six cards win equally often, whatever their place in the list, and the lead stays open', () => {
+  const wins = Array(6).fill(0);
+  const named = Array(6).fill(0);
+  let half = 0;
+  const people = ['영수', '영호', '영식', '영철', '광수', '상철'];
+  for (let round = 0; round < 6000; round++) {
+    const names = people.map((_, i) => people[(i + round) % 6]);
+    const run = () => Bingo.create(Bingo.parse(names.join()), 50, 3, 1, 'fair' + round);
+    const game = play(run());
+    wins[game.winners[0].id]++;
+    named[people.indexOf(game.winners[0].label)]++;
+    if (round >= 600) continue;
+    const again = run();
+    while (again.called.length < game.called.length / 2) again.draw();
+    half += again.order[0].id === game.winners[0].id;
+  }
+  assert.ok(chi(wins, 1000) < 20.5, 'places ' + wins); // 5 degrees of freedom, p = 0.001
+  assert.ok(chi(named, 1000) < 20.5, 'names ' + named);
+  assert.ok(half / 600 < 0.35, 'half-time leader wins ' + half / 6 + '%');
+});
+
+test('The show lasts 35-50 seconds by default and always less than a minute', () => {
+  const length = (n, max, goal, winners, seed) => {
+    const game = play(Bingo.create(roster(n), max, goal, winners, seed));
+    assert.equal(game.winners.length, winners);
+    return (game.simulatedMs + (game.audit.at(-1).playoff ? game.pace().lead : 0) + 2500) / 1000;
+  };
+  const usual = Array.from({ length: 300 }, (_, i) => length(6, 50, 3, 1, 'time' + i)).sort((a, b) => a - b);
+  assert.ok(usual[150] > 35 && usual[150] < 50, 'median ' + usual[150]);
+  assert.ok(usual[285] < 55);
+  for (let i = 0; i < 1500; i++) {
+    const n = [2, 3, 6, 17, 40, 100][i % 6];
+    const seconds = length(n, [25, 50, 75, 100][(i >> 1) % 4], 1 + (i % 4), Math.min(n - 1, 1 + (i % 5)), 'mix' + i);
+    assert.ok(seconds < 60, seconds + ' s at ' + i);
+  }
 });

@@ -85,13 +85,13 @@ const Effects = (() => {
     }
   }
   let last = 0;
-  function frame(now, mixing, stopped) {
+  function frame(now, mixing, stopped, haste = 1) {
     if (now - last < (mixing ? 16 : 33) && last) return;
     if ((reduced.matches || stopped) && last) return;
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     while (dt > 0) {
-      move(Math.min(dt, 1 / 90), mixing);
+      move(Math.min(dt, 1 / 90) * haste, mixing);
       dt -= 1 / 90;
     }
     ctx.clearRect(0, 0, 420, 420);
@@ -107,9 +107,8 @@ const Effects = (() => {
   refresh();
   document.fonts.ready.then(refresh);
 
-  function celebrate() {
+  function celebrate(canvas, seconds, panel) {
     if (reduced.matches) return;
-    const canvas = document.getElementById('celebrationCanvas');
     const c = canvas.getContext('2d');
     canvas.width = innerWidth;
     canvas.height = innerHeight;
@@ -121,17 +120,19 @@ const Effects = (() => {
       color: colors[i % 6],
     }));
     // Keep the names and controls clear even on a narrow phone.
-    const panel = canvas.closest('dialog');
+    if (panel) {
     const box = panel.getBoundingClientRect();
     c.beginPath();
     c.rect(0, 0, canvas.width, canvas.height);
     c.rect(box.x, box.y, box.width, box.height);
     c.clip('evenodd');
+    }
     const start = performance.now();
+    const run = (canvas.dataset.run = String(start));
     function burst(now) {
       const t = (now - start) / 1000;
       c.clearRect(0, 0, canvas.width, canvas.height);
-      if (!panel.open || t > 3.5) return;
+      if ((panel && !panel.open) || t > seconds || run !== canvas.dataset.run) return;
       for (const p of particles) {
         c.save();
         c.translate((p.x + p.vx * t) * canvas.width, (p.y + p.vy * t + 0.56 * t * t) * canvas.height);
