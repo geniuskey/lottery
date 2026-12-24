@@ -9,9 +9,12 @@ function run(names, hp, goal, random) {
   const history = new Set();
   while (!battle.done) {
     assert.ok(battle.time < 50);
+    // A dash that ends at the wall may start the next attack within the same step,
+    // so its hits belong to the round from before the step.
+    const round = battle.round;
     for (const e of battle.step()) {
       if (e.type !== 'hit') continue;
-      const key = battle.round + '/' + e.p.ticket;
+      const key = round + '/' + e.p.ticket;
       assert.ok(!history.has(key), 'each player takes damage at most once per attack');
       history.add(key);
       hits.push([key, battle.tick, e.p.hp]);
