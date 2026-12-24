@@ -24,7 +24,7 @@ async function check(browser, viewport) {
   await page.locator('#lifetimeTraffic').waitFor({ timeout: 3000 });
   const links = () => page.locator('.game:visible a').evaluateAll(cards => cards.map(c => c.getAttribute('href')));
   const order = await links();
-  assert.equal(new Set(order).size, 22);
+  assert.equal(new Set(order).size, 23);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.selectOption('#gameSort', 'popular');
   assert.equal((await links())[0], './roulette/');
