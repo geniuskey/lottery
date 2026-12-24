@@ -5,12 +5,12 @@
   "title": "구슬 올림픽",
   "emoji": "🏅",
   "category": "레이싱",
-  "description": "물리 엔진 기반 구슬 레이싱 추첨 게임. 참여자들의 구슬이 다양한 장애물을 통과하며 순위를 결정합니다.",
-  "features": ["🎱 물리 시뮬레이션", "🗺️ 3가지 맵"],
+  "description": "수문과 드럼, 시소를 뚫고 내려온 구슬들이 커다란 그릇을 빙글빙글 돌다 가운데 구멍에서 승부를 냅니다.",
+  "features": ["🎱 물리 시뮬레이션", "🗺️ 맵마다 다른 난관", "🕳️ 구멍 앞 마지막 승부"],
   "color": "marble",
   "badge": "NEW",
-  "version": "3.1.0",
-  "updated": "2026-12-15",
+  "version": "4.0.0",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -36,7 +36,7 @@
     <title>구슬 올림픽 — PLAYPICK</title>
 
     <!-- SEO 기본 -->
-    <meta name="description" content="구슬들이 펼치는 박진감 넘치는 레이싱 올림픽! 물리 엔진 기반의 다양한 맵에서 우승 구슬을 가리는 온라인 추첨 게임.">
+    <meta name="description" content="수문, 회전 드럼, 시소, 용암 지름길을 지나 커다란 그릇의 구멍으로! 물리 엔진으로 우승 구슬을 가리는 온라인 추첨 게임.">
     <meta name="author" content="Euiyun Edwin Kim">
     <meta name="keywords" content="구슬 레이싱, 구슬 올림픽, 추첨 게임, 온라인 추첨, 랜덤 선택, 물리 엔진, 레크리에이션">
     
@@ -44,14 +44,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PLAYPICK">
     <meta property="og:title" content="🏅 구슬 올림픽 - 실시간 구슬 레이싱">
-    <meta property="og:description" content="어떤 구슬이 가장 먼저 결승선을 통과할까요? 눈을 뗄 수 없는 화려한 구슬 경주.">
+    <meta property="og:description" content="그릇을 빙빙 도는 구슬들, 누가 먼저 구멍에 빠질까요? 눈을 뗄 수 없는 화려한 구슬 경주.">
     <meta property="og:url" content="https://pages.euiyun.com/lottery/marble-olympics/">
     <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/marble-olympics.webp">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="🏅 구슬 올림픽 - 실시간 구슬 레이싱">
-    <meta name="twitter:description" content="어떤 구슬이 가장 먼저 결승선을 통과할까요? 눈을 뗄 수 없는 화려한 구슬 경주.">
+    <meta name="twitter:description" content="그릇을 빙빙 도는 구슬들, 누가 먼저 구멍에 빠질까요? 눈을 뗄 수 없는 화려한 구슬 경주.">
     <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/marble-olympics.webp">
     
     <!-- Canonical & Favicon -->
@@ -185,6 +185,11 @@
         main.expanded #speed { margin-left:auto; }
         #phase { position:absolute; left:50%; top:16%; transform:translateX(-50%); color:#ffdc6a; text-shadow:0 3px 0 #571242,0 0 18px #ff2778; font-size:1.35rem; font-weight:950; white-space:nowrap; pointer-events:none; }
         #phase.countdown { top:40%; font:italic 1000 clamp(70px,9vw,136px)/1 system-ui; color:white; -webkit-text-stroke:2px #ff4780; }
+        #banner { position:absolute; inset:15% 0 auto; display:grid; justify-items:center; gap:6px; padding:0 14px; text-align:center; word-break:keep-all; pointer-events:none; }
+        #banner[hidden],#caption[hidden] { display:none; }
+        #banner strong { font-size:clamp(1.8rem,4.6vw,3.5rem); font-weight:1000; line-height:1.1; letter-spacing:-.04em; color:#ffe36c; -webkit-text-stroke:9px #2a0b3d; paint-order:stroke fill; }
+        #banner span { font-size:clamp(.8rem,1.5vw,1.1rem); font-weight:800; background:#16082be0; padding:4px 15px; border-radius:99px; }
+        #caption { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 24px); padding:9px 19px; border-radius:99px; background:#0b0725e6; border:1px solid #ffffff2e; font-size:clamp(.86rem,1.5vw,1.1rem); font-weight:800; text-align:center; word-break:keep-all; pointer-events:none; }
         dialog {
             width:min(430px,94vw); max-height:90dvh; padding:28px; font-size:.9rem; border-radius:22px; color:white;
             background:linear-gradient(140deg,#242044,#111125); border:1px solid #ffffff2b; box-shadow:0 20px 90px #0008;
@@ -244,6 +249,7 @@
         }
         @media (max-width:960px) {
             .hud,.racebar { padding:10px; gap:5px; }
+            #caption { bottom:52px; padding:7px 14px; }
             .location { font-size:.88rem; gap:8px; }
             .location.racing { padding:6px; font-size:.75rem; }
             .metrics { font-size:.79rem; padding:0 8px; gap:5px; }
@@ -363,6 +369,8 @@
                 <button class="icon" id="mini" aria-label="레이스 시작"><svg><use href="#play"/></svg></button>
             </div>
             <div id="phase" role="status"></div>
+            <div id="banner" hidden></div>
+            <div id="caption" aria-live="polite" hidden></div>
         </main>
     </div>
     <dialog id="helpModal" aria-labelledby="helpTitle">
@@ -370,11 +378,15 @@
         <h2 id="helpTitle">구슬 올림픽</h2>
         <h3>참여와 당첨</h3>
         <p>이름을 쉼표나 줄바꿈으로 구분하세요. 지수*3은 지수에게 구슬 3개를 배정합니다. 각 구슬의 번호는 입력 순서이고 출발 위치는 시드로 섞입니다.</p>
-        <p>첫 번째 또는 마지막으로 결승선을 통과한 구슬이 당첨됩니다. 경기 중 순위는 선택한 기준에 따라 표시됩니다.</p>
-        <h3>세 가지 트랙</h3>
-        <p>청록색 화살표는 아래로 가속하고, 위를 향한 주황색 발판은 구슬을 위로 튕깁니다. 발판이 어두워지면 다른 구슬이 그대로 통과할 수 있어요. 한 구슬은 같은 구간에서 한 번만 튕깁니다.</p>
-        <p>네온 시티의 발판은 좌우로 이동하고, 스타 필드의 두 발판은 구슬을 반대편으로 날립니다. 라바 밸리에서는 중앙의 발판이 넓어졌다 좁아집니다.</p>
-        <p>뒤처진 구슬은 가속하고, 갇힌 구슬은 잠시 장애물을 통과합니다. 12초부터 중력이 커지고 32초부터 장애물이 해제됩니다.</p>
+        <p>구슬은 트랙을 굴러 내려와 마지막 그릇에 뛰어들고, 가운데 구멍에 빠지면 도착입니다. 첫 번째 또는 마지막으로 도착한 구슬이 당첨됩니다. 경기 중 순위는 선택한 기준에 따라 표시됩니다.</p>
+        <h3>트랙</h3>
+        <p>청록색 화살표는 구슬을 가속합니다. 막 가속한 구슬은 볼링공처럼 세게 부딪쳐요. 주황색 <b>반동 발판</b>은 먼저 밟은 구슬을 위로 되돌려 보내고, 잠시 어두워진 동안 다른 구슬이 지나갑니다.</p>
+        <p><b>병목 수문</b>은 뒤따르던 구슬이 모이면 열립니다. 멀리 뒤처진 구슬은 불꽃을 달고 빨라집니다.</p>
+        <p>맵마다 난관이 다릅니다. 네온 시티는 세 구멍이 도는 <b>회전 드럼</b>, 스타 필드는 반대쪽을 날려 버리는 <b>시소</b>, 라바 밸리는 용암이 솟는 <b>지름길</b>입니다.</p>
+        <h3>마지막 그릇</h3>
+        <p>구슬이 그릇을 돌며 서로 쳐 냅니다. 구멍이 열려도 테두리가 도는 동안 빠르게 온 구슬은 튕겨 나옵니다. 회전 날개도 조심하세요.</p>
+        <p>첫 번째 도착이 당첨이고 구슬이 11개 이상이면 먼저 온 8개만 구멍을 노리고, 나머지는 승부가 날 때까지 둘레를 돕니다. 마지막 도착이 당첨이면 구슬이 빠질수록 구멍이 좁아지고, 둘만 남으면 마개가 다시 솟아 최후의 대결을 벌입니다.</p>
+        <p>갇힌 구슬은 잠시 장애물을 통과합니다. 승부가 갈리는 순간은 느린 화면으로 보여 주며 기록에는 영향이 없습니다.</p>
         <h3>레이스 조작</h3>
         <p>스페이스바로 시작하거나 일시 정지할 수 있어요. 정지 사각형을 누르면 남은 경기를 즉시 계산합니다. HASH를 누르면 시드를 확인할 수 있어요.</p>
     </dialog>
@@ -404,12 +416,598 @@
         </div>
     </dialog>
     <div id="toast" role="status" popover="manual"></div>
-    <script>
+    <script id="simulation">
     "use strict";
     // Physics always runs in the same 1000-unit world, independent of display and playback speed.
-    const STEP = 1 / 120, GATE = 306, LIMIT = 60;
-    const JUMP_GAP = 210, JUMP_SECTIONS = [0,1,3,4], RECHARGE = .78;
-    const FINISH = 4930 + JUMP_GAP * JUMP_SECTIONS.length;
+    // Nothing in here touches the page, so the tests can run it on its own.
+    const Marbles = (() => {
+        const STEP = 1 / 120, GATE = 306, RECHARGE = .78, OVERTIME = 36;
+        const BOWL = 432, CAP = 62, FLIGHT = .62, FINALISTS = 8;
+        const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+        function randomStream(seed) {
+            return () => {
+                let n = seed = (seed + 0x6D2B79F5) | 0;
+                n = Math.imul(n ^ (n >>> 15), n | 1);
+                n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+                return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+        function shuffle(array, random) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        // Remove platform-specific rounding differences in trigonometric functions before integration.
+        const projection = n => Math.round(n * 1e8) / 1e8;
+        const cos = a => projection(Math.cos(a)), sin = a => projection(Math.sin(a));
+
+        function course(map) {
+            const objects = [], pads = [], scenes = [];
+            const put = (type, x, y, r, extra) => { const o = { type, x, y, r, ...extra }; objects.push(o); return o; };
+            const peg = (x, y) => put('peg', x, y, 11);
+            const drum = (x, y, color = 0) => put('drum', x, y, 39, { color });
+            const boost = (x, y) => put('boost', x, y, 34);
+            const bar = (x, y, half, angle, omega = 0, extra) =>
+                put('bar', x, y, 13, { half, angle, omega, a: angle, spin: omega, dx: half * cos(angle), dy: half * sin(angle), ...extra });
+            // A fixed bar between two points.
+            const wall = (x1, y1, x2, y2, extra) => put('bar', (x1 + x2) / 2, (y1 + y2) / 2, 13, {
+                half: Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) / 2, a: Math.atan2(y2 - y1, x2 - x1), angle: 0, omega: 0, spin: 0,
+                dx: (x2 - x1) / 2, dy: (y2 - y1) / 2, ...extra });
+            const mirror = draw => { for (const s of [-1, 1]) draw(s, d => 500 + s * d); };
+            // Pads react to a crossing from above and share a short recharge window.
+            const pad = (lane, y, x, half, side = 0) => pads.push({ type: 'jump', lane, y, x, half, side, ready: 0 });
+            function section(style, y, index) {
+                if (style === 'arcade') {
+                    mirror((s, x) => {
+                        bar(x(390), y + 54, 83, -s * .48);
+                        for (let i = 0; i < 3; i++) peg(x(60 + i * 95), y);
+                        drum(x(194), y + 112, s < 0 ? 0 : 1);
+                        peg(x(98), y + 102);
+                        peg(x(350), y + 175);
+                        boost(x(401), y + 253);
+                        for (let i = 0; i < 3; i++) peg(x(108 + i * 92), y + 240);
+                        bar(x(258), y + 364, 104, s * .42, s * 2.35);
+                        drum(x(112), y + 452, 2);
+                        bar(x(348), y + 536, 110, -s * .5);
+                        drum(x(240), y + 656, 1);
+                        for (let i = 1; i <= 4; i++) peg(x(i * 99), y + 774);
+                    });
+                    drum(500, y + 177, 2);
+                    if (index === 0) pad(0, y + 330, 500, 80);
+                    else boost(500, y + 330);
+                    bar(500, y + 609, 115, .24, 2.1);
+                    peg(500, y + 774);
+                } else if (style === 'pinball') {
+                    for (let row = 0; row < 4; row++) {
+                        const offset = row % 2 ? 0 : 1;
+                        for (let col = -2; col <= 2 - offset; col++) {
+                            const x = 500 + (col + offset * .5) * 173;
+                            if (!index && row === 1 && !col) pad(0, y + row * 192, 500, 93);
+                            else if ((row + col + index) % 2) drum(x, y + row * 192, (row + index) % 3);
+                            else boost(x, y + row * 192);
+                        }
+                        for (let i = -3; i <= 3; i++) peg(500 + i * 112, y + row * 192 + 93);
+                    }
+                    mirror((s, x) => bar(x(268), y + 782, 87, -s * .34, s * 2.6));
+                    peg(500, y + 797);
+                } else {
+                    for (let row = 0; row < 2; row++) {
+                        const top = y + row * 431;
+                        mirror((s, x) => {
+                            bar(x(301), top + 73, 180, -s * .47);
+                            drum(x(158), top, row);
+                            for (let i = 0; i < 3; i++) peg(x(177 + i * 106), top + 299);
+                        });
+                        if (!index && row === 1) pad(0, top + 50, 500, 97);
+                        else boost(500, top + 50);
+                        bar(500, top + 250, 111, .5, row ? 2.4 : -2.4);
+                    }
+                }
+                return y + 875;
+            }
+            function jumpLine(y, lane) {
+                scenes.push({ type: 'jump', from: y - 150, to: y + 105 });
+                if (map === 'pinball') mirror((s, x) => pad(lane, y + 105, x(240), 132, s));
+                else pad(lane, y + 105, 500, 228);
+                return y + 210;
+            }
+            // Everybody piles up in front of a sluice until it opens.
+            function sluice(y) {
+                const gap = 92;
+                mirror((s, x) => {
+                    wall(x(470), y, x(gap + 13), y + 235);
+                    wall(x(gap + 13), y + 235, x(gap + 13), y + 330);
+                });
+                const gate = wall(500 - gap, y + 318, 500 + gap, y + 318, { type: 'gate', gap });
+                scenes.push({ type: 'sluice', from: y - 90, to: y + 330, gate });
+                mirror((s, x) => { boost(x(0) + s * 60, y + 430); peg(x(210), y + 430); peg(x(330), y + 460); });
+                return y + 545;
+            }
+            function drumScene(y) {
+                // Funnel onto a turning drum with three openings. Its blades throw marbles about.
+                const R = 214, cy = y + 420;
+                mirror((s, x) => {
+                    wall(x(470), y + 20, x(178), y + 205);
+                    wall(x(470), y + 510, x(262), y + 640);
+                    peg(x(330), y + 330); peg(x(400), y + 420);
+                });
+                put('ring', 500, cy, R, { half: 0, omega: 1.25, spin: 1.25, a: 0, open: cos(.47), gaps: [], blade: [] });
+                scenes.push({ type: 'drum', from: y + 20, to: cy + R });
+                mirror((s, x) => { drum(x(215), y + 760, s < 0 ? 0 : 1); peg(x(90), y + 790); });
+                return y + 880;
+            }
+            function seesaws(y) {
+                mirror((s, x) => {
+                    wall(x(470), y, x(250), y + 70);
+                    bar(x(262), y + 500, 178, 0, 0, { tilt: .5 });
+                    peg(x(452 - 20), y + 300); peg(x(40), y + 390);
+                    drum(x(400), y + 690, 1); boost(x(90), y + 700); peg(x(260), y + 700);
+                });
+                bar(500, y + 210, 292, 0, 0, { tilt: .42 });
+                scenes.push({ type: 'seesaw', from: y + 10, to: y + 560 });
+                return y + 830;
+            }
+            // Straight down through the crater, or the long way round on the terraces.
+            function crater(y) {
+                const half = 82;
+                mirror((s, x) => {
+                    wall(x(half + 13), y + 120, x(half + 13), y + 640);
+                    wall(x(half + 13), y + 120, x(half + 95), y + 80);
+                    wall(x(470), y + 190, x(210), y + 262);
+                    wall(x(half + 20), y + 345, x(330), y + 420);
+                    wall(x(470), y + 500, x(210), y + 572);
+                    peg(x(400), y + 60); peg(x(290), y + 80);
+                    peg(x(285), y + 690); peg(x(395), y + 690);
+                });
+                boost(500, y + 210);
+                boost(500, y + 420);
+                put('geyser', 500, y + 600, 0, { half, top: y + 60, active: false });
+                scenes.push({ type: 'crater', from: y + 30, to: y + 640 });
+                return y + 800;
+            }
+            const plan = {
+                chaos: ['arcade', drumScene, 'funnel'],
+                pinball: ['pinball', seesaws, 'pinball', 'funnel'],
+                funnel: ['funnel', crater, 'funnel']
+            }[map];
+            let y = section(plan[0], 397, 0);
+            y = jumpLine(y, 3);
+            y = sluice(y + 60);
+            y = plan[1](y);
+            y = jumpLine(y, 1);
+            y = section(plan[2], y + 100, 1);
+            if (plan[3]) y = section(plan[3], y + 40, 1);
+            y = jumpLine(y, 2);
+            const edge = y + 90;
+            scenes.push({ type: 'bowl', from: edge - 60, to: edge + 2000 });
+            return { objects: objects.sort((a, b) => a.y - b.y), pads, scenes, edge, bowl: { x: 500, y: edge + 90 + BOWL, r: BOWL } };
+        }
+
+        class Race {
+            constructor(names, map, seed, first) {
+                this.map = map;
+                Object.assign(this, course(map));
+                this.phase = (seed % 6283) / 1000;
+                this.first = first;
+                this.ticks = this.finished = this.dived = 0;
+                this.winner = null;
+                this.decided = this.opened = this.landed = 0;
+                this.leadChanges = 0;
+                this.scene = null;
+                this.events = [];
+                this.random = randomStream(seed);
+                const n = names.length, cols = Math.min(n, n > 32 ? 15 : 12);
+                const slots = shuffle(names.map((_, i) => i), this.random);
+                this.r = n > 32 ? 15 : n > 12 ? 19 : n > 8 ? 22 : 26;
+                this.balls = names.map((name, id) => {
+                    const slot = slots[id], row = Math.floor(slot / cols);
+                    const width = Math.min(cols, n - row * cols);
+                    const x = 500 + (slot % cols - (width - 1) / 2) * Math.min(146, 818 / width);
+                    return { id, slot, name, x, y: GATE - this.r - row * (2 * this.r + 4), best: GATE - this.r, last: 0, time: 0, pass: 0,
+                        boost: 0, hot: 0, jumped: 0, rising: false, fly: 0, bowl: false, rattles: 0, seat: 0, flame: 0, touched: 0, trail: [] };
+                });
+                // After the draw for the lanes every loop follows the lanes, never the list of names.
+                this.field = this.balls.slice().sort((a, b) => a.slot - b.slot);
+                for (const b of this.field) {
+                    b.vx = (this.random() - .5) * 230;
+                    b.vy = 35 + this.random() * 55;
+                    b.ox = b.x; b.oy = b.y;
+                }
+                // The rotor in the bowl turns against the stream.
+                this.rotor = [0, 1].map(i => ({ type: 'bar', r: 12, half: 64, orbit: 212, phase: this.phase + i * Math.PI, spin: -.85, hub: this.bowl, a: 0, x: 0, y: 0, dx: 0, dy: 0 }));
+                this.turnRotor(0);
+                // With a crowd, only the first eight into the bowl play for the win. The others
+                // wait in a groove round the rim. Last one in needs no such limit.
+                this.quota = first && n > 10 ? FINALISTS : n;
+                this.rim = this.quota < n ? BOWL - 2 * this.r - 10 : BOWL;
+                this.hole = 0;
+                this.leader = this.order()[0];
+            }
+            get time() { return this.ticks * STEP; }
+            get left() { return this.balls.length - this.finished; }
+            emit(type, b, extra) { this.events.push({ type, b, ...extra }); }
+            depth(b) {
+                const dx = b.x - this.bowl.x, dy = b.y - this.bowl.y;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+            // How far along: down the track, then how little energy keeps a marble out of the hole.
+            progress(b) {
+                if (b.seat) return 9e4 - b.seat;
+                if (!b.bowl) return b.fly ? this.edge + 1 : Math.min(b.y, this.edge);
+                return 1e5 - this.pull(this.depth(b)) - (b.vx * b.vx + b.vy * b.vy) / 2000;
+            }
+            pull(d) { return .46 * d + 74 * Math.log(Math.max(d, 40)); }
+            order() {
+                return this.balls.slice().sort((a, b) => {
+                    const arrival = a.time && b.time ? a.time - b.time : a.time ? -1 : b.time ? 1 : this.progress(b) - this.progress(a);
+                    return (this.first ? 1 : -1) * (arrival || a.slot - b.slot);
+                });
+            }
+            // Resolve contact against a point, circle or the closest point of a rotating capsule.
+            contact(b, o) {
+                let dx = b.x - o.x, dy = b.y - o.y, t = 0;
+                if (o.half) {
+                    t = clamp((dx * o.dx + dy * o.dy) / (o.half * o.half), -1, 1);
+                    dx -= o.dx * t; dy -= o.dy * t;
+                }
+                const distance = dx * dx + dy * dy, min = this.r + o.r;
+                if (distance >= min * min) return;
+                if (o.type === 'boost') {
+                    if (b.boost < this.time && distance < min * min * .62) {
+                        b.vy = 885; b.boost = this.time + .32; b.hot = this.time + .75;
+                        this.emit('hit', b, { power: 2 });
+                    }
+                    return;
+                }
+                const d = Math.sqrt(distance) || .001, nx = dx / d, ny = dy / d;
+                b.x += nx * (min - d); b.y += ny * (min - d);
+                let surface = 0;
+                // Blades and rotor arms turn about a hub elsewhere.
+                const hub = o.hub || o;
+                if (o.spin) surface = o.spin * ((b.x - hub.x) * ny - (b.y - hub.y) * nx);
+                const v = b.vx * nx + b.vy * ny - surface;
+                if (o.tilt) {
+                    // What lands on one end lifts whoever stands on the other.
+                    const side = t * (ny < 0 ? 1 : -.4);
+                    o.spin = clamp(o.spin + side * (v < 0 ? -v * .0085 : 0) + side * 4 * STEP, -5.4, 5.4);
+                    if (surface > 260 && v < -120) this.emit('fling', b);
+                }
+                if (v >= 0) return;
+                const drum = o.type === 'drum';
+                const impulse = -v * (drum ? 1.64 : o.orbit ? 1.7 : 1.43) + (drum ? 108 : 0);
+                b.vx += nx * impulse; b.vy += ny * impulse;
+                if (v < -105) this.emit('hit', b, { power: drum ? 2 : 1 });
+                if (o.orbit && v < -170) this.emit('swat', b);
+            }
+            // The wall of the drum, except where one of its three openings is.
+            ring(b, o) {
+                const dx = b.x - o.x, dy = b.y - o.y, d = Math.sqrt(dx * dx + dy * dy) || .001;
+                const gap = d - o.r, min = this.r + 9;
+                if (d > o.r + min) return;
+                const nx = dx / d, ny = dy / d;
+                if (Math.abs(gap) < min && !o.gaps.some(g => nx * g.x + ny * g.y > o.open)) {
+                    const out = gap > 0 ? 1 : -1, v = (b.vx * nx + b.vy * ny) * out;
+                    b.x = o.x + nx * (o.r + out * min); b.y = o.y + ny * (o.r + out * min);
+                    if (v < 0) { b.vx -= nx * out * v * 1.45; b.vy -= ny * out * v * 1.45; }
+                    // A rough inside carries marbles round with it.
+                    const drag = out < 0 ? 5 * STEP : 1.5 * STEP, speed = o.spin * o.r;
+                    b.vx += (-ny * speed - b.vx) * drag; b.vy += (nx * speed - b.vy) * drag;
+                    if (v < -150) this.emit('hit', b, { power: 1 });
+                }
+                if (d < o.r) for (const blade of o.blade) this.contact(b, blade);
+            }
+            pair(a, b) {
+                const dx = b.x - a.x, dy = b.y - a.y, min = this.r * 2;
+                if (Math.abs(dx) >= min || Math.abs(dy) >= min) return;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d >= min) return;
+                const nx = d ? dx / d : 1, ny = d ? dy / d : 0, push = (min - d) * .5;
+                a.x -= push * nx; a.y -= push * ny; b.x += push * nx; b.y += push * ny;
+                const speed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+                if (speed >= 0) return;
+                // Fresh from a booster a marble hits like a bowling ball.
+                const ma = a.hot > this.time ? 2.6 : 1, mb = b.hot > this.time ? 2.6 : 1;
+                const j = speed * (a.bowl ? 1.92 : 1.64) / (1 / ma + 1 / mb);
+                const va = a.vx * nx + a.vy * ny, vb = -(b.vx * nx + b.vy * ny);
+                a.vx += j / ma * nx; a.vy += j / ma * ny;
+                b.vx -= j / mb * nx; b.vy -= j / mb * ny;
+                if (speed < -240 && this.time > Math.max(a.touched, b.touched)) {
+                    a.touched = b.touched = this.time + .5;
+                    const [by, on] = va > vb ? [a, b] : [b, a];
+                    this.emit('knock', by, { on, speed: -speed, near: a.bowl && Math.min(this.depth(a), this.depth(b)) < 150 });
+                }
+            }
+            turnRotor(time) {
+                for (const p of this.rotor) {
+                    p.a = p.phase + time * p.spin;
+                    const c = cos(p.a), s = sin(p.a);
+                    p.x = this.bowl.x + c * p.orbit; p.y = this.bowl.y + s * p.orbit;
+                    p.dx = c * p.half; p.dy = s * p.half;
+                }
+            }
+            machinery(time) {
+                for (const p of this.pads) {
+                    if (!p.lane) continue;
+                    const wave = sin(time * 2.6 + this.phase + p.lane * 2);
+                    if (this.map === 'chaos') p.x = 500 + 216 * wave;
+                    if (this.map === 'pinball') p.x = 500 + p.side * (230 + 95 * wave);
+                    if (this.map === 'funnel') p.half = 183 + 110 * wave;
+                }
+                for (const o of this.objects) {
+                    if (o.type === 'ring') {
+                        o.a = this.phase + time * o.omega;
+                        o.gaps = [0, 1, 2].map(i => ({ x: cos(o.a + i * 2.0943951), y: sin(o.a + i * 2.0943951) }));
+                        o.blade = [0, 1, 2].map(i => {
+                            const c = cos(o.a + 1.0471976 + i * 2.0943951), s = sin(o.a + 1.0471976 + i * 2.0943951), k = o.r - 40;
+                            return { type: 'blade', x: o.x + c * k, y: o.y + s * k, r: 9, half: 34, dx: c * 34, dy: s * 34, spin: o.spin, hub: o };
+                        });
+                    } else if (o.tilt) {
+                        o.spin = (o.spin - o.a * 3 * STEP) * (1 - .5 * STEP);
+                        o.a += o.spin * STEP;
+                        if (Math.abs(o.a) > o.tilt) { o.a = Math.sign(o.a) * o.tilt; o.spin *= -.15; }
+                        o.dx = o.half * cos(o.a); o.dy = o.half * sin(o.a);
+                    } else if (o.omega) {
+                        o.a = o.angle + time * o.omega;
+                        o.dx = o.half * cos(o.a); o.dy = o.half * sin(o.a);
+                    } else if (o.type === 'geyser') {
+                        const t = (time + this.phase) % 2.7, active = t > 1.65;
+                        o.warn = t > 1.1;
+                        if (active && !o.active) this.emit('erupt', null, { x: o.x, y: o.y });
+                        o.active = active;
+                    } else if (o.type === 'gate' && !o.open) {
+                        const near = this.field.filter(b => !b.rising && b.y > o.y - 420);
+                        if (!o.since && near.some(b => b.y > o.y - 80)) { o.since = time; this.emit('shut', null); }
+                        if (o.since && (time - o.since > 3.6 || (near.length === this.balls.length && time - o.since > 1.5))) {
+                            o.open = time; this.emit('sluice', null, { x: o.x, y: o.y });
+                        }
+                    }
+                }
+                this.turnRotor(time);
+            }
+            jump(b, previous) {
+                for (const p of this.pads) {
+                    if (previous + this.r > p.y || b.y + this.r < p.y || this.time < p.ready ||
+                        (b.jumped & (1 << p.lane)) || Math.abs(b.x - p.x) > p.half) continue;
+                    b.jumped |= 1 << p.lane;
+                    b.rising = true;
+                    b.y = p.y - this.r;
+                    b.vy = p.lane ? -1220 : -910;
+                    const direction = p.side || (b.x < 500 ? -1 : 1);
+                    b.vx = -direction * (p.side ? 680 : 340) + .22 * b.vx;
+                    p.ready = this.time + RECHARGE;
+                    this.emit('jump', b, { lane: p.lane });
+                    break;
+                }
+            }
+            dive(b) {
+                this.dived++;
+                if (this.dived > this.quota && !this.decided) {
+                    Object.assign(b, { seat: this.dived - this.quota, fly: this.time, fromX: b.x, fromY: b.y, rising: false, flame: 0 });
+                    this.emit('seat', b);
+                    if (this.dived === this.quota + 1) this.emit('full', null);
+                    return;
+                }
+                // Off the lip and onto the rim, always joining the stream clockwise.
+                const x = clamp((b.x - 500) / 410, -1, 1) * (this.rim - 62) * .86, y = -Math.sqrt((this.rim - 62) ** 2 - x * x);
+                Object.assign(b, { fly: this.time, fromX: b.x, fromY: b.y, toX: this.bowl.x + x, toY: this.bowl.y + y, rising: false, flame: 0 });
+                this.emit('dive', b, { place: this.dived });
+            }
+            land(b) {
+                const d = this.rim - 62, nx = (b.toX - this.bowl.x) / d, ny = (b.toY - this.bowl.y) / d;
+                const v = 560 + this.random() * 120;
+                Object.assign(b, { x: b.toX, y: b.toY, fly: 0, bowl: true, vx: -ny * v - nx * 40, vy: nx * v - ny * 40 });
+                if (!this.landed) this.landed = this.time;
+                this.emit('land', b);
+            }
+            // Everyone in the groove rolls at the same pace, one place behind the other.
+            circle(b, time) {
+                const a = time * .72 - 1.6 - b.seat * (2 * this.r + 4) / (BOWL - this.r - 3);
+                const c = cos(a), s = sin(a), t = Math.min(1, (time - b.fly) / FLIGHT), R = BOWL - this.r - 3;
+                const x = this.bowl.x + c * R, y = this.bowl.y + s * R;
+                b.x = b.fromX + (x - b.fromX) * t; b.y = b.fromY + (y - b.fromY) * t;
+                b.waiting = t === 1;
+                if (!this.decided || t < 1) return;
+                Object.assign(b, { seat: 0, fly: 0, waiting: false, bowl: true, vx: -s * 330 - c * 150, vy: c * 330 - s * 150 });
+            }
+            swirl(b, time) {
+                const dx = b.x - this.bowl.x, dy = b.y - this.bowl.y, d = Math.sqrt(dx * dx + dy * dy) || .001;
+                const nx = dx / d, ny = dy / d, r = this.r;
+                const force = 460 + 74000 / Math.max(d, 60);
+                b.vx -= nx * force * STEP; b.vy -= ny * force * STEP;
+                const old = this.opened ? time - this.opened : 0;
+                const slip = 1 - (.13 + (this.decided ? .9 : Math.max(0, old - 8) * .16)) * STEP;
+                b.vx = clamp(b.vx * slip, -900, 900); b.vy = clamp(b.vy * slip, -900, 900);
+                b.x += b.vx * STEP; b.y += b.vy * STEP;
+                if (d > this.rim - r && b.vx * nx + b.vy * ny > 0) {
+                    const v = b.vx * nx + b.vy * ny;
+                    b.x = this.bowl.x + nx * (this.rim - r); b.y = this.bowl.y + ny * (this.rim - r);
+                    b.vx -= nx * v * 1.6; b.vy -= ny * v * 1.6;
+                    if (v > 130) this.emit('hit', b, { power: 1 });
+                }
+                if (!this.decided) for (const p of this.rotor) this.contact(b, p);
+                if (!this.opened) {
+                    // The plug is a bumper: nobody gets to wait in the middle.
+                    if (d < CAP + r) {
+                        const v = b.vx * nx + b.vy * ny;
+                        b.x = this.bowl.x + nx * (CAP + r); b.y = this.bowl.y + ny * (CAP + r);
+                        if (v < 0) {
+                            const kick = Math.max(300, -v * .9) - v;
+                            b.vx += nx * kick; b.vy += ny * kick;
+                            this.emit('hit', b, { power: 2 });
+                        }
+                    }
+                    return;
+                }
+                if (d > this.hole) return;
+                const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+                // The lip spins fast at first and flings out whatever is not slow enough.
+                if (speed > 70 + 350 * (1 - this.lip) ** 1.5 + old * 9 && !this.decided) {
+                    b.rattles++;
+                    const side = -ny * b.vx + nx * b.vy > 0 ? 1 : -1, v = speed * (.86 + this.random() * .2);
+                    b.x = this.bowl.x + nx * (this.hole + 1); b.y = this.bowl.y + ny * (this.hole + 1);
+                    b.vx = (nx * .8 - ny * .6 * side) * v; b.vy = (ny * .8 + nx * .6 * side) * v;
+                    this.emit('rattle', b);
+                    return;
+                }
+                this.finished++;
+                b.time = time; b.x = this.bowl.x; b.y = this.bowl.y; b.trail.length = 0;
+                b.place = this.finished;
+                this.emit('drop', b, { left: this.left });
+                if (!this.first && this.left === 2 && !this.duel) {
+                    // The plug jumps up once more and throws the last two back to the rim.
+                    this.duel = true; this.opened = 0; this.landed = time; this.hole = 0;
+                    for (const o of this.field) if (o.bowl && !o.time) {
+                        const ox = o.x - this.bowl.x, oy = o.y - this.bowl.y, od = this.depth(o) || 1;
+                        const out = 640 + this.random() * 90;
+                        o.vx = (ox * out - oy * 330) / od; o.vy = (oy * out + ox * 330) / od;
+                    }
+                    this.emit('plug', null);
+                }
+                if (!this.decided && (this.first || this.left <= 1)) {
+                    this.decided = time;
+                    this.winner = this.first ? b : this.field.find(o => !o.time) || b;
+                    this.emit('win', this.winner);
+                }
+            }
+            // How fast the lip of the hole still turns, from 1 to 0.
+            get lip() {
+                if (!this.opened) return 1;
+                return clamp(1 - (this.time - this.opened) / (this.duel ? 6.5 : !this.first ? 5 : this.quota < this.balls.length ? 13 : 9), 0, 1);
+            }
+            iris(time) {
+                if (!this.landed) return;
+                if (!this.opened) {
+                    const wait = time - this.landed, all = this.dived >= this.quota && !this.field.some(b => b.fly && !b.seat);
+                    if (this.duel ? wait > 2.6 : wait > 6.4 || (all && wait > (this.quota < this.balls.length ? 5.4 : 3.4))) { this.opened = time; this.emit('open', null); }
+                    return;
+                }
+                // One marble wide while the prize is at stake, wide open for the rest.
+                const tight = this.r + 14;
+                const target = this.decided ? 120 : this.first ? tight : tight + Math.min(78, 11 * Math.max(0, this.left - 2));
+                this.hole += clamp(target - this.hole, -46 * STEP, 150 * STEP);
+            }
+            step() {
+                this.ticks++;
+                this.events = [];
+                const time = this.time, r = this.r;
+                this.machinery(time);
+                this.iris(time);
+                let front = GATE;
+                for (const b of this.field) { b.ox = b.x; b.oy = b.y; if (!b.fly && !b.bowl) front = Math.max(front, b.y); else front = this.edge; }
+                for (let i = 0; i < this.field.length; i++) {
+                    const b = this.field[i];
+                    if (b.time) continue;
+                    if (b.seat) { this.circle(b, time); continue; }
+                    if (b.fly) {
+                        const t = Math.min(1, (time - b.fly) / FLIGHT);
+                        b.x = b.fromX + (b.toX - b.fromX) * t; b.y = b.fromY + (b.toY - b.fromY) * t;
+                        if (t === 1) this.land(b);
+                        continue;
+                    }
+                    if (b.bowl) {
+                        this.swirl(b, time);
+                        if (!b.time) for (let j = 0; j < i; j++) {
+                            const a = this.field[j];
+                            if (a.bowl && !a.time) this.pair(a, b);
+                        }
+                        continue;
+                    }
+                    const previous = b.y;
+                    const held = this.objects.some(o => o.type === 'gate' && !o.open && b.y < o.y && b.y > o.y - 420);
+                    if (held) b.last = time;
+                    // Rescue stalled marbles and clear the track in overtime.
+                    if (!b.rising && (time - b.last > 1.7 || time > OVERTIME)) {
+                        b.pass = time + .38; b.last = time; b.vy = Math.max(545, b.vy);
+                        b.vx = (this.random() - .5) * 225;
+                    }
+                    // Far behind the pack a marble catches fire and rolls faster.
+                    b.flame = held ? 0 : clamp((front - b.y - 480) / 500, 0, 1);
+                    // Fly over the board on ascent. Rejoin the physics plane at the apex.
+                    b.vy += STEP * (b.rising ? 1580 : 960 + b.flame * 1300);
+                    b.vx = clamp(b.vx * .997, -675, 675);
+                    b.vy = clamp(b.vy, b.rising ? -1220 : -425, 860 + b.flame * 160);
+                    b.x += b.vx * STEP; b.y += b.vy * STEP;
+                    if (b.rising && b.vy >= 0) { b.rising = false; b.best = b.y; b.last = time; }
+                    if (!b.rising && time > b.pass) {
+                        for (const o of this.objects) {
+                            if (o.y > b.y + 320) break;
+                            const reach = r + o.r + (o.half || 0);
+                            if (Math.abs(o.y - b.y) >= reach || Math.abs(o.x - b.x) >= reach) {
+                                if (o.type !== 'geyser') continue;
+                            }
+                            if (o.type === 'ring') this.ring(b, o);
+                            else if (o.type === 'geyser') {
+                                if (o.active && Math.abs(b.x - o.x) < o.half && b.y < o.y && b.y > o.top + 60) {
+                                    b.rising = true; b.vy = -Math.sqrt(2 * 1580 * Math.max(200, b.y - o.top + 60));
+                                    b.vx = (b.x < o.x || (b.x === o.x && b.slot % 2) ? -1 : 1) * (150 + this.random() * 260);
+                                    this.emit('blast', b);
+                                }
+                            } else if (!(o.type === 'gate' && o.open)) this.contact(b, o);
+                        }
+                        for (let j = 0; j < i; j++) {
+                            const a = this.field[j];
+                            if (!a.time && !a.rising && !a.fly && !a.bowl && time > a.pass) this.pair(a, b);
+                        }
+                        if (b.vy > 0) this.jump(b, previous);
+                    }
+                    const edge = 43 + r;
+                    if (b.x < edge) { b.x = edge; b.vx = Math.abs(b.vx) * .78; }
+                    if (b.x > 1000 - edge) { b.x = 1000 - edge; b.vx = -Math.abs(b.vx) * .78; }
+                    if (b.y > b.best + 35) { b.last = time; b.best = b.y; }
+                    if (b.y >= this.edge) this.dive(b);
+                }
+                if (!(this.ticks % 3)) for (const b of this.field) if (!b.time) {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > 9) b.trail.shift();
+                }
+                this.watch(time);
+                return this.events;
+            }
+            watch(time) {
+                if (this.decided) return;
+                const leader = this.order()[0];
+                if (leader !== this.leader) {
+                    // Neighbours swap places all the time. Only a lead that lasts counts.
+                    if (leader !== this.rival) { this.rival = leader; this.since = time; }
+                    else if (time - this.since > .35) {
+                        this.leader = leader; this.leadChanges++;
+                        this.emit('lead', leader);
+                    }
+                } else this.rival = null;
+                const at = Math.max(...this.field.map(b => b.bowl || b.fly ? this.edge : b.y));
+                const scene = this.scenes.find(s => at >= s.from && at < s.to) || null;
+                if (scene !== this.scene) {
+                    this.scene = scene;
+                    if (scene && !scene.seen) { scene.seen = true; this.emit('scene', null, { scene: scene.type }); }
+                }
+            }
+            // From now on any marble at the hole can settle it.
+            get tense() {
+                return !this.decided && this.opened > 0 && (this.first || this.left <= 2) && this.lip <= (this.first ? .6 : .45);
+            }
+            // Presentation only: how fast the clock on the wall should run.
+            get tempo() {
+                if (this.decided) return this.time - this.decided < .1 ? .16 : 1.25;
+                if (!this.opened) return 1;
+                const old = this.time - this.opened;
+                if (!this.first && this.left > 2) return 1;
+                const reach = this.hole + this.r + 46;
+                const close = this.field.some(b => b.bowl && !b.time && this.depth(b) < reach);
+                if (!close) return 1;
+                // Nothing can be decided while the lip still throws everything out.
+                return this.lip > (this.first ? .6 : .45) ? 1 : old > (this.first ? 11 : 8.5) ? .8 : old > (this.first ? 9 : 6) ? .6 : .36;
+            }
+        }
+        return { STEP, GATE, RECHARGE, OVERTIME, BOWL, CAP, FLIGHT, FINALISTS, clamp, randomStream, shuffle, course, Race };
+    })();
+    if (typeof module === 'object') module.exports = Marbles;
+    </script>
+    <script>
+    "use strict";
+    const { STEP, GATE, RECHARGE, clamp, randomStream, shuffle, Race } = Marbles;
+    const LIMIT = 60;
     const maps = {
         chaos: { name: '네온 시티', type: '카오스' },
         pinball: { name: '스타 필드', type: '핀볼' },
@@ -417,22 +1015,6 @@
     };
     const colors = ['#ff355c','#129dff','#ffbe09','#1bd887','#a462ff','#ff7028','#03dde6','#ff52be'];
     const ballColor = id => colors[id % colors.length];
-    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-    function randomStream(seed) {
-        return () => {
-            let n = seed = (seed + 0x6D2B79F5) | 0;
-            n = Math.imul(n ^ (n >>> 15), n | 1);
-            n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
-            return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
-        };
-    }
-    function shuffle(array, random) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
     function parseNames(text) {
         const names = [];
         for (const item of text.split(/[,，\n]+/)) {
@@ -449,238 +1031,6 @@
         return { names, error: names.length < 2 ? '참여자를 2명 이상 입력하세요.' : '' };
     }
 
-    // Remove platform-specific rounding differences in trigonometric functions before integration.
-    const projection = n => Math.round(n*1e8)/1e8;
-    function course(map) {
-        const objects = [], pads = [];
-        const put = (type, x, y, r, extra) => objects.push({type, x, y, r, ...extra});
-        const peg = (x,y) => put('peg',x,y,11);
-        const drum = (x,y,color=0) => put('drum',x,y,39,{color});
-        const boost = (x,y) => put('boost',x,y,34);
-        const bar = (x,y,half,angle,omega=0) =>
-            put('bar',x,y,13,{half,angle,omega,dx:projection(half*Math.cos(angle)),dy:projection(half*Math.sin(angle))});
-        const mirror = draw => { for (const s of [-1,1]) draw(s, d=>500+s*d); };
-        // Pads react to a crossing from above and share a short recharge window.
-        const pad = (lane,y,x,half,side=0) =>
-            pads.push({type:'jump',lane,y,x,half,side,ready:0});
-        let y = 397;
-        for (let section = 0; section < 5; section++) {
-            const style = map === 'chaos' ? ['arcade','pinball','funnel','arcade','pinball'][section] : map;
-            if (style === 'arcade') {
-                mirror((s,x) => {
-                    bar(x(390), y+54, 83, -s*.48);
-                    for (let i=0; i<3; i++) peg(x(60+i*95),y);
-                    drum(x(194),y+112,s<0?0:1);
-                    peg(x(98),y+102);
-                    peg(x(350),y+175);
-                    boost(x(401),y+253);
-                    for (let i=0;i<3;i++) peg(x(108+i*92),y+240);
-                    bar(x(258),y+364,104,s*.42,s*2.35);
-                    drum(x(112),y+452,2);
-                    bar(x(348),y+536,110,-s*.5);
-                    drum(x(240),y+656,1);
-                    for (let i=1;i<=4;i++) peg(x(i*99),y+774);
-                });
-                drum(500,y+177,2);
-                if (section===0) pad(0,y+330,500,80);
-                else boost(500,y+330);
-                bar(500,y+609,115,.24,2.1);
-                peg(500,y+774);
-            } else if (style === 'pinball') {
-                for (let row=0;row<4;row++) {
-                    const offset = row%2 ? 0 : 1;
-                    for (let col=-2;col<=2-offset;col++) {
-                        const x = 500+(col+offset*.5)*173;
-                        if (!section && row===1 && !col) pad(0,y+row*192,500,93);
-                        else if ((row+col+section)%2) drum(x,y+row*192,(row+section)%3);
-                        else boost(x,y+row*192);
-                    }
-                    for (let i=-3;i<=3;i++) peg(500+i*112,y+row*192+93);
-                }
-                mirror((s,x)=>bar(x(268),y+782,87,-s*.34,s*2.6));
-                peg(500,y+797);
-            } else {
-                for (let row=0;row<2;row++) {
-                    const top = y + row*431;
-                    mirror((s,x)=>{
-                        bar(x(301),top+73,180,-s*.47);
-                        drum(x(158),top, row);
-                        for (let i=0;i<3;i++) peg(x(177+i*106),top+299);
-                    });
-                    if (!section && row===1) pad(0,top+50,500,97);
-                    else boost(500,top+50);
-                    bar(500,top+250,111,.5,row?2.4:-2.4);
-                }
-            }
-            if (map==='chaos' && section===3) {
-                mirror((s,x)=>put('portal',x(400),y+385,39,{tx:x(-375),ty:y+704}));
-            }
-            y+=875;
-            if (JUMP_SECTIONS.includes(section)) {
-                const line=y+JUMP_GAP/2;
-                if (map==='pinball') mirror((s,x)=>pad(section+1,line,x(240),132,s));
-                else pad(section+1,line,500,228);
-                y+=JUMP_GAP;
-            }
-        }
-        return { objects:objects.sort((a,b)=>a.y-b.y), pads };
-    }
-
-    class Race {
-        constructor(names, map, seed, first) {
-            this.map=map;
-            const track=course(map);
-            this.objects=track.objects;
-            this.pads=track.pads;
-            this.phase=(seed%6283)/1000;
-            this.first = first;
-            this.ticks = this.finished = 0;
-            this.winner = null;
-            this.random = randomStream(seed);
-            const n = names.length, cols = Math.min(n, n>32?15:12);
-            const slots = shuffle(names.map((_,i)=>i),this.random);
-            this.r = n>32 ? 15 : n>12 ? 19 : n>8 ? 22 : 26;
-            this.balls = names.map((name,id)=>{
-                const slot = slots[id], row = Math.floor(slot/cols);
-                const width = Math.min(cols,n-row*cols);
-                const x = 500 + (slot%cols - (width-1)/2) * Math.min(146,818/width);
-                return {id,name,x,y:GATE-this.r-row*(2*this.r+4),vx:(this.random()-.5)*230,
-                    vy:35+this.random()*55, best:GATE-this.r, last:0, time:0, pass:0, boost:0,
-                    jumped:0, rising:false, trail:[]};
-            });
-        }
-        get time() { return this.ticks * STEP; }
-        order() {
-            return this.balls.slice().sort((a,b)=>{
-                const arrival = a.time && b.time ? a.time-b.time : a.time ? -1 : b.time ? 1 : b.y-a.y;
-                return (this.first?1:-1) * (arrival || a.id-b.id);
-            });
-        }
-        // Resolve contact against a point, circle or the closest point of a rotating capsule.
-        contact(b,o,hit) {
-            let dx=b.x-o.x, dy=b.y-o.y;
-            if (o.type==='bar') {
-                const t=clamp((dx*o.dx+dy*o.dy)/(o.half*o.half),-1,1);
-                dx-=o.dx*t; dy-=o.dy*t;
-            }
-            const distance=dx*dx+dy*dy, min=this.r+o.r;
-            if (distance>=min*min) return;
-            if (o.type==='boost') {
-                if (b.boost<this.time && distance<min*min*.62) {
-                    b.vy=885; b.boost=this.time+.32; hit(o,b,2);
-                }
-                return;
-            }
-            if (o.type==='portal') {
-                if (distance<o.r*o.r) {
-                    hit(o,b,2); b.x=o.tx; b.y=o.ty; b.vy=375; b.vx*=.4;
-                }
-                return;
-            }
-            const d=Math.sqrt(distance)||.001, nx=dx/d, ny=dy/d;
-            b.x+=nx*(min-d); b.y+=ny*(min-d);
-            const surface=o.omega ? o.omega*((b.x-o.x)*ny-(b.y-o.y)*nx) : 0;
-            const v=b.vx*nx+b.vy*ny-surface;
-            if (v>=0) return;
-            const drum=o.type==='drum';
-            const impulse=-v*(drum?1.64:1.43)+(drum?108:0);
-            b.vx+=nx*impulse; b.vy+=ny*impulse;
-            if (v < -105) hit(o,b,drum?2:1);
-        }
-        pair(a,b) {
-            const dx=b.x-a.x,dy=b.y-a.y,min=this.r*2;
-            if (Math.abs(dx)>=min || Math.abs(dy)>=min) return;
-            const d=Math.sqrt(dx*dx+dy*dy);
-            if (d>=min) return;
-            const nx=d?dx/d:1,ny=d?dy/d:0, push=(min-d)*.5;
-            a.x-=push*nx; a.y-=push*ny; b.x+=push*nx; b.y+=push*ny;
-            const impulse=Math.min(0,(b.vx-a.vx)*nx+(b.vy-a.vy)*ny)*.82;
-            a.vx+=impulse*nx; a.vy+=impulse*ny;
-            b.vx-=impulse*nx; b.vy-=impulse*ny;
-        }
-        movePads(time) {
-            for (const p of this.pads) {
-                if (!p.lane) continue;
-                const wave=projection(Math.sin(time*2.6+this.phase+p.lane*2));
-                if (this.map==='chaos') p.x=500+216*wave;
-                if (this.map==='pinball') p.x=500+p.side*(230+95*wave);
-                if (this.map==='funnel') p.half=183+110*wave;
-            }
-        }
-        jump(b,previous,hit) {
-            for (const p of this.pads) {
-                if (previous+this.r>p.y || b.y+this.r<p.y || this.time<p.ready ||
-                    (b.jumped & (1<<p.lane)) || Math.abs(b.x-p.x)>p.half) continue;
-                b.jumped|=1<<p.lane;
-                b.rising=true;
-                b.y=p.y-this.r;
-                b.vy=p.lane ? -1220 : -910;
-                const direction=p.side || (b.x<500?-1:1);
-                b.vx= -direction*(p.side?680:340)+.22*b.vx;
-                p.ready=this.time+RECHARGE;
-                hit(p,b,4);
-                break;
-            }
-        }
-        step(hit) {
-            this.ticks++;
-            const time=this.time, r=this.r;
-            this.movePads(time);
-            let front=GATE;
-            for (const b of this.balls) front=Math.max(front,b.y);
-            for (const o of this.objects) if (o.omega) {
-                const a=o.angle+time*o.omega;
-                o.dx=projection(Math.cos(a)*o.half); o.dy=projection(Math.sin(a)*o.half);
-            }
-            for (let i=0;i<this.balls.length;i++) {
-                const b=this.balls[i];
-                if (b.time) continue;
-                const previous=b.y;
-                // Rescue stalled marbles and clear the track in overtime.
-                if (!b.rising && (time-b.last>1.55 || time>32)) {
-                    b.pass=time+.38; b.last=time; b.vy=Math.max(545,b.vy);
-                    b.vx=(this.random()-.5)*225;
-                }
-                const catchup=clamp((front-b.y-205)/520,0,1);
-                // Fly over the board on ascent. Rejoin the physics plane at the apex.
-                b.vy+=STEP*(b.rising ? 1580 : 1030+catchup*2200+(time>12?440:0));
-                b.vx=clamp(b.vx*.997,-675,675);
-                b.vy=clamp(b.vy,b.rising?-1220:-425,935);
-                b.x+=b.vx*STEP; b.y+=b.vy*STEP;
-                if (b.rising && b.vy>=0) {
-                    b.rising=false; b.best=b.y; b.last=time;
-                }
-                if (!b.rising && time>b.pass) {
-                    for (const o of this.objects) {
-                        if (o.y>b.y+230) break;
-                        const reach=r+o.r+(o.half||0);
-                        if (Math.abs(o.y-b.y)<reach && Math.abs(o.x-b.x)<reach) this.contact(b,o,hit);
-                    }
-                    for (let j=0;j<i;j++) {
-                        const a=this.balls[j];
-                        if (!a.time && !a.rising && time>a.pass) this.pair(a,b);
-                    }
-                    if (time<31 && b.vy>0) this.jump(b,previous,hit);
-                }
-                const edge=43+r;
-                if (b.x<edge) { b.x=edge; b.vx=Math.abs(b.vx)*.78; }
-                if (b.x>1000-edge) { b.x=1000-edge; b.vx=-Math.abs(b.vx)*.78; }
-                if (b.y>b.best+35) { b.last=time; b.best=b.y; }
-                if (b.y>=FINISH) {
-                    b.time=time-STEP*clamp((b.y-FINISH)/Math.max(.01,b.y-previous),0,1);
-                    b.y=FINISH;
-                    this.finished++;
-                    if (!this.winner || (this.first ? b.time<this.winner.time : b.time>this.winner.time))
-                        this.winner=b;
-                    hit(null,b,3);
-                }
-                if (!(this.ticks%3)) {
-                    b.trail.push({x:b.x,y:b.y});
-                    if (b.trail.length>9) b.trail.shift();
-                }
-            }
-        }
-    }
     // Cached scenery and pinball artwork. Coordinates are in track units unless noted.
     function surface(w,h,scale=1) {
         const canvas=document.createElement('canvas');
@@ -915,7 +1265,7 @@
     }
     function jumpArt(c,p,time) {
         const half=p.half, charge=clamp(1-(p.ready-time)/RECHARGE,0,1);
-        const active=charge===1 && time<31;
+        const active=charge===1;
         c.save();
         c.translate(p.x,p.y);
         if (!active) c.globalAlpha=.38;
@@ -951,9 +1301,9 @@
     const $ = id => document.getElementById(id);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const sprites=new Map();
-    function stamp(c,key,x,y,w,h,paint) {
+    function stamp(c,key,x,y,w,h,paint,sharp=2) {
         if (!sprites.has(key)) {
-            const ctx=surface(w,h,2);
+            const ctx=surface(w,h,sharp);
             ctx.translate(w/2,h/2);
             paint(ctx);
             sprites.set(key,ctx.canvas);
@@ -1007,14 +1357,207 @@
         c.font='italic 1000 20px system-ui'; c.textAlign='center'; c.fillStyle='white';
         c.fillText('S T A R T',500,20);
     }
-    function finishLine(c) {
-        rect(c,43,-4,914,62,'#080520');
-        for(let j=0;j<3;j++) for(let i=0;i<45;i++)
-            if ((j+i)%2) rect(c,50+i*20,j*17,20,17,'#fff');
-        rect(c,43,-7,914,7,'#ffce32');
-        rect(c,43,52,914,7,'#ff4182');
-        c.font='italic 1000 80px system-ui'; c.textAlign='center'; c.fillStyle='#ffdd55';
-        c.fillText('FINISH',500,151);
+    function lipArt(c) {
+        rect(c,43,-20,914,24,'#080520');
+        for(let j=0;j<2;j++) for(let i=0;i<76;i++) if((j+i)%2) rect(c,46+i*12,-18+j*9,12,9,'#fff');
+        rect(c,43,2,914,7,'#ffce32'); rect(c,43,9,914,13,'#ff4182');
+        for(let i=0;i<12;i++) path(c,[90+i*75,32,110+i*75,46,130+i*75,32],null,'#ffce32',6);
+    }
+    // ---------------------------------------------------------------- set pieces
+    const themes={
+        chaos:{ink:'#ff3d9a',cool:'#29dfff',dish:['#3b1a6e','#251052','#12082f'],ring:'#b64dff'},
+        pinball:{ink:'#3f9dff',cool:'#ffe066',dish:['#17408a','#0d2560','#071233'],ring:'#4fd8ff'},
+        funnel:{ink:'#ff6a2b',cool:'#ffd35c',dish:['#7a2430','#4a1424','#210a15'],ring:'#ff8a3c'}
+    };
+    function gateArt(c,o,time) {
+        // Two steel leaves which slide apart.
+        const t=o.open?clamp((time-o.open)/.28,0,1):0, w=o.gap+8;
+        if(t>=1) return;
+        const wait=o.since?clamp((time-o.since)/3.6,0,1):0;
+        for(const s of [-1,1]) {
+            c.save(); c.translate(o.x+s*w*t,o.y); c.scale(s,1);
+            c.globalAlpha=1-t;
+            rect(c,0,-15,w,30,'#09051f',5);
+            rect(c,2,-13,w-4,26,gradient(c,-13,26,'#eef2ff','#8f9ac6','#3e4777'),4);
+            c.save(); c.beginPath(); c.rect(4,-5,w-8,10); c.clip();
+            for(let i=-1;i<9;i++) path(c,[i*20,5,i*20+10,5,i*20+20,-5,i*20+10,-5],i%2?'#2a2030':'#ffc531');
+            c.restore();
+            c.restore();
+        }
+        if(t) return;
+        for(let i=0;i<5;i++) {
+            const lit=wait*5>i;
+            disk(c,o.x+(i-2)*24,o.y+28,7,'#0b0820');
+            if(lit) halo(c,o.x+(i-2)*24,o.y+28,20,'#5dffb066');
+            disk(c,o.x+(i-2)*24,o.y+28,4.6,lit?'#6dffb5':'#5b2740');
+        }
+    }
+    function ringArt(c,o,theme) {
+        const open=Math.acos(o.open)*.94, R=o.r;
+        c.save(); c.translate(o.x,o.y);
+        disk(c,0,0,R+4,theme.dish[2]+'c8');
+        halo(c,0,0,R,theme.ring+'55');
+        c.rotate(o.a);
+        c.lineCap='round';
+        for(const [w,color] of [[26,'#09051f'],[20,theme.ring],[12,'#fff'],[7,theme.ink]]) {
+            c.beginPath();
+            for(let i=0;i<3;i++) {
+                const a=i*2.0943951;
+                c.moveTo(Math.cos(a+open)*R,Math.sin(a+open)*R);
+                c.arc(0,0,R,a+open,a+2.0943951-open);
+            }
+            c.strokeStyle=color; c.lineWidth=w; c.stroke();
+        }
+        for(let i=0;i<3;i++) {
+            c.save(); c.rotate(i*2.0943951+1.0471976);
+            rect(c,R-84,-12,84,24,'#09051f',11);
+            rect(c,R-81,-9,80,18,gradient(c,-9,18,'#fff','#ffc13b','#d2571a'),9);
+            c.restore();
+        }
+        for(let i=0;i<18;i++) { const a=i*.349; disk(c,Math.cos(a)*(R-26),Math.sin(a)*(R-26),2.4,'#ffffff55'); }
+        c.lineCap='butt';
+        c.rotate(-o.a);
+        disk(c,0,0,17,'#09051f'); disk(c,0,0,13,theme.ink); disk(c,-3,-4,5,'#fffc');
+        c.restore();
+    }
+    function seesawArt(c,o) {
+        c.save(); c.translate(o.x,o.y);
+        path(c,[0,4,34,62,-34,62],'#09051f');
+        path(c,[0,12,26,57,-26,57],gradient(c,10,48,'#ffd668','#e2662a'));
+        disk(c,0,44,6,'#0b0820');
+        c.rotate(o.a);
+        stamp(c,'seesaw'+o.half,0,0,2*o.half+90,92,ctx=>{
+            const w=o.half*2;
+            ctx.shadowBlur=20; ctx.shadowColor='#5dffb0';
+            rect(ctx,-o.half-15,-14,w+30,30,'#09051f',15);
+            ctx.shadowBlur=0;
+            rect(ctx,-o.half-13,-13,w+26,26,gradient(ctx,-13,26,'#fff','#59f0b0','#0e8f6c','#59f0b0'),13);
+            for(let i=-3;i<=3;i++) if(i) path(ctx,[i*o.half/3.6-9,7,i*o.half/3.6,-7,i*o.half/3.6+9,7],'#07382c');
+            for(const s of [-1,1]) { disk(ctx,s*o.half,0,10,'#0b2a26'); disk(ctx,s*o.half,0,6,'#fff'); }
+        });
+        disk(c,0,0,14,'#09051f'); disk(c,0,0,10,'#ffd668'); disk(c,-3,-3,4,'#fff');
+        c.restore();
+    }
+    function geyserArt(c,o,time) {
+        const {x,y,half,top}=o;
+        const wob=reduced.matches?0:Math.sin(time*23)*8;
+        rect(c,x-half,top+90,half*2,y-top-90,gradient(c,top+90,y-top-90,'#ff5a1f00',o.warn?'#ff5a1f66':'#ff5a1f22'));
+        if(o.active) {
+            c.save(); c.globalCompositeOperation='lighter';
+            for(const [k,color] of [[1,'#ff3d12'],[.68,'#ff9a26'],[.36,'#fff0a8']]) {
+                const w=half*k, h=(y-top)*(.55+k*.45);
+                c.beginPath(); c.moveTo(x-w,y+14);
+                c.bezierCurveTo(x-w*1.1+wob,y-h*.5,x-w*.5-wob,y-h*.8,x+wob*.6,y-h);
+                c.bezierCurveTo(x+w*.5-wob,y-h*.8,x+w*1.1+wob,y-h*.5,x+w,y+14);
+                c.closePath(); c.fillStyle=color+'b0'; c.fill();
+            }
+            c.restore();
+        } else if(o.warn && !reduced.matches) for(let i=0;i<9;i++) {
+            const t=(time*1.6+i*.37)%1;
+            disk(c,x+Math.sin(i*5)*half*.7,y-t*150,(5+i%4*2)*(1-t),i%2?'#ffb347aa':'#ff5a1faa');
+        }
+        rect(c,x-half-4,y+4,half*2+8,20,'#09051f',8);
+        rect(c,x-half,y+7,half*2,13,gradient(c,y+7,13,'#ffdd75','#ff6a2b','#7a1d14'),6);
+        for(let i=-3;i<=3;i++) disk(c,x+i*22,y+13,4.5,o.warn?'#fff3b8':'#4a1018');
+    }
+    function dishArt(c,map) {
+        const t=themes[map], R=Marbles.BOWL;
+        const shade=c.createRadialGradient(0,0,30,0,0,R+30);
+        shade.addColorStop(0,'#020108'); shade.addColorStop(.2,t.dish[2]); shade.addColorStop(.62,t.dish[1]); shade.addColorStop(1,t.dish[0]);
+        disk(c,0,16,R+36,'#05031599');
+        disk(c,0,0,R+33,'#0a0620');
+        disk(c,0,0,R+29,gradient(c,-R,2*R,'#fff','#9aa3d0','#474f80','#c8cef0'));
+        disk(c,0,0,R+18,'#120c2c');
+        disk(c,0,0,R+13,t.ink); disk(c,0,0,R+8,'#fff'); disk(c,0,0,R+5,'#0b0720');
+        disk(c,0,0,R,shade);
+        // Turned grooves and a spiral make the slope readable.
+        for(let r=90;r<R;r+=34) {
+            c.beginPath(); c.arc(0,0,r,0,Math.PI*2);
+            c.strokeStyle='#ffffff'+(r>300?'16':'0f'); c.lineWidth=1.5; c.stroke();
+        }
+        c.lineCap='round';
+        for(let k=0;k<6;k++) {
+            c.beginPath();
+            for(let i=0;i<=40;i++) { const a=k*1.0472+i*.045, r=R-12-i*8.3; c.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+            c.strokeStyle=(k%2?t.ink:t.ring)+'38'; c.lineWidth=13; c.stroke();
+        }
+        c.lineCap='butt';
+        const light=c.createLinearGradient(-R,-R,R*.4,R*.4);
+        light.addColorStop(0,'#ffffff3c'); light.addColorStop(.4,'#ffffff08'); light.addColorStop(1,'#ffffff00');
+        disk(c,0,0,R,light);
+        for(let i=0;i<36;i++) { const a=i*Math.PI/18; disk(c,Math.cos(a)*(R+23.5),Math.sin(a)*(R+23.5),3.4,i%3?'#ffffffaa':t.cool); }
+    }
+    function bowlScene(c,race,map,time,clock) {
+        const {x,y}=race.bowl,t=themes[map];
+        c.save(); c.translate(x,y);
+        stamp(c,'dish'+map,0,0,1000,1000,ctx=>dishArt(ctx,map),1.5);
+        if(race.quota<race.balls.length) {
+            const r=(race.rim+Marbles.BOWL)/2;
+            c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.strokeStyle='#05031a90'; c.lineWidth=Marbles.BOWL-race.rim; c.stroke();
+            c.beginPath(); c.arc(0,0,race.rim,0,Math.PI*2); c.strokeStyle=t.cool+'90'; c.lineWidth=3; c.stroke();
+        }
+        const hole=Math.max(race.hole,race.opened?race.r*.6:0);
+        if(race.opened) {
+            // The lip: a toothed ring which slows down until it lets a marble in.
+            const lip=race.lip;
+            halo(c,0,0,hole+95,lip>.05?'#ff4a3c66':'#5dffb066');
+            disk(c,0,0,hole+15,'#0a0620');
+            c.save(); c.rotate(race.spun);
+            const n=14;
+            for(let i=0;i<n;i++) {
+                c.beginPath(); c.arc(0,0,hole+8,i*2*Math.PI/n,(i+.55)*2*Math.PI/n);
+                c.strokeStyle=lip>.05?'#ff5f45':'#5dffb0'; c.lineWidth=9; c.stroke();
+            }
+            c.restore();
+            const pit=c.createRadialGradient(0,0,hole*.2,0,0,hole+2);
+            pit.addColorStop(0,'#000'); pit.addColorStop(.75,'#050110'); pit.addColorStop(1,t.dish[1]);
+            disk(c,0,0,hole+1,pit);
+        } else {
+            const wait=race.landed?clamp((time-race.landed)/(race.duel?2.6:6.4),0,1):0, R=Marbles.CAP;
+            halo(c,0,0,R*2,t.ink+'70');
+            disk(c,0,8,R+3,'#05021a'); disk(c,0,3,R,t.ink); disk(c,0,0,R,gradient(c,-R,2*R,'#fff','#8c84b8','#2a2450'));
+            disk(c,0,0,R-6,'#141033'); disk(c,0,0,R-10,gradient(c,-R,2*R,t.cool,t.ink,t.dish[0]));
+            c.beginPath(); c.arc(0,0,R-3,-Math.PI/2,-Math.PI/2+Math.PI*2*wait); c.strokeStyle='#5dffb0'; c.lineWidth=6; c.stroke();
+            sparkle(c,0,0,30,'#fffbe0');
+        }
+        c.restore();
+        if(!race.decided) for(const p of race.rotor) {
+            c.save(); c.translate(p.x,p.y); c.rotate(p.a);
+            stamp(c,'rotor'+map,0,0,2*p.half+90,92,ctx=>barArt(ctx,p.half,true,false));
+            c.restore();
+        }
+    }
+    // Head and shoulders above the rest: the winner over the hole with laurels and rays.
+    function champion(c,race,age,name) {
+        const b=race.winner,k=1-Math.exp(-age*4),R=88*k;
+        c.save(); c.translate(race.bowl.x,race.bowl.y-60*k);
+        c.globalAlpha=Math.min(1,age*3);
+        if(!reduced.matches) {
+            c.save(); c.rotate(age*.35);
+            for(let i=0;i<16;i++) {
+                c.rotate(Math.PI/8);
+                path(c,[0,0,-46*k,-430*k,46*k,-430*k],i%2?'#ffd95a30':'#ffffff14');
+            }
+            c.restore();
+        }
+        halo(c,0,0,250*k+1,'#ffd04caa');
+        for(const s of [-1,1]) for(let i=0;i<8;i++) {
+            const a=Math.PI/2-s*(.35+i*.3);
+            c.save(); c.translate(Math.cos(a)*(R+24),Math.sin(a)*(R+24)); c.rotate(a+s*.5);
+            c.beginPath(); c.ellipse(0,0,9*k,25*k,0,0,Math.PI*2); c.fillStyle='#8a5a08'; c.fill();
+            c.beginPath(); c.ellipse(-1.5*k,0,6.5*k,22*k,0,0,Math.PI*2); c.fillStyle=i%2?'#ffd44f':'#fff0a0'; c.fill();
+            c.restore();
+        }
+        const hop=reduced.matches?0:Math.abs(Math.sin(age*5))*16*Math.exp(-age*.5);
+        c.translate(0,-hop);
+        marble(c,b.id,Math.max(1,R));
+        c.translate(0,hop);
+        c.font='900 54px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+        const w=Math.min(720,c.measureText(name).width+90);
+        rect(c,-w/2-5,R+44,w+10,94,'#ffda5a',26);
+        rect(c,-w/2,R+49,w,84,'#22102f',22);
+        c.fillStyle='#ffe58a'; c.fillText(name,0,R+93,w-40);
+        c.restore();
     }
     class View {
         constructor(canvas) {
@@ -1027,6 +1570,7 @@
         }
         reset(map) {
             this.fx.length=0; this.camera=0; this.shake=0;
+            this.docked=false; this.glory=0; this.nextBurst=.15; this.spun=0;
             this.scope=1;
             this.labels.clear();
             if (this.map!==map) { this.map=map; this.resize(); }
@@ -1054,7 +1598,7 @@
             trackTile(tile,this.map);
             this.tile=tile.canvas;
         }
-        effect(o,b,power) {
+        effect(b,power) {
             const top=this.camera-this.top;
             if (reduced.matches || this.fx.length>=48 || b.y<top || b.y>top+this.height*this.scope) return;
             if ((power===2||power===4) && performance.now()-this.lastImpact>480) {
@@ -1063,31 +1607,51 @@
             }
             this.fx.push({x:b.x,y:b.y,color:power===4?'#ffb63f':ballColor(b.id),power,age:0});
         }
-        draw(race,waiting,dt) {
+        pop(x,y,color,ring) {
+            if(!reduced.matches && this.fx.length<60) this.fx.push({x,y,color,ring,life:.5,age:0});
+        }
+        draw(race,waiting,dt,alpha=1) {
             const c=this.c, offset=this.top;
             if (!this.sky) return;
-            let lead=0, tail=FINISH;
-            for (const b of race.balls) if(!b.time) {
-                lead=Math.max(lead,b.y); tail=Math.min(tail,b.y);
+            const time=race.time-(1-alpha)*STEP;
+            // Fast ticks are drawn as they are, slow motion needs the steps in between.
+            for(const b of race.balls) {
+                const far=Math.abs(b.x-b.ox)+Math.abs(b.y-b.oy)>60;
+                b.sx=far?b.x:b.ox+(b.x-b.ox)*alpha; b.sy=far?b.y:b.oy+(b.y-b.oy)*alpha;
+            }
+            const onTrack=race.balls.filter(b=>!b.time && !b.bowl && !b.fly && !b.seat);
+            // Whoever comes last may win, so the camera waits for them.
+            const inBowl=race.opened>0 || race.duel || !onTrack.length || (race.landed>0 && (race.first || onTrack.every(b=>b.y>race.edge-500)));
+            const {bowl}=race;
+            let lead=0, tail=bowl.y;
+            for (const b of onTrack) {
+                lead=Math.max(lead,b.sy); tail=Math.min(tail,b.sy);
             }
             // Widen the view once the pack spreads. Keep the wider view after a jump.
             const spread=Math.max(0,lead-tail);
-            if (!waiting && !reduced.matches && this.camera>GATE+offset && this.scale>.68) {
+            const fit=Math.max(1,(2*Marbles.BOWL+150)/(this.height-(100/this.scale)));
+            if (!waiting && inBowl) {
+                const tense=race.tense && !reduced.matches;
+                const goal=tense?Math.min(fit*.56,.72):fit;
+                this.scope+=(goal-this.scope)*(1-Math.exp(-dt*(tense?2.6:3.4)));
+            } else if (!waiting && !reduced.matches && this.camera>GATE+offset && this.scale>.68) {
                 const desired=clamp(spread/(this.height*.65),1,Math.min(1.4,this.scale/.65));
                 this.scope+=clamp(desired-this.scope,0,dt*.66);
             }
-            const zoom=this.scale>.68 ? this.scope : 1;
+            const zoom=this.scope;
             const h=this.height*zoom, w=this.width*zoom, u=this.unit/zoom;
             const center=(lead+tail)/2;
             const focus=race.first ? Math.max(lead-h*.2,center) : Math.min(tail+h*.22,center);
-            const goal=lead ? focus : (race.finished?FINISH:0);
-            const target=Math.max(0,Math.min(FINISH-h*.69+offset,goal-h*.49+offset));
+            const pinned=inBowl ? bowl.y-h*.5+offset : Math.max(0,focus-h*.49+offset);
+            const target=Math.min(bowl.y-h*.5+offset,lead||inBowl?pinned:0);
             if (!waiting) {
                 // Ignore small rebounds so each pin strike doesn't reverse the camera.
                 const delta=target-this.camera;
-                const pan=delta>0?delta:Math.min(0,delta+h*.07);
-                this.camera+=clamp(pan*(1-Math.exp(-10*dt)), -1350*dt, 4800*dt);
-                if (race.finished===race.balls.length) this.camera=target;
+                const pan=inBowl||delta>0?delta:Math.min(0,delta+h*.07);
+                this.camera+=clamp(pan*(1-Math.exp(-(inBowl?6:10)*dt)), -1350*dt, 4800*dt);
+                // While zooming the hole has to stay where it is.
+                if (inBowl && this.docked) this.camera=target;
+                if (inBowl && Math.abs(target-this.camera)<6) this.docked=true;
             }
             const y=this.camera;
             c.setTransform(u,0,0,u,0,0);
@@ -1107,8 +1671,8 @@
                 if(waiting) stamp(c,'gate',500,GATE,1000,90,ctx=>{ctx.translate(-500,0); startGate(ctx);});
                 else rect(c,42,GATE,916,3,'#ec88ff');
             }
+            const seconds=performance.now()/1000;
             if (!reduced.matches) {
-                const seconds=performance.now()/1000;
                 if(waiting) {
                     for(let i=0;i<6;i++) {
                         const a=.5+.5*Math.sin(seconds*2+i*2);
@@ -1133,38 +1697,52 @@
                     }
                 }
             }
-            if (y+h>FINISH-30)
-                stamp(c,'finish',500,FINISH,1000,360,ctx=>{ctx.translate(-500,0); finishLine(ctx);});
+            if (y+h>race.edge-60) {
+                stamp(c,'lip',500,race.edge,1000,120,ctx=>{ctx.translate(-500,0); lipArt(ctx);});
+                this.spun=(this.spun||0)+dt*(1.2+race.lip*15);
+                race.spun=this.spun;
+                bowlScene(c,race,this.map,time,seconds);
+            }
             for(const o of race.objects) {
-                if(o.y<y-offset-210 || o.y>y+h+210) continue;
-                if(race.time>31.5) c.globalAlpha=clamp(1-(race.time-31.5)*1.8,.1,1);
-                this.obstacle(c,o,race.time);
+                if(o.y<y-offset-230 && o.type!=='geyser') continue;
+                if(o.y>y+h+230-offset && o.type!=='geyser') continue;
+                if(race.time>Marbles.OVERTIME) c.globalAlpha=clamp(1-(race.time-Marbles.OVERTIME)*1.8,.15,1);
+                this.obstacle(c,o,time);
                 c.globalAlpha=1;
             }
             for(const p of race.pads) {
-                if (p.y>y-offset-50 && p.y<y+h-offset+70) jumpArt(c,p,race.time);
+                if (p.y>y-offset-50 && p.y<y+h-offset+70) jumpArt(c,p,time);
             }
+            this.drawBalls(c,race,waiting,y-offset,zoom);
             for (let i=this.fx.length-1;i>=0;i--) {
                 const f=this.fx[i];
                 f.age+=dt;
-                if(f.age>.32) { this.fx.splice(i,1); continue; }
-                c.globalAlpha=1-f.age/.32;
-                for(let k=0;k<6;k++) {
+                const life=f.life||.32;
+                if(f.age>life) { this.fx.splice(i,1); continue; }
+                const t=f.age/life;
+                c.globalAlpha=1-t;
+                if(f.ring) {
+                    c.beginPath(); c.arc(f.x,f.y,20+f.ring*(1-(1-t)**3),0,Math.PI*2);
+                    c.strokeStyle=f.color; c.lineWidth=10*(1-t)+1; c.stroke();
+                } else if(f.burst) {
+                    for(let k=0;k<f.burst;k++) {
+                        const a=k*2.4,r=(1-(1-t)**2)*(120+k%5*46);
+                        rect(c,f.x+Math.cos(a)*r-4,f.y+Math.sin(a)*r+t*t*110-4,8,8,k%3?f.color:'#fff');
+                    }
+                } else for(let k=0;k<6;k++) {
                     const r=(.09+f.age)*135*Math.min(2,f.power);
                     disk(c,f.x+Math.sin(k*2.4)*r,f.y+Math.cos(k*2.4)*r,2+k%3,k%2?'#fff':f.color);
                 }
                 c.globalAlpha=1;
             }
-            this.drawBalls(c,race,waiting,y-offset,zoom);
-            if (race.winner && race.finished===race.balls.length) {
-                const b=race.winner, x=clamp(b.x,74,926);
-                c.save(); c.translate(x,FINISH-60);
-                halo(c,0,0,105,'#ffcf5d');
-                marble(c,b.id,46);
-                for(let i=0;i<8;i++) {
-                    c.rotate(Math.PI/4); sparkle(c,0,68,10);
+            if (race.decided) {
+                this.glory+=dt;
+                if(!reduced.matches && this.glory>this.nextBurst && this.glory<5) {
+                    this.nextBurst=this.glory+.2;
+                    const a=this.glory*7.3;
+                    this.fx.push({x:bowl.x+Math.cos(a)*300,y:bowl.y+Math.sin(a*1.7)*260-40,color:colors[Math.floor(a)%8],burst:22,life:.9,age:0});
                 }
-                c.restore();
+                champion(c,race,this.glory,label(race.winner));
             }
         }
         obstacle(c,o,t) {
@@ -1173,54 +1751,59 @@
                 case 'peg': stamp(c,'peg',x,y,52,52,pegArt); break;
                 case 'drum': stamp(c,'drum'+o.color,x,y,156,156,ctx=>drumArt(ctx,o.color)); break;
                 case 'bar':
-                    c.save(); c.translate(x,y); c.rotate(o.angle+o.omega*t);
+                    if(o.tilt) { seesawArt(c,o); break; }
+                    c.save(); c.translate(x,y); c.rotate(o.omega?o.angle+o.omega*t:o.a);
                     stamp(c,'bar'+o.half+!!o.omega+(x>500),0,0,2*o.half+90,92,ctx=>barArt(ctx,o.half,!!o.omega,x>500));
                     c.restore(); break;
                 case 'boost': stamp(c,'boost',x,y,120,120,boostArt); break;
-                case 'portal':
-                    c.save(); c.translate(x,y); c.rotate(t*3);
-                    stamp(c,'portal',0,0,130,130,ctx=>{
-                        halo(ctx,0,0,65,'#d433ff'); disk(ctx,0,0,39,'#2b1142');
-                        for(let i=0;i<4;i++) {
-                            ctx.rotate(1.57); ctx.beginPath(); ctx.arc(0,8,27,0,2);
-                            ctx.strokeStyle='#f79aff'; ctx.lineWidth=5; ctx.stroke();
-                        }
-                    });
-                    c.restore(); break;
+                case 'gate': gateArt(c,o,t); break;
+                case 'ring': ringArt(c,o,themes[this.map]); break;
+                case 'geyser': geyserArt(c,o,t); break;
             }
         }
         drawBalls(c,race,waiting,top,zoom) {
             const r=race.r, many=race.balls.length>12;
-            const visible=race.balls.filter(b=>!b.time && b.y>=top-r && b.y<=top+this.height*zoom+r);
+            const visible=race.balls.filter(b=>!b.time && b.sy>=top-r && b.sy<=top+this.height*zoom+r && !(race.decided && b===race.winner))
+                .sort((a,b)=>(a.fly&&!a.seat?1:0)-(b.fly&&!b.seat?1:0));
             for(const b of visible) {
-                const color=b.rising?'#ff9935':ballColor(b.id);
+                const color=b.rising||b.flame>.05?'#ff9935':ballColor(b.id);
+                // A dive arcs towards the viewer, its shadow stays on the floor.
+                const air=b.fly&&!b.waiting ? Math.sin(Math.PI*clamp((race.time-b.fly)/Marbles.FLIGHT,0,1)) : 0;
+                const size=1+air*.55, lift=air*46;
+                if(air) disk(c,b.sx,b.sy+8,r*(1-air*.25),'#02010c88');
                 if(!reduced.matches) {
                     c.globalAlpha=.31;
                     for(let i=0;i<b.trail.length;i++) {
                         const p=b.trail[i];
-                        disk(c,p.x,p.y,(i+1)*r*.094,color);
+                        disk(c,p.x,p.y,(i+1)*r*(b.hot>race.time||b.flame>.05?.13:.094),color);
                     }
                     c.globalAlpha=1;
                 }
                 if (b.rising) {
-                    stamp(c,'jumpGlow',b.x,b.y,5*r,5*r,ctx=>{
+                    stamp(c,'jumpGlow',b.sx,b.sy,5*r,5*r,ctx=>{
                         halo(ctx,0,0,2.5*r,'#ffae21');
                         ctx.beginPath(); ctx.arc(0,0,r*1.2,0,Math.PI*2);
                         ctx.strokeStyle='#fff493'; ctx.lineWidth=2.5; ctx.stroke();
                     });
                 }
                 if(b.pass>race.time) c.globalAlpha=.6;
-                stamp(c,'ball'+b.id+'-'+r,b.x,b.y,r*3,r*3,ctx=>{
+                if(b.hot>race.time) { c.beginPath(); c.arc(b.sx,b.sy,r*1.22,0,Math.PI*2); c.strokeStyle='#8dfff8'; c.lineWidth=3; c.stroke(); }
+                if(b.flame>.05 && !reduced.matches) for(let i=0;i<5;i++) disk(c,b.sx+Math.sin(i*4+race.time*20)*r*.4,b.sy-r*(.5+i*.42),r*(.75-i*.12),['#ff5a1fcc','#ff7d22cc','#ffa52ecc','#ffd257cc','#fff0a8cc'][i]);
+                c.save(); c.translate(b.sx,b.sy-lift); c.scale(size,size);
+                stamp(c,'ball'+b.id+'-'+r,0,0,r*3,r*3,ctx=>{
                     ctx.shadowColor=color; ctx.shadowBlur=r*.44;
                     marble(ctx,b.id,r);
                 });
+                c.restore();
                 c.globalAlpha=1;
             }
             if (many&&waiting) return;
             const used=[];
-            const textSize=clamp(Math.round(15*zoom/this.scale),16,32);
+            const textSize=clamp(Math.round(15*zoom/this.scale),14,38);
             c.font='800 '+textSize+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-            for(const b of visible.sort((a,b)=>race.first?b.y-a.y:a.y-b.y)) {
+            const byPlace=new Map(race.order().map((b,i)=>[b,i]));
+            for(const b of visible.sort((a,b)=>byPlace.get(a)-byPlace.get(b))) {
+                if(b.seat||race.decided) continue;
                 if (many && used.length>=6) break;
                 const maxWidth=waiting?Math.min(148,785/race.balls.length):145;
                 const key=b.id+'-'+waiting+'-'+textSize;
@@ -1233,17 +1816,18 @@
                     this.labels.set(key,{name,w:Math.min(c.measureText(name).width+22,maxWidth)});
                 }
                 const {name,w}=this.labels.get(key),h=textSize+10;
-                const x=clamp(b.x,w/2+5,995-w/2);
-                let y=b.y-r-12-h;
+                const x=clamp(b.sx,w/2+5,995-w/2);
+                const by=b.sy;
+                let y=by-r-12-h;
                 if(!waiting) {
-                    if (y-top<52*zoom/this.scale) y=b.y+r+7;
+                    if (y-top<52*zoom/this.scale) y=by+r+7;
                     let attempts=0;
                     while(used.some(a=>Math.abs(a.x-x)<(a.w+w)/2+3 && Math.abs(a.y-y)<h+3) && attempts++<2) y-=h+4;
                     if(attempts>2) continue;
                 }
                 used.push({x,y,w});
                 rect(c,x-w/2,y,w,h,b.rising?'#9c390b':'#0b0825e8',8);
-                if(y>b.y) path(c,[x-5,y,x,y-5,x+5,y],'#0b0825e8');
+                if(y>by) path(c,[x-5,y,x,y-5,x+5,y],'#0b0825e8');
                 else path(c,[x-5,y+h-1,x,y+h+5,x+5,y+h-1],'#0b0825e8');
                 c.fillStyle='#fff'; c.fillText(name,x,y+h/2+1,w-10);
             }
@@ -1286,7 +1870,7 @@
     }
     function clock(t) {
         const ms=Math.round(t*1000);
-        return '00:'+String(Math.floor(ms/1000)).padStart(2,'0')+'<small>.'+String(ms%1000).padStart(3,'0')+'</small>';
+        return '0'+Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'<small>.'+String(ms%1000).padStart(3,'0')+'</small>';
     }
     function controls() {
         const active=playing(), done=mode==='done', locked=active||mode==='settling';
@@ -1314,12 +1898,12 @@
     }
     function rankings() {
         const idle=mode==='idle'||mode==='countdown';
-        const list=$('rankingList'), order=idle?race.balls:race.order();
+        const list=$('rankingList'), order=idle?race.balls:race.winner&&race.first?race.order():race.winner?[race.winner,...race.order().filter(b=>b!==race.winner)]:race.order();
         order.forEach((b,i)=>{
             const row=rows[b.id];
             if(list.children[i]!==row) list.insertBefore(row,list.children[i]||null);
             row.firstChild.textContent=idle?'–':i+1;
-            row.lastChild.textContent=b.time?b.time.toFixed(3)+'초':idle?'대기':b.rising?'점프 중':Math.floor(clamp((b.y-GATE)/(FINISH-GATE)*100,0,99))+'%';
+            row.lastChild.textContent=b.time?b.time.toFixed(3)+'초':idle?'대기':b.seat?'대기 중':b.bowl?'구멍 '+Math.max(0,Math.round((race.depth(b)-race.hole)/4))+'cm':b.fly?'다이빙':b.rising?'점프 중':Math.floor(clamp((b.y-GATE)/(race.edge-GATE)*90,0,90))+'%';
             row.classList.toggle('rising',b.rising);
             row.classList.toggle('won',!idle&&i===0);
         });
@@ -1327,15 +1911,15 @@
         const live=!idle && order.length;
         badge.parentElement.classList.toggle('racing',!!live);
         if(live) {
-            const leader=order[0], decided=first?leader.time:race.finished===order.length;
+            const leader=order[0], decided=race.decided;
             badge.parentElement.style.setProperty('--color',ballColor(leader.id));
-            badge.textContent=(decided?'당첨 ':first?'선두 ':'최후미 ')+leader.name;
+            badge.textContent=(decided?'당첨 ':first?'선두 ':'맨 뒤 ')+leader.name;
         } else badge.textContent=maps[map].name;
         $('arrivals').textContent=race.finished+' / '+race.balls.length;
         lastRank=race.time;
     }
     async function digest(value,names) {
-        const data=JSON.stringify(['marble-v3.1',value,map,first,names]);
+        const data=JSON.stringify(['marble-v4',value,map,first,names]);
         const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
         return Array.from(new Uint8Array(raw),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     }
@@ -1347,6 +1931,7 @@
         $('hint').textContent=error||'쉼표 또는 줄바꿈으로 구분 · 중복 응모는 이름*3';
         $('hint').classList.toggle('error',!!error);
         $('phase').textContent='';
+        $('caption').hidden=true; banner(''); score(null);
         $('timer').innerHTML=clock(0);
         $('mapBadge').textContent=maps[map].name;
         $('proof').textContent='HASH  —';
@@ -1360,6 +1945,7 @@
             $('proof').textContent='HASH  '+key.slice(0,10);
         }
         race=new Race(names,map,parseInt(key.slice(0,8),16),first);
+        race.jumps=0; said={at:-9,p:0}; wall=0; quiet={};
         view.reset(map);
         rows=race.balls.map(makeRow);
         $('rankingList').replaceChildren(...rows);
@@ -1373,38 +1959,220 @@
         if(race) view.draw(race,mode==='idle'||mode==='countdown',0);
     }).observe($('arena'));
 
+    // ---------------------------------------------------------------- what the arena says
+    // 은/는, 이/가 and so on after any name, digits included.
+    function josa(word,pair) {
+        const [closed,open]=pair.split('/');
+        const last=word.replace(/[^0-9A-Za-z가-힣]/g,'').at(-1)||'', code=last.charCodeAt(0)-0xac00;
+        const shut=code>=0&&code<11172 ? code%28>0 : /[013678lmnrLMNR]/.test(last);
+        return word+(shut?closed:open);
+    }
+    const scenes={
+        jump:['반동 발판!','먼저 밟으면 거꾸로 튕겨 오른다'],
+        sluice:['병목 수문!','모두 모이면 한꺼번에 쏟아진다'],
+        drum:['회전 드럼!','구멍이 돌아올 때만 빠져나간다'],
+        seesaw:['시소 광장!','한쪽에 떨어지면 반대쪽이 날아간다'],
+        crater:['위험한 지름길!','가운데는 빠르지만 용암이 솟는다'],
+        bowl:['마지막 그릇!','빙글빙글, 가운데 구멍이 결승선']
+    };
+    let said={at:-9,p:0}, wall=0, bannerEnd=0;
+    function say(text,p) {
+        if(race.decided&&p<10) return;
+        const age=wall-said.at;
+        if(!(p>=8||age>(p>=5?1:1.6)||(age>.5&&p>said.p+1))) return;
+        said={at:wall,p};
+        const el=$('caption');
+        el.textContent=text; el.hidden=!text;
+    }
+    function banner(title,sub='',time=1.7) {
+        const el=$('banner');
+        el.replaceChildren();
+        if(title) {
+            const big=document.createElement('strong'), small=document.createElement('span');
+            big.textContent=title; small.textContent=sub;
+            el.append(big,small);
+        }
+        el.hidden=!title;
+        bannerEnd=title?wall+time:0;
+        if(title&&!reduced.matches) el.animate([{scale:'1.4',opacity:0},{scale:'1',opacity:1}],{duration:190,easing:'cubic-bezier(.2,1.4,.4,1)'});
+    }
+    function react(events) {
+        for(const e of events) {
+            const b=e.b, name=b&&label(b), ahead=race.leader===b;
+            if(e.type==='hit') { hit(b,e.power); continue; }
+            switch(e.type) {
+                case 'scene': {
+                    const again=e.scene==='jump'&&race.jumps++;
+                    const last=e.scene==='jump'&&race.scenes.filter(s=>s.type==='jump'&&s.seen).length===3;
+                    if(!again||last) banner(last?'역전 발판!':scenes[e.scene][0],last&&race.quota<race.balls.length?'결승 그릇에는 먼저 온 8개만 들어간다':scenes[e.scene][1]);
+                    sfx(e.scene==='bowl'?'whoosh':'scene');
+                    break;
+                }
+                case 'jump':
+                    view.effect(b,4); sfx('jump');
+                    say(ahead&&first?'선두 '+josa(name,'이/가')+' 발판에 튕겨 되돌아간다!':josa(name,'이/가')+' 발판을 밟고 튀어 올랐다!',ahead?6:3);
+                    break;
+                case 'shut': say('수문이 막혔다. 뒤따르던 구슬까지 모두 모인다',7); break;
+                case 'sluice': view.pop(e.x,e.y,'#6dffb5',240); sfx('sluice'); say('수문 개방! 한꺼번에 쏟아진다!',8); break;
+                case 'fling': view.effect(b,2); sfx('fling'); say(josa(name,'이/가')+' 시소에 날아갔다!',5); break;
+                case 'erupt': sfx('erupt'); break;
+                case 'blast': view.pop(b.x,b.y,'#ff8a3c',120); say(josa(name,'이/가')+' 용암에 튕겨 올랐다!',6); break;
+                case 'knock':
+                    view.effect(b,2); sfx('knock',e.speed);
+                    if(e.near) say(josa(name,'이/가')+' '+josa(label(e.on),'을/를')+(first?' 구멍 앞에서 쳐 냈다!':' 구멍 쪽으로 밀었다!'),6);
+                    else if(e.speed>420) say(josa(name,'이/가')+' '+josa(label(e.on),'을/를')+' 들이받았다!',b.hot>race.time?5:3);
+                    break;
+                case 'lead':
+                    say(first?(race.landed?josa(name,'이/가')+' 구멍에 가장 가깝다!':pickLine(b,['새 선두는 '+name+'!',josa(name,'이/가')+' 앞으로 나선다!',name+' 선두!'])):
+                        (race.landed?josa(name,'이/가')+' 가장 오래 버틸 기세다!':josa(name,'이/가')+' 맨 뒤로 처졌다. 지금은 가장 유리하다!'),4);
+                    break;
+                case 'dive':
+                    sfx('dive');
+                    say(e.place===1?josa(name,'이/가')+' 가장 먼저 그릇으로 뛰어든다!':name+' 합류!',e.place===1?7:3);
+                    break;
+                case 'full': banner('결승 진출 8개 확정!','나머지는 둘레를 돌며 기다린다',1.8); break;
+                case 'open':
+                    view.pop(race.bowl.x,race.bowl.y,'#5dffb0',330); sfx('open');
+                    banner(race.duel?'최후의 둘!':'구멍이 열렸다!',race.duel?'먼저 빠지는 쪽이 진다':first?'테두리가 멈춰야 들어간다':'끝까지 남아야 이긴다',1.6);
+                    break;
+                case 'plug': view.pop(race.bowl.x,race.bowl.y,'#ffcf4d',400); sfx('plug'); say('마개가 다시 솟았다! 둘만 남아 처음부터!',9); break;
+                case 'swat': sfx('swat'); say(josa(name,'이/가')+' 회전 날개에 걸렸다!',2); break;
+                case 'rattle':
+                    view.effect(b,2); sfx('rattle');
+                    say(pickLine(b,[josa(name,'이/가')+' 구멍을 핥고 돌아 나왔다!',name+', 들어갈 뻔했다!',josa(name,'이/가')+' 테두리에 튕겼다!'],b.rattles),5);
+                    break;
+                case 'drop':
+                    if(race.decided&&race.decided!==race.time) break;
+                    sfx('drop'); view.pop(race.bowl.x,race.bowl.y,ballColor(b.id),150);
+                    if(!first) say(josa(name,'이/가')+' 빠졌다! '+(e.left>1?e.left+'개 남았다':''),7);
+                    break;
+                case 'win':
+                    view.shake=.2; sfx('win');
+                    say(first?josa(name,'이/가')+' 가장 먼저 구멍에 들어갔다!':josa(name,'이/가')+' 끝까지 살아남았다!',10);
+                    banner('');
+                    break;
+            }
+        }
+    }
+    // Marbles of the same name are told apart by their number.
+    const label=b=>race.balls.some(o=>o!==b&&o.name===b.name) ? b.name+' '+(b.id+1)+'번' : b.name;
+    const pickLine=(b,lines,n=0)=>lines[(b.slot+n+Math.floor(race.time/2))%lines.length];
+
     // Audio uses its own clock and never consumes the race random stream.
-    let audio, lastSound=0, sound=settings.get('sound','on')==='on';
+    let audio, bus, music, noise, lastSound=0, beat=0, count=0, tune='', sound=settings.get('sound','on')==='on';
     function syncAudio() {
         icon($('soundToggle'),sound?'volume':'mute',sound?'소리 끄기':'소리 켜기');
         $('soundToggle').setAttribute('aria-pressed',String(sound));
+        if(audio) bus.gain.setTargetAtTime(sound?.8:0,audio.currentTime,.02);
     }
     function enableAudio() {
         if(!sound||!window.AudioContext) return;
         try {
-            audio??=new AudioContext();
+            if(!audio) {
+                audio=new AudioContext();
+                // One limiter for everything, so sixty marbles in a funnel cannot clip.
+                const limiter=audio.createDynamicsCompressor();
+                limiter.threshold.value=-16; limiter.ratio.value=9; limiter.attack.value=.003;
+                bus=audio.createGain(); bus.gain.value=.8;
+                bus.connect(limiter).connect(audio.destination);
+                music=audio.createGain(); music.gain.value=.5; music.connect(bus);
+                noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+                const data=noise.getChannelData(0);
+                for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+            }
             if (audio.state==='suspended') audio.resume();
         } catch { sound=false; syncAudio(); }
     }
-    function tone(f,h=.12,v=.04,delay=0,type='sine') {
-        if(!audio||!sound) return;
-        const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
-        osc.type=type; osc.frequency.value=f;
-        gain.gain.setValueAtTime(.0001,t);
-        gain.gain.linearRampToValueAtTime(v,t+.008);
-        gain.gain.exponentialRampToValueAtTime(.0001,t+h);
-        osc.connect(gain).connect(audio.destination);
-        osc.start(t); osc.stop(t+h+.01);
+    function note(type,f,at,h,v,to=f,out=music) {
+        const osc=audio.createOscillator(),gain=audio.createGain();
+        osc.type=type; osc.frequency.setValueAtTime(f,at);
+        if(to!==f) osc.frequency.exponentialRampToValueAtTime(Math.max(20,to),at+h);
+        gain.gain.setValueAtTime(.0001,at);
+        gain.gain.exponentialRampToValueAtTime(v,at+Math.min(.01,h/4));
+        gain.gain.exponentialRampToValueAtTime(.0001,at+h);
+        osc.connect(gain).connect(out);
+        osc.start(at); osc.stop(at+h+.02);
     }
-    function hit(o,b,power) {
-        view.effect(o,b,power);
+    function hiss(at,h,v,from,to=from,type='bandpass',out=bus) {
+        const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+        source.buffer=noise; source.loop=true; filter.type=type; filter.Q.value=.8;
+        filter.frequency.setValueAtTime(from,at);
+        if(to!==from) filter.frequency.exponentialRampToValueAtTime(to,at+h);
+        gain.gain.setValueAtTime(v,at); gain.gain.exponentialRampToValueAtTime(.0001,at+h);
+        source.connect(filter).connect(gain).connect(bus===out?bus:out);
+        source.start(at,(at*7)%.8); source.stop(at+h+.02);
+    }
+    function tone(f,h=.12,v=.04,delay=0,type='sine',to=f) {
+        if(audio&&sound) note(type,f,audio.currentTime+delay,h,v*1.7,to,bus);
+    }
+    function gust(h,v,from,to,delay=0,type='bandpass') {
+        if(audio&&sound) hiss(audio.currentTime+delay,h,v,from,to,type);
+    }
+    function hit(b,power) {
+        view.effect(b,power);
         if(!audio||!sound||audio.currentTime-lastSound<.07) return;
         lastSound=audio.currentTime;
-        const note=[392,440,523,587,659,784][b.id%6];
-        if(power===4) { tone(330,.14); tone(494,.16,.05,.055); tone(740,.2,.04,.11); }
-        else if(power===3) { tone(880,.23); tone(1320,.21,.04,.08); }
-        else if(power===2) tone(note,.21,.04,0,'triangle');
-        else tone(note*.5,.1,.023);
+        const pitch=[392,440,523,587,659,784][b.id%6];
+        if(power===2) tone(pitch,.21,.04,0,'triangle');
+        else { tone(pitch*2.5,.05,.014); tone(pitch*.5,.1,.02); }
+    }
+    let quiet={};
+    function sfx(kind,force=0) {
+        if(!audio||!sound||audio.currentTime<(quiet[kind]||0)) return;
+        quiet[kind]=audio.currentTime+.09;
+        switch(kind) {
+            case 'jump': tone(330,.14); tone(494,.16,.05,.055); tone(740,.2,.04,.11); break;
+            case 'scene': tone(196,.3,.05,0,'sawtooth',392); tone(392,.34,.045,.12,'triangle',784); gust(.4,.14,500,3500); break;
+            case 'whoosh': gust(.9,.26,300,3600); tone(140,.8,.06,0,'sine',420); break;
+            case 'sluice': gust(.8,.34,2600,300); tone(90,.5,.11,0,'sine',40); tone(520,.12,.04,0,'square',240); break;
+            case 'fling': tone(180,.3,.06,0,'sine',900); break;
+            case 'erupt': gust(1,.26,240,900); tone(58,.8,.1,0,'sine',36); break;
+            case 'knock': tone(1250,.05,.02+Math.min(.03,force/22000),0,'square',700); tone(240,.12,.05,0,'triangle',110); break;
+            case 'swat': tone(420,.12,.04,0,'triangle',190); break;
+            case 'dive': tone(880,.42,.035,0,'sine',260); break;
+            case 'open': gust(.7,.24,400,2600); for(const [i,f] of [330,392,494,659].entries()) tone(f,.42,.04,i*.06,'triangle'); break;
+            case 'plug': tone(70,.5,.15,0,'sine',38); tone(210,.4,.06,0,'sawtooth',640); gust(.4,.22,900,4200); break;
+            case 'rattle': for(let i=0;i<4;i++) tone(1500-i*130,.045,.026,i*.055,'triangle'); break;
+            case 'drop': tone(620,.38,.07,0,'sine',110); tone(160,.3,.09,.2,'sine',60); break;
+            case 'win':
+                [262,392,523,659,784,1047,1319].forEach((f,i)=>tone(f,1.5,.045,i*.05,i<2?'sawtooth':'triangle'));
+                tone(65,.8,.16,0,'sine',38); gust(1.3,.3,1500,5200,0,'highpass'); break;
+        }
+    }
+    // Plucked bass and bells, a semitone tighter in every scene. In the bowl it becomes a
+    // roll that thins out to a heartbeat as soon as the picture slows down.
+    function score(mode,heat=0) {
+        if(!mode||!audio||!sound) { beat=0; return; }
+        const now=audio.currentTime, hz=m=>440*2**((m-69)/12);
+        if(!beat||beat<now-.25) beat=now+.04;
+        if(tune!==mode) { tune=mode; count=0; }
+        const bpm={track:112+heat*22,hold:84,bowl:138,spin:150,heart:80,party:132}[mode], step=60/bpm/4;
+        while(beat<now+.14) {
+            const at=beat,n=count++,i=n%16,bar=Math.floor(n/16);
+            beat+=step;
+            if(mode==='heart') {
+                if(i%8===0||i%8===2) note('sine',i%8?72:84,at,.24,i%8?.45:.8,36);
+                if(i%2===0) hiss(at,.03,.09,7600,7600,'highpass',music);
+                if(i===0) { note('sawtooth',hz(50),at,step*15,.022,hz(51)); note('sawtooth',hz(57),at,step*15,.018,hz(58)); }
+                continue;
+            }
+            if(mode==='hold') {
+                if(i%4===0) note('sine',98,at,.2,.34,49);
+                if(i%2===0) note('triangle',hz(62+[0,3,7,3][(n/2)%4]),at,.12,.07);
+                continue;
+            }
+            const spin=mode==='bowl'||mode==='spin';
+            const root=(spin?[45,45,46,44]:mode==='party'?[48,53,55,48]:[45,48,41,43])[bar%4];
+            const minor=root===45||root===46&&spin?3:4;
+            if(i%4===0) note('sine',140,at,.16,mode==='track'?.5:.7,42);
+            if(i%8===4) hiss(at,.1,.18,2000,2000,'highpass',music);
+            if(i%2===0) hiss(at,.025,i%4===2?.12:.05,8600,8600,'highpass',music);
+            if([0,3,6,8,11,14].includes(i)) note('triangle',hz(root-12+(i===14?7:0)),at,.17,.36);
+            const bells=spin?[24,27,31,36,31,27]:[12,12+minor,19,24,19,12+minor];
+            if(spin||i%2===0||heat>.5) note('sine',hz(root+bells[n%6]+(mode==='spin'?12:0)),at,.16,spin?.07:.09);
+            if(i===0) for(const k of [0,minor,7]) note('sawtooth',hz(root+12+k),at,step*14,.016+heat*.008);
+            if(mode==='party'&&i%4===0) note('triangle',hz([72,76,79,84,83,79,76,79][(n/4)%8]),at,.32,.14);
+        }
     }
     function toast(text) {
         const box=$('toast');
@@ -1443,7 +2211,7 @@
     function start() {
         if(playing()) {
             paused=!paused; controls();
-            if(paused) { cancelAnimationFrame(frame); phase('일시 정지'); }
+            if(paused) { cancelAnimationFrame(frame); phase('일시 정지'); score(null); }
             else { started=0; phase(''); frame=requestAnimationFrame(loop); }
             return;
         }
@@ -1469,34 +2237,41 @@
             if (remaining>0) phase(String(remaining),true);
             else { mode='racing'; idleLights(); phase('GO!',true); }
         } else {
-            const decisive=first?race.finished===0:race.finished===race.balls.length-1;
-            const close=decisive && race.balls.some(b=>!b.time && b.y>FINISH-185);
-            debt+=dt*speed*(close&&speed===1&&!reduced.matches ? .58 : 1);
+            wall+=dt;
+            const tempo=speed<4&&!reduced.matches ? race.tempo : 1;
+            debt+=dt*speed*tempo;
             while (debt>=STEP && race.finished<race.balls.length) {
-                race.step(hit);
+                react(race.step());
                 debt-=STEP;
             }
-            if(race.time>.55) {
-                phase(close?'결승선 앞':race.time>=12&&race.time<13.6?'가속 구간':race.time>32?'최종 질주':'');
-            }
+            if(race.time>.55) phase('');
+            if(bannerEnd&&wall>bannerEnd) banner('');
             if(race.time-lastRank>.1) rankings();
             $('timer').innerHTML=clock(race.time);
-            view.draw(race,false,dt);
+            const held=race.scene?.gate&&race.scene.gate.since&&!race.scene.gate.open;
+            score(race.decided?'party':tempo<1||race.tense?'heart':race.opened?'spin':race.landed?'bowl':held?'hold':'track',clamp((race.leader?.y||0)/race.edge,0,1));
+            view.draw(race,false,dt,clamp(debt/STEP,0,1));
             if(race.finished===race.balls.length) { finish(); return; }
         }
         frame=requestAnimationFrame(loop);
     }
     function finish() {
         mode='settling'; paused=false; idleLights();
-        view.draw(race,false,1);
-        phase('FINISH!');
+        phase(''); banner('');
         rankings(); controls();
-        const last=Math.max(...race.balls.map(b=>b.time));
-        $('timer').innerHTML=clock(last);
-        setTimeout(()=>{
-            mode='done'; phase(''); controls();
+        $('timer').innerHTML=clock(Math.max(...race.balls.map(b=>b.time)));
+        let last=performance.now();
+        const current=revision;
+        // Let the winner shine for a moment before the result covers the arena.
+        (function bask(now) {
+            if(current!==revision) return;
+            view.draw(race,false,clamp((now-last)/1000,0,.1));
+            last=now;
+            if(view.glory<(reduced.matches?.6:2.4)) { score('party',1); frame=requestAnimationFrame(bask); return; }
+            score(null);
+            mode='done'; controls();
             showResult();
-        },reduced.matches?300:1000);
+        })(last);
     }
     function skip() {
         if(!playing()) {
@@ -1505,7 +2280,10 @@
             return;
         }
         cancelAnimationFrame(frame);
-        while(race.finished<race.balls.length) race.step(()=>{});
+        while(race.finished<race.balls.length) race.step();
+        view.fx.length=0; view.glory=0; view.docked=true;
+        const text=josa(label(race.winner),'이/가')+' 당첨되었다!';
+        said={at:-9,p:0}; say(text,10); sfx('win');
         finish();
     }
 
@@ -1546,7 +2324,7 @@
         $('winnerOverlay').showModal();
         $('finalRankingList').scrollTop=0;
         celebrate();
-        [523,659,784,1047].forEach((f,i)=>tone(f,.49,.065,i*.115,'triangle'));
+        [523,659,784,1047].forEach((f,i)=>tone(f,.49,.05,i*.115,'triangle'));
     }
     async function copyResult() {
         const order=race.order();
