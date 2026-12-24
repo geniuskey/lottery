@@ -4,6 +4,8 @@ const Chairs = (() => {
   const HZ = 120;
   const WAVE_SPEED = 6;
   const SETTLE_TICKS = Math.round(1.1 * HZ);
+  const WIN = 2.7;
+  const SPILL = 1.15;
 
   // Separate bodies for the knockout leave race positions and the seeded draw untouched.
   function knockout(p, speed) {
@@ -163,157 +165,562 @@ const Chairs = (() => {
     return result;
   }
 
+
+  // How many are left after each round: a few even steps down to one more than the winners.
+  function ladder(n, goal) {
+    const floor = goal + 1,
+      steps = Math.min(n - floor, goal > 5 ? 3 : 4),
+      list = [];
+    for (let k = 1; k <= steps; k++) {
+      const left = Math.round(floor * (n / floor) ** (1 - k / steps));
+      list.push(clamp(left, floor + steps - k, (list.at(-1) ?? n) - 1));
+    }
+    return list;
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // seed is a number, or a function that already yields random numbers.
   function match(labels, goal, seed) {
-    const rng = random(seed);
-    const players = labels.map((label, id) => ({ label, id, out: 0, x: 0, y: 0 }));
+    const rng = typeof seed === 'function' ? seed : random(seed),
+      dt = 1 / HZ;
+    const players = labels.map((label, id) => ({
+      label,
+      id,
+      slot: id,
+      out: 0,
+      rank: 0,
+      x: 0,
+      y: 0,
+      angle: 0,
+      shift: 0,
+      radius: 1,
+      state: 'dance',
+      t: 0,
+      face: 1,
+      seat: null,
+      target: null,
+      satAt: 0,
+      won: 0,
+      stood: 0,
+      falls: 0,
+    }));
     const game = {
       players,
       goal,
       alive: players.slice(),
       round: 0,
       ticks: 0,
+      age: 0,
+      events: [],
+      fights: [],
+      lost: [],
+      seats: [],
+      filled: 0,
+      slow: 1,
+      hush: 0,
+      turn: 0,
       step,
-      start: () => round(false),
+      start,
     };
-    let direction, duration;
+    const n0 = players.length;
+    let direction = 1,
+      duration = 0,
+      plan = [],
+      hushes = [],
+      bump = 0;
 
+    const emit = (type, o = {}) => game.events.push({ type, ...o });
+    const pick = (list) => list[Math.floor(rng() * list.length)];
+    const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
     function phase(name) {
       game.phase = name;
       game.age = 0;
     }
+    function set(p, state) {
+      p.state = state;
+      p.t = 0;
+    }
+    function spot(p) {
+      const a = p.angle + p.shift + game.turn * (p.radius < 0.9 && !game.final ? -1 : 1),
+        r = p.radius * game.tight;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    }
+    function preview() {
+      const n = n0,
+        outer = n > 22 ? Math.ceil(n * 0.56) : n;
+      game.count = n;
+      game.bpm = 120;
+      game.tight = 1;
+      game.final = false;
+      game.seats = seats(n < 2 ? 0 : Math.max(goal, n - 1 > 20 ? Math.round(n * 0.6) : n - 1), 0, 0);
+      players.forEach((p, i) => {
+        p.radius = i < outer ? 1 : 0.8;
+        p.angle = i < outer ? (TAU * i) / outer : (TAU * (i - outer + 0.5)) / (n - outer);
+        [p.x, p.y] = spot(p);
+      });
+      phase('ready');
+    }
 
-    function round(preview) {
+    function start() {
+      // Only the places in the circle are shuffled. From here on nobody knows who is who.
+      const order = players.slice();
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      order.forEach((p, i) => (p.slot = i));
+      game.alive = order;
+      plan = ladder(n0, goal);
+      // Two people, one winner: one round to warm up, with a chair for each.
+      if (!plan.length) plan = [n0];
+      round();
+    }
+
+    // ------------------------------------------------------------ music plays
+    function round() {
       const n = game.alive.length;
       game.round++;
       game.count = n;
       game.filled = 0;
-      game.bpm = Math.min(174, 120 + (game.round - 1) * 9);
-      const count = n < 2 ? 0 : Math.max(goal, Math.round(n * 0.7));
-      game.final = count === goal;
-      direction = preview || rng() < 0.5 ? 1 : -1;
-      game.seats = seats(count, preview ? 0 : rng() * TAU, preview ? 0 : 0.13 + rng() * 0.25);
-      // Shift the cluster to break rotational symmetry. Everyone still runs at the same speed.
-      if (!preview && count > 1) {
-        const bearing = rng() * TAU;
-        const shift = count < 6 ? 0.2 : count < 12 ? 0.1 : 0.04;
+      game.fights = [];
+      game.lost = [];
+      game.duel = null;
+      game.warm = game.round === 1 && n === n0 && plan[0] === n;
+      const count = plan.length ? plan.shift() : goal;
+      game.final = count === goal && !game.warm;
+      game.bpm = game.final ? 112 : Math.min(166, 122 + (game.round - 1) * 10);
+      game.turn = 0;
+      game.tight = 1;
+      game.hush = 0;
+      direction = rng() < 0.5 ? 1 : -1;
+      game.direction = direction;
+      game.seats = seats(count, rng() * TAU, game.final ? 0 : 0.1 + rng() * 0.2);
+      if (count > 1) {
+        // Off centre, so that nobody can tell which side is the better one.
+        const bearing = rng() * TAU,
+          shift = count < 6 ? 0.16 : count < 12 ? 0.09 : 0.04;
         for (const seat of game.seats) {
           seat.x += shift * Math.cos(bearing);
           seat.y += shift * Math.sin(bearing);
         }
       }
-      const order = game.alive.slice();
-      if (!preview && game.round === 1) {
-        order.sort((a, b) => a.slot - b.slot);
-      } else if (!preview || n > 22) {
-        for (let i = n - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
-        }
-      }
-      const outer = n > 22 ? Math.ceil(n * 0.56) : n;
-      order.forEach((p, i) => {
+      game.seats.forEach((s, i) => Object.assign(s, { n: i, at: 0, fight: null, vx: 0, vy: 0, tilt: 0 }));
+      const outer = n > 22 ? Math.ceil(n * 0.56) : n,
+        spin = rng() * TAU;
+      game.alive.forEach((p, i) => {
         p.slot = i;
-        p.priority = preview ? 0 : rng();
-        p.fromX = p.x;
-        p.fromY = p.y;
         p.radius = i < outer ? 1 : 0.8;
-        p.angle = i < outer ? (TAU * i) / outer : (TAU * (i - outer + 0.5)) / (n - outer);
-        if (!preview && n <= 10) p.angle += ((rng() - 0.5) * 0.42 * TAU) / n;
+        p.angle = spin + (i < outer ? (TAU * i) / outer : (TAU * (i - outer + 0.5)) / (n - outer));
+        if (n <= 12 && n > 2) p.angle += ((rng() - 0.5) * 0.36 * TAU) / n;
+        p.shift = 0;
         p.seat = p.target = null;
         p.satAt = 0;
-        if (preview) dance(p, 1);
+        p.pace = 0.93 + rng() * 0.14;
+        p.tries = 0;
+        set(p, 'dance');
       });
-      duration = Math.round(((6 + rng() * 2) * HZ * 60) / game.bpm);
-      phase(preview ? 'ready' : 'dance');
+      bump = 0.9 + rng() * 0.6;
+      // The music may cut out for a moment without meaning it.
+      const base = game.round === 1 ? 5.1 : game.final ? (goal > 2 ? 3 : 4.2) : 2.2;
+      duration = base + rng() * (game.final ? 1.4 : 1.1);
+      hushes = [];
+      if (game.final && goal > 2) hushes = [1.4 + rng() * 0.8];
+      else if (game.final) hushes = [1.2 + rng() * 0.6, 2.7 + rng() * 0.8].concat(rng() < 0.35 ? [4.2 + rng() * 0.4] : []);
+      else if (game.round === 1) hushes = rng() < 0.4 ? [2.4 + rng() * 0.8] : [];
+      else if (rng() < 0.62) hushes = [1 + rng() * 0.6];
+      if (hushes.length) duration = Math.max(duration, hushes.at(-1) + 0.9 + rng() * 0.8);
+      phase('dance');
+      emit('round', { n: game.round, final: game.final, warm: game.warm, seats: count, count: n });
     }
 
-    function dance(p, blend) {
-      const a = p.angle + (((direction * (p.radius === 1 ? 1 : -1) * (game.age || 0)) / HZ) * game.bpm) / 100;
-      p.x = p.fromX + (Math.cos(a) * p.radius - p.fromX) * blend;
-      p.y = p.fromY + (Math.sin(a) * p.radius - p.fromY) * blend;
+    function follow(p, rate) {
+      const [x, y] = spot(p);
+      p.x += (x - p.x) * Math.min(1, rate * dt);
+      p.y += (y - p.y) * Math.min(1, rate * dt);
     }
-
-    function nearest(p) {
-      let best = Infinity;
-      for (const seat of game.seats) {
-        if (seat.owner) continue;
-        const d = (p.x - seat.x) ** 2 + (p.y - seat.y) ** 2;
-        if (d < best) {
-          p.target = seat;
-          best = d;
+    function dance() {
+      const now = game.age / HZ;
+      if (game.hush > 0) {
+        if ((game.hush -= dt) <= 0) {
+          game.hush = 0;
+          emit('resume');
+        }
+      } else {
+        game.turn += (direction * dt * game.bpm) / 100;
+        if (hushes.length && now >= hushes[0]) {
+          hushes.shift();
+          falseStop();
+        }
+        if (game.final) game.tight = 1 - 0.36 * Math.min(1, now / duration);
+        if ((bump -= dt) <= 0 && !game.final) nudge();
+      }
+      for (const p of game.alive) {
+        p.t += dt;
+        p.shift *= 1 - 0.25 * dt;
+        if (p.state === 'dance') follow(p, now < 0.6 ? 6 : 14);
+        else if (p.state === 'lunge') {
+          if (p.t < 0.34) {
+            const s = p.target,
+              d = gap(p, s) || 1;
+            if (d > 0.17) {
+              p.x += ((s.x - p.x) / d) * 1.05 * dt;
+              p.y += ((s.y - p.y) / d) * 1.05 * dt;
+            }
+          } else if (p.t > 0.62) {
+            // Embarrassed, back into the circle. Some do not manage it on their feet.
+            const trip = rng() < 0.42;
+            set(p, trip ? 'down' : 'dance');
+            if (trip) {
+              p.lie = 0.75;
+              p.falls++;
+              emit('trip', { id: p.id });
+            }
+          }
+        } else if (p.state === 'down') {
+          if (p.t > p.lie) set(p, 'dance');
+        } else if (p.state === 'reel') {
+          follow(p, 5);
+          if (p.t > 0.5) set(p, 'dance');
         }
       }
+      if (now >= duration && !game.hush) {
+        phase('rush');
+        for (const p of game.alive) {
+          // Reaction times. Whoever is still on the floor has to get up first.
+          p.wait = 0.16 + rng() * 0.3 + (p.state === 'down' ? Math.max(0.15, p.lie - p.t) : p.state === 'reel' ? 0.14 : 0);
+          p.target = null;
+          if (p.state !== 'down') set(p, 'startle');
+        }
+        emit('stop', { seats: game.seats.length });
+      }
+    }
+    function falseStop() {
+      game.hush = 0.62 + rng() * 0.3;
+      let list = game.alive.filter((p) => p.state === 'dance' && rng() < (game.final ? 0.5 : 0.3));
+      if (!list.length) list = [pick(game.alive)];
+      for (const p of list) {
+        p.target = nearest(p, game.seats);
+        set(p, 'lunge');
+      }
+      emit('hush', { ids: list.map((p) => p.id) });
+    }
+    // A hip check in the circle: one gains a step, the other loses two.
+    function nudge() {
+      bump = 0.7 + rng() * 0.9;
+      const list = game.alive.filter((p) => p.state === 'dance' && p.radius > 0.9);
+      if (list.length < 3) return;
+      const i = Math.floor(rng() * list.length),
+        p = list[i],
+        q = list[(i + (direction > 0 ? 1 : list.length - 1)) % list.length];
+      if (p === q || gap(p, q) > 1.15) return;
+      p.shift += direction * 0.12;
+      q.shift += direction * (rng() < 0.5 ? 0.3 : -0.16);
+      set(q, 'reel');
+      emit('nudge', { id: p.id, on: q.id });
+    }
+
+    // ------------------------------------------------------------ music stops
+    function nearest(p, list) {
+      let best = null,
+        far = Infinity;
+      for (const s of list) {
+        const d = (p.x - s.x) ** 2 + (p.y - s.y) ** 2;
+        if (d < far) {
+          far = d;
+          best = s;
+        }
+      }
+      return best;
+    }
+    const free = () => game.seats.filter((s) => !s.owner && !s.fight);
+    function choose(p) {
+      const open = free();
+      if (open.length) {
+        // Not everybody sees the best chair at once.
+        p.target = open.length > 2 && rng() < 0.22 ? pick(open) : nearest(p, open);
+        p.duel = false;
+        return true;
+      }
+      // Nothing left: push somebody off, as long as the referee has not looked yet.
+      const late = game.age / HZ > (game.final ? 9 : n0 > 14 ? 1.15 : 1.9);
+      if (late || (p.tries > 0 && !game.final)) return false;
+      const weak = game.seats.filter((s) => s.owner && !s.fight && (game.final || !s.held) && s.owner !== p);
+      if (!weak.length) return game.seats.some((s) => s.fight);
+      p.target = nearest(p, weak);
+      p.duel = true;
+      return true;
+    }
+    function sit(p, seat) {
+      seat.owner = p;
+      seat.at = game.age;
+      p.seat = seat;
+      p.satAt = game.ticks / HZ;
+      p.x = seat.x;
+      p.y = seat.y;
+      set(p, 'sit');
+      emit('sit', { id: p.id, left: free().length });
+    }
+    function squeeze(p, seat) {
+      const q = seat.owner;
+      // Whoever came from the left sits on the left.
+      const [a, b] = p.x < seat.x ? [p, q] : [q, p];
+      const last = game.final && !free().length && game.alive.every((o) => o === p || o.seat);
+      const f = {
+        seat,
+        a,
+        b,
+        first: q,
+        bal: (a === q ? -1 : 1) * 0.16,
+        v: 0,
+        t: 0,
+        next: 0.25,
+        long: last,
+        min: last ? 3 + rng() * 1 : game.final ? 0.4 : 0.7,
+        max: last ? 5.4 : game.final ? 1 : 1.7 + rng() * 0.6,
+        edge: 0,
+        // Half way through the last one both may land on the floor and have to climb back.
+        spillAt: last && rng() < 0.55 ? 1.3 + rng() * 0.9 : 0,
+        spill: 0,
+      };
+      seat.fight = f;
+      seat.owner = q.seat = p.seat = null;
+      p.tries++;
+      p.x = q.x = seat.x;
+      p.y = q.y = seat.y;
+      set(p, 'push');
+      set(q, 'push');
+      game.fights.push(f);
+      if (last) game.duel = f;
+      emit(last ? 'duel' : 'squeeze', { id: p.id, on: q.id });
+    }
+    function arrive(p) {
+      const s = p.target;
+      if (s.fight) {
+        choose(p);
+        return;
+      }
+      if (s.owner) {
+        // Only just taken, or the only way left.
+        if (p.duel || (game.age - s.at < 0.5 * HZ && p.tries < 1 && rng() < 0.8)) {
+          if (p.duel) s.held = true;
+          squeeze(p, s);
+        } else if (!choose(p)) set(p, 'stand');
+        return;
+      }
+      const rival = game.alive.find((q) => q !== p && q.state === 'run' && q.target === s && gap(q, s) < 0.42 && gap(q, s) > 0.05);
+      if (rival && !game.final && rng() < 0.3) {
+        // Gone from under him.
+        const dx = rival.x - s.x,
+          dy = rival.y - s.y,
+          d = Math.hypot(dx, dy) || 1;
+        s.vx = (dx / d) * 1.5;
+        s.vy = (dy / d) * 1.5;
+        p.x = s.x;
+        p.y = s.y;
+        fall(p, 0.62);
+        rival.pull = true;
+        emit('yank', { id: rival.id, on: p.id });
+        return;
+      }
+      if (p.pull) p.pull = false;
+      sit(p, s);
+    }
+    function fall(p, lie) {
+      p.seat = null;
+      p.lie = lie;
+      p.falls++;
+      set(p, 'down');
+    }
+
+    function fight(f) {
+      f.t += dt;
+      const { a, b, seat } = f;
+      if (f.edge) {
+        // Both hang on by a hair. Slow motion; then one of them is on the floor.
+        f.edge += dt;
+        f.bal = Math.sin(f.edge * 19) * 0.55 + f.lean * Math.min(1, f.edge / 0.5) * 0.3;
+        seat.tilt = Math.sin(f.edge * 15) * 0.2;
+        if (f.edge > 0.52) settleFight(f, f.fate < 0 ? b : a);
+        return;
+      }
+      if (f.spill > 0) {
+        f.t -= dt;
+        seat.tilt *= 1 - 5 * dt;
+        if ((f.spill -= dt) <= 0) {
+          f.spill = 0;
+          f.bal = (rng() - 0.5) * 0.5;
+          f.v = 0;
+          f.next = 0.2;
+          emit('again', { id: a.id, on: b.id });
+        }
+        return;
+      }
+      if (f.spillAt && f.t > f.spillAt) {
+        f.spillAt = 0;
+        f.spill = SPILL;
+        f.v = 0;
+        a.saved = b.saved = 0;
+        emit('spill', { id: a.id, on: b.id });
+        return;
+      }
+      if ((f.next -= dt) <= 0) {
+        f.next = (f.long ? 0.3 : 0.22) + rng() * 0.2;
+        const side = rng() < 0.5 ? -1 : 1,
+          power = (f.long ? 1.0 : 1.15) + rng() * 1.1;
+        f.v += side * power;
+        const by = side < 0 ? a : b;
+        // Negative balance is good for the left one.
+        f.last = by;
+        by.face = by === a ? 1 : -1;
+        emit('push', { id: by.id, on: (by === a ? b : a).id, long: f.long });
+      }
+      f.bal += f.v * dt;
+      f.v *= Math.exp(-3.2 * dt);
+      seat.tilt = clamp(f.bal * 0.12 + f.v * 0.03, -0.24, 0.24);
+      const over = Math.abs(f.bal) >= 1;
+      if (over && f.t < f.min) {
+        // Almost on the floor, and back up by the armrest.
+        const who = f.bal < 0 ? b : a;
+        f.bal = Math.sign(f.bal) * 0.97;
+        f.v = -Math.sign(f.bal) * (1.5 + rng() * 0.8);
+        who.saved = 0.6;
+        emit('save', { id: who.id, on: (who === a ? b : a).id, long: f.long });
+      } else if (f.long && (over || f.t > f.max || (f.t > f.min && Math.abs(f.bal) > 0.55 && rng() < dt * 2))) {
+        f.lean = Math.sign(f.bal);
+        // Being ahead helps a little, no more.
+        f.fate = rng() < 0.5 - f.bal * 0.12 ? 1 : -1;
+        f.bal *= 0.4;
+        f.edge = dt;
+        emit('edge', { id: a.id, on: b.id });
+      } else if (!f.long && (over || f.t > f.max)) settleFight(f, f.bal < 0 ? b : a);
+    }
+    function settleFight(f, loser) {
+      const winner = loser === f.a ? f.b : f.a,
+        s = f.seat;
+      s.fight = null;
+      s.tilt = 0;
+      game.fights.splice(game.fights.indexOf(f), 1);
+      winner.won++;
+      sit(winner, s);
+      s.held = true;
+      loser.x = s.x + (loser === f.a ? -1 : 1) * (f.long ? 0.36 : 0.17);
+      loser.y = s.y + (f.long ? 0.14 : 0.05);
+      fall(loser, 0.5);
+      loser.tries = 0;
+      emit('slip', { id: loser.id, by: winner.id, final: f.long });
     }
 
     function rush() {
-      // Slow the last sprint as the leading dancer approaches the final chair.
-      const speed = game.final ? 1 - 0.56 * Math.min(1, game.age / HZ) : game.bpm / 120;
-      const distance = speed / HZ;
-      const arrivals = [];
+      const now = game.age / HZ;
+      for (const s of game.seats)
+        if (s.vx || s.vy) {
+          s.x = clamp(s.x + s.vx * dt, -0.85, 0.85);
+          s.y = clamp(s.y + s.vy * dt, -0.85, 0.85);
+          const k = Math.exp(-7 * dt);
+          s.vx = Math.abs(s.vx) < 0.05 ? 0 : s.vx * k;
+          s.vy = Math.abs(s.vy) < 0.05 ? 0 : s.vy * k;
+        }
+      const open = free().length;
       for (const p of game.alive) {
-        if (p.seat) continue;
-        if (!p.target || p.target.owner) nearest(p);
-        const dx = p.target.x - p.x,
-          dy = p.target.y - p.y;
-        const d = Math.hypot(dx, dy);
-        if (d <= distance) {
-          arrivals.push({ p, fraction: d / distance });
-        } else {
-          p.x += (dx / d) * distance;
-          p.y += (dy / d) * distance;
+        p.t += dt;
+        if (p.saved > 0) p.saved -= dt;
+        if (p.state === 'sit' || p.state === 'push') continue;
+        if ((p.wait -= dt) > 0) continue;
+        if (p.state === 'down' && p.t < p.lie) continue;
+        if (p.state !== 'run' && p.state !== 'slide') {
+          if (!choose(p)) {
+            if (p.state !== 'stand') set(p, 'stand');
+            continue;
+          }
+          if (!p.target) continue;
+          set(p, 'run');
+        }
+        const s = p.target;
+        if (s.fight && !p.duel) {
+          if (!choose(p)) set(p, 'stand');
+          continue;
+        }
+        const d = gap(p, s),
+          base = game.final ? 0.52 : 0.68 + 0.02 * game.round;
+        if (p.state === 'run' && open === 1 && !s.owner && d > 0.3 && d < 0.62 && !game.final && rng() < dt * 4.5) {
+          set(p, 'slide');
+          emit('slide', { id: p.id });
+        }
+        const v = (p.state === 'slide' ? 1.75 : base * (p.duel ? 1.25 : 1)) * p.pace,
+          step = v * dt;
+        p.face = s.x >= p.x ? 1 : -1;
+        if (d <= step + 0.015) arrive(p);
+        else {
+          p.x += ((s.x - p.x) / d) * step;
+          p.y += ((s.y - p.y) / d) * step;
         }
       }
-      // Resolve the actual crossing time within the tick before applying a seeded tie break.
-      arrivals.sort((a, b) => a.fraction - b.fraction || a.p.priority - b.p.priority);
-      for (const { p, fraction } of arrivals) {
-        if (p.target.owner) continue;
-        p.seat = p.target;
-        p.seat.owner = p;
-        p.x = p.seat.x;
-        p.y = p.seat.y;
-        p.satAt = (game.ticks - 1 + fraction) / HZ;
-        game.filled++;
-        if (game.filled === game.seats.length) {
-          game.time = p.satAt;
-          game.lost = game.alive.filter((q) => !q.seat);
-          game.impacts = [...new Set(game.lost.map((q) => q.target))];
-          for (const q of game.lost) {
-            q.out = game.round;
-            q.fall = knockout(q, speed);
-          }
-          game.alive = game.alive
-            .filter((q) => q.seat)
-            .sort((a, b) => a.satAt - b.satAt || a.priority - b.priority);
-          phase('settle');
+      for (const f of game.fights.slice()) fight(f);
+      game.filled = game.seats.filter((s) => s.owner).length;
+      // The whistle: every chair is taken and nobody is fighting or on the way.
+      const busy = game.fights.length || game.alive.some((p) => ['run', 'slide'].includes(p.state)),
+        full = game.filled === game.seats.length;
+      if (full && !busy && game.alive.every((p) => p.seat || p.state === 'stand' || (game.final ? game.duel : now > 6))) whistle();
+      else if (now > 13) {
+        // Failsafe: hand out what is left in the order of the circle.
+        for (const f of game.fights.slice()) settleFight(f, f.bal < 0 ? f.b : f.a);
+        for (const s of free()) {
+          const p = nearest(s, game.alive.filter((q) => !q.seat));
+          if (p) sit(p, s);
         }
+        whistle();
       }
     }
+    function whistle() {
+      game.time = game.ticks / HZ;
+      game.lost = game.alive.filter((p) => !p.seat);
+      game.alive = game.alive.filter((p) => p.seat);
+      const place = game.alive.length;
+      // Shared places for one round: the whistle blows for all of them at once.
+      for (const p of game.lost) {
+        p.out = game.round;
+        p.rank = place + 1;
+        p.target = nearest(p, game.seats);
+      }
+      if (game.final) {
+        for (const p of game.alive) p.rank = 1;
+        phase('win');
+        emit('win', { ids: game.alive.map((p) => p.id), lost: game.lost.map((p) => p.id) });
+        return;
+      }
+      game.impacts = [...new Set(game.lost.map((q) => q.target))];
+      for (const q of game.lost) q.fall = knockout(q, 1);
+      phase('settle');
+      emit('whistle', { ids: game.lost.map((p) => p.id), left: place });
+    }
 
+    function tempo() {
+      const f = game.duel;
+      if (game.phase === 'win') return game.age < 0.25 * HZ ? 0.3 : 1;
+      if (game.phase !== 'rush') return 1;
+      if (f && f.edge) return 0.3;
+      if (f && [f.a, f.b].some((p) => p.saved > 0.42)) return 0.4;
+      return 1;
+    }
     function step() {
       if (game.phase === 'done' || game.phase === 'ready') return;
       game.age++;
       game.ticks++;
-      if (game.phase === 'dance') {
-        const blend = 1 - Math.max(0, 1 - game.age / (HZ * 0.65)) ** 3;
-        for (const p of game.alive) dance(p, blend);
-        if (game.age >= duration) phase('stop');
-      } else if (game.phase === 'stop') {
-        if (game.age >= (game.final ? 90 : 60)) phase('rush');
-      } else if (game.phase === 'rush') {
-        rush();
-      } else {
+      if (game.phase === 'dance') dance();
+      else if (game.phase === 'rush') rush();
+      else if (game.phase === 'settle') {
         for (const p of game.lost) tumble(p.fall, game.age);
         resolveFalls(game);
-        if (game.age >= SETTLE_TICKS) {
-          if (game.final) phase('done');
-          else round(false);
-        }
+        if (game.age >= SETTLE_TICKS) round();
+      } else if (game.age >= WIN * HZ) {
+        phase('done');
+        emit('done');
       }
+      game.slow = tempo();
     }
-    round(true);
-    game.round = 0;
+    preview();
     return game;
   }
-  return { match, roster, HZ, WAVE_SPEED, SETTLE_TICKS };
+  return { match, roster, random, ladder, HZ, WAVE_SPEED, SETTLE_TICKS, SPILL };
 })();
 if (typeof module !== 'undefined') module.exports = Chairs;
