@@ -178,36 +178,100 @@ const DevilSprites = (() => {
   ];
   const mask = sheet(36, 26);
   stamp(mask, head, 18, 0, art, true);
-  function demon(pose, charged) {
+  function demon(pose, charged, ink = art) {
     const c = sheet(70, 50);
     const mid = c.width / 2;
     wing.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         // Each wing pivots about the shoulder.
         const offset = Math.round(pose * i * 0.31);
-        stamp(c, [row[i]], mid + 10 + i, 10 + j + offset, art, false);
-        stamp(c, [row[i]], mid - 11 - i, 10 + j + offset, art, false);
+        stamp(c, [row[i]], mid + 10 + i, 10 + j + offset, ink, false);
+        stamp(c, [row[i]], mid - 11 - i, 10 + j + offset, ink, false);
       }
     });
-    stamp(c, plate, mid, 23, art, true);
+    stamp(c, plate, mid, 23, ink, true);
     stamp(
       c,
       claw.map((row) => '.'.repeat(9) + row),
       mid,
       charged ? 18 : 25,
-      art,
+      ink,
       true,
     );
-    stamp(c, head, mid, charged ? 4 : 2, art, true);
-    if (charged) stamp(c, ['XXXXXX', 'wXwXwwX', 'XXXXXwX', 'rrrXXX', 'srrrX'], mid, 24, art, true);
+    stamp(c, head, mid, charged ? 4 : 2, ink, true);
+    if (charged) stamp(c, ['XXXXXX', 'wXwXwwX', 'XXXXXwX', 'rrrXXX', 'srrrX'], mid, 24, ink, true);
     return c;
   }
   const boss = [false, true].map((charged) => [-1, -0.5, 0, 0.5, 1].map((pose) => demon(pose, charged)));
+  // Singed: soot from hat to hem, only the eyes still shine.
+  const char = [-1, 0, 1].map((stride) => mage(['#17131d', '#241e2b', '#393142', '#574b60', '#8d7f92'], stride));
+  // His last form is the same body, burnt black and lit from inside.
+  const abyss = {
+    ...art,
+    k: '#0b0614',
+    b: '#1c0f38',
+    r: '#2c1159',
+    R: '#46208c',
+    s: '#8d3df0',
+    t: '#d98bff',
+    o: '#c22bff',
+    y: '#ff8df5',
+    m: '#160b2b',
+    v: '#3a2068',
+    l: '#8a5fd0',
+    a: '#7a3b9e',
+    n: '#e7b8ff',
+  };
+  const titan = [false, true].map((charged) => [-1, -0.5, 0, 0.5, 1].map((pose) => demon(pose, charged, abyss)));
+  const skull = sheet(15, 15);
+  stamp(
+    skull,
+    [
+      'wwwXX',
+      'wwwwwXX',
+      'wwwwwwX',
+      'wwwwwwnX',
+      'wwXXXwnX',
+      'wXXsXXnX',
+      'wXXssXnX',
+      'wwXXXwnX',
+      'XwwwwnX',
+      'XXwwnnX',
+      'wwwnXX',
+      'XwXwX',
+      'wnwnX',
+      'XXXX',
+    ],
+    8,
+    1,
+    { ...art, s: '#d95bff', n: '#c9a8d8' },
+    true,
+  );
+  function lostHat(id) {
+    const c = sheet(22, 13);
+    const kit = palettes[id % palettes.length];
+    stamp(c, wizard.slice(0, 13), 0, 0, { ...art, ...Object.fromEntries(kit.map((color, i) => [i + 1, color])) });
+    return c;
+  }
+  const hats = palettes.map((_, i) => lostHat(i));
+  // A square of boiling lava, tiled over every hole in the floor.
+  const lava = sheet(64, 64);
+  {
+    const g = lava.getContext('2d');
+    const wave = (x, y, a, b, p) => Math.sin(((x * a + y * b) * Math.PI) / 32 + p);
+    for (let y = 0; y < 64; y++)
+      for (let x = 0; x < 64; x++) {
+        const v = wave(x, y, 1, 2, 0) + wave(x, y, -2, 1, 1.7) + wave(x, y, 3, -1, 4) * 0.7 + wave(x, y, 2, 3, wave(x, y, 1, -2, 0) * 1.5) * 0.8;
+        const heat = Math.abs(v);
+        g.fillStyle = heat < 0.07 ? '#ffe58a' : heat < 0.2 ? '#ffae28' : heat < 0.46 ? '#f8661a' : heat < 1.15 ? '#c8340f' : '#8f1c12';
+        g.fillRect(x, y, 1, 1);
+      }
+  }
   function portrait(c, id) {
     const sprite = id < 0 ? mask : robes[id % robes.length][1];
     c.width = sprite.width;
     c.height = sprite.height;
     c.getContext('2d').drawImage(sprite, 0, 0);
   }
-  return { boss, robes, portrait, palettes };
+  return { boss, titan, robes, char, skull, hats, lava, portrait, palettes };
 })();
