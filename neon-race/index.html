@@ -5,12 +5,12 @@
   "title": "네온 레이스",
   "emoji": "🌌",
   "category": "레이싱",
-  "description": "사이버펑크 도시를 가로지르는 화려한 레이싱! 아이템을 사용하여 역전 승리를 노리세요.",
-  "features": ["🏁 슬로모션 피니시", "🎥 선수별 관전", "🎁 아이템 시스템", "시드로 다시 보기"],
+  "description": "선두만 노리는 경찰과 유도탄, 끊어진 다리와 레이저 지름길. 엔진이 터져도 결승선까지 미끄러지는 네온 레이싱!",
+  "features": ["🔥 엔진 폭발 막판 승부", "🚓 선두를 노리는 추격전", "📸 사진 판독 결승", "🎥 선수별 관전"],
   "color": "pink",
   "badge": "NEW",
-  "version": "2.2.0",
-  "updated": "2026-12-14",
+  "version": "3.0.0",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -36,7 +36,7 @@
     <title>네온 레이스 — PLAYPICK</title>
 
     <!-- SEO 기본 -->
-    <meta name="description" content="사이버펑크 도시를 가로지르는 화려한 레이싱! 아이템을 사용하여 역전 승리를 노리는 온라인 레이싱 추첨 게임.">
+    <meta name="description" content="선두만 노리는 경찰과 유도탄, 끊어진 다리와 레이저 지름길. 엔진이 터져도 결승선까지 미끄러지는 온라인 레이싱 추첨 게임.">
     <meta name="author" content="Euiyun Edwin Kim">
     <meta name="keywords" content="네온 레이스, 레이싱 게임, 사이버펑크, 추첨 게임, 온라인 추첨, 랜덤 선택, 레크리에이션">
     
@@ -44,14 +44,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PLAYPICK">
     <meta property="og:title" content="🌌 네온 레이스 - 실시간 레이싱 추첨">
-    <meta property="og:description" content="화려한 네온 사인을 가르며 질주하세요! 아이템 박스를 획득하여 짜릿한 역전극을 만드세요.">
+    <meta property="og:description" content="선두가 가장 위험한 레이스! 추격전, 끊어진 다리, 엔진 폭발을 넘어 사진 판독으로 가리는 우승자를 만나 보세요.">
     <meta property="og:url" content="https://pages.euiyun.com/lottery/neon-race/">
     <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/neon-race.webp">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="🌌 네온 레이스 - 실시간 레이싱 추첨">
-    <meta name="twitter:description" content="화려한 네온 사인을 가르며 질주하세요! 아이템 박스를 획득하여 짜릿한 역전극을 만드세요.">
+    <meta name="twitter:description" content="선두가 가장 위험한 레이스! 추격전, 끊어진 다리, 엔진 폭발을 넘어 사진 판독으로 가리는 우승자를 만나 보세요.">
     <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/neon-race.webp">
     
     <!-- Canonical & Favicon -->
@@ -246,6 +246,9 @@
             .race-phase { top: 54px; max-width: 94%; padding: 5px 12px; font-size: .8rem; }
             .map-head strong { display: none; }
             #sector { font-size: .74rem; }
+            #banner { bottom: calc(100% - var(--top) + 12px); }
+            /* Not enough sky for two texts on a phone. */
+            .game-area:has(#banner:not([hidden])) .race-phase { visibility: hidden; }
             .map-head { gap: 5px; }
             #speed { padding-inline: 3px; }
             #seedButton { margin-left: 0; }
@@ -256,6 +259,22 @@
         @container (min-width: 681px) and (max-width: 760px) {
             .race-phase { top: 72px; }
         }
+        .race-phase[data-level="3"], .race-phase[data-level="4"], .race-phase[data-level="5"] { border-color: #ff5fa8; background: #2a0830ee; }
+        #banner {
+            position: absolute; inset-inline: 0; bottom: calc(100% - var(--top) + 18px); pointer-events: none; text-align: center;
+            padding: 0 12px;
+        }
+        #banner b {
+            display: block; font: italic 400 clamp(26px, 6.2cqw, 62px)/1.05 "Black Han Sans", "Noto Sans KR", sans-serif; letter-spacing: -.01em;
+            color: #fff; text-shadow: 0 3px 0 var(--tone, #ed008f), 0 0 24px var(--tone, #ff1688), 0 0 4px #000;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 10px;
+        }
+        #banner span {
+            display: inline-block; margin-top: 4px; padding: 3px 12px; border-radius: 6px; background: #06031add; color: #f3eeff;
+            font-weight: 700; font-size: clamp(12px, 1.7cqw, 16px);
+        }
+        #banner.police { --tone: #2a5cff; } #banner.hot { --tone: #ff3b1f; } #banner.cool { --tone: #00a8d8; } #banner.win { --tone: #d98a00; }
+        #banner.win b { color: #ffe88a; }
         .winner-overlay { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
             background: #08051bd9; backdrop-filter: blur(20px);
@@ -558,6 +577,7 @@
             </div>
             <div id="countdown" hidden></div>
             <div class="race-phase" id="racePhase" role="status"></div>
+            <div id="banner" aria-hidden="true" hidden><b></b><span></span></div>
             <div class="map-head">
                 <strong>TRACK MAP</strong>
                 <span id="sector"></span>
@@ -604,29 +624,601 @@
             <button class="help-close" id="helpClose" type="button" aria-label="도움말 닫기">×</button>
             <h2 id="helpTitle">🏁 네온 레이스</h2>
             <h3>게임 방법</h3>
-            <p>참여자들이 네온 도시를 질주합니다. 파란 육각 패드는 가속, 빨간 가시 지뢰는 감속 장애물이며 아이템 박스로 역전할 수 있습니다.</p>
+            <p>결승선을 가장 먼저 지나면 우승입니다. 앞차 뒤에 붙으면 바람을 피해 힘을 모았다가 튀어나와 추월하고, 옆에 나란히 서면 서로 벽으로 밀어붙입니다. 파란 육각 패드는 가속, 빨간 지뢰와 화물차는 피해야 합니다. 지뢰는 먼저 밟은 차가 치우므로 선두가 가장 위험합니다.</p>
+            <h3>세 가지 고비</h3>
+            <p>🚓 추격전: 경찰은 언제나 선두만 노립니다. ⚡ 갈림길: 레이저가 지키는 지름길은 빠르고, 안전한 길에는 아이템이 있습니다. 🌉 끊어진 다리: 속도가 모자라면 끝에 매달렸다가 기어오릅니다. 순서는 경기마다 바뀌고, 트랙이 길수록 더 많이 만납니다.</p>
+            <h3>최후의 직선</h3>
+            <p>모두 엔진을 최대로 태웁니다. 자동차 아래 온도계가 빨간 선을 넘으면 언제든 엔진이 터질 수 있습니다. 터진 차도 남은 속도로 미끄러져 결승선을 넘을 수 있고, 차이가 아주 작으면 사진 판독으로 가립니다.</p>
             <h3>아이템</h3>
-            <p>🚀 니트로, 🛡️ 쉴드, 👻 고스트, 🌩️ 번개가 순위에 따라 차등 등장합니다. 뒤처진 참가자에게 더 강한 역전 기회가 주어집니다.</p>
+            <p>🚀 니트로, 🛡️ 보호막, 👻 고스트, 🎯 선두를 쫓는 유도탄, 🌩️ 앞선 차를 느리게 하는 번개가 있습니다. 순위에 따라 나오는 아이템이 다르고, 뒤처진 차에는 터보가 더 빨리 충전됩니다.</p>
             <h3>사운드</h3>
             <p>스피커 버튼으로 소리를 켜거나 끄고 옆의 슬라이더로 음량을 조절하세요. 관전 중인 차량이 가속하면 엔진음이 높아지고, 화면 좌우 위치에 따라 효과음이 들립니다.</p>
             <h3>관전과 재생 속도</h3>
-            <p>출발 순서나 실시간 순위에서 이름을 누르면 해당 차량을 따라갑니다. 다시 누르면 선두로 돌아옵니다. 0.5배부터 4배까지 속도를 바꿀 수 있고, 선두가 결승선을 지날 때 잠시 느려집니다. 재생 속도는 완주 기록에 영향을 주지 않습니다.</p>
+            <p>출발 순서나 실시간 순위에서 이름을 누르면 해당 차량을 따라갑니다. 다시 누르면 선두로 돌아옵니다. 0.5배부터 4배까지 속도를 바꿀 수 있고, 승부가 갈리는 순간에는 잠시 느려집니다. 재생 속도는 완주 기록에 영향을 주지 않습니다.</p>
             <h3>미니맵과 카메라</h3>
             <p>하단 미니맵을 드래그해 원하는 구간을 볼 수 있습니다. 선두 추적 버튼으로 돌아올 수 있습니다. HASH를 누르면 추첨 시드를 설정할 수 있습니다.</p>
             <h3>경기 종료</h3>
-            <p>모두 완주하면 기록순으로 순위가 정해집니다. 종료를 누르면 그 시점의 순위와 진행률로 결과를 확정합니다.</p>
+            <p>우승자가 나온 뒤 남은 차들이 들어오면 기록순으로 순위가 정해지고, 그때까지 들어오지 못한 차는 달린 거리로 순위를 매깁니다. 종료를 누르면 그 시점의 순위와 진행률로 결과를 확정합니다.</p>
         </div>
     </div>
 
     <canvas id="celebCanvas" aria-hidden="true" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:1100; pointer-events:none;"></canvas>
 
+    <script id="simulation">
+// Rendering-free, fixed 60 Hz simulation. x runs along the road, y across it (0 to ROAD).
+// Every random number comes from the seeded stream, so one seed always replays one race.
+const Neon = (() => {
+  const DT = 1 / 60, ROAD = 600, V = 900, FINAL = 7600, ALLIN = 1250, WIN = 2.7;
+  const ISLAND = 54, SPLIT = 3500, GAP = 850, AIR = .98;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  class Race {
+    constructor(names, { length = 10000, density = 60 } = {}, random = Math.random) {
+      this.random = random;
+      this.n = names.length;
+      this.density = density / 60;
+      this.setting = length;
+      // The slider adds distance, but a long race must still end within a minute.
+      this.T = 26 + 19.5 * Math.pow(clamp((length - 3000) / 27000, 0, 1), .65);
+      // Only the grid is shuffled. From here on nobody knows who is who.
+      const seats = [...names];
+      for (let i = seats.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [seats[i], seats[j]] = [seats[j], seats[i]];
+      }
+      const wide = this.n <= 9 ? this.n : this.n <= 24 ? 8 : 10, rows = Math.ceil(this.n / wide);
+      this.start = 140 + (rows - 1) * 66;
+      this.length = Math.round(this.start + this.T * (V + 25));
+      this.players = seats.map((name, index) => {
+        const row = Math.floor(index / wide), mates = Math.min(wide, this.n - row * wide);
+        return { index, name, look: Math.floor(random() * 1e6), x: this.start - 46 - row * 66, y: ROAD * (index % wide + .5) / mates,
+          vx: 0, vy: 0, z: 0, vz: 0, state: 'grid', t: 0, turn: 0, form: 0, goal: 0, goalAt: 0, aim: 0, think: 0, blind: null,
+          boost: 0, boostT: 0, slow: 0, slowT: 0, draft: 0, tow: null, turbo: random() * .5, wait: 2 + random() * 3, safe: 0,
+          shoveT: 0, shoveV: 0, lungeT: 0, lungeV: 0, by: null, grudge: null, item: null, hold: 0, shield: 0, ghost: 0,
+          fast: null, heat: 0, burn: false, nerve: 0, low: 0, finished: false, finishTime: 0, park: 0, hits: 0, leads: 0 };
+      });
+      for (const p of this.players) p.aim = p.y;
+      this.time = 0;
+      this.phase = 'grid';
+      this.slow = 1;
+      this.events = [];
+      this.shots = [];
+      this.trucks = [];
+      this.police = [];
+      this.chase = null;
+      this.head = this.players[0];
+      this.leader = null;
+      this.changes = 0;
+      this.winner = null;
+      this.crossed = null;
+      this.won = 0;
+      this.jolt = 0;
+      this.lay();
+    }
+
+    // ------------------------------------------------------------ road
+    shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(this.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+      return list;
+    }
+    lay() {
+      const rnd = this.random, from = this.start + 5200, to = this.length - FINAL;
+      const many = this.T < 30 ? 2 : this.T < 42 ? 3 : 4;
+      const bag = this.shuffle(['police', 'tunnel', 'bridge']);
+      if (many === 4) bag.push(rnd() < .5 ? bag[0] : bag[1]);
+      const each = (to - from) / many;
+      this.sections = [{ type: 'city', x0: 0, x1: from }, ...bag.slice(0, many).map((type, i) => ({ type, x0: from + i * each, x1: from + (i + 1) * each, done: false }))];
+      this.mines = [];
+      this.pads = [];
+      this.boxes = [];
+      this.gates = [];
+      this.traffic = [];
+      const keep = [[-1e9, this.start + 1500], [to - 500, 1e9]];
+      for (const s of this.sections) {
+        if (s.type === 'tunnel') {
+          s.split = s.x0 + 1500; s.end = Math.min(s.split + SPLIT, s.x1 - 250); s.risky = rnd() < .5 ? 0 : 1;
+          keep.push([s.split - 900, s.end + 250]);
+          for (let i = 0; i < 3; i++) this.gates.push({ x: s.split + (s.end - s.split) * (.26 + i * .27), side: s.risky, phase: rnd() * 1.7, period: 1.7, on: .55 });
+        }
+        if (s.type === 'bridge') { s.ramp = s.x0 + (s.x1 - s.x0) * (.42 + rnd() * .16); s.land = s.ramp + GAP; keep.push([s.ramp - 900, s.land + 700]); }
+        if (s.type === 'police') keep.push([s.x0, s.x0 + 500]);
+      }
+      const free = x => !keep.some(([a, b]) => x > a && x < b), crowd = 1 + this.n / 45;
+      for (let x = this.start + 1500; x < to; x += 250 / this.density / crowd * (.7 + rnd() * .6)) {
+        const y = 34 + rnd() * (ROAD - 68), size = 50 + rnd() * 24;
+        const item = { x, y, size, angle: rnd() * Math.PI * 2, spin: (.02 + rnd() * .05) * (rnd() < .5 ? -1 : 1), gone: 0 };
+        const pad = rnd() < .36;
+        if (!free(x)) continue;
+        if (pad) this.pads.push(item); else this.mines.push(item);
+      }
+      const row = x => {
+        const count = Math.min(6, 3 + Math.floor(this.n / 14)), off = rnd();
+        for (let i = 0; i < count; i++) this.boxes.push({ x: x + rnd() * 60, y: 45 + (ROAD - 90) * ((i + off) / count % 1), size: 40, angle: rnd() * 6, gone: false });
+      };
+      for (let x = this.start + 2100; x < to; x += 1750 + rnd() * 700) if (free(x)) row(x);
+      // The slow half of the tunnel pays with items.
+      for (const s of this.sections) if (s.type === 'tunnel') for (const at of [.3, .55, .8]) this.boxes.push({ x: s.split + (s.end - s.split) * at, y: s.risky ? 60 + rnd() * 130 : ROAD - 60 - rnd() * 130, size: 40, angle: 0, gone: false });
+      for (let x = this.start + 2600; x < to - 1800; x += (900 + rnd() * 1300) / Math.sqrt(this.density)) if (free(x) && free(x + 900) && free(x + 1700)) this.traffic.push({ at: x - 1250, y: 60 + rnd() * (ROAD - 120), kind: Math.floor(rnd() * 3) });
+      this.hazards = this.mines;
+    }
+    tunnel(x) { return this.sections.find(s => s.type === 'tunnel' && x > s.split && x < s.end); }
+    lit(gate, time = this.time) { return (time + gate.phase) % gate.period < gate.on; }
+
+    // ------------------------------------------------------------ helpers
+    emit(type, o = {}) { this.events.push({ type, ...o }); }
+    at(p) { return { p: p.index, x: p.x, y: p.y }; }
+    gauss() { return Math.sqrt(-2 * Math.log(1 - this.random())) * Math.cos(2 * Math.PI * this.random()); }
+    standings() {
+      return [...this.players].sort((a, b) => a.finished !== b.finished ? (a.finished ? -1 : 1) : (a.finished ? a.finishTime - b.finishTime : b.x - a.x) || a.index - b.index);
+    }
+    progress(p) { return clamp((p.x - this.start) / (this.length - this.start), 0, 1); }
+    free(p) { return p.state === 'race' && !p.ghost && p.safe <= 0; }
+    push(p, v, t) { p.boost = v; p.boostT = t; }
+    drag(p, v, t) { p.slow = v; p.slowT = t; }
+    spin(p, cause, by = null) {
+      if (p.state !== 'race' || p.ghost || p.safe > 0) return false;
+      if (p.shield) {
+        p.shield = 0; p.safe = .5;
+        this.emit('block', { ...this.at(p), cause, by: by?.index ?? -1 });
+        return false;
+      }
+      p.state = 'spin'; p.t = .8 + this.random() * .35; p.turn = 0; p.dir = this.random() < .5 ? -1 : 1; p.boostT = p.slowT = p.shoveT = 0; p.draft = 0;
+      if (by) { p.grudge = by; by.hits++; }
+      this.emit('spin', { ...this.at(p), cause, by: by?.index ?? -1 });
+      return true;
+    }
+
+    // ------------------------------------------------------------ drivers
+    pilot(p, order) {
+      if ((p.goalAt -= DT) <= 0) { p.goalAt = .8 + this.random() * 1.6; p.goal = this.gauss() * 58; }
+      p.form += (p.goal - p.form) * DT * 1.8;
+      const head = this.head, gap = head.x - p.x;
+      let want = V + p.form + clamp((this.middle - p.x) * .05, -38, 38);
+      // Whoever leads breaks the wind for everybody behind.
+      if (p === head) want -= 34;
+      if (this.time < 1.7) want *= .25 + .44 * this.time;
+
+      // Slipstream: hang on behind somebody, charge up, pull out and pass.
+      p.tow = null;
+      for (const q of order) {
+        const dx = q.x - p.x;
+        if (dx < 46) break;
+        if (dx < 460 && Math.abs(q.y - p.y) < 30 && q.state === 'race' && !q.z) p.tow = q;
+      }
+      if (p.tow) {
+        want += 105 * (1 - (p.tow.x - p.x) / 800);
+        p.draft = Math.min(1, p.draft + DT * .85);
+      } else p.draft = Math.max(0, p.draft - DT * .3);
+      const q = p.tow;
+      if (q && p.draft >= 1 && q.x - p.x < 210 && p.boostT <= 0 && this.random() < DT * 6) {
+        p.draft = 0;
+        const [a, b] = this.lane(p.x, q.y), side = q.y - a < 70 ? 1 : b - q.y < 70 ? -1 : this.random() < .5 ? -1 : 1;
+        p.aim = clamp(q.y + side * 62, a, b); p.think = .5;
+        this.push(p, this.phase === 'final' ? 210 : 330, .8);
+        this.emit('sling', { ...this.at(p), on: q.index });
+      }
+      // Far behind there is clean road to load the reserve turbo. The leader never gets one.
+      if (this.phase === 'race' && gap > 420) {
+        p.turbo += DT * (.13 + Math.min(.24, (gap - 420) / 5000));
+        if (p.turbo >= 1 && p.boostT <= 0) { p.turbo = 0; this.push(p, 360, 1.25); this.emit('turbo', this.at(p)); }
+      }
+      if (p.boostT > 0) { p.boostT -= DT; want += p.boost; }
+      if (p.slowT > 0) { p.slowT -= DT; want -= p.slow; }
+      const s = this.tunnel(p.x);
+      if (s && (p.y > ROAD / 2 ? 1 : 0) === s.risky) want += 130;
+      if (this.phase === 'final' || this.phase === 'win') want = this.engine(p, want, gap);
+      if (p.state === 'race') p.vx += (want - p.vx) * DT * (p.boostT > 0 || p.slowT > 0 ? 6 : 3.4);
+      this.steer(p, order, s);
+    }
+    lane(x, y) {
+      const s = this.tunnel(x);
+      if (!s) return [20, ROAD - 20];
+      // The island starts as a point and widens, so nobody jumps sideways.
+      const half = (ISLAND + 18) * clamp(Math.min((x - s.split) / 320, (s.end - x) / 200), 0, 1);
+      return y < ROAD / 2 ? [20, ROAD / 2 - half] : [ROAD / 2 + half, ROAD - 20];
+    }
+    // Last straight: burning is faster, but a red-hot engine can blow up at any moment.
+    engine(p, want, gap) {
+      const left = this.length - p.x, all = left < ALLIN;
+      if (p.burn) {
+        p.heat += DT * .33;
+        if (p.heat > p.nerve + clamp(gap / 3200, 0, .14) && !all) { p.burn = false; this.emit('ease', this.at(p)); }
+      } else {
+        p.heat = Math.max(0, p.heat - DT * (p.tow ? .4 : .25));
+        if (p.heat < p.low || all) { p.burn = true; this.emit('burn', { ...this.at(p), all }); }
+      }
+      if (p.burn) want += 270;
+      if (p.heat > .8 && !p.hot) { p.hot = true; this.emit('hot', this.at(p)); }
+      if (p.heat < .6) p.hot = false;
+      if (p.heat > .82 && this.random() < DT * 21 * (p.heat - .82) ** 1.35) {
+        p.state = 'wreck'; p.turn = 0; p.dir = this.random() < .5 ? -1 : 1; p.burn = false; p.boostT = 0;
+        this.jolt = .3;
+        this.emit('blow', { ...this.at(p), left });
+      }
+      return want;
+    }
+    steer(p, order, s) {
+      const [top, bottom] = this.lane(p.x, p.y);
+      if ((p.think -= DT) <= 0) {
+        p.think = .14 + this.random() * .2;
+        let seen = null, best = 430;
+        const look = (q, r) => { const dx = q.x - p.x; if (dx > 24 && dx < best && Math.abs(q.y - p.y) < r + 20) { best = dx; seen = q; } };
+        for (const q of this.mines) if (!q.gone) look(q, q.size / 2);
+        for (const q of this.trucks) if (!q.hit) look(q, 34);
+        for (const q of order) if (q.state === 'spin' || q.state === 'wreck') look(q, 22);
+        const ahead = this.sections.find(q => q.type === 'tunnel' && p.x > q.split - 1100 && p.x < q.split);
+        if (ahead && !p.fast) {
+          // Those with something to make up for gamble on the laser lane more often.
+          const place = order.indexOf(p) / Math.max(1, order.length - 1);
+          p.fast = { s: ahead, side: this.random() < .3 + .42 * place ? ahead.risky : 1 - ahead.risky };
+          if (p.fast.side === ahead.risky) this.emit('gamble', this.at(p));
+        }
+        if (p.fast && p.x > p.fast.s.end) p.fast = null;
+        if (seen && seen !== p.blind) {
+          // Miss it once and it is too late.
+          if (this.random() > .8) p.blind = seen;
+          else { const up = seen.y - top, down = bottom - seen.y, side = up < 76 ? 1 : down < 76 ? -1 : p.y < seen.y ? -1 : 1; p.aim = clamp(seen.y + side * 78, top, bottom); }
+        } else if (p.fast && !s) p.aim = p.fast.side ? 400 + this.random() * 150 : 50 + this.random() * 150;
+        else {
+          const rival = p.wait <= 0 && order.find(q => q !== p && this.free(q) && Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 170 && (q === p.grudge || this.random() < .5));
+          const gift = !rival && [...this.boxes, ...this.pads].find(q => !q.gone && q.x > p.x + 40 && q.x < p.x + 520 && Math.abs(q.y - p.y) < 170 && !(q.size === 40 && p.item));
+          const front = order.filter(q => q.x > p.x + 46 && q.x < p.x + 460 && Math.abs(q.y - p.y) < 170 && q.state === 'race');
+          const nose = this.phase === 'final' && front.at(-1);
+          if (rival) p.aim = rival.y;
+          else if (nose && nose.x - p.x < 150 && Math.abs(nose.y - p.y) < 50) {
+            // Close enough: no more hiding, race door to door.
+            const side = nose.y - top < 80 ? 1 : bottom - nose.y < 80 ? -1 : p.y === nose.y ? (this.random() < .5 ? -1 : 1) : Math.sign(p.y - nose.y);
+            p.aim = nose.y + side * 60; p.think = .5;
+          }
+          else if (gift && this.random() < .42) p.aim = gift.y;
+          else if (front.length && this.random() < .6) p.aim = front.at(-1).y;
+          else if (this.random() < .22) p.aim = top + this.random() * (bottom - top);
+        }
+        p.aim = clamp(p.aim, top, bottom);
+      }
+      let vy = clamp((p.aim - p.y) * 4.4, -270, 270);
+      if (p.shoveT > 0) { p.shoveT -= DT; vy = p.shoveV; } else if (p.lungeT > 0) { p.lungeT -= DT; vy = p.lungeV; }
+      p.vy += (vy - p.vy) * DT * (p.shoveT > 0 || p.lungeT > 0 ? 24 : 9);
+    }
+    move(p) {
+      const x = p.x;
+      p.x += p.vx * DT;
+      p.y += p.vy * DT;
+      const [top, bottom] = this.lane(p.x, p.y);
+      if (p.y < top || p.y > bottom) {
+        const side = p.y < top ? -1 : 1, hard = p.shoveT > 0;
+        p.y = clamp(p.y, top, bottom); p.vy *= -.3; p.shoveT = 0;
+        if (hard) {
+          this.emit('wall', { ...this.at(p), side, by: p.by?.index ?? -1 });
+          if (this.random() < .5) this.spin(p, 'wall', p.by); else this.drag(p, 330, .5);
+        }
+      }
+      for (const g of this.gates) if (x < g.x && p.x >= g.x && (p.y > ROAD / 2 ? 1 : 0) === g.side && this.lit(g)) {
+        if (this.random() < .42) { this.drag(p, 120, .25); this.emit('graze', this.at(p)); } else if (this.spin(p, 'laser')) p.t += .1;
+      }
+      const b = this.sections.find(s => s.type === 'bridge' && x < s.ramp && p.x >= s.ramp);
+      if (b) {
+        p.over = b; p.z = 1; p.from = p.x; p.vz = 0; p.tz = 0; p.shoveT = p.lungeT = 0;
+        if (p.state !== 'race') { p.state = 'race'; p.vx = Math.max(p.vx, 640); p.turn = 0; }
+        p.leap = p.vx * (1 + this.gauss() * .03) + 26;
+        this.emit('jump', { ...this.at(p), nth: b.count = (b.count || 0) + 1 });
+      }
+    }
+    // In the air over the broken bridge. Speed at the ramp decides who makes it.
+    fly(p) {
+      p.tz += DT;
+      p.x += Math.max(p.leap, 700) * DT; p.vx = p.leap;
+      p.y = clamp(p.y + p.vy * DT, 20, ROAD - 20); p.vy *= .985;
+      const u = p.tz / AIR;
+      p.z = Math.max(1, 4 * 92 * u * (1 - u));
+      if (u < 1) return;
+      p.z = 0; p.vz = 0;
+      if (p.x < p.over.land) {
+        p.x = p.over.land - 14; p.vx = 0; p.vy = 0; p.state = 'hang'; p.t = .42 + this.random() * .2; p.boostT = 0;
+        this.emit('hang', this.at(p));
+      } else {
+        const neat = this.random() < .5;
+        if (neat) this.push(p, 170, .6); else this.drag(p, 60, .3);
+        this.emit('land', { ...this.at(p), neat });
+      }
+      p.over = null;
+    }
+
+    // ------------------------------------------------------------ contact
+    meet(list) {
+      const n = list.length;
+      for (let i = 0; i < n; i++) {
+        const b = list[i];
+        for (let j = i + 1; j < n && b.x - list[j].x < 66; j++) {
+          const a = list[j], dx = b.x - a.x, dy = b.y - a.y, gap = Math.abs(dy);
+          if (a.ghost || b.ghost || (a.z > 30) !== (b.z > 30) || a.state === 'hang' || b.state === 'hang') continue;
+          const side = dy ? Math.sign(dy) : this.random() < .5 ? 1 : -1;
+          if (gap < 34 && dx < 60) {
+            if (gap < 15 && dx > 34) {
+              // Nose to tail: the one behind gives the other a push.
+              a.x -= (60 - dx) * .4; b.x += (60 - dx) * .2;
+              if (a.vx > b.vx) { const swap = (a.vx - b.vx) * .5; a.vx -= swap; b.vx += swap; if (swap > 90) this.emit('bump', { ...this.at(b), by: a.index }); }
+              if (a.think > .1) { a.think = 0; }
+            } else {
+              const push = (34 - gap) / 2;
+              a.y -= side * push * .7; b.y += side * push * .7;
+              a.vy -= side * push * 5; b.vy += side * push * 5;
+            }
+            if (b.state === 'spin' && a.vx - b.vx > 250 && this.free(a) && this.random() < DT * 4) this.spin(a, 'pile', b);
+          }
+          if (dx > 58 || gap > 76 || !this.free(a) || !this.free(b) || a.z || b.z || a.wait > 0 && b.wait > 0 || this.random() > DT * 6) continue;
+          const by = a.wait > 0 ? b : b.wait > 0 ? a : this.random() < .5 ? a : b, on = by === a ? b : a, way = on === b ? side : -side;
+          by.wait = this.rest(); if (this.random() < .4) on.wait = Math.min(on.wait, .9 + this.random() * .8);
+          by.lungeT = .16; by.lungeV = way * 330; by.hits++;
+          on.shoveT = .27; on.shoveV = way * (430 + this.random() * 130); on.by = by;
+          this.drag(on, 150, .35);
+          this.emit('shove', { ...this.at(on), by: by.index, revenge: by.grudge === on });
+          if (by.grudge === on) by.grudge = null; else on.grudge = by;
+        }
+      }
+    }
+    rest() { return (2.8 + this.random() * 3) * (1 + this.n / 30); }
+    touch(p) {
+      if (p.z) return;
+      for (const q of this.boxes) if (!q.gone && Math.abs(q.x - p.x) < 40 && Math.abs(q.y - p.y) < 36) {
+        q.gone = true;
+        if (!p.item && p.state === 'race') { p.item = this.draw(p); p.hold = .5 + this.random() * 1.5; }
+        this.emit('collect', { ...this.at(p), item: p.item });
+      }
+      if (p.state !== 'race') return;
+      for (const q of this.pads) if (Math.abs(q.x - p.x) < q.size * .6 && Math.abs(q.y - p.y) < q.size * .55 && p.padAt !== q) { p.padAt = q; this.push(p, 300, .55); this.emit('pad', this.at(p)); }
+      if (p.ghost) return;
+      for (const q of this.mines) if (!q.gone && Math.abs(q.x - p.x) < q.size * .5 + 16 && Math.abs(q.y - p.y) < q.size * .4 + 8) {
+        // A mine is gone once somebody finds it, so the leader clears the way for the others.
+        q.gone = this.time;
+        this.emit('mine', { x: q.x, y: q.y, p: p.index });
+        if (this.random() < .55) this.spin(p, 'mine'); else if (!p.shield) this.drag(p, 420, .5);
+      }
+      for (const q of this.trucks) if (!q.hit && Math.abs(q.x - p.x) < 104 && Math.abs(q.y - p.y) < 46) {
+        if (Math.abs(q.y - p.y) > 30) { p.vy += Math.sign(p.y - q.y) * 90; continue; }
+        q.hit = this.time; q.vy = (q.y > ROAD / 2 ? 1 : -1) * 190;
+        this.emit('truck', this.at(p));
+        if (!this.spin(p, 'truck') && p.state === 'race') this.drag(p, 260, .4);
+      }
+    }
+
+    // ------------------------------------------------------------ items
+    draw(p) {
+      const place = this.order.indexOf(p) / Math.max(1, this.order.length - 1);
+      const pool = p === this.head ? ['shield', 'shield', 'shield', 'nitro'] : place < .5 ? ['nitro', 'shield', 'ghost', 'missile', 'missile', 'lightning'] : ['nitro', 'nitro', 'missile', 'missile', 'lightning', 'ghost'];
+      return pool[Math.floor(this.random() * pool.length)];
+    }
+    use(p) {
+      const item = p.item, danger = this.shots.some(s => s.on === p && !s.done && s.x > p.x - 420) || this.police.some(c => c.on === p && c.state === 'ram');
+      p.hold -= DT;
+      if (item === 'shield' ? !(danger && this.random() < DT * 5) && p.hold > -3 : item === 'ghost' ? !(danger && this.random() < DT * 4) && p.hold > 0 : p.hold > 0) return;
+      if ((item === 'missile' || item === 'lightning') && (p === this.head || this.head.x - p.x > 2400)) return;
+      if (item === 'missile' && this.shots.length > 1 + this.n / 20) return;
+      p.item = null;
+      if (item === 'nitro') this.push(p, 430, 1);
+      if (item === 'shield') p.shield = 4;
+      if (item === 'ghost') { p.ghost = 2; this.push(p, 190, 1.4); }
+      if (item === 'missile') this.shots.push({ by: p, on: this.head, x: p.x + 40, y: p.y, t: 0, done: false });
+      const on = [];
+      if (item === 'lightning') for (const q of this.order) if (q.x > p.x && on.length < 5 && q.state === 'race' && !q.ghost) {
+        if (q.shield) { q.shield = 0; this.emit('block', { ...this.at(q), cause: 'lightning', by: p.index }); continue; }
+        on.push(q.index); q.zap = this.time; this.drag(q, 330, .7); q.boostT = 0; q.grudge = p;
+      }
+      this.emit('use', { ...this.at(p), item, on: item === 'missile' ? this.head.index : on[0] ?? -1, all: on });
+    }
+    missiles() {
+      for (const s of this.shots) {
+        s.t += DT;
+        s.x += (Math.max(V, s.on.vx) + 560) * DT;
+        s.y += clamp((s.on.y - s.y) * 6, -420, 420) * DT;
+        const hit = this.players.find(p => p !== s.by && !p.finished && !p.ghost && !p.z && Math.abs(p.x - s.x) < 34 && Math.abs(p.y - s.y) < (p === s.on ? 30 : 15));
+        if (hit) {
+          s.done = true;
+          this.emit('blast', { ...this.at(hit), by: s.by.index, wrong: hit !== s.on });
+          this.spin(hit, 'missile', s.by);
+        } else if (s.t > 4.5 || s.x > s.on.x + 200) { s.done = true; this.emit('miss', { x: s.x, y: s.y, p: s.on.index }); }
+      }
+      this.shots = this.shots.filter(s => !s.done);
+    }
+
+    // ------------------------------------------------------------ traffic and police
+    roads() {
+      const front = this.head.x;
+      while (this.traffic[0]?.at < front) { const t = this.traffic.shift(); this.trucks.push({ x: front + 1250, y: t.y, kind: t.kind, vx: 430, vy: 0, hit: 0, turn: 0 }); }
+      for (const t of this.trucks) {
+        if (t.hit) { t.vx *= .985; t.y += t.vy * DT; t.turn += DT * .9 * Math.sign(t.vy); }
+        t.x += t.vx * DT;
+        const wall = this.sections.find(s => s.type !== 'city' && s.type !== 'police' && t.x > (s.split ?? s.ramp) - 260 && t.x < (s.end ?? s.land));
+        if (wall && !t.hit) t.vx = 0;
+      }
+      this.trucks = this.trucks.filter(t => t.x > this.tail - 400 && (!t.hit || this.time - t.hit < 1.6));
+    }
+    patrol() {
+      const s = this.sections.find(q => q.type === 'police' && !q.done && this.head.x > q.x0 + 200);
+      if (s && !this.chase) {
+        s.done = true;
+        this.chase = { until: Math.min(s.x1 - 300, this.length - FINAL - 700), t: 0 };
+        const cars = this.n > 24 ? 3 : 2;
+        for (let i = 0; i < cars; i++) this.police.push({ x: this.head.x - 760 - i * 230, y: i % 2 ? 450 : 150, vx: V, vy: 0, state: 'chase', t: 0, wait: .3 + i * .9, on: null, turn: 0, lane: i % 2 ? 1 : -1 });
+        this.emit('police');
+      }
+      if (!this.chase) return;
+      this.chase.t += DT;
+      const over = this.head.x > this.chase.until || this.chase.t > 12;
+      for (const c of this.police) {
+        c.t += DT;
+        if (c.state === 'out') { c.vx *= .975; c.turn += DT * 9 * c.lane; c.x += c.vx * DT; continue; }
+        if (over && c.state === 'chase') c.state = 'leave';
+        if (c.state === 'leave') { c.vx += (560 - c.vx) * DT * 2; c.x += c.vx * DT; continue; }
+        const p = this.head;
+        if (c.state === 'chase') {
+          if (c.on !== p) { c.on = p; c.t = 0; }
+          c.wait -= DT;
+          const side = p.y < 130 ? 1 : p.y > ROAD - 130 ? -1 : c.lane, y = clamp(p.y + side * 92, 24, ROAD - 24), dx = p.x + 6 - c.x;
+          c.vx += (p.vx + clamp(dx * 2.6, -240, 430) - c.vx) * DT * 5;
+          c.vy += (clamp((y - c.y) * 4, -300, 300) - c.vy) * DT * 8;
+          if (Math.abs(dx) < 34 && Math.abs(c.y - y) < 34 && c.wait <= 0 && !p.z && p.state === 'race') { c.state = 'ram'; c.t = 0; c.side = Math.sign(p.y - c.y); this.emit('aim', { ...this.at(p), cx: c.x, cy: c.y }); }
+        } else if (c.state === 'ram') {
+          // Half a second of lights and siren, then a lunge. A quick driver is gone by then.
+          const q = c.on;
+          if (c.t < .42) { c.vx = q.vx; c.vy = (q.y - c.side * 88 - c.y) * 5; c.x += clamp(q.x - c.x, -60, 60) * DT * 4; }
+          else {
+            if (!c.go) { c.go = true; c.dodge = this.random() < .34 && q.state === 'race'; if (c.dodge) { q.wait = 1; this.drag(q, 330, .28); } }
+            c.vy = c.side * 620;
+            if (!c.dodge && Math.abs(q.y - c.y) < 34 && Math.abs(q.x - c.x) < 70 && !q.ghost) {
+              q.by = null; this.emit('ram', { ...this.at(q), cx: c.x, cy: c.y });
+              this.spin(q, 'police'); c.state = 'chase'; c.go = false; c.wait = .9 + this.random() * .8; c.vy = -c.side * 160; c.lane *= -1;
+            }
+          }
+          if (c.y < 22 || c.y > ROAD - 22) {
+            c.y = clamp(c.y, 22, ROAD - 22); c.state = 'out'; c.go = false; c.t = 0;
+            this.emit('cop', { x: c.x, y: c.y, p: q.index });
+          } else if (c.t > 1.3) { c.state = 'chase'; c.go = false; c.wait = .5; }
+        }
+        const cuts = this.tunnel(c.x);
+        c.x += c.vx * DT; c.y = clamp(c.y + c.vy * DT, 21, ROAD - 21);
+        if (cuts) c.state = 'leave';
+      }
+      this.police = this.police.filter(c => c.x > this.head.x - 1500 && !(c.state === 'out' && c.t > 2.2));
+      if (!this.police.length) { this.chase = null; if (over) this.emit('calm'); }
+    }
+
+    // ------------------------------------------------------------ clock
+    step() {
+      if (this.phase === 'done') return;
+      if (this.phase === 'grid') { this.phase = 'race'; for (const p of this.players) p.state = 'race'; this.emit('go'); }
+      this.time += DT;
+      this.jolt = Math.max(0, this.jolt - DT);
+      const order = this.order = this.players.filter(p => !p.finished).sort((a, b) => b.x - a.x || a.index - b.index);
+      if (order.length) {
+        this.head = order[0]; this.tail = order.at(-1).x; this.middle = order[Math.floor(order.length / 2)].x;
+        if (this.phase === 'race' && this.head.x > this.length - FINAL) this.finale();
+        for (const p of order) {
+          p.wait -= DT; p.safe = Math.max(0, p.safe - DT); p.shield = Math.max(0, p.shield - DT); p.ghost = Math.max(0, p.ghost - DT);
+          const from = p.x;
+          if (p.over) this.fly(p);
+          else if (p.state === 'hang') { if ((p.t -= DT) <= 0) { p.state = 'race'; p.x += 34; p.vx = 560; p.safe = .6; p.turbo += .4; this.emit('climb', this.at(p)); } }
+          else {
+            if (p.state === 'spin') {
+              p.vx += (V * .46 - p.vx) * DT * 3.4; p.vy *= .94; p.turn += p.dir * DT * 15 * Math.min(1, p.t * 2 + .15);
+              if ((p.t -= DT) <= 0) { p.state = 'race'; p.turn = 0; p.safe = .7; p.turbo += .45; p.think = 0; this.emit('back', this.at(p)); }
+            } else if (p.state === 'wreck') {
+              // No engine any more, but plenty of speed.
+              p.vx = Math.max(560, p.vx - 430 * DT); p.vy *= .97; p.turn += p.dir * DT * 7 * Math.max(0, p.vx - 560) / 600;
+            } else this.pilot(p, order);
+            this.move(p);
+          }
+          if (this.phase === 'race' && p.state !== 'hang') { this.touch(p); if (p.item && p.state === 'race' && !p.z) this.use(p); }
+          if (p.x >= this.length && !p.finished) this.cross(p, from);
+        }
+        this.meet(order.filter(p => !p.finished));
+        if (this.phase === 'race') { this.roads(); this.patrol(); }
+        this.missiles();
+        if (!this.crossed && this.head !== this.leader) {
+          if (this.leader && this.time > 3) { if (this.time - (this.ledAt ?? 0) > .3) { this.changes++; this.emit('lead', { ...this.at(this.head), from: this.leader.index }); } }
+          this.leader = this.head; this.ledAt = this.time;
+        }
+        if (this.head === this.leader) this.leader.leads += DT;
+      }
+      for (const m of this.mines) m.angle += m.spin;
+      for (const m of this.pads) m.angle += m.spin;
+      for (const b of this.boxes) b.angle += .05;
+      this.after();
+      this.slow = this.tempo();
+    }
+    finale() {
+      this.phase = 'final';
+      this.shots = []; this.police = []; this.chase = null; this.trucks = this.trucks.filter(t => t.hit);
+      for (const p of this.players) {
+        p.item = null; p.turbo = 0; p.shield = p.ghost = 0;
+        p.heat = .1 + this.random() * .25; p.nerve = .6 + this.random() * .27; p.low = .18 + this.random() * .3; p.burn = this.random() < .6;
+      }
+      this.emit('final');
+    }
+    cross(p, from) {
+      p.finished = true;
+      p.finishTime = this.time - DT + DT * clamp((this.length - from) / Math.max(.001, p.x - from), 0, 1);
+      p.park = this.length + 210 + this.random() * 420;
+      p.boostT = 0; p.burn = false;
+      const place = this.players.filter(q => q.finished).length;
+      this.emit('cross', { ...this.at(p), place, wreck: p.state === 'wreck' });
+      if (!this.crossed) this.crossed = this.time;
+    }
+    after() {
+      for (const p of this.players) if (p.finished) {
+        if (p === this.winner && p.state !== 'wreck') {
+          // The winner turns doughnuts in front of the stands.
+          const u = this.won, k = Math.min(1, u * 1.2);
+          p.vx += (0 - p.vx) * DT * 1.7; p.x += p.vx * DT; p.y += (ROAD / 2 - p.y) * DT * 1.6; p.turn += DT * 9.5 * k;
+        } else {
+          const room = Math.max(8, p.park - p.x);
+          p.vx = Math.max(0, Math.min(p.vx, room * 3.2)); if (room < 9) p.vx = 0;
+          p.x += p.vx * DT; p.vy *= .94; p.y = clamp(p.y + p.vy * DT, 20, ROAD - 20);
+          if (p.state === 'wreck') p.turn += p.dir * DT * p.vx / 120; else p.state = 'race', p.turn = 0;
+          const w = this.winner;
+          if (w && Math.abs(p.x - w.x) < 120 && Math.abs(p.y - w.y) < 110) p.y = clamp(p.y + (p.y < w.y ? -1 : 1) * 90 * DT, 20, ROAD - 20);
+        }
+      }
+      if (!this.crossed) { if (this.time > 80) this.crossed = this.time; return; }
+      if (!this.winner) {
+        // Too close to call: wait for the picture before naming anybody.
+        const done = this.standings().filter(p => p.finished);
+        if (done.length > 1 && done[1].finishTime - done[0].finishTime < .05 && !this.photo) { this.photo = this.time; this.emit('photo', { p: done[0].index, on: done[1].index, gap: done[1].finishTime - done[0].finishTime }); }
+        if (this.photo ? this.time - this.photo < .62 : this.time - this.crossed < .07) return;
+        this.winner = this.standings()[0];
+        this.phase = 'win';
+        this.emit('win', { ...this.at(this.winner), wreck: this.winner.state === 'wreck', photo: !!this.photo });
+        return;
+      }
+      this.won += DT;
+      if (this.won > WIN && (this.players.every(p => p.finished) || this.won > 4.4)) { this.phase = 'done'; this.result = this.standings(); this.emit('done'); }
+    }
+    // Presentation only: how fast the clock on the wall should run.
+    tempo() {
+      if (this.phase === 'win' || this.phase === 'done') return 1;
+      if (this.photo) return .45;
+      if (this.crossed) return .16;
+      if (this.phase === 'final') {
+        const left = this.length - this.head.x, next = this.order[1], close = next && this.head.x - next.x < 330;
+        if (left < 260) return .22;
+        if (left < 900) return close || this.head.state === 'wreck' ? .33 : .55;
+        return this.jolt ? .42 : 1;
+      }
+      const air = this.order.find(p => p.over);
+      if (air && air === this.head && air.tz > .16 && air.tz < .62) return .5;
+      return this.police.some(c => c.state === 'ram' && c.t > .3 && c.t < .62) ? .6 : 1;
+    }
+  }
+  return { Race, DT, ROAD, V, FINAL, ALLIN, WIN, ISLAND, GAP, AIR };
+})();
+    </script>
     <script>
         const MAX_PARTICIPANTS = 60;
-        const FIXED_DT = 1 / 60;
-
-        const TRACK_HEIGHT = 600; // 화면 크기와 무관한 물리 좌표
-        const START_X = 100;
+        const FIXED_DT = Neon.DT;
+        const TRACK_HEIGHT = Neon.ROAD; // 화면 크기와 무관한 물리 좌표
         const byId = id => document.getElementById(id);
+
+        // 마지막 글자에 맞는 조사: 영수가, 영철이, Kim이
+        function josa(word, pair) {
+            const [closed, open] = pair.split('/'), ch = [...word.trim()].at(-1) || '', code = ch.charCodeAt(0);
+            if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+            if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+            if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+            return word + closed + '(' + open + ')';
+        }
+        // 동명이인은 번호로 구분한다: 철수*3 → 철수 1, 철수 2, 철수 3
+        function tickets(names) {
+            const used = new Set(names), seen = new Map(), count = new Map();
+            for (const name of names) count.set(name, (count.get(name) || 0) + 1);
+            return names.map(name => {
+                if (count.get(name) === 1) return name;
+                let i = seen.get(name) || 0;
+                while (used.has(name + ' ' + ++i)) {}
+                seen.set(name, i);
+                used.add(name + ' ' + i);
+                return name + ' ' + i;
+            });
+        }
 
         // xmur3 hashes the normalized draw inputs into four words for sfc32.
         // Visual effects, playback speed and viewport size never consume this stream.
@@ -860,7 +1452,7 @@
         // 효과음은 처음 쓸 때만 합성해 캐시한다. 레이스 시드와 독립된 잡음을 사용한다.
         function synthesizeCue(ctx, cue) {
             const rate = 32000;
-            const samples = new Float32Array(rate * (cue === 'podium' ? 3 : 1.6));
+            const samples = new Float32Array(rate * (cue === 'podium' ? 3 : 2.2));
             const random = makeVisualRng(0x41c0ffee);
             const tau = Math.PI * 2;
             let end = 0;
@@ -959,6 +1551,70 @@
                     layer(0, 0.67, 2800, 155, 0.3, 'air', 0.042);
                     kick(0, 0.35);
                     kick(0.18, 0.2);
+                    break;
+                case 'sling':
+                    layer(0, 0.3, 300, 1500, 0.15, 'synth', 0.03);
+                    layer(0, 0.42, 900, 4200, 0.36, 'air', 0.05);
+                    break;
+                case 'skid':
+                    layer(0, 0.62, 1850, 1180, 0.1, 'synth', 0.02);
+                    layer(0.03, 0.6, 2300, 900, 0.34, 'air', 0.01);
+                    break;
+                case 'crash':
+                    kick(0, 0.5);
+                    layer(0, 0.3, 3000, 240, 0.6, 'air', 0.001);
+                    layer(0, 0.12, 730, 210, 0.16, 'glass', 0.001);
+                    layer(0.06, 0.24, 1900, 1300, 0.09, 'glass', 0.002);
+                    break;
+                case 'lock':
+                    for (let i = 0; i < 5; i++) note(i * 0.085, 93, 0.07, 0.13, 'synth');
+                    layer(0.1, 0.8, 380, 2600, 0.42, 'air', 0.12);
+                    break;
+                case 'blast':
+                    kick(0, 0.6);
+                    layer(0, 0.9, 1500, 60, 0.75, 'air', 0.002);
+                    layer(0, 0.5, 110, 30, 0.42, 'synth', 0.002);
+                    break;
+                case 'blow':
+                    kick(0, 0.7);
+                    layer(0, 1.3, 2100, 48, 0.8, 'air', 0.002);
+                    layer(0, 0.8, 90, 26, 0.5, 'synth', 0.002);
+                    layer(0.1, 1.1, 1240, 160, 0.09, 'glass', 0.01);
+                    break;
+                case 'siren':
+                    for (let i = 0; i < 3; i++) {
+                        layer(i * 0.46, 0.27, 620, 1080, 0.15, 'synth', 0.02);
+                        layer(i * 0.46 + 0.22, 0.27, 1080, 620, 0.15, 'synth', 0.02);
+                    }
+                    break;
+                case 'jump':
+                    layer(0, 1.1, 300, 1500, 0.36, 'air', 0.2);
+                    layer(0, 0.7, 120, 520, 0.16, 'synth', 0.03);
+                    break;
+                case 'land':
+                    kick(0, 0.5);
+                    layer(0, 0.16, 1100, 190, 0.4, 'air', 0.001);
+                    break;
+                case 'laser':
+                    layer(0, 0.3, 2600, 190, 0.17, 'synth', 0.001);
+                    layer(0, 0.26, 4300, 700, 0.4, 'air', 0.001);
+                    break;
+                case 'alarm':
+                    for (let i = 0; i < 4; i++) note(i * 0.12, i % 2 ? 84 : 88, 0.1, 0.12, 'synth');
+                    break;
+                case 'overdrive':
+                    kick(0, 0.5);
+                    layer(0, 1.2, 60, 900, 0.24, 'synth', 0.3);
+                    layer(0, 1.3, 300, 5200, 0.5, 'air', 0.5);
+                    [74, 77, 81].forEach((m, i) => note(i * 0.14, m, 0.5, 0.12, 'synth'));
+                    break;
+                case 'shutter':
+                    layer(0, 0.05, 5200, 2600, 0.7, 'air', 0.001);
+                    layer(0.075, 0.06, 4100, 1700, 0.6, 'air', 0.001);
+                    layer(0.2, 1.1, 74, 70, 0.3, 'sine', 0.2);
+                    break;
+                case 'cheer':
+                    for (let i = 0; i < 9; i++) layer(i * 0.07, 1.5 - i * 0.08, 900 + 260 * (i % 4), 700 + 190 * (i % 3), 0.17, 'air', 0.25);
                     break;
                 case 'finish':
                     kick(0, 0.34);
@@ -1090,8 +1746,8 @@
                 const ctx = this.ctx;
                 const now = ctx.currentTime;
                 const interval = { hit: 0.135, bump: 0.175, boost: 0.17, collect: 0.11, block: 0.16,
-                    nitro: 0.32, ghost: 0.4, shield: 0.32, lightning: 0.48 }[cue];
-                if (now < this.cooldowns.get(cue) || (interval && this.voices.size >= 6)) return;
+                    nitro: 0.32, ghost: 0.4, shield: 0.32, lightning: 0.48, sling: 0.3, skid: 0.35, land: 0.12, laser: 0.2, jump: 0.3, alarm: 0.7 }[cue];
+                if (now < this.cooldowns.get(cue) || (interval && this.voices.size >= 7)) return;
                 this.cooldowns.set(cue, now + (interval || 0.25));
                 if (!this.bank.has(cue)) this.bank.set(cue, synthesizeCue(ctx, cue));
                 const source = ctx.createBufferSource();
@@ -1110,6 +1766,76 @@
                 source.start();
             }
 
+            noise() {
+                if (!this.bank.has('wind')) {
+                    const noise = this.ctx.createBuffer(1, 32000, 32000);
+                    const channel = noise.getChannelData(0);
+                    const random = makeVisualRng(764);
+                    for (let i = 0; i < channel.length; i++) channel[i] = random() * 2 - 1;
+                    this.bank.set('wind', noise);
+                }
+                return this.bank.get('wind');
+            }
+
+            // Synthwave that tightens lap by lap, turns into a heartbeat in slow motion and
+            // drops out while the finish picture is read. Looks 0.14 s ahead on every frame.
+            note(voice, hz, at, length, level, cut = 0, to = hz) {
+                const ctx = this.ctx, osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = voice;
+                osc.frequency.setValueAtTime(hz, at);
+                if (to !== hz) osc.frequency.exponentialRampToValueAtTime(to, at + length);
+                gain.gain.setValueAtTime(0.0001, at);
+                gain.gain.exponentialRampToValueAtTime(level, at + 0.006);
+                gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+                let end = gain;
+                if (cut) {
+                    end = ctx.createBiquadFilter();
+                    end.type = 'lowpass'; end.frequency.value = cut; end.Q.value = 3;
+                    gain.connect(end);
+                }
+                osc.connect(gain); end.connect(this.music);
+                osc.start(at); osc.stop(at + length + 0.02);
+            }
+            hat(at, level, length = 0.03, hz = 8500) {
+                const ctx = this.ctx, source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+                source.buffer = this.noise();
+                filter.type = 'highpass'; filter.frequency.value = hz;
+                gain.gain.setValueAtTime(level, at); gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+                source.connect(filter); filter.connect(gain); gain.connect(this.music);
+                source.start(at, (at * 7) % 0.8, length + 0.02);
+            }
+            score(mode, u) {
+                if (!this.audible || !mode) { this.beat = 0; return; }
+                const ctx = this.ctx, now = ctx.currentTime;
+                if (!this.music) {
+                    this.music = ctx.createGain();
+                    this.music.gain.value = 0.5;
+                    this.music.connect(this.bus);
+                }
+                if (!this.beat || this.beat < now - 0.2) { this.beat = now + 0.05; if (!this.count) this.count = 0; }
+                const hz = m => 440 * 2 ** ((m - 69) / 12), slow = mode === 'slow', final = mode === 'final';
+                const step = 60 / (slow ? 92 : final ? 164 : 132 + 22 * u) / 4;
+                const roots = final ? [47, 47, 43, 45] : [47, 43, 50, 45], arp = [0, 7, 12, 15, 19, 15, 12, 7];
+                while (this.beat < now + 0.14) {
+                    const at = this.beat, i = this.count % 16, bar = Math.floor(this.count / 16), root = roots[bar % 4], minor = root === 47 ? 3 : 4;
+                    if (slow) {
+                        if (i % 8 === 0 || i % 8 === 2) this.note('sine', i % 8 ? 74 : 86, at, 0.24, i % 8 ? 0.5 : 0.85, 0, 38);
+                        if (i % 2 === 0) this.hat(at, 0.1);
+                        if (i % 8 === 0) for (const k of [0, 6]) this.note('sawtooth', hz(59 + k), at, step * 8.6, 0.055, 1100);
+                    } else {
+                        if (i % 4 === 0) this.note('sine', 150, at, 0.17, 0.85, 0, 42);
+                        if (i % 8 === 4) { this.hat(at, 0.3, 0.13, 1800); this.note('triangle', 210, at, 0.09, 0.24, 0, 120); }
+                        this.hat(at, i % 4 === 2 ? 0.16 : 0.07);
+                        if (i % 2 === 0 || final) this.note('sawtooth', hz(root - 12 + (final && i % 4 === 3 ? 12 : 0)), at, 0.13, 0.3, 500 + 1300 * u);
+                        if (u > 0.12) this.note('square', hz(root + 12 + (arp[i % 8] === 15 ? 12 + minor : arp[i % 8])), at, 0.12, final ? 0.075 : 0.05, 1500 + 2200 * u);
+                        if (i === 0) for (const k of [0, minor, 7]) this.note('sawtooth', hz(root + 12 + k), at, step * 15, 0.05, 1000 + 900 * u);
+                        if (final && i % 4 === 0) this.note('triangle', hz([83, 86, 81, 88][(this.count / 4) % 4]), at, 0.3, 0.13);
+                    }
+                    this.beat += step;
+                    this.count++;
+                }
+            }
+
             // A single motor and wind layer follows the camera, independent of player count.
             drive(speed, slowMotion) {
                 if (!this.audible) return;
@@ -1123,14 +1849,7 @@
                     const filter = ctx.createBiquadFilter();
                     filter.type = 'bandpass';
                     filter.Q.value = 0.68;
-                    if (!this.bank.has('wind')) {
-                        const noise = ctx.createBuffer(1, 32000, 32000);
-                        const channel = noise.getChannelData(0);
-                        const random = makeVisualRng(764);
-                        for (let i = 0; i < channel.length; i++) channel[i] = random() * 2 - 1;
-                        this.bank.set('wind', noise);
-                    }
-                    wind.buffer = this.bank.get('wind');
+                    wind.buffer = this.noise();
                     wind.loop = true;
                     const gain = ctx.createGain();
                     gain.gain.value = 0;
@@ -1148,10 +1867,10 @@
                 engine.next = now + 0.04;
                 const throttle = Math.min(1, Math.max(0, speed / 32));
                 const flutter = 1 + 0.008 * Math.sin(now * 32) + 0.015 * Math.sin(now * 5);
-                const pitch = (58 + throttle * 124) * flutter * (slowMotion ? 0.62 : 1);
+                const pitch = (58 + throttle * 110) * flutter * (slowMotion ? 0.62 : 1);
                 engine.motor.frequency.setTargetAtTime(pitch, now, 0.085);
                 engine.filter.frequency.setTargetAtTime(400 + throttle * 1600, now, 0.12);
-                engine.gain.gain.setTargetAtTime(slowMotion ? 0.024 : 0.055 + 0.036 * throttle, now, 0.055);
+                engine.gain.gain.setTargetAtTime(slowMotion ? 0.024 : 0.036 + 0.022 * throttle, now, 0.055);
             }
 
             stopEngine() {
@@ -1175,9 +1894,12 @@
                 this.isRunning = false;
                 this.isCelebrating = false; // 축하 상태 플래그
                 this.players = [];
-                this.obstacles = [];
-                this.itemBoxes = [];
+                this.race = null;
                 this.particles = [];
+                this.marks = [];
+                this.rockets = [];
+                this.lens = 0.4;
+                this.shift = 0;
                 this.cameraX = 0;
                 this.zoom = 1;
                 this.speed = 1;
@@ -1185,7 +1907,8 @@
                 this.obstacleDensity = 60;
                 this.lastUpdate = 0;
                 this.accumulator = 0;
-                this.simTime = 0;
+                this.simTime = this.now = 0;
+                this.viewTime = this.captionUntil = this.bannerUntil = 0;
                 this.resultTimer = null;
                 this.shake = 0;
                 this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1204,12 +1927,7 @@
 
                 // Background elements
                 this.stars = [];
-                this.items = [
-                    { id: 'nitro', icon: '🚀', chance: 0.4 },
-                    { id: 'shield', icon: '🛡️', chance: 0.3 },
-                    { id: 'ghost', icon: '👻', chance: 0.2 },
-                    { id: 'lightning', icon: '🌩️', chance: 0.1 }
-                ];
+                this.icons = { nitro: '🚀', shield: '🛡️', ghost: '👻', lightning: '🌩️', missile: '🎯' };
                 
                 this.setupCanvas();
                 this.bindEvents();
@@ -1263,12 +1981,11 @@
                 ];
                 this.roadCache = this.buildRoad(w, h, horizon, rng);
                 // Cached strips tile on the camera axis. Cross-fade only at sector boundaries.
-                this.sectors = [
-                    { name: '네온 시티', start: 0 },
-                    { name: '빛의 터널', start: 0.25, strip: this.buildTunnel(horizon), speed: 0.65 },
-                    { name: '해안도로', start: 0.51, strip: this.buildCoast(horizon), speed: 0.18 },
-                    { name: '결승 구간', start: 0.82, strip: this.buildStands(horizon), speed: 0.42 }
-                ];
+                this.strips = {
+                    tunnel: { canvas: this.buildTunnel(horizon), speed: 0.65 },
+                    bridge: { canvas: this.buildCoast(horizon), speed: 0.18 },
+                    final: { canvas: this.buildStands(horizon), speed: 0.42 }
+                };
                 this.minimapCache = null;
                 if (!this.sprites) this.sprites = this.buildSprites();
                 this.checkerPattern = this.ctx.createPattern(this.sprites.checker, 'repeat');
@@ -1803,6 +2520,58 @@
                 g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
                 g.beginPath(); g.arc(0, 0, 32, -2.5, -1.6); g.stroke();
 
+                // 추격대: 차체는 같은 틀을 쓰고 흰 문과 경광등을 얹는다.
+                S.police = buildCarSprite('#4a63ff', R, 'coupe');
+                g = S.police.getContext('2d');
+                g.save(); g.scale(R, R); g.translate(CAR_SPRITE_W / 2, CAR_SPRITE_H / 2);
+                g.fillStyle = '#f4f6ff'; g.fillRect(-12, -16, 17, 6); g.fillRect(-12, 10, 17, 6);
+                g.fillStyle = '#10133a'; g.font = '900 5px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillText('POLICE', -3.5, 13.2, 15);
+                g.fillStyle = '#0a0c22'; g.beginPath(); g.roundRect(-6, -11, 9, 22, 3); g.fill();
+                g.restore();
+
+                // 화물차 세 종류 (위에서 본 모습)
+                S.trucks = [['#ffb02e', '#6b3a08'], ['#37d6c8', '#0b4a57'], ['#ff5d8f', '#5a1238']].map(([light, dark], kind) => {
+                    const c = makeCanvas(196 * R, 84 * R);
+                    const t = c.getContext('2d');
+                    t.scale(R, R); t.translate(98, 42);
+                    t.save(); t.scale(1, 0.44);
+                    const glow = t.createRadialGradient(0, 0, 20, 0, 0, 94);
+                    glow.addColorStop(0, hexA(light, 0.5)); glow.addColorStop(1, hexA(light, 0));
+                    t.fillStyle = glow; t.beginPath(); t.arc(0, 0, 94, 0, Math.PI * 2); t.fill(); t.restore();
+                    t.fillStyle = '#07060d';
+                    for (const x of [-62, -44, 18, 52]) for (const y of [-31, 24]) { t.beginPath(); t.roundRect(x, y, 15, 7, 3); t.fill(); }
+                    const box = t.createLinearGradient(0, -28, 0, 28);
+                    box.addColorStop(0, shadeHex(light, -0.5)); box.addColorStop(0.35, shadeHex(light, -0.12)); box.addColorStop(0.62, shadeHex(light, -0.3)); box.addColorStop(1, dark);
+                    t.fillStyle = box; t.strokeStyle = shadeHex(light, 0.35); t.lineWidth = 1.6;
+                    if (kind === 1) {
+                        t.beginPath(); t.roundRect(-78, -27, 114, 54, 27); t.fill(); t.stroke();
+                        t.fillStyle = 'rgba(255,255,255,.2)'; t.fillRect(-60, -16, 78, 4);
+                        for (const x of [-46, -20, 6]) { t.fillStyle = dark; t.beginPath(); t.arc(x, 0, 8, 0, Math.PI * 2); t.fill(); t.strokeStyle = light; t.stroke(); }
+                    } else {
+                        t.beginPath(); t.roundRect(-80, -28, 116, 56, 5); t.fill(); t.stroke();
+                        t.strokeStyle = 'rgba(0,0,0,.3)'; t.lineWidth = 2;
+                        for (let x = -68; x < 34; x += 12) { t.beginPath(); t.moveTo(x, -26); t.lineTo(x, 26); t.stroke(); }
+                        t.fillStyle = 'rgba(8,5,24,.72)'; t.fillRect(-62, -12, 78, 24);
+                        t.fillStyle = light; t.font = 'italic 900 17px Arial, sans-serif'; t.textAlign = 'center'; t.textBaseline = 'middle';
+                        t.fillText(kind ? 'CANDY' : 'CARGO', -23, 1, 70);
+                    }
+                    t.fillStyle = '#14122c'; t.strokeStyle = light; t.lineWidth = 1.6;
+                    t.beginPath(); t.roundRect(40, -25, 36, 50, [4, 14, 14, 4]); t.fill(); t.stroke();
+                    t.fillStyle = '#6fe9ff'; t.beginPath(); t.roundRect(58, -18, 9, 36, 4); t.fill();
+                    t.fillStyle = '#fff6cf'; t.fillRect(75, -20, 4, 8); t.fillRect(75, 12, 4, 8);
+                    t.fillStyle = '#ff2448'; t.fillRect(-83, -24, 4, 11); t.fillRect(-83, 13, 4, 11);
+                    return c;
+                });
+
+                S.missile = makeCanvas(56 * R, 22 * R);
+                g = S.missile.getContext('2d');
+                g.scale(R, R); g.translate(28, 11);
+                g.fillStyle = '#ff2d55'; g.beginPath(); g.moveTo(-16, -9); g.lineTo(-6, -3); g.lineTo(-6, 3); g.lineTo(-16, 9); g.lineTo(-14, 0); g.fill();
+                g.fillStyle = '#f7f8ff'; g.beginPath(); g.roundRect(-14, -4, 27, 8, 3); g.fill();
+                g.fillStyle = '#ff2d55'; g.beginPath(); g.moveTo(12, -4); g.quadraticCurveTo(24, -2, 25, 0); g.quadraticCurveTo(24, 2, 12, 4); g.fill();
+                g.fillStyle = '#23204a'; g.fillRect(-6, -4, 3, 8);
+
                 this.colors.forEach(color => {
                     S.cars[color] = ['coupe', 'formula', 'jet'].map(model => buildCarSprite(color, R, model));
                     S.flames[color] = buildFlameSprite(color, R);
@@ -1840,11 +2609,12 @@
                 const probe = this.ctx;
                 probe.save(); probe.font = font;
                 let label = p.name;
+                const [, base, number = ''] = p.name.match(/^(.*?)( \d+)?$/s);
                 if (probe.measureText(label).width > maxWidth) {
-                    const letters = [...label];
+                    const letters = [...base];
                     do {
                         letters.pop();
-                        label = letters.join('') + '…';
+                        label = letters.join('') + '…' + number;
                     } while (letters.length && probe.measureText(label).width > maxWidth);
                 }
                 const tw = Math.ceil(probe.measureText(label).width);
@@ -1930,104 +2700,173 @@
                 return this.canvas.width / this.zoom;
             }
 
-            get holdingWinner() {
-                return this.winner && this.viewTime < this.holdUntil;
+            // Cars between two ticks: slow motion runs at a few ticks a second and must still glide.
+            pose(alpha) {
+                const race = this.race;
+                if (!race) return;
+                for (const list of [race.players, race.police, race.trucks, race.shots]) for (const q of list) {
+                    const known = q.px !== undefined && Math.abs(q.x - q.px) < 120;
+                    q.rx = known ? q.px + (q.x - q.px) * alpha : q.x;
+                    q.ry = known ? q.py + (q.y - q.py) * alpha : q.y;
+                    q.rz = known ? q.pz + ((q.z || 0) - q.pz) * alpha : q.z || 0;
+                    q.rt = known ? q.pt + ((q.turn || 0) - q.pt) * alpha : q.turn || 0;
+                }
+                this.now = this.simTime - FIXED_DT * (1 - alpha);
             }
 
-            trackLeader(immediate = false) {
+            trackLeader(immediate = false, dt = 1 / 60) {
+                const race = this.race, compact = this.canvas.width <= 680, width = this.canvas.width;
+                const ease = rate => immediate || this.reducedMotion ? 1 : 1 - Math.exp(-dt * rate);
                 if (!this.ticks) {
+                    this.zoom = Math.min(1, width * (compact ? 0.4 : 0.52) / race.start);
                     this.cameraX = 0;
+                    this.cameraDriver = null;
                     return;
                 }
-                let first = null, second = null;
-                for (const player of this.players) {
-                    if (player.finished) continue;
-                    if (!first || player.x > first.x) {
-                        second = first;
-                        first = player;
-                    } else if (!second || player.x > second.x) second = player;
-                }
-                const focus = this.watching || (this.holdingWinner && this.winner) || first || this.winner;
+                const order = race.order, focus = this.watching || race.winner || (race.crossed && race.standings()[0]) || race.head;
                 if (!focus) return;
-                this.focusDistance = Math.min(focus.x, this.raceLength);
+                if (this.cameraDriver && this.cameraDriver !== focus) this.shift += this.cameraDriver.rx - focus.rx;
+                this.shift *= 1 - ease(5);
                 this.cameraDriver = focus;
-                const gap = second && focus === first ? first.x - second.x : 0;
-                const pack = gap < this.viewWidth * 0.42;
-                const inFinish = this.raceLength - focus.x < 520;
-                if (!this.reducedMotion && (inFinish || (this.ticks > 75 && pack))) {
-                    // Only zoom in. Keep the road edges fixed and follow the midpoint of a close pair.
-                    const target = this.canvas.width <= 680 ? (inFinish ? 1.17 : 1.07) : (inFinish ? 1.38 : 1.16);
-                    this.zoom += Math.max(0, target - this.zoom) * 0.09;
+                this.focusDistance = Math.min(focus.rx, race.length);
+                const left = race.length - focus.rx, third = order[Math.min(2, order.length - 1)] || focus;
+                const low = compact ? 0.6 : 0.8, high = compact ? 0.92 : 1.12;
+                let zoom = Math.max(low, Math.min(high, width * 0.5 / (Math.abs(race.head.rx - third.rx) + 170))), at = this.watching ? 0.5 : 0.66;
+                const jump = race.sections.find(s => s.type === 'bridge' && focus.rx > s.ramp - 1000 && focus.rx < s.land + 250);
+                if (jump) { zoom = Math.min(zoom, compact ? 0.62 : 0.86); at = 0.5; }
+                if (race.police.length) zoom = Math.min(zoom, compact ? 0.72 : 0.95);
+                if (race.winner) { zoom = compact ? 1.15 : 1.42; at = 0.5; }
+                else if (left < 1050) {
+                    const rival = order.find(p => p !== focus), gap = rival ? Math.abs(focus.rx - rival.rx) : 0;
+                    zoom = Math.min(compact ? 1.05 : 1.42, Math.max(low, width * 0.52 / (gap + 120)));
                 }
-                const center = focus.x - Math.min(this.viewWidth * 0.16, gap / 2);
-                let target = center - this.viewWidth * (focus.finished ? 0.58 : 0.43);
-                if (inFinish && !focus.finished) {
-                    // Bring the line into view before the car reaches it.
-                    target = Math.max(target, Math.min(focus.x - this.viewWidth * 0.32,
-                        this.raceLength - this.viewWidth * 0.6));
-                }
-                this.cameraX += (target - this.cameraX) * (immediate || this.reducedMotion ? 1 : 0.18);
-                // Keep a boosted or newly selected car in frame even on narrow displays.
-                this.cameraX = Math.max(focus.x - this.viewWidth * (inFinish ? 0.68 : 0.78),
-                    Math.min(this.cameraX, focus.x - this.viewWidth * 0.18));
+                this.zoom += (zoom - this.zoom) * ease(left < 1050 && !race.winner ? 3.4 : 2.2);
+                this.lens += (at - this.lens) * ease(2.4);
+                let target = focus.rx + this.shift - this.viewWidth * this.lens;
+                // Bring the line into view before the car reaches it.
+                if (left < 900 && !race.winner) target = Math.max(target, Math.min(focus.rx - this.viewWidth * 0.46, race.length - this.viewWidth * 0.7));
+                this.cameraX = target;
                 this.clampCamera();
             }
 
             clampCamera() {
-                const maxCamX = this.raceLength - this.viewWidth * 0.6 + 100;
+                const maxCamX = this.raceLength + 720 - this.viewWidth * 0.6;
                 this.cameraX = Math.max(0, Math.min(this.cameraX, maxCamX));
             }
 
-            announce(message, priority = 1, duration = 1.3) {
+            announce(message, priority = 1, duration = 1.35) {
                 if (this.viewTime < this.captionUntil && this.captionPriority >= priority) return;
                 this.captionPriority = priority;
                 this.captionUntil = this.viewTime + duration;
                 byId('racePhase').textContent = message;
-                byId('racePhase').dataset.finish = String(priority >= 4);
+                byId('racePhase').dataset.finish = String(priority >= 6);
+                byId('racePhase').dataset.level = String(priority);
             }
 
-            updateBroadcast() {
-                // The whole simulation tick has finished, so a photo finish can be resolved by time.
-                if (this.watching?.finished) this.setTracking(true);
-                if (!this.winner && this.players.some(p => p.finished)) {
-                    this.winner = this.standings()[0];
-                    this.winTick = this.ticks;
-                    this.holdUntil = this.viewTime + 1.15;
-                    const letters = [...this.winner.name];
-                    const name = letters.length > 8 ? letters.slice(0, 7).join('') + '…' : this.winner.name;
-                    this.announce(`🏁 ${name} 우승 · ${this.winner.finishTime.toFixed(3)}초`, 5, 2);
-                    this.sound.stopEngine();
-                    this.sound.play('finish');
-                }
-                if (this.winner) return;
-                const front = this.players.reduce((a, b) => a.x >= b.x ? a : b);
-                if (!this.finalSprint && this.raceLength - front.x < 175) {
-                    this.finalSprint = true;
-                    if (this.slowMotion) this.sound.play('sprint');
-                    this.announce(!this.slowMotion ? '결승선 진입' : 'SLOW MOTION  ·  결승선 진입', 4);
-                }
-                if (this.ticks % 30 !== 0) return;
-                const order = this.standings();
-                const positions = [];
-                order.forEach((p, i) => { positions[p.index] = i; });
-                if (this.previousOrder) {
-                    const gain = p => this.previousOrder[p.index] - positions[p.index];
-                    const mover = order.reduce((a, b) => gain(a) >= gain(b) ? a : b);
-                    if (gain(front) > 0) this.announce(`${front.name} 선두로 도약!`, 2);
-                    else if (gain(mover) >= 2) this.announce(`${mover.name}  ·  ${gain(mover)}계단 상승!`);
-                }
-                this.previousOrder = positions;
+            banner(title, sub = '', tone = '', hold = 1.6) {
+                const el = byId('banner');
+                el.hidden = !title;
+                this.bannerUntil = this.viewTime + hold;
+                if (!title) return;
+                el.className = tone;
+                el.firstElementChild.textContent = title;
+                el.lastElementChild.textContent = sub;
+                if (!this.reducedMotion) el.animate([{ transform: 'translateX(-9%) skewX(-14deg)', opacity: 0 }, { transform: 'translateX(1%)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
             }
 
-            get slowMotion() {
-                return !this.reducedMotion && this.finalSprint && this.isAutoTracking &&
-                    (!this.watching || this.watching.x > this.raceLength - this.viewWidth / 2) &&
-                    (!this.winner || this.ticks - this.winTick < 9);
+            short(p) {
+                // Cut long names, but keep the number that tells namesakes apart.
+                const [, base, number] = p.name.match(/^(.*?)( \d+)?$/s), letters = [...base];
+                return letters.length > 9 ? letters.slice(0, 8).join('') + '…' + (number || '') : p.name;
+            }
+
+            // One line of commentary per event. Bigger moments interrupt smaller ones.
+            react(e) {
+                const race = this.race, all = race.players, p = all[e.p], q = all[e.by >= 0 ? e.by : e.on];
+                const name = p && this.short(p), by = q && this.short(q);
+                const mine = this.watching && (p === this.watching || q === this.watching) ? 1 : 0, few = race.n <= 14 || mine;
+                const near = p && p.x > this.cameraX - 80 && p.x < this.cameraX + this.viewWidth + 60;
+                const say = (text, level = 1, time) => { if ((few || level > 2) && (near || level > 3)) this.announce(text, level + mine, time); };
+                const pick = list => list[Math.floor(Math.random() * list.length)];
+                const burst = (color, count) => { if (near) this.addParticles(e.x, e.y, color, count); };
+                switch (e.type) {
+                    case 'go': this.announce('신호등이 꺼졌습니다! 전원 출발!', 3); this.sound.play('go'); break;
+                    case 'shove':
+                        burst('#ffffff', 7); this.playTrackSound('bump', p);
+                        if (e.revenge) say(pick([`${josa(by, '이/가')} ${name}에게 그대로 갚아 줍니다!`, `${by}의 복수! ${josa(name, '을/를')} 밀어냅니다!`]), 2);
+                        else say(`${josa(by, '이/가')} ${josa(name, '을/를')} 벽 쪽으로 밀어붙입니다!`);
+                        break;
+                    case 'wall': burst('#ffd27a', 12); this.playTrackSound('hit', p); say(`${name}, 벽에 긁히며 불꽃이 튑니다!`, 2); break;
+                    case 'bump': if (near && few) this.addParticles(e.x - 30, e.y, '#ffffff', 3); break;
+                    case 'spin':
+                        burst('#c8c4ff', 10); this.playTrackSound('skid', p);
+                        if (e.cause === 'mine') say(`${name}, 지뢰를 밟고 빙글빙글 돕니다!`, 2);
+                        if (e.cause === 'truck') say(pick([`${name}, 화물차를 들이받았습니다!`, `앞이 막혔습니다! ${name}, 화물차와 충돌!`]), 3);
+                        if (e.cause === 'laser') say(`${name}, 레이저에 걸렸습니다! 지름길이 함정이 됩니다!`, 3);
+                        if (e.cause === 'pile') say(`${josa(name, '이/가')} ${by}에게 휘말려 함께 돕니다!`, 2);
+                        if (e.cause === 'wall') say(`${name}, 벽에 부딪혀 크게 돕니다!`, 2);
+                        break;
+                    case 'back': say(`${name}, 자세를 바로잡고 다시 달립니다!`); break;
+                    case 'mine': this.addParticles(e.x, e.y, '#ff4465', 16); this.playTrackSound('hit', p); this.shake = Math.max(this.shake, p === this.cameraDriver ? 7 : 2); break;
+                    case 'truck': burst('#ffcf7a', 18); this.playTrackSound('crash', p); this.shake = Math.max(this.shake, 8); break;
+                    case 'pad': burst('#00f2ff', 6); this.playTrackSound('boost', p); break;
+                    case 'graze': burst('#ff5470', 5); this.playTrackSound('laser', p); break;
+                    case 'collect': burst('#e2a0ff', 8); this.playTrackSound('collect', p); break;
+                    case 'sling': burst('#9ff7ff', 9); this.playTrackSound('sling', p); say(pick([`${josa(name, '이/가')} ${by} 뒤에 숨어 있다가 튀어나옵니다!`, `슬링샷! ${josa(name, '이/가')} ${josa(by, '을/를')} 노립니다!`]), 2); break;
+                    case 'turbo': burst(p.color, 10); this.playTrackSound('nitro', p); say(`${name}, 모아 둔 터보로 따라붙습니다!`); break;
+                    case 'use': this.useItem(e, p, by, say); break;
+                    case 'block': p.shieldBurst = this.ticks + 22; this.playTrackSound('block', p); say({ missile: `${name}, 보호막으로 유도탄을 막았습니다!`, police: `${name}, 보호막으로 경찰차를 튕겨 냅니다!`, lightning: `${josa(name, '은/는')} 번개에도 끄떡없습니다!` }[e.cause] || `${name}, 보호막 덕에 살았습니다!`, 3); break;
+                    case 'blast': this.addParticles(e.x, e.y, '#ffb14a', 26); this.addParticles(e.x, e.y, '#ff355e', 16); this.shake = 13; this.sound.play('blast'); say(e.wrong ? `빗나간 유도탄에 ${josa(name, '이/가')} 대신 맞았습니다!` : `명중! ${by}의 유도탄이 선두 ${josa(name, '을/를')} 날려 버립니다!`, 4); break;
+                    case 'miss': say(`${name}, 유도탄을 따돌렸습니다!`, 3); break;
+                    case 'lead': if (race.phase === 'final') this.announce(pick([`${name} 선두! ${josa(by || this.short(all[e.from]), '이/가')} 다시 밀려납니다!`, `또 바뀝니다! 이번엔 ${name} 선두!`]), 4); else say(pick([`${name} 선두로 도약!`, `${josa(name, '이/가')} ${josa(this.short(all[e.from]), '을/를')} 제치고 1위!`]), 2); break;
+                    case 'police': this.banner('현상 수배!', '경찰이 노리는 건 언제나 선두입니다', 'police'); this.sound.play('siren'); break;
+                    case 'aim': if (this.audibleSiren !== race.head) this.sound.play('siren', 0, 0.55); this.announce(`경찰차가 ${name} 옆에 붙었습니다!`, 3); break;
+                    case 'ram': burst('#8fa4ff', 16); this.shake = 10; this.sound.play('crash'); this.announce(`경찰차가 선두 ${josa(name, '을/를')} 들이받았습니다!`, 4); break;
+                    case 'cop': this.addParticles(e.x, e.y, '#ffd27a', 24); this.shake = 9; this.sound.play('crash'); this.announce(`${josa(name, '이/가')} 급제동! 경찰차가 벽에 처박힙니다!`, 4); break;
+                    case 'calm': this.announce('추격대가 물러납니다!', 3); break;
+                    case 'gamble': say(`${josa(name, '은/는')} 레이저 지름길을 택합니다!`, 2); break;
+                    case 'jump': this.playTrackSound('jump', p); burst('#ffe08a', 8); if (e.nth === 1) this.announce(`${josa(name, '이/가')} 가장 먼저 날아오릅니다!`, 4); break;
+                    case 'land': burst('#dfe6ff', 8); this.playTrackSound('land', p); if (e.neat) say(`${name}, 완벽한 착지!`); break;
+                    case 'hang': burst('#ff9c6b', 12); this.playTrackSound('crash', p); say(`${josa(name, '이/가')} 다리 끝에 간신히 매달렸습니다!`, 4); break;
+                    case 'climb': say(`${name}, 기어올라 다시 달립니다!`, 2); break;
+                    case 'final': this.banner('최후의 직선', '전원 오버드라이브! 오래 태우면 엔진이 터집니다', 'hot', 2.1); this.sound.play('overdrive'); this.shake = 6; break;
+                    case 'burn': if (near && !e.all) this.playTrackSound('boost', p); break;
+                    case 'hot': if (near) { this.sound.play('alarm', 0, 0.6); say(`${name}의 엔진이 새빨갛게 달아오릅니다!`, 3); } break;
+                    case 'ease': say(`${josa(name, '이/가')} 엔진을 식힙니다. 버틸 수 있을까요?`, 2); break;
+                    case 'blow': this.addParticles(e.x, e.y, '#ffb14a', 34); this.addParticles(e.x, e.y, '#ffffff', 14); this.shake = 15; this.sound.play('blow'); this.announce(e.left < 1300 ? `${name} 엔진 폭발!! 그대로 미끄러집니다!!` : `${name} 엔진 폭발!!`, 5, 1.6); break;
+                    case 'cross': burst(p.color, 24); if (e.place === 1) { this.sound.stopEngine(); this.sound.play('shutter'); } break;
+                    case 'photo': this.photo = { p, q, gap: e.gap, until: Infinity }; this.announce('육안으로는 알 수 없습니다! 사진 판독!', 7, 3); break;
+                    case 'win': this.crown(e, p); break;
+                }
+            }
+
+            useItem(e, p, target, say) {
+                const name = this.short(p);
+                if (e.item === 'lightning') { this.shake = 14; this.sound.play('lightning'); if (e.all.length) say(e.all.length > 1 ? `${name}의 번개! 앞선 ${e.all.length}명이 한꺼번에 느려집니다!` : `${name}의 번개가 ${josa(target, '을/를')} 때립니다!`, 3); return; }
+                if (e.item === 'missile') { this.sound.play('lock'); say(`${name}, 선두 ${josa(target, '을/를')} 조준! 유도탄 발사!`, 3); return; }
+                this.playTrackSound(e.item, p);
+                if (e.item === 'nitro') this.addParticles(p.x, p.y, p.color, 20);
+                say({ nitro: `🚀 ${name}, 니트로 가속!`, shield: `🛡️ ${name}, 보호막을 두릅니다!`, ghost: `👻 ${name}, 유령이 되어 빠져나갑니다!` }[e.item]);
+            }
+
+            crown(e, p) {
+                this.winner = p;
+                if (this.watching !== p) this.setTracking(true);
+                const second = this.race.standings()[1], gap = second?.finished ? second.finishTime - p.finishTime : 0;
+                this.margin = gap;
+                if (this.photo) this.photo.until = this.viewTime + 1.5;
+                const how = gap ? `${gap < 0.001 ? '0.001초 미만' : gap.toFixed(3) + '초'} 차이` : '압도적인 질주';
+                this.banner(`${this.short(p)} 우승!`, e.wreck ? `부서진 차로 미끄러져 들어왔습니다 · ${how}` : how, 'win', 4.5);
+                this.announce(e.wreck ? '엔진은 멈췄지만 차는 멈추지 않았습니다!' : e.photo ? '사진 한 장이 승부를 갈랐습니다!' : `${josa(this.short(p), '이/가')} 결승선을 가장 먼저 끊었습니다!`, 8, 4);
+                this.sound.play('finish');
+                this.sound.play('cheer');
             }
 
             playbackRate() {
                 if (this.countdown || !this.isRunning || this.resultTimer) return 1;
-                return this.slowMotion ? 0.32 : this.speed;
+                const slow = this.reducedMotion || !this.isAutoTracking ? 1 : this.race.slow;
+                // Fast playback still lets the decisive instants breathe.
+                return slow < 1 ? slow * (this.speed > 1 ? 1.5 : this.speed) : this.speed;
             }
 
             syncControls() {
@@ -2061,81 +2900,52 @@
                 this.ticks = 0;
                 this.viewTime = 0;
                 this.zoom = 1;
+                this.lens = 0.4;
+                this.shift = 0;
                 this.winner = null;
+                this.photo = null;
+                this.margin = 0;
                 this.focusDistance = 0;
-                this.finalSprint = false;
-                this.previousOrder = null;
-                this.captionUntil = 0;
+                this.captionUntil = this.bannerUntil = 0;
                 byId('racePhase').textContent = '';
+                byId('banner').hidden = true;
                 this.stopTick = null;
                 this.earlyFinish = false;
                 this.isRunning = false; // 게임 중단 상태로 설정
                 this.isCelebrating = false; // 축하 애니메이션 중단
-                this.raceLength = raceLength;
-                this.obstacleDensity = density;
                 this.accumulator = 0;
                 this.lastUpdate = 0;
-                this.simTime = 0;
+                this.simTime = this.now = 0;
+                this.setting = raceLength;
+                this.obstacleDensity = density;
 
-                const words = hashWords(JSON.stringify(['neon-2', seed, names, raceLength, density]));
+                const words = hashWords(JSON.stringify(['neon-3', seed, names, raceLength, density]));
                 this.hash = words.map(hex).join('').slice(0, 10);
                 byId('seedButton').textContent = (byId('seed').value.trim() ? '고정 ' : 'HASH ') + this.hash;
-                const random = this.physicsRandom = randomStream(words);
-                const laneHeight = TRACK_HEIGHT / Math.max(names.length, 1);
-
-                // 순서 셔플 로직
-                const displayNames = [...names];
-                for (let index = displayNames.length - 1; index > 0; index--) {
-                    const swapIndex = Math.floor(random() * (index + 1));
-                    [displayNames[index], displayNames[swapIndex]] = [displayNames[swapIndex], displayNames[index]];
+                this.race = new Neon.Race(names.length ? tickets(names) : ['-'], { length: raceLength, density }, randomStream(words));
+                this.raceLength = this.race.length;
+                this.players = names.length ? this.race.players : [];
+                for (const p of this.players) {
+                    p.emoji = this.emojis[p.look % this.emojis.length];
+                    p.color = this.colors[p.index % this.colors.length];
+                    p.model = (p.index + Math.floor(p.index / this.colors.length)) % 3;
+                    p.trail = [];
+                    p.shieldBurst = 0;
                 }
-
-                this.players = displayNames.map((name, i) => ({
-                    index: i,
-                    name,
-                    emoji: this.emojis[Math.floor(random() * this.emojis.length)],
-                    color: this.colors[i % this.colors.length],
-                    model: (i + Math.floor(i / this.colors.length)) % 3,
-                    nitroUntil: 0, struckUntil: 0, shieldBurst: 0,
-                    x: START_X, y: laneHeight * (i + 0.5),
-                    vx: 0, vy: 0,
-                    speed: 4 + random() * 3,
-                    accel: 0.15 + random() * 0.15,
-                    trail: [], finished: false, finishTime: 0,
-                    collisionTimer: 0, item: null, itemTimer: 0,
-                    isGhost: false, hasShield: false
-                }));
-
-                this.obstacles = [];
-                const obstacleCount = Math.floor(density * (raceLength / 6000) * 0.8);
-                const yBucketSize = TRACK_HEIGHT / obstacleCount;
-                for (let i = 0; i < obstacleCount; i++) {
-                    this.obstacles.push({
-                        x: 800 + random() * (this.raceLength - 1500),
-                        y: (i * yBucketSize) + random() * yBucketSize,
-                        type: random() > 0.6 ? 'boost' : 'slow',
-                        size: 50 + random() * 30,
-                        angle: random() * Math.PI * 2,
-                        rotSpeed: (0.02 + random() * 0.05) * (random() > 0.5 ? 1 : -1)
-                    });
-                }
-
-                this.itemBoxes = [];
-                const boxCount = Math.floor(raceLength / 1200);
-                for (let i = 0; i < boxCount; i++) {
-                    this.itemBoxes.push({
-                        x: 1000 + (i * 1200) + (random() * 180),
-                        y: 30 + random() * (TRACK_HEIGHT - 60),
-                        size: 40, angle: 0, active: true
-                    });
-                }
+                this.race.order = [...this.race.players].sort((a, b) => b.x - a.x || a.index - b.index);
+                const names3 = { city: '네온 시티', police: '추격 구역', tunnel: '빛의 터널', bridge: '끊어진 다리', final: '결승 구간' };
+                this.zones = [...this.race.sections, { type: 'final', x0: this.raceLength - Neon.FINAL }].map(s => ({ type: s.type, start: s.x0, name: names3[s.type] }));
+                this.pose(1);
 
                 this.particles = [];
+                this.marks = [];
+                this.rockets = [];
                 const confettiContainer = document.getElementById('confettiContainer');
                 if (confettiContainer) confettiContainer.replaceChildren();
                 
                 this.cameraX = 0;
                 this.setTracking(true);
+                this.trackLeader(true);
                 this.shake = 0;
                 document.getElementById('gameTimer').textContent = '00:00.00';
                 const overlay = document.getElementById('winnerOverlay');
@@ -2189,6 +2999,10 @@
                     });
                 }
             }
+            smoke(x, y, color, size = 9, drift = 5) {
+                if (this.particles.length > 420) return;
+                this.particles.push({ x, y, vx: drift + Math.random() * 3, vy: (Math.random() - 0.5) * 3, life: 0.9, size: size * (0.7 + Math.random() * 0.7), color, world: true, smoke: true });
+            }
 
             drawCar(ctx, player) {
                 const sprite = this.sprites.cars[player.color][player.model];
@@ -2212,9 +3026,10 @@
                     }
                     ctx.restore();
                 }
-                if (p.struckUntil > this.ticks) {
+                const zapped = p.zap === undefined ? 1 : (this.now - p.zap) / 0.45;
+                if (zapped >= 0 && zapped < 1) {
                     ctx.save();
-                    ctx.globalAlpha = (p.struckUntil - this.ticks) / 16;
+                    ctx.globalAlpha = 1 - zapped;
                     ctx.beginPath();
                     ctx.moveTo(12, -80);
                     ctx.lineTo(-6, -50);
@@ -2230,7 +3045,7 @@
             }
 
             playTrackSound(cue, player) {
-                if (!this.sound.audible || this.holdingWinner) return;
+                if (!this.sound.audible) return;
                 const pan = (player.x - this.cameraX) / this.viewWidth * 2 - 1;
                 if (Math.abs(pan) > 1.15) return;
                 const level = player === this.cameraDriver ? 1 : this.watching ? 0.35 : 0.72;
@@ -2238,7 +3053,9 @@
             }
 
             updateEngine() {
-                if (!this.sound.audible || !this.isRunning || this.resultTimer || this.holdingWinner) return;
+                const race = this.race, over = !this.isRunning || this.resultTimer;
+                this.sound.score(over || this.countdown || race.crossed || race.phase === 'grid' ? null : race.slow < 0.9 && race.phase === 'final' ? 'slow' : race.phase === 'final' ? 'final' : 'race', Math.min(1, race.time / race.T));
+                if (!this.sound.audible || over || race.crossed) return this.sound.stopEngine();
                 if (this.countdown) {
                     const rev = 1 - this.countdown % 45 / 45;
                     this.sound.drive(3 + 8 * Math.sin(rev * Math.PI), false);
@@ -2246,27 +3063,7 @@
                 }
                 const driver = this.cameraDriver;
                 if (!this.isAutoTracking || !driver || driver.finished) return this.sound.stopEngine();
-                const pace = 1 + Math.min(1.5, Math.max(0, this.simTime - 12) * 0.025);
-                this.sound.drive((driver.speed + driver.vx) * pace, this.slowMotion);
-            }
-
-            useItem(p) {
-                if (!p.item) return;
-                const item = p.item;
-                p.item = null;
-                if (item.id === 'lightning' && !this.holdingWinner) this.sound.play('lightning');
-                else this.playTrackSound(item.id, p);
-                const names = { nitro: '니트로 가속', shield: '보호막 가동', ghost: '고스트 모드', lightning: '번개 발동' };
-                if (!this.winner) this.announce(`${item.icon} ${p.name}  ·  ${names[item.id]}`);
-                if (item.id === 'nitro') { p.nitroUntil = this.ticks + 55; p.vx += 30; this.addParticles(p.x, p.y, p.color, 20); }
-                else if (item.id === 'shield') { p.hasShield = true; p.itemTimer = 180; }
-                else if (item.id === 'ghost') { p.isGhost = true; p.itemTimer = 120; p.vx += 15; }
-                else if (item.id === 'lightning') {
-                    this.shake = 15;
-                    this.players.forEach(other => {
-                        if (other !== p && !other.finished && !other.hasShield) { other.struckUntil = this.ticks + 16; other.vx -= 15; this.addParticles(other.x, other.y, '#ffd700', 10); }
-                    });
-                }
+                this.sound.drive(driver.vx / 40, race.slow < 0.9);
             }
 
             forceFinish() {
@@ -2274,28 +3071,54 @@
                 this.sound.stopEngine();
                 this.sound.paused = false;
                 this.sound.mix();
-                this.earlyFinish = this.players.some(p => !p.finished);
-                if (this.earlyFinish) this.announce('현재 순위로 경기 종료', 6);
+                this.earlyFinish = this.race.phase !== 'done';
                 this.paused = false;
-                this.resultTimer = setTimeout(() => this.endGame(), 950);
+                if (this.earlyFinish) {
+                    this.photo = null;
+                    this.announce('현재 순위로 경기 종료', 9);
+                    this.resultTimer = setTimeout(() => this.endGame(), 950);
+                } else return this.endGame();
                 this.syncControls();
                 this.updateRankingUI();
                 this.draw();
             }
 
-            update(dt) {
-                const dtScale = dt * 60;
+            // 화면 전용 효과. 경기 시간과 함께 느려진다.
+            effects(dt) {
+                const race = this.race, dtScale = dt * 60;
                 this.shake *= Math.pow(0.9, dtScale);
-
-                // 파티클 업데이트 (게임 중단 중에도 실행되어야 폭죽이 보임)
-                this.particles.forEach(part => { 
+                for (const part of this.particles) {
                     part.x += part.vx * dtScale;
                     part.y += part.vy * dtScale;
-                    part.life -= 0.02 * dtScale;
-                });
+                    if (part.fall) part.vy += part.fall * dtScale;
+                    part.life -= (part.smoke ? 0.03 : 0.02) * dtScale;
+                }
                 this.particles = this.particles.filter(part => part.life > 0);
-
+                for (const mark of this.marks) mark.life -= 0.009 * dtScale;
+                this.marks = this.marks.filter(mark => mark.life > 0);
                 this.stars.forEach(star => { star.brightness += star.twinkleSpeed * dtScale; });
+                if (!this.isRunning || !this.ticks || this.reducedMotion) return;
+                for (const p of race.players) {
+                    if (p.rx < this.cameraX - 60 || p.rx > this.cameraX + this.viewWidth + 60) continue;
+                    if (p.state === 'wreck' && p.vx > 40 && Math.random() < dtScale * 0.75) { this.smoke(p.x - 10, p.y, Math.random() < 0.4 ? '#ff8c3a' : '#5b5672', 13, 1); if (Math.random() < 0.4) this.addParticles(p.x, p.y, '#ffd27a', 1); }
+                    else if (p.heat > 0.72 && p.state === 'race' && !p.finished && Math.random() < dtScale * (p.heat - 0.6)) this.smoke(p.x - 34, p.y, p.heat > 0.88 ? '#ff7a4a' : '#a8a2c8', 8, 9);
+                    if (p.state === 'spin' && Math.random() < dtScale * 0.6) this.smoke(p.x, p.y, '#cfcbe6', 9, 2);
+                }
+                if (race.winner) {
+                    const w = race.winner;
+                    if (Math.random() < dtScale * 0.8) this.particles.push({ x: w.x + (Math.random() - 0.5) * 420, y: -30, vx: (Math.random() - 0.5) * 2, vy: 3 + Math.random() * 4, life: 1.7, size: 5 + Math.random() * 5, color: this.colors[Math.floor(Math.random() * 6)], world: true, paper: true });
+                    if (w.vx > 20 || w.state !== 'wreck') this.smoke(w.x - Math.cos(w.turn) * 26, w.y - Math.sin(w.turn) * 26, '#e8e2f6', 10, 0);
+                    if (Math.random() < dtScale * 0.045) {
+                        const x = Math.random() * this.canvas.width, y = this.horizonY * (0.12 + Math.random() * 0.45), color = this.colors[Math.floor(Math.random() * 6)];
+                        for (let i = 0; i < 22; i++) this.rockets.push({ x, y, a: i / 22 * Math.PI * 2, v: 1.4 + Math.random() * 1.7, t: 0, color });
+                    }
+                }
+                for (const r of this.rockets) r.t += dt;
+                this.rockets = this.rockets.filter(r => r.t < 1.1);
+            }
+
+            // One 60 Hz tick of the race.
+            update() {
                 if (!this.isRunning || this.resultTimer) return;
                 if (this.countdown) {
                     this.countdown--;
@@ -2305,225 +3128,64 @@
                     if (!number) {
                         this.syncControls();
                         this.updateRankingUI();
-                        this.sound.play('go');
                     }
                     return;
                 }
-
+                const race = this.race;
+                for (const list of [race.players, race.police, race.trucks, race.shots]) for (const q of list) { q.px = q.x; q.py = q.y; q.pz = q.z || 0; q.pt = q.turn || 0; }
+                race.step();
                 this.simTime = ++this.ticks * FIXED_DT;
                 if (this.ticks === 1) byId('finishBtn').disabled = false;
-                const elapsed = this.simTime;
-                const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
-                const s = Math.floor(elapsed % 60).toString().padStart(2, '0');
-                const ms = Math.floor((elapsed % 1) * 100).toString().padStart(2, '0');
-                document.getElementById('gameTimer').textContent = `${m}:${s}.${ms}`;
-
-                if (!this.winner && this.ticks === 35 * 60) {
-                    this.announce('FINAL OVERDRIVE  ·  막판 가속', 3);
-                } else if (!this.winner && this.ticks === 12 * 60) {
-                    this.announce('HYPER DRIVE  ·  가속 시작', 3);
+                // The clock stops with the winner.
+                const clock = race.winner ? race.winner.finishTime : this.simTime, two = n => String(Math.floor(n)).padStart(2, '0');
+                byId('gameTimer').textContent = `${two(clock / 60)}:${two(clock % 60)}.${two(clock % 1 * 100)}`;
+                for (const p of this.players) {
+                    if (p.finished || p.ghost) p.trail.shift();
+                    else { p.trail.push({ x: p.x, y: p.y, z: p.z }); if (p.trail.length > 22) p.trail.shift(); }
+                    if ((p.state === 'spin' || p.state === 'wreck' || p === race.winner) && !p.z && p.vx > 30 && this.marks.length < 420) {
+                        for (const side of [-12, 12]) {
+                            const c = Math.cos(p.turn), s = Math.sin(p.turn), x = p.x - 20 * c - side * s, y = p.y - 20 * s + side * c, last = 'skid' + side;
+                            if (p[last] && Math.abs(p[last].x - x) < 60) this.marks.push({ x, y, x0: p[last].x, y0: p[last].y, life: 1 });
+                            p[last] = { x, y };
+                        }
+                    } else p['skid-12'] = p.skid12 = null;
                 }
-                const paceMultiplier = 1 + Math.min(1.5, Math.max(0, elapsed - 12) * 0.025);
+                const events = race.events;
+                race.events = [];
+                for (const e of events) this.react(e);
+                if (this.watching?.finished && !this.winner) this.setTracking(true);
+                this.approach();
+                if (this.ticks === this.stopTick || race.phase === 'done') this.forceFinish();
+                else if (this.ticks % (6 * Math.max(1, this.speed)) === 0) this.updateRankingUI();
+            }
 
-                this.obstacles.forEach(obs => { obs.angle += obs.rotSpeed * dtScale; });
-                this.itemBoxes.forEach(box => { box.angle += 0.05 * dtScale; });
-
-                const sortedForPhysics = [...this.players].sort((a, b) => (b.x - a.x) || (a.index - b.index));
-                const rankMap = new Map(sortedForPhysics.map((player, index) => [player, index + 1]));
-                const totalPlayers = this.players.length;
-
-                this.players.forEach(p => {
-                    if (p.finished) {
-                        const friction = Math.pow(0.9, dtScale);
-                        p.vx *= friction; p.vy *= friction;
-                        p.x += p.vx * dtScale; p.y += p.vy * dtScale;
-                        const stopLimit = this.raceLength + 100;
-                        if (p.x > stopLimit) p.x = stopLimit;
-                        return;
-                    }
-
-                    if (p.itemTimer > 0 && (p.itemTimer -= dtScale) <= 0) {
-                        if (p.hasShield) p.shieldBurst = this.ticks + 22;
-                        p.isGhost = false;
-                        p.hasShield = false;
-                    }
-                    if (p.item && this.physicsRandom() < 0.01 * dtScale) this.useItem(p);
-
-                    // --- 역전 드라마를 위한 동적 물리 로직 ---
-                    const myRank = rankMap.get(p);
-
-                    // 1. 후미 그룹 추격 가속 (Catch-up)
-                    // 뒤에 있을수록 가속도 보너스 부여 (최대 1.5배)
-                    const catchUpBonus = 1 + ((myRank - 1) / totalPlayers) * 0.5;
-                    
-                    // 2. 선두 공기 저항 (Air Resistance)
-                    // 1등이 2등과 거리가 800px 이상 벌어지면 속도 미세 감속
-                    let resistance = 1.0;
-                    if (myRank === 1 && totalPlayers > 1) {
-                        const distToSecond = p.x - sortedForPhysics[1].x;
-                        if (distToSecond > 800) resistance = 0.985;
-                    }
-
-                    p.vy *= Math.pow(0.92, dtScale);
-                    p.vx += p.accel * dtScale * catchUpBonus;
-                    p.vx *= Math.pow(0.97, dtScale) * resistance;
-                    const previousX = p.x;
-                    p.x += (p.speed + p.vx) * dtScale * paceMultiplier;
-                    p.y += p.vy * dtScale;
-                    // ---------------------------------------
-
-                    // 탄성 높은 Bar 충돌 (트랙 상하 경계)
-                    const bounceMargin = 18; // 캐릭터 반경
-                    const topBound = bounceMargin;
-                    const bottomBound = TRACK_HEIGHT - bounceMargin;
-
-                    if (p.y < topBound) {
-                        p.y = topBound;
-                        p.vy = Math.abs(p.vy) + 12; // 탕! 하고 튕김
-                        this.addParticles(p.x, p.y, '#ff007f', 5);
-                    }
-                    if (p.y > bottomBound) {
-                        p.y = bottomBound;
-                        p.vy = -(Math.abs(p.vy) + 12); // 탕! 하고 튕김
-                        this.addParticles(p.x, p.y, '#ffd700', 5);
-                    }
-
-                    if (p.collisionTimer > 0) p.collisionTimer -= dtScale;
-                    if (!p.isGhost) {
-                        p.trail.push({x: p.x, y: p.y});
-                        if (p.trail.length > 25) p.trail.shift();
-                    }
-
-                    this.itemBoxes.forEach(box => {
-                        if (box.active && Math.abs(p.x - box.x) < 40 && Math.abs(p.y - box.y) < 40) {
-                            box.active = false;
-                            this.playTrackSound('collect', p);
-                            if (!p.item) {
-                                // 순위에 따른 차등 아이템 획득 로직
-                                const rank = rankMap.get(p);
-                                const total = this.players.length;
-                                
-                                let itemPool = [];
-                                if (rank === 1) {
-                                    // 1등: 주로 쉴드, 가끔 부스트
-                                    itemPool = ['shield', 'shield', 'shield', 'nitro'];
-                                } else if (rank <= total / 2) {
-                                    // 중위권: 골고루
-                                    itemPool = ['nitro', 'nitro', 'shield', 'ghost', 'lightning'];
-                                } else {
-                                    // 하위권: 강력한 역전 아이템 (니트로, 번개)
-                                    itemPool = ['nitro', 'nitro', 'nitro', 'lightning', 'lightning', 'ghost'];
-                                }
-                                
-                                const selectedId = itemPool[Math.floor(this.physicsRandom() * itemPool.length)];
-                                p.item = this.items.find(it => it.id === selectedId);
-                            }
-                        }
-                    });
-
-                    this.obstacles.forEach(obs => {
-                        const dx = p.x - obs.x; const dy = p.y - obs.y; const dist = Math.sqrt(dx*dx + dy*dy);
-                        if (dist < obs.size / 2 && p.collisionTimer <= 0 && !p.isGhost) {
-                            const safeDistance = Math.max(dist, 0.001);
-                            const nx = dx / safeDistance; const ny = dy / safeDistance; const tx = -ny; const ty = nx;
-                            const surfaceSpeed = (obs.size / 2) * obs.rotSpeed * 15;
-                            if (obs.type === 'boost') { p.vx += 15 + Math.abs(tx * surfaceSpeed) * 0.35; p.vy += ny * 15 + ty * surfaceSpeed; this.addParticles(p.x, p.y, '#00f2ff', 8); this.playTrackSound('boost', p); }
-                            else if (!p.hasShield) {
-                                p.vx = -p.speed * 0.8;
-                                const vDir = Math.abs(ny) < 0.1 ? (this.physicsRandom() > 0.5 ? 1 : -1) : Math.sign(ny);
-                                p.vy = vDir * Math.max(Math.abs(ny * 25), 18) + ty * surfaceSpeed;
-                                this.addParticles(p.x, p.y, '#ff4444', 5);
-                                this.playTrackSound('hit', p);
-                            } else {
-                                this.addParticles(p.x, p.y, '#8af7ff', 8);
-                                this.playTrackSound('block', p);
-                            }
-                            p.collisionTimer = 15;
-                        }
-                    });
-
-                    if (p.x >= this.raceLength) {
-                        const distanceMoved = Math.max(0.001, p.x - previousX);
-                        const finishFraction = Math.max(0, Math.min(1, (this.raceLength - previousX) / distanceMoved));
-                        p.finished = true; p.trail = []; p.finishTime = (this.simTime - dt) + finishFraction * dt;
-                        this.addParticles(p.x, p.y, p.color, 30);
-                    }
-                });
-
-                // 참여자 간 충돌 처리
-                for (let i = 0; i < this.players.length; i++) {
-                    const p1 = this.players[i];
-                    if (p1.finished) continue;
-
-                    for (let j = i + 1; j < this.players.length; j++) {
-                        const p2 = this.players[j];
-                        if (p2.finished) continue;
-
-                        const dx = p2.x - p1.x;
-                        const dy = p2.y - p1.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        const minDist = 35; // 충돌 거리
-
-                        if (dist < minDist && dist > 0) {
-                            // 충돌! 서로 밀어내기
-                            const nx = dx / dist;
-                            const ny = dy / dist;
-                            const overlap = minDist - dist;
-
-                            // 위치 보정
-                            p1.x -= nx * overlap * 0.5;
-                            p1.y -= ny * overlap * 0.5;
-                            p2.x += nx * overlap * 0.5;
-                            p2.y += ny * overlap * 0.5;
-
-                            // 속도 교환 (탄성 충돌)
-                            const relVx = p1.vx - p2.vx;
-                            const relVy = p1.vy - p2.vy;
-                            const impactSpeed = relVx * nx + relVy * ny;
-
-                            if (impactSpeed > 0) {
-                                const bounce = 0.8;
-                                p1.vx -= impactSpeed * nx * bounce;
-                                p1.vy -= impactSpeed * ny * bounce + (this.physicsRandom() - 0.5) * 8;
-                                p2.vx += impactSpeed * nx * bounce;
-                                p2.vy += impactSpeed * ny * bounce + (this.physicsRandom() - 0.5) * 8;
-
-                                // 파티클 이펙트
-                                const midX = (p1.x + p2.x) / 2;
-                                const midY = (p1.y + p2.y) / 2;
-                                this.addParticles(midX, midY, '#ffffff', 5);
-                                if (impactSpeed > 8) this.playTrackSound('bump', p2 === this.cameraDriver ? p2 : p1);
-                            }
-                        }
-                    }
-                }
-
-                this.updateBroadcast();
-                if (this.isAutoTracking) this.trackLeader();
-                if (this.ticks === this.stopTick || this.players.every(p => p.finished)) {
-                    this.forceFinish();
-                } else if (this.ticks % (6 * Math.max(1, this.speed)) === 0 || this.ticks === this.winTick) {
-                    this.updateRankingUI();
+            // Set pieces that belong to the road are called out as the leader gets there.
+            approach() {
+                const race = this.race, x = race.head.x;
+                for (const s of race.sections) {
+                    if (s.told || race.phase !== 'race') continue;
+                    if (s.type === 'tunnel' && x > s.split - 1500) { s.told = true; this.banner('갈림길', '레이저가 지키는 지름길과 아이템이 깔린 안전한 길', 'cool', 1.8); this.sound.play('ghost'); }
+                    if (s.type === 'bridge' && x > s.ramp - 1500) { s.told = true; this.banner('다리가 끊겼다!', '빠른 차만 건너편에 닿습니다', 'hot', 1.7); this.sound.play('alarm'); }
                 }
             }
 
             progress(player) {
-                return Math.min(100, Math.max(0, Math.floor(100 * (player.x - START_X) / (this.raceLength - START_X))));
+                return Math.floor(100 * this.race.progress(player));
             }
 
             standings() {
-                return [...this.players].sort((a, b) => {
-                    if (a.finished !== b.finished) return a.finished ? -1 : 1;
-                    return (a.finished ? a.finishTime - b.finishTime : b.x - a.x) || a.index - b.index;
-                });
+                if (!this.players.length) return [];
+                return this.race.standings();
             }
 
             updateRankingUI() {
+                // Nobody learns the result from the list while the picture is being read.
+                if (this.photo && !this.winner && !this.resultTimer) return;
                 const sorted = this.standings();
                 const list = byId('rankingList');
                 const ready = !this.isRunning || this.countdown > 0;
                 const finished = sorted.filter(p => p.finished).length;
-                const leaderName = [...(sorted[0]?.name || '')].slice(0, 4).join('');
+                const leaderName = sorted[0] ? this.short(sorted[0]) : '';
                 byId('raceStatus').textContent = this.resultTimer ? '경기 종료' : this.paused ? '일시정지' :
                     this.watching ? `관전 · ${this.watching.name}` : ready ? '출발 대기' : finished ? `완주 ${finished} / ${sorted.length}` : `선두 ${leaderName}  ${this.progress(sorted[0])}%`;
                 if (!sorted.length) {
@@ -2555,7 +3217,7 @@
                     if (row.disabled !== disabled) row.disabled = disabled;
                     const watching = String(player === this.watching);
                     if (row.getAttribute('aria-pressed') !== watching) row.setAttribute('aria-pressed', watching);
-                    const name = `${player.emoji}  ${player.name}${player.item ? ' ' + player.item.icon : ''}`;
+                    const name = `${player.emoji}  ${player.name}${player.item ? ' ' + this.icons[player.item] : ''}`;
                     if (row.children[1].textContent !== name) {
                         row.children[1].textContent = name;
                         row.title = player.name + ' 관전';
@@ -2607,7 +3269,7 @@
                     else if (index === 0) time.textContent = player.finishTime.toFixed(3) + 's';
                     else {
                         const gap = player.finishTime - sorted[0].finishTime;
-                        time.textContent = gap > 0 && gap < 0.001 ? '0.001초 미만' : '+' + gap.toFixed(3) + 's';
+                        time.textContent = gap < 0.001 ? '0.001초 미만' : '+' + gap.toFixed(3) + 's';
                         time.title = '우승자와의 기록 차이';
                     }
                     step.append(rank, name, time);
@@ -2625,7 +3287,7 @@
                     this.resultTimer = null;
                 }
                 const sorted = this.standings();
-                byId('resultProof').textContent = `${this.earlyFinish ? '중도 종료 · ' : ''}HASH ${this.hash}`;
+                byId('resultProof').textContent = `${this.earlyFinish ? '중도 종료 · ' : this.margin ? `2위와 ${this.margin < 0.001 ? '0.001초 미만' : this.margin.toFixed(3) + '초'} 차이 · ` : ''}HASH ${this.hash}`;
                 document.querySelector('.container').inert = true;
                 byId('helpModal').classList.remove('show');
                 byId('helpModal').setAttribute('aria-hidden', 'true');
@@ -2722,12 +3384,13 @@
                 return off;
             }
 
-            drawSector(sector, now) {
+            drawSector(type, now) {
                 const ctx = this.ctx;
                 const horizon = this.horizonY;
                 const w = this.canvas.width;
-                if (sector.strip) {
-                    this.drawTiled(sector.strip, sector.speed, horizon);
+                const strip = this.strips[type];
+                if (strip) {
+                    this.drawTiled(strip.canvas, strip.speed, horizon);
                     return;
                 }
                 ctx.drawImage(this.skyCache, 0, 0);
@@ -2758,10 +3421,100 @@
                 });
             }
 
+            // Split route and broken bridge: everything that changes the road itself.
+            drawRoadworks(x0, x1, yAt, now) {
+                const ctx = this.ctx, race = this.race, top = this.trackTop, bottom = this.trackBottom, k = (bottom - top) / TRACK_HEIGHT;
+                const compact = this.canvas.width <= 680, sx = this.zoom;
+                // Text and round shapes keep their proportions although x is zoomed.
+                const paint = (text, x, y, size, color) => { ctx.save(); ctx.translate(x, y); ctx.scale(1 / Math.max(sx, 0.8) * 1.0, 1); ctx.font = `${size}px "Black Han Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(text, 0, 0); ctx.restore(); };
+                for (const s of race.sections) {
+                    if (s.type === 'tunnel' && s.split - 1000 < x1 && s.end + 200 > x0) {
+                        const mid = yAt(300), half = Neon.ISLAND * k, risky = s.risky ? [mid, bottom] : [top, mid], calm = s.risky ? [top, mid] : [mid, bottom];
+                        const fade = ctx.createLinearGradient(s.split - 700, 0, s.split, 0);
+                        fade.addColorStop(0, 'rgba(255,30,80,0)'); fade.addColorStop(1, 'rgba(255,30,80,.2)');
+                        ctx.fillStyle = fade; ctx.fillRect(s.split - 700, risky[0], 700, risky[1] - risky[0]);
+                        ctx.fillStyle = 'rgba(255,30,80,.2)'; ctx.fillRect(s.split, risky[0], s.end - s.split, risky[1] - risky[0]);
+                        ctx.fillStyle = 'rgba(0,225,255,.07)'; ctx.fillRect(s.split - 300, calm[0], s.end - s.split + 300, calm[1] - calm[0]);
+                        // Moving chevrons: the short cut pulls the cars along.
+                        ctx.strokeStyle = 'rgba(255,120,120,.5)'; ctx.lineWidth = 5; ctx.lineJoin = 'miter';
+                        const cy = (risky[0] + risky[1]) / 2 + (s.risky ? half / 2 : -half / 2), h = (risky[1] - risky[0]) * 0.17;
+                        for (let x = Math.max(s.split + 60, Math.floor(x0 / 130) * 130) + (now * 620 % 130); x < Math.min(x1, s.end - 40); x += 130) { ctx.beginPath(); ctx.moveTo(x - 16, cy - h); ctx.lineTo(x + 12, cy); ctx.lineTo(x - 16, cy + h); ctx.stroke(); }
+                        const size = compact ? 26 : 46;
+                        paint('지름길', s.split - 430, (risky[0] + risky[1]) / 2 - size * 0.36, size, 'rgba(255,92,120,.92)');
+                        paint('레이저 주의', s.split - 430, (risky[0] + risky[1]) / 2 + size * 0.48, size * 0.48, 'rgba(255,200,205,.9)');
+                        paint('안전한 길', s.split - 430, (calm[0] + calm[1]) / 2 - size * 0.36, size, 'rgba(96,240,255,.9)');
+                        paint('아이템 있음', s.split - 430, (calm[0] + calm[1]) / 2 + size * 0.48, size * 0.48, 'rgba(208,250,255,.85)');
+                        // The island.
+                        const a = s.split, b = s.end, wedge = () => { ctx.beginPath(); ctx.moveTo(a, mid); ctx.lineTo(a + 320, mid - half); ctx.lineTo(b - 200, mid - half); ctx.lineTo(b, mid); ctx.lineTo(b - 200, mid + half); ctx.lineTo(a + 320, mid + half); ctx.closePath(); };
+                        ctx.save(); ctx.translate(0, 7); wedge(); ctx.fillStyle = '#04020f'; ctx.fill(); ctx.restore();
+                        const body = ctx.createLinearGradient(0, mid - half, 0, mid + half);
+                        body.addColorStop(0, '#3a2170'); body.addColorStop(0.5, '#170c39'); body.addColorStop(1, '#2a1456');
+                        wedge(); ctx.fillStyle = body; ctx.fill();
+                        ctx.save(); ctx.clip();
+                        ctx.fillStyle = 'rgba(255,214,74,.85)';
+                        for (let x = a; x < a + 170; x += 34) { ctx.beginPath(); ctx.moveTo(x, mid - half); ctx.lineTo(x + 17, mid - half); ctx.lineTo(x + 34, mid); ctx.lineTo(x + 17, mid + half); ctx.lineTo(x, mid + half); ctx.lineTo(x + 17, mid); ctx.fill(); }
+                        ctx.fillStyle = 'rgba(150,110,255,.35)';
+                        for (let x = Math.floor(x0 / 150) * 150; x < x1; x += 150) if (x > a + 260 && x < b - 160) { ctx.fillRect(x, mid - half * 0.4, 84, half * 0.8); ctx.fillStyle = Math.floor(x / 150 + now * 3) % 4 ? 'rgba(150,110,255,.35)' : 'rgba(120,250,255,.6)'; }
+                        ctx.restore();
+                        wedge(); ctx.lineWidth = 3; ctx.strokeStyle = '#a57bff'; ctx.stroke();
+                    }
+                    if (s.type === 'bridge' && s.ramp - 1000 < x1 && s.land + 200 > x0) {
+                        const a = s.ramp, b = s.land, y0 = top - 9, y1 = bottom + 9;
+                        for (let i = 0; i < 4; i++) paint('›', a - 640 + i * 90, (top + bottom) / 2 - 8, compact ? 90 : 150, `rgba(255,209,84,${0.18 + 0.5 * Math.max(0, Math.sin(now * 9 - i))})`);
+                        const water = ctx.createLinearGradient(0, y0, 0, y1);
+                        water.addColorStop(0, '#0b2c78'); water.addColorStop(0.5, '#061547'); water.addColorStop(1, '#030825');
+                        ctx.fillStyle = water; ctx.fillRect(a, y0, b - a, y1 - y0);
+                        ctx.fillStyle = 'rgba(110,236,255,.3)';
+                        for (let i = 0; i < 46; i++) { const gx = a + (i * 197.3 + Math.sin(now * 1.3 + i) * 16) % (b - a - 40); ctx.fillRect(gx, y0 + (i * 61.7) % (y1 - y0), 14 + i % 5 * 8, 1.6); }
+                        // Pillars left standing in the water.
+                        for (const u of [0.32, 0.68]) for (const v of [0.24, 0.76]) { const px = a + (b - a) * u, py = y0 + (y1 - y0) * v; ctx.fillStyle = '#02040f88'; ctx.fillRect(px - 26, py - 4, 60, 30); ctx.fillStyle = '#39356e'; ctx.fillRect(px - 24, py - 14, 48, 28); ctx.fillStyle = '#5a53a4'; ctx.fillRect(px - 24, py - 14, 48, 5); ctx.fillStyle = '#ff5d8f'; ctx.fillRect(px - 2, py - 3, 4, 4); }
+                        const edge = (x, way, seed) => {
+                            ctx.beginPath(); ctx.moveTo(x - way * 60, y0);
+                            for (let i = 0; i <= 14; i++) ctx.lineTo(x + way * ((i * 37 + seed) % 5) * 9, y0 + (y1 - y0) * i / 14);
+                            ctx.lineTo(x - way * 60, y1); ctx.closePath();
+                            ctx.fillStyle = '#1a123c'; ctx.fill(); ctx.strokeStyle = '#7d6bd0'; ctx.lineWidth = 2.5; ctx.stroke();
+                            ctx.strokeStyle = '#c98a5c'; ctx.lineWidth = 2;
+                            for (let i = 1; i < 14; i += 2) { const y = y0 + (y1 - y0) * i / 14; ctx.beginPath(); ctx.moveTo(x + way * 8, y); ctx.lineTo(x + way * (34 + i * 13 % 22), y + (i % 4 - 1) * 5); ctx.stroke(); }
+                        };
+                        edge(a, 1, 1); edge(b, -1, 3);
+                        // Ramp.
+                        const ramp = ctx.createLinearGradient(a - 210, 0, a + 6, 0);
+                        ramp.addColorStop(0, 'rgba(255,180,40,0)'); ramp.addColorStop(0.5, 'rgba(255,170,50,.28)'); ramp.addColorStop(1, 'rgba(255,226,120,.75)');
+                        ctx.fillStyle = ramp; ctx.fillRect(a - 210, top, 212, bottom - top);
+                        for (let y = top, i = 0; y < bottom; y += 18, i++) { ctx.fillStyle = i % 2 ? '#17102e' : '#ffd54a'; ctx.fillRect(a - 9, y, 13, Math.min(18, bottom - y)); }
+                    }
+                }
+            }
+
+            drawGates(x0, x1, yAt, now) {
+                const ctx = this.ctx, race = this.race;
+                for (const g of race.gates) {
+                    if (g.x < x0 || g.x > x1) continue;
+                    const mid = yAt(300), half = Neon.ISLAND * (this.trackBottom - this.trackTop) / TRACK_HEIGHT;
+                    const [a, b] = g.side ? [mid + half, this.trackBottom] : [this.trackTop, mid - half], on = race.lit(g, now), soon = !on && race.lit(g, now + 0.36);
+                    ctx.save();
+                    if (on || soon && Math.sin(now * 60) > 0) {
+                        ctx.globalCompositeOperation = 'lighter';
+                        for (const dx of [-9, 0, 9]) {
+                            ctx.fillStyle = `rgba(255,30,70,${on ? 0.28 : 0.1})`; ctx.fillRect(g.x + dx - 6, a, 12, b - a);
+                            ctx.fillStyle = on ? '#ffd9e0' : 'rgba(255,90,120,.5)'; ctx.fillRect(g.x + dx - 1, a, 2, b - a);
+                        }
+                        ctx.globalCompositeOperation = 'source-over';
+                    } else { ctx.fillStyle = 'rgba(255,90,120,.35)'; for (let y = a; y < b; y += 14) ctx.fillRect(g.x - 1, y, 2, 5); }
+                    for (const y of [a, b]) {
+                        ctx.fillStyle = '#120a26'; ctx.strokeStyle = on ? '#ff5b7c' : '#8d6bff'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(g.x - 19, y - 9, 38, 18, 5); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = on ? '#ff3358' : soon ? '#ffd54a' : '#3a6'; ctx.beginPath(); ctx.arc(g.x, y, 4, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
             draw() {
                 const ctx = this.ctx; const w = this.canvas.width; const h = this.canvas.height;
-                const cctx = this.celebCtx;
-                const now = this.simTime;
+                const cctx = this.celebCtx, race = this.race;
+                if (!race) return;
+                const now = this.now;
                 if (!this.skyCache || this.skyCache.width !== w || !this.roadCache) this.initBackground();
                 const S = this.sprites;
                 const horizon = this.horizonY;
@@ -2771,14 +3524,23 @@
 
                 // ===== 배경 (캐시) =====
                 const distance = this.isAutoTracking ? this.focusDistance : this.cameraX + this.viewWidth / 2;
-                const progress = distance / this.raceLength;
-                const index = this.sectors.findLastIndex(sector => progress >= sector.start);
-                const sector = this.sectors[index];
-                if (byId('sector').textContent !== sector.name) byId('sector').textContent = sector.name;
-                const mix = this.reducedMotion ? 1 : Math.min(1, (progress - sector.start) / 0.035);
-                if (index && mix < 1) this.drawSector(this.sectors[index - 1], now);
+                const index = Math.max(0, this.zones.findLastIndex(zone => distance >= zone.start));
+                const zone = this.zones[index];
+                if (byId('sector').textContent !== zone.name) byId('sector').textContent = zone.name;
+                const mix = this.reducedMotion ? 1 : Math.min(1, (distance - zone.start) / 650);
+                if (index && mix < 1) this.drawSector(this.zones[index - 1].type, now);
                 ctx.globalAlpha = index ? mix : 1;
-                this.drawSector(sector, now);
+                this.drawSector(zone.type, now);
+                ctx.globalAlpha = 1;
+                // 결승 불꽃놀이
+                ctx.globalCompositeOperation = 'lighter';
+                for (const r of this.rockets) {
+                    const d = r.v * 60 * (1 - Math.exp(-r.t * 2.4)) * 0.62;
+                    ctx.globalAlpha = Math.max(0, 1 - r.t / 1.1);
+                    ctx.fillStyle = r.color;
+                    ctx.fillRect(r.x + Math.cos(r.a) * d - 1.5, r.y + Math.sin(r.a) * d + r.t * r.t * 16 - 1.5, 3.4, 3.4);
+                }
+                ctx.globalCompositeOperation = 'source-over';
                 ctx.globalAlpha = 1;
                 ctx.drawImage(this.roadCache, 0, horizon);
 
@@ -2789,21 +3551,16 @@
                 const trackTop = this.trackTop;
                 const trackBottom = this.trackBottom;
                 const trackH = trackBottom - trackTop;
+                const flatY = y => trackTop + trackH * y / TRACK_HEIGHT;
                 const screenY = y => trackTop + trackH * y / TRACK_HEIGHT / this.zoom;
-                const staging = !this.ticks && this.isAutoTracking;
+                const staging = !this.ticks;
                 const compact = w <= 680;
-                const gridLine = compact ? 131 : 156;
-                const rowHeight = trackH / Math.max(1, this.players.length);
-                const sideTags = staging && rowHeight < 75;
-                // 많은 참가자는 대기 화면에서 여러 열로 나누되 출발 거리는 동일하게 유지한다.
-                const columns = staging && rowHeight < 25 ? Math.min(5, Math.ceil(23 / rowHeight)) : 1;
-                const rows = Math.ceil(this.players.length / columns) || 1;
-                const gridScale = columns > 1 ? Math.min(gridLine / columns / 90, trackH / rows / 43)
-                    : Math.min(compact ? 0.78 : 1, rowHeight / 43);
-                const intro = !this.isRunning && staging;
+                const intro = !this.isRunning && staging && this.isAutoTracking;
                 byId('intro').hidden = !intro;
-                const x0 = this.cameraX - 80;
-                const x1 = this.cameraX + this.viewWidth + 80;
+                if (intro) byId('intro').style.left = Math.round(race.start * this.zoom + 18) + 'px';
+                const x0 = this.cameraX - 80 / this.zoom;
+                const x1 = this.cameraX + this.viewWidth + 80 / this.zoom;
+                const finishX = race.length;
 
                 ctx.save();
                 ctx.scale(this.zoom, 1);
@@ -2821,14 +3578,17 @@
                 // 거리 표시
                 ctx.font = '42px "Black Han Sans", sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillStyle = 'rgba(255,255,255,0.045)';
-                for (let k = Math.max(1000, Math.floor(x0 / 1000) * 1000); k < Math.min(x1, this.raceLength); k += 1000) {
-                    ctx.fillText(`${k / 1000}K`, k, trackTop + trackH / 2);
-                    ctx.fillRect(k - 1, trackTop, 2, trackH);
+                ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                const unit = (race.length - race.start) / this.setting * 1000;
+                for (let k = 1; k * 1000 < this.setting; k++) {
+                    const x = race.start + k * unit;
+                    if (x < x0 || x > x1) continue;
+                    ctx.fillText(`${k}K`, x, trackTop + trackH / 2);
+                    ctx.fillRect(x - 1, trackTop, 2, trackH);
                 }
 
                 // 차선 (아래쪽일수록 두껍게 → 원근감)
-                const lanes = staging && this.players.length > 1 && this.players.length <= 10
+                const lanes = staging && this.players.length > 1 && this.players.length <= 9
                     ? this.players.length : Math.max(3, Math.min(7, Math.round(trackH / 85)));
                 for (let i = 1; i < lanes; i++) {
                     const ly = trackTop + trackH * i / lanes;
@@ -2855,17 +3615,29 @@
                 ctx.fillStyle = this.curbCyan;
                 ctx.fillRect(x0, trackBottom, x1 - x0, 8);
 
+                // 마지막 직선: 달궈진 노면
+                const hot = finishX - Neon.FINAL;
+                if (x1 > hot && x0 < finishX) {
+                    const from = Math.max(x0, hot), to = Math.min(x1, finishX);
+                    ctx.fillStyle = `rgba(255,70,40,${0.05 + 0.03 * Math.sin(now * 8)})`;
+                    ctx.fillRect(from, trackTop, to - from, trackH);
+                    ctx.fillStyle = 'rgba(255,150,70,.16)';
+                    for (let x = Math.floor(from / 260) * 260; x < to; x += 260) if (x > hot) for (const y of [0.17, 0.5, 0.83]) { const cy = trackTop + trackH * y; ctx.beginPath(); ctx.moveTo(x, cy - 15); ctx.lineTo(x + 34, cy); ctx.lineTo(x, cy + 15); ctx.lineTo(x + 12, cy); ctx.fill(); }
+                }
+
+                this.drawRoadworks(x0, x1, flatY, now);
+
                 // 출발선
-                if (x0 < 200) {
+                if (x0 < race.start + 100) {
                     ctx.fillStyle = this.checkerPattern;
-                    ctx.fillRect(gridLine, trackTop, 16, trackH);
+                    ctx.fillRect(race.start, trackTop, 16, trackH);
                     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                    ctx.fillRect(gridLine - 2, trackTop, 2, trackH);
+                    ctx.fillRect(race.start - 2, trackTop, 2, trackH);
                     if (staging && !compact) {
                         for (let lane = 0; lane < lanes; lane++) {
                             const cy = trackTop + (lane + 0.5) * trackH / lanes;
                             ctx.fillStyle = 'rgba(160,160,255,0.12)';
-                            for (const x of [gridLine + 47, w - 96]) {
+                            for (const x of [race.start + 47, w / this.zoom - 96]) {
                                 for (let n = 0; n < 3; n++) {
                                     ctx.save();
                                     ctx.translate(x + n * 20, cy);
@@ -2879,7 +3651,6 @@
                 }
 
                 // 결승선
-                const finishX = this.raceLength;
                 if (finishX > x0 - 120 && finishX < x1 + 120) {
                     const grad = ctx.createLinearGradient(finishX - 90, 0, finishX + 90, 0);
                     grad.addColorStop(0, 'rgba(255,0,127,0)'); grad.addColorStop(0.5, 'rgba(255,0,127,0.45)'); grad.addColorStop(1, 'rgba(255,0,127,0)');
@@ -2904,32 +3675,44 @@
 
                 ctx.translate(0, trackTop * (1 - this.zoom));
                 ctx.scale(1, this.zoom);
+                // 타이어 자국
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#030109';
+                for (const m of this.marks) {
+                    if (m.x < x0 || m.x > x1) continue;
+                    ctx.globalAlpha = Math.min(0.62, m.life);
+                    ctx.beginPath(); ctx.moveTo(m.x0, screenY(m.y0)); ctx.lineTo(m.x, screenY(m.y)); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
                 // 장애물
-                this.obstacles.forEach(obs => {
+                const plate = (obs, ring, core) => {
                     if (intro || obs.x < x0 - 60 || obs.x > x1 + 60) return;
                     const ds = obs.size * S.obsUnit;
                     ctx.save();
                     ctx.translate(obs.x, screenY(obs.y));
-                    if (obs.type === 'boost') {
-                        ctx.rotate(obs.angle);
-                        ctx.drawImage(S.boostRing, -ds / 2, -ds / 2, ds, ds);
-                        ctx.rotate(-obs.angle);
-                        const k = obs.size / 68;
-                        ctx.globalAlpha = 0.7 + 0.3 * Math.sin(now * 7 + obs.x * 0.01);
-                        ctx.drawImage(S.boostCore, -30 * k, -20 * k, 60 * k, 40 * k);
-                    } else {
-                        ctx.rotate(obs.angle);
-                        ctx.drawImage(S.mineRing, -ds / 2, -ds / 2, ds, ds);
-                        ctx.rotate(-obs.angle);
+                    ctx.rotate(obs.angle);
+                    ctx.drawImage(ring, -ds / 2, -ds / 2, ds, ds);
+                    ctx.rotate(-obs.angle);
+                    core(obs);
+                    ctx.restore();
+                };
+                for (const pad of race.pads) plate(pad, S.boostRing, obs => {
+                    const k = obs.size / 68;
+                    ctx.globalAlpha = 0.7 + 0.3 * Math.sin(now * 7 + obs.x * 0.01);
+                    ctx.drawImage(S.boostCore, -30 * k, -20 * k, 60 * k, 40 * k);
+                });
+                for (const mine of race.mines) {
+                    if (!mine.gone) plate(mine, S.mineRing, obs => {
                         const k = (obs.size / 100) * (1 + 0.06 * Math.sin(now * 5 + obs.x * 0.01));
                         ctx.drawImage(S.mineCore, -28 * k, -28 * k, 56 * k, 56 * k);
-                    }
-                    ctx.restore();
-                });
+                    });
+                    else if (now - mine.gone < 0.45 && mine.x > x0 && mine.x < x1) this.shock(mine.x, screenY(mine.y), (now - mine.gone) / 0.45, 90, '#ff5570');
+                }
 
                 // 아이템 박스
-                this.itemBoxes.forEach(box => {
-                    if (intro || !box.active || box.x < x0 - 60 || box.x > x1 + 60) return;
+                race.boxes.forEach(box => {
+                    if (intro || box.gone || box.x < x0 - 60 || box.x > x1 + 60) return;
                     const bsz = S.itemBoxSize * (box.size / 40);
                     ctx.save();
                     ctx.translate(box.x, screenY(box.y) + Math.sin(now * 3 + box.x * 0.01) * 3);
@@ -2938,28 +3721,27 @@
                     ctx.restore();
                 });
 
-                // 선두 (실시간 하이라이트용, 시각 전용)
-                let leader = null;
-                if (this.ticks > 0) {
-                    this.players.forEach(p => { if (!p.finished && (!leader || p.x > leader.x)) leader = p; });
-                }
-
-                const highlight = this.watching || (this.holdingWinner && this.winner) || leader || this.winner;
+                const leader = this.ticks && !race.crossed ? race.head : null;
+                const highlight = this.watching || race.winner || leader;
+                const scale = compact ? 0.76 : 1;
+                // A car can coast past an edge. Keep the presentation on the road.
+                const margin = compact ? 14 : 18;
+                const carY = p => Math.max(trackTop + margin, Math.min(screenY(p.ry), trackTop + trackH / this.zoom - margin));
+                const lift = p => p.rz * (compact ? 0.55 : 0.85);
                 // 트레일 (가산 혼합 리본)
                 ctx.globalCompositeOperation = 'lighter';
                 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 this.players.forEach(p => {
                     const n = p.trail.length;
-                    if (n < 3 || p.x < x0 - 400 || p.x > x1 + 100) return;
-                    if (this.ticks < p.nitroUntil && !this.reducedMotion) {
+                    if (n < 3 || p.rx < x0 - 400 || p.rx > x1 + 400) return;
+                    if (p.boostT > 0 && p.boost > 320 && !this.reducedMotion) {
                         ctx.save();
                         for (let i = 3; i >= 1; i--) {
                             const point = p.trail[n - 1 - i * 2];
-                            if (!point) continue;
+                            if (!point || point.z > 2) continue;
                             ctx.save();
                             ctx.translate(point.x, screenY(point.y));
-                            const k = compact ? 0.76 : 1;
-                            ctx.scale(k, k);
+                            ctx.scale(scale, scale);
                             ctx.globalAlpha = (4 - i) * 0.105;
                             this.drawCar(ctx, p);
                             ctx.restore();
@@ -2973,45 +3755,90 @@
                         ctx.globalAlpha = 0.1 + 0.14 * s;
                         ctx.lineWidth = 2 + s * 3;
                         ctx.beginPath();
-                        ctx.moveTo(p.trail[a].x - 30, screenY(p.trail[a].y));
-                        for (let k = a + 1; k <= b; k++) ctx.lineTo(p.trail[k].x - 30, screenY(p.trail[k].y));
+                        ctx.moveTo(p.trail[a].x - 30, screenY(p.trail[a].y) - p.trail[a].z * (compact ? 0.55 : 0.85));
+                        for (let k = a + 1; k <= b; k++) ctx.lineTo((k === n - 1 ? p.rx : p.trail[k].x) - 30, (k === n - 1 ? carY(p) : screenY(p.trail[k].y)) - p.trail[k].z * (compact ? 0.55 : 0.85));
                         ctx.stroke();
                     }
                 });
-                // 월드 파티클
-                this.particles.forEach(part => {
-                    if (!part.world) return;
-                    ctx.globalAlpha = Math.max(0, Math.min(1, part.life));
-                    ctx.fillStyle = part.color;
-                    const sz = part.size * (0.5 + part.life * 0.5);
-                    ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz / 2, sz, sz);
-                });
+                // 슬립스트림: 앞차 뒤로 말려드는 바람
+                if (!this.reducedMotion) for (const p of this.players) {
+                    const q = p.tow;
+                    if (!q || p.finished || p.state !== 'race' || p.draft < 0.12 || q.rx < x0 || p.rx > x1) continue;
+                    const ay = carY(p), by = carY(q), gap = q.rx - p.rx - 70;
+                    if (gap < 12) continue;
+                    ctx.strokeStyle = p.draft > 0.92 ? '#ffffff' : '#7ef2ff';
+                    ctx.lineWidth = 1.6;
+                    for (let i = -2; i <= 2; i++) {
+                        const u = (now * 2.6 + i * 0.37 + 2) % 1, x = q.rx - 38 - gap * u, len = Math.min(46, gap * 0.4);
+                        ctx.globalAlpha = p.draft * 0.62 * Math.sin(Math.PI * u);
+                        const y = by + (ay - by) * u + i * 5.6;
+                        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y); ctx.stroke();
+                    }
+                }
                 ctx.globalAlpha = 1;
                 ctx.globalCompositeOperation = 'source-over';
 
-                const carX = p => {
-                    if (!staging) return p.x;
-                    if (columns > 1) return gridLine * (p.index % columns + 0.5) / columns;
-                    return sideTags ? gridLine - 35 : gridLine / 2;
-                };
-                const carY = p => {
-                    if (columns > 1) return trackTop + trackH * (Math.floor(p.index / columns) + 0.5) / rows;
-                    const y = screenY(p.y);
-                    if (staging) return y + (sideTags ? 0 : 11);
-                    // A finished car can coast past an edge. Keep the presentation on the road.
-                    const margin = compact ? 14 : 18;
-                    return Math.max(trackTop + margin, Math.min(y, trackTop + trackH / this.zoom - margin));
-                };
-                const scale = staging ? gridScale : compact ? 0.76 : 1;
-                // 차량
-                this.players.forEach(p => {
-                    if (p.x < x0 - 60 || p.x > x1 + 60) return;
+                // 화물차
+                for (const t of race.trucks) {
+                    if (t.rx < x0 - 110 || t.rx > x1 + 110) continue;
                     ctx.save();
-                    ctx.translate(carX(p), carY(p));
-                    ctx.scale(scale, scale);
-                    ctx.rotate(Math.max(-0.22, Math.min(0.22, p.vy * 0.007)));
-                    if (p.isGhost) ctx.globalAlpha = 0.32 + 0.12 * Math.sin(now * 18 + p.index);
-                    if (p === highlight && (this.watching || p === this.winner)) {
+                    ctx.translate(t.rx, screenY(t.ry)); ctx.scale(scale, scale); ctx.rotate(t.rt);
+                    if (t.hit) ctx.globalAlpha = Math.max(0, 1 - (now - t.hit) / 1.5);
+                    ctx.drawImage(S.trucks[t.kind], -98, -42, 196, 84);
+                    ctx.restore();
+                }
+                // 경찰차
+                for (const c of race.police) {
+                    if (c.rx < x0 - 60 || c.rx > x1 + 60) continue;
+                    const y = Math.max(trackTop + margin, Math.min(screenY(c.ry), trackTop + trackH / this.zoom - margin)), flash = Math.sin(now * 26) > 0;
+                    ctx.save();
+                    ctx.translate(c.rx, y); ctx.scale(scale, scale);
+                    if (c.state !== 'out') {
+                        ctx.globalCompositeOperation = 'lighter';
+                        for (const [side, color] of [[-1, '255,30,70'], [1, '40,120,255']]) {
+                            const on = flash === side > 0, r = on ? 74 : 34, light = ctx.createRadialGradient(0, side * 14, 2, 0, side * 14, r);
+                            light.addColorStop(0, `rgba(${color},${on ? 0.62 : 0.25})`); light.addColorStop(1, `rgba(${color},0)`);
+                            ctx.fillStyle = light; ctx.fillRect(-r, side * 14 - r, r * 2, r * 2);
+                        }
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                    ctx.rotate(c.state === 'out' ? c.rt : Math.max(-0.3, Math.min(0.3, c.vy * 0.0007)));
+                    ctx.scale(1.12, 1.12);
+                    ctx.drawImage(S.police, -CAR_SPRITE_W / 2, -CAR_SPRITE_H / 2, CAR_SPRITE_W, CAR_SPRITE_H);
+                    ctx.fillStyle = flash ? '#ff2d55' : '#6b1027'; ctx.fillRect(-4, -9, 5, 8);
+                    ctx.fillStyle = flash ? '#14307a' : '#59a0ff'; ctx.fillRect(-4, 1, 5, 8);
+                    ctx.restore();
+                    if (c.state === 'ram' && c.t < 0.42) {
+                        // The lunge is announced: a bracket closes on the target.
+                        const q = c.on, k = 1 - c.t / 0.42;
+                        this.reticle(q.rx, carY(q), 34 + 34 * k, '#8fb0ff', now * 3);
+                    }
+                }
+
+                // 월드 파티클
+                const loose = part => {
+                    ctx.globalAlpha = Math.max(0, Math.min(1, part.life)) * (part.smoke ? 0.5 : 1);
+                    ctx.fillStyle = part.color;
+                    if (part.smoke) { ctx.beginPath(); ctx.arc(part.x, screenY(part.y), part.size * (1.9 - part.life), 0, Math.PI * 2); ctx.fill(); return; }
+                    const sz = part.size * (part.paper ? 1 : 0.5 + part.life * 0.5);
+                    if (part.paper) ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz * 0.3, sz, Math.abs(Math.sin(part.life * 9 + part.x)) * sz * 0.8 + 1);
+                    else ctx.fillRect(part.x - sz / 2, screenY(part.y) - sz / 2, sz, sz);
+                };
+                for (const part of this.particles) if (part.world && part.smoke) loose(part);
+                ctx.globalAlpha = 1;
+
+                // 차량. 날고 있는 차가 위에 오도록 그린다.
+                const cars = this.players.filter(p => p.rx > x0 - 60 && p.rx < x1 + 60).sort((a, b) => a.rz - b.rz || Number(a === highlight) - Number(b === highlight) || a.ry - b.ry);
+                for (const p of cars) {
+                    const x = p.rx, y = carY(p), up = lift(p), size = scale * (1 + p.rz / 210);
+                    if (p.rz > 1) { ctx.fillStyle = `rgba(0,0,8,${0.5 - p.rz / 300})`; ctx.beginPath(); ctx.ellipse(x - p.rz * 0.1, y + 5, 33 * scale, 13 * scale, 0, 0, Math.PI * 2); ctx.fill(); }
+                    ctx.save();
+                    ctx.translate(x, y - up);
+                    ctx.scale(size, size);
+                    const wreck = p.state === 'wreck', turned = p.state === 'spin' || wreck || p.finished;
+                    ctx.rotate(turned ? p.rt : p.state === 'hang' ? -0.5 + Math.sin(now * 24) * 0.07 : p.rz > 1 ? Math.max(-0.2, Math.min(0.2, p.vy * 0.0006)) : Math.max(-0.26, Math.min(0.26, p.vy * 0.0009)));
+                    if (p.ghost) ctx.globalAlpha = 0.32 + 0.12 * Math.sin(now * 18 + p.index);
+                    if (p === highlight && (this.watching || p === race.winner)) {
                         ctx.strokeStyle = p === this.watching ? '#55efff' : '#ffdd66';
                         ctx.lineWidth = 2;
                         ctx.beginPath(); ctx.ellipse(0, 0, 43, 23, 0, 0, Math.PI * 2); ctx.stroke();
@@ -3020,10 +3847,17 @@
                         ctx.fillStyle = 'rgba(255,215,0,0.16)';
                         ctx.beginPath(); ctx.ellipse(0, 0, 46, 24, 0, 0, Math.PI * 2); ctx.fill();
                     }
-                    if (!p.finished) {
-                        const boostAmt = Math.max(0, p.vx);
-                        const len = 14 + Math.min(36, boostAmt * 1.1) + Math.sin(now * 42 + p.index * 1.7) * 3;
-                        const fh = 11 + Math.min(9, boostAmt * 0.3);
+                    if (p.burn && !p.finished || p.heat > 0.7 && !wreck && !p.finished) {
+                        ctx.globalCompositeOperation = 'lighter';
+                        const r = 46, glow = ctx.createRadialGradient(-14, 0, 2, -14, 0, r), a = Math.max(0, p.heat - 0.35) * (0.8 + 0.2 * Math.sin(now * 40 + p.index));
+                        glow.addColorStop(0, `rgba(255,${Math.round(190 - 150 * p.heat)},40,${a})`); glow.addColorStop(1, 'rgba(255,40,0,0)');
+                        ctx.fillStyle = glow; ctx.fillRect(-14 - r, -r, r * 2, r * 2);
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                    if (!p.finished && !turned && p.state === 'race') {
+                        const boostAmt = p.burn ? 30 : p.boostT > 0 ? Math.min(34, p.boost / 13) : 5;
+                        const len = 14 + Math.min(40, boostAmt * 1.2) + Math.sin(now * 42 + p.index * 1.7) * 3;
+                        const fh = 11 + Math.min(10, boostAmt * 0.3);
                         ctx.globalCompositeOperation = 'lighter';
                         ctx.drawImage(S.flames[p.color], -32 - len, -fh / 2, len + 2, fh);
                         if (boostAmt > 9) {
@@ -3036,61 +3870,118 @@
                         ctx.globalCompositeOperation = 'source-over';
                     }
                     this.drawCar(ctx, p);
+                    if (wreck) {
+                        ctx.globalAlpha = 0.55; ctx.fillStyle = '#0a0510';
+                        ctx.beginPath(); ctx.roundRect(-31, -14, 40, 28, 7); ctx.fill();
+                        ctx.globalAlpha = 1; ctx.fillStyle = '#ffb347';
+                        for (let i = 0; i < 4; i++) { const f = 6 + 5 * Math.sin(now * 30 + i * 2); ctx.beginPath(); ctx.moveTo(-26 + i * 9, 4); ctx.lineTo(-22 + i * 9, -f); ctx.lineTo(-18 + i * 9, 4); ctx.fill(); }
+                    }
                     this.drawItemEffects(ctx, p);
-                    if (p.hasShield) {
+                    if (p.shield) {
                         ctx.rotate(now * 1.6);
                         ctx.drawImage(S.shield, -48, -48, 96, 96);
                     }
                     ctx.restore();
-                    if (p.collisionTimer > 0 && !p.finished) {
-                        const t = p.collisionTimer / 15;
-                        ctx.strokeStyle = `rgba(255,255,255,${t * 0.55})`;
-                        ctx.lineWidth = 2;
-                        ctx.beginPath(); ctx.arc(p.x, carY(p), 22 + (1 - t) * 24, 0, Math.PI * 2); ctx.stroke();
+                    if (p.lungeT > 0 && !p.finished) {
+                        // Which way the elbow goes.
+                        const way = Math.sign(p.lungeV);
+                        ctx.fillStyle = '#fff'; ctx.globalAlpha = Math.min(1, p.lungeT * 8);
+                        for (const dx of [-12, 12]) { ctx.beginPath(); ctx.moveTo(x + dx - 7, y + way * 22 * scale); ctx.lineTo(x + dx + 7, y + way * 22 * scale); ctx.lineTo(x + dx, y + way * 33 * scale); ctx.fill(); }
+                        ctx.globalAlpha = 1;
                     }
-                });
+                }
+                ctx.globalCompositeOperation = 'lighter';
+                for (const part of this.particles) if (part.world && !part.smoke && !part.paper) loose(part);
+                ctx.globalCompositeOperation = 'source-over';
+                for (const part of this.particles) if (part.paper) loose(part);
+                ctx.globalAlpha = 1;
+
+                // 유도탄과 조준점
+                for (const s of race.shots) {
+                    const y = screenY(s.ry);
+                    ctx.globalCompositeOperation = 'lighter';
+                    const tail = ctx.createLinearGradient(s.rx - 130, 0, s.rx - 12, 0);
+                    tail.addColorStop(0, 'rgba(255,90,40,0)'); tail.addColorStop(1, 'rgba(255,214,140,.95)');
+                    ctx.fillStyle = tail; ctx.beginPath(); ctx.moveTo(s.rx - 130, y); ctx.lineTo(s.rx - 12, y - 7); ctx.lineTo(s.rx - 12, y + 7); ctx.fill();
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.drawImage(S.missile, s.rx - 28, y - 11, 56, 22);
+                    if (s.on.rx < x1) this.reticle(s.on.rx, carY(s.on) - lift(s.on), 36 + Math.min(60, Math.max(0, s.on.rx - s.rx) * 0.06), '#ff3f62', now * 4);
+                }
+                ctx.restore();
+                ctx.save();
+                ctx.scale(this.zoom, 1);
+                ctx.translate(-this.cameraX, 0);
+                this.drawGates(x0, x1, flatY, now);
+                ctx.translate(0, trackTop * (1 - this.zoom));
+                ctx.scale(1, this.zoom);
+
+                // 엔진 온도계: 가득 차면 언제든 터질 수 있다.
+                if (race.phase === 'final' && !race.crossed) for (const p of race.order.slice(0, race.n > 14 ? 4 : 14)) {
+                    if (p.rx < x0 || p.rx > x1 || p.state === 'wreck') continue;
+                    const bw = 50 * scale, bh = 5.5, x = p.rx - bw / 2, y = carY(p) + 20 * scale, red = p.heat > 0.8;
+                    ctx.fillStyle = 'rgba(4,2,16,.85)'; ctx.fillRect(x - 1.5, y - 1.5, bw + 3, bh + 3);
+                    ctx.fillStyle = red && Math.sin(now * 34) > 0 ? '#ffffff' : red ? '#ff2d45' : p.heat > 0.55 ? '#ffb02e' : '#4ff0c8';
+                    ctx.fillRect(x, y, bw * Math.min(1, p.heat), bh);
+                    ctx.fillStyle = 'rgba(255,60,80,.9)'; ctx.fillRect(x + bw * 0.82, y - 1.5, 1.5, bh + 3);
+                }
 
                 // 선두 이름표를 먼저 배치하고 겹치는 이름표는 생략한다.
                 const labels = [];
-                const visible = this.players.filter(p => p.x >= this.cameraX - 18 &&
-                    p.x <= this.cameraX + this.viewWidth + 18 && (!p.finished || p === highlight));
-                visible.sort((a, b) => Number(b === highlight) - Number(a === highlight) || b.x - a.x);
-                for (const p of visible) {
-                    if (columns > 1) break;
-                    const tag = this.getNameTag(p, p === highlight, sideTags ? gridLine - 99 : 124);
-                    const left = sideTags ? gridLine - 74 - tag.w : carX(p) - tag.w / 2;
-                    let x = Math.max(this.cameraX + 2, Math.min(left, this.cameraX + this.viewWidth - tag.w - 2));
-                    let y = Math.max(trackTop - 19, carY(p) - (sideTags ? tag.h / 2 : 21 * scale + tag.h));
-                    const overlapsLabel = () => labels.some(r => Math.abs(r.y - y) < tag.h && r.x < x + tag.w && r.right > x);
-                    if (!staging && (compact || overlapsLabel() || visible.some(other => other !== p &&
-                        Math.abs(carY(other) - y - tag.h / 2) < tag.h / 2 + 14 * scale &&
-                        Math.abs(other.x - x - tag.w / 2) < tag.w / 2 + 33 * scale))) {
-                        const behind = p.x - 42 * scale - tag.w;
-                        if (behind > this.cameraX) {
-                            const above = { x, y };
-                            x = behind;
-                            y = carY(p) - tag.h / 2;
-                            if (overlapsLabel()) ({ x, y } = above);
-                        }
+                const place = new Map((race.order || []).map((p, i) => [p, i]));
+                const sideTags = staging && race.n <= 9 && trackH / race.n < 62;
+                const visible = this.players.filter(p => p.rx >= this.cameraX - 18 &&
+                    p.rx <= this.cameraX + this.viewWidth + 18 && (!p.finished || p === highlight || race.winner && race.n <= 14));
+                visible.sort((a, b) => Number(b === highlight) - Number(a === highlight) || (place.get(a) ?? 99) - (place.get(b) ?? 99));
+                if (!(staging && race.n > 9)) for (const p of visible) {
+                    const small = compact ? 0.8 : Math.min(1.15, 1 / this.zoom);
+                    const tag = this.getNameTag(p, p === highlight, sideTags ? 60 : 124);
+                    const tw = tag.w * (compact ? Math.min(1, 0.8 / this.zoom) : small), th = tag.h * tw / tag.w;
+                    const y0 = carY(p) - lift(p), half = 33 * scale;
+                    let x, y;
+                    if (sideTags) { x = Math.max(this.cameraX + 2, p.rx - half - tw - 4); y = y0 - th / 2; }
+                    else {
+                        const spots = [[p.rx - tw / 2, y0 - 21 * scale - th], [p.rx - half - 8 - tw, y0 - th / 2], [p.rx - tw / 2, y0 + (race.phase === 'final' ? 29 : 21) * scale]];
+                        const fits = ([sx, sy]) => sy > trackTop - 20 && sy + th < trackTop + trackH / this.zoom + 4 && !labels.some(r => Math.abs(r.y - sy) < (th + r.h) / 2 + 1 && r.x < sx + tw && r.right > sx) &&
+                            !visible.some(o => o !== p && Math.abs(carY(o) - lift(o) - sy - th / 2) < th / 2 + 12 * scale && Math.abs(o.rx - sx - tw / 2) < tw / 2 + 30 * scale);
+                        const spot = spots.find(fits) || (p === highlight ? spots[0] : null);
+                        if (!spot) continue;
+                        [x, y] = spot;
+                        x = Math.max(this.cameraX + 2, Math.min(x, this.cameraX + this.viewWidth - tw - 2)); y = Math.max(y, trackTop - 19);
+                        if (labels.some(r => Math.abs(r.y - y) < (th + r.h) / 2 && r.x < x + tw && r.right > x)) continue;
                     }
-                    if (overlapsLabel()) continue;
-                    labels.push({ x, y, right: x + tag.w });
-                    ctx.globalAlpha = p.isGhost ? 0.65 : 1;
-                    ctx.drawImage(tag.canvas, Math.round(x), Math.round(y), tag.w, tag.h);
+                    labels.push({ x, y, h: th, right: x + tw });
+                    ctx.globalAlpha = p.ghost ? 0.65 : 1;
+                    ctx.drawImage(tag.canvas, x, y, tw, th);
                 }
                 ctx.globalAlpha = 1;
 
                 ctx.restore(); // camera translate restore
 
-                // 하이퍼 드라이브 속도선
-                if (this.isRunning && !this.reducedMotion && this.simTime > 12) {
-                    const intensity = Math.min(1, (this.simTime - 12) / 8);
-                    ctx.fillStyle = `rgba(255,255,255,${0.04 + 0.05 * intensity})`;
+                // 속도선
+                if (this.isRunning && !this.reducedMotion && this.ticks && !race.crossed) {
+                    const intensity = race.phase === 'final' ? 1 : Math.min(0.75, race.time / race.T);
+                    ctx.fillStyle = `rgba(255,255,255,${0.02 + 0.07 * intensity})`;
                     for (let i = 0; i < 18; i++) {
                         const ly = trackTop + 10 + ((i * 97.3) % Math.max(1, trackH - 20));
                         const speed = 1300 + (i % 5) * 320;
                         const lx = w - ((now * speed + i * 523) % (w + 400));
                         ctx.fillRect(lx, ly, 110 + (i % 4) * 60, 1.5);
+                    }
+                }
+                // 추격전: 화면 가장자리에 번지는 경광등
+                if (race.chase && !this.reducedMotion) for (const side of [0, 1]) {
+                    const a = 0.1 + 0.16 * Math.max(0, Math.sin(now * 13 + side * Math.PI)), edge = Math.min(230, w * 0.3);
+                    const g = ctx.createLinearGradient(side ? w : 0, 0, side ? w - edge : edge, 0), c = side ? '50,110,255' : '255,30,70';
+                    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
+                    ctx.fillStyle = g; ctx.fillRect(side ? w - edge : 0, 0, edge, trackBottom);
+                }
+                // 막판에는 시야가 좁아진다
+                if (race.phase === 'final' && !race.crossed) {
+                    const near = Math.max(0, Math.min(1, 1 - (race.length - race.head.x - 300) / 2600));
+                    if (near > 0) {
+                        const v = ctx.createRadialGradient(w / 2, h * 0.55, h * 0.36, w / 2, h * 0.55, Math.max(w, h) * 0.7);
+                        v.addColorStop(0, 'rgba(8,0,14,0)'); v.addColorStop(1, `rgba(8,0,14,${0.62 * near})`);
+                        ctx.fillStyle = v; ctx.fillRect(0, 0, w, trackBottom + 8);
                     }
                 }
 
@@ -3099,6 +3990,7 @@
                     ctx.fillStyle = `rgba(255,236,170,${Math.min(0.2, (this.shake - 4) / 50)})`;
                     ctx.fillRect(0, horizon, w, h - horizon);
                 }
+                if (this.photo && this.viewTime < this.photo.until) this.drawPhoto(w, trackTop, trackH, compact);
 
                 // 축하용 파티클은 celebCanvas (화면 좌표계)
                 this.particles.forEach(part => {
@@ -3118,6 +4010,66 @@
 
                 ctx.restore(); // shake translate restore
                 this.drawMinimap();
+            }
+
+            shock(x, y, u, size, color) {
+                const ctx = this.ctx;
+                ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = color; ctx.lineWidth = 7 * (1 - u) + 1;
+                ctx.beginPath(); ctx.arc(x, y, 14 + size * u, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            }
+            reticle(x, y, r, color, turn) {
+                const ctx = this.ctx;
+                ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.strokeStyle = color; ctx.lineWidth = 3;
+                for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, r, i * Math.PI / 2 + 0.3, i * Math.PI / 2 + 1.27); ctx.stroke(); ctx.beginPath(); ctx.moveTo(Math.cos(i * Math.PI / 2) * (r - 9), Math.sin(i * Math.PI / 2) * (r - 9)); ctx.lineTo(Math.cos(i * Math.PI / 2) * (r + 7), Math.sin(i * Math.PI / 2) * (r + 7)); ctx.stroke(); }
+                ctx.restore();
+            }
+
+            // Finish camera: both noses on the line, enlarged.
+            drawPhoto(w, top, height, compact) {
+                const ctx = this.ctx, { p, q, gap } = this.photo, done = !!this.race.winner;
+                const pw = Math.min(w - 24, 520), ph = Math.min(height * 0.72, 250), x = (w - pw) / 2, y = top + (height - ph) / 2, k = compact ? 1.7 : 2.5;
+                ctx.save();
+                ctx.shadowColor = '#000'; ctx.shadowBlur = 24;
+                ctx.fillStyle = '#efeaff'; ctx.beginPath(); ctx.roundRect(x - 5, y - 5, pw + 10, ph + 10, 9); ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.beginPath(); ctx.roundRect(x, y, pw, ph, 6); ctx.clip();
+                const ground = ctx.createLinearGradient(x, 0, x + pw, 0);
+                ground.addColorStop(0, '#2b2842'); ground.addColorStop(0.6, '#5a5573'); ground.addColorStop(1, '#221f36');
+                ctx.fillStyle = ground; ctx.fillRect(x, y, pw, ph);
+                ctx.fillStyle = 'rgba(255,255,255,.07)';
+                for (let i = 0; i < 26; i++) ctx.fillRect(x + (i * 83) % pw, y + (i * 47) % ph, 60 + i % 4 * 30, 1.5);
+                const line = x + pw * 0.66;
+                ctx.fillStyle = '#fff'; ctx.fillRect(line - 1, y, 3, ph);
+                ctx.fillStyle = '#ff2a55'; ctx.fillRect(line + 2, y, 1, ph);
+                // The gap in time, drawn as a distance at racing speed.
+                // Until the verdict both noses tremble around the line and give nothing away.
+                const behind = Math.max(2, gap * 1150), settle = done ? Math.min(1, (this.viewTime - (this.photo.until - 1.5)) / 0.18) : 0;
+                const rows = p.index < q.index ? [0.36, 0.77] : [0.77, 0.36];
+                [[p, 0, rows[0]], [q, behind, rows[1]]].forEach(([car, lag, row], i) => {
+                    const back = lag * settle + (1 - settle) * (5 + 5 * Math.sin(this.viewTime * 7.3 + i * 2.6));
+                    ctx.save();
+                    ctx.translate(line - (34 + back) * k, y + ph * row); ctx.scale(k, k);
+                    ctx.globalAlpha = 0.22 + 0.2 * (1 - settle); for (const d of [16, 8]) { ctx.save(); ctx.translate(-d, 0); this.drawCar(ctx, car); ctx.restore(); }
+                    ctx.globalAlpha = 1; this.drawCar(ctx, car);
+                    ctx.restore();
+                    if (done) {
+                        const first = car === p;
+                        ctx.font = `700 ${compact ? 14 : 17}px "Noto Sans KR", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                        ctx.fillStyle = first ? '#ffe37a' : '#d9d5ea';
+                        ctx.fillText(first ? '1위' : '+' + (gap < 0.001 ? '<0.001' : gap.toFixed(3)), line + 12, y + ph * row, pw * 0.3);
+                    }
+                });
+                if (!done) {
+                    const scan = x + pw * ((this.viewTime * 0.9) % 1);
+                    ctx.fillStyle = 'rgba(120,240,255,.16)'; ctx.fillRect(scan - 40, y, 40, ph);
+                    ctx.fillStyle = '#b8f8ff'; ctx.fillRect(scan, y, 2, ph);
+                }
+                ctx.fillStyle = 'rgba(10,6,24,.8)'; ctx.fillRect(x, y, pw, 25);
+                ctx.fillStyle = '#ff8fa8'; ctx.font = 'italic 900 13px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                ctx.fillText('FINISH CAM', x + 10, y + 13);
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.font = '700 13px "Noto Sans KR", sans-serif';
+                ctx.fillText(done ? '판독 완료' : '판독 중' + '.'.repeat(1 + Math.floor(this.viewTime * 4) % 3), x + pw - 10, y + 13);
+                ctx.restore();
             }
 
             buildMinimapCache() {
@@ -3141,13 +4093,19 @@
                 // 10% 눈금
                 g.fillStyle = 'rgba(255,255,255,0.07)';
                 for (let i = 1; i < 10; i++) g.fillRect(Math.round(w * i / 10), 5, 1, h - 10);
+                // 구간: 갈림길은 가운데 띠, 끊어진 다리는 빈칸, 마지막 직선은 붉은색
+                const at = wx => wx / this.raceLength * w;
+                for (const s of this.race.sections) {
+                    if (s.type === 'police') { g.fillStyle = 'rgba(70,110,255,.2)'; g.fillRect(at(s.x0), 5, at(s.x1 - s.x0), h - 10); }
+                    if (s.type === 'tunnel') { g.fillStyle = 'rgba(165,123,255,.75)'; g.fillRect(at(s.split), h / 2 - 2, at(s.end - s.split), 4); g.fillStyle = 'rgba(255,45,85,.25)'; g.fillRect(at(s.split), s.risky ? h / 2 : 5, at(s.end - s.split), h / 2 - 5); }
+                    if (s.type === 'bridge') { g.fillStyle = '#0c3aa8'; g.fillRect(at(s.ramp), 3, Math.max(4, at(s.land - s.ramp)), h - 6); g.fillStyle = '#ffd54a'; g.fillRect(at(s.ramp) - 1, 4, 1.5, h - 8); }
+                }
+                g.fillStyle = 'rgba(255,80,40,.2)'; g.fillRect(at(this.raceLength - Neon.FINAL), 5, at(Neon.FINAL) - 7, h - 10);
                 // 장애물
-                this.obstacles.forEach(obs => {
-                    const mx = (obs.x / this.raceLength) * w;
-                    const my = 5 + obs.y / TRACK_HEIGHT * (h - 10);
-                    g.fillStyle = obs.type === 'boost' ? 'rgba(0,242,255,0.45)' : 'rgba(255,45,85,0.45)';
-                    g.fillRect(mx - 1, my - 1, 2, 2);
-                });
+                for (const [list, color] of [[this.race.pads, 'rgba(0,242,255,0.45)'], [this.race.mines, 'rgba(255,45,85,0.45)']]) for (const obs of list) {
+                    g.fillStyle = color;
+                    g.fillRect(at(obs.x) - 1, 4 + obs.y / TRACK_HEIGHT * (h - 10), 2, 2);
+                }
                 // 결승 체커
                 for (let yy = 5; yy < h - 5; yy += 3) {
                     g.fillStyle = (yy / 3) % 2 < 1 ? '#ffffff' : '#1a1030';
@@ -3161,10 +4119,10 @@
             drawMinimap() {
                 const ctx = this.ctx; const { x, y, w, h } = this.minimapRect;
                 const key = `${w}|${h}|${this.raceLength}|${this.trackTop}|${this.trackBottom}`;
-                if (!this.minimapCache || this.minimapCacheKey !== key || this.minimapObs !== this.obstacles) {
+                if (!this.minimapCache || this.minimapCacheKey !== key || this.minimapObs !== this.race) {
                     this.minimapCache = this.buildMinimapCache();
                     this.minimapCacheKey = key;
-                    this.minimapObs = this.obstacles;
+                    this.minimapObs = this.race;
                 }
                 ctx.drawImage(this.minimapCache, x - 4, y - 4);
                 const mapX = (wx) => x + Math.max(0, Math.min(1, wx / this.raceLength)) * w;
@@ -3172,8 +4130,8 @@
 
                 // 아이템 박스
                 ctx.fillStyle = '#d58cff';
-                this.itemBoxes.forEach(box => {
-                    if (!box.active) return;
+                this.race.boxes.forEach(box => {
+                    if (box.gone) return;
                     const bx = mapX(box.x), by = mapY(box.y);
                     ctx.beginPath(); ctx.moveTo(bx, by - 3); ctx.lineTo(bx + 3, by); ctx.lineTo(bx, by + 3); ctx.lineTo(bx - 3, by); ctx.closePath(); ctx.fill();
                 });
@@ -3181,7 +4139,7 @@
                 // 진행도 바
                 let maxX = 0;
                 this.players.forEach(p => { if (p.x > maxX) maxX = p.x; });
-                const prog = Math.max(0, Math.min(1, (maxX - START_X) / (this.raceLength - START_X)));
+                const prog = Math.max(0, Math.min(1, maxX / this.raceLength));
                 const pg = ctx.createLinearGradient(x, 0, x + w, 0);
                 pg.addColorStop(0, '#ff2d95'); pg.addColorStop(1, '#00f2ff');
                 ctx.fillStyle = pg;
@@ -3194,10 +4152,11 @@
                 ctx.fillStyle = 'rgba(0,242,255,0.09)'; ctx.fill();
                 ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,242,255,0.8)'; ctx.stroke();
 
+                for (const c of this.race.police) { ctx.fillStyle = Math.sin(this.now * 24) > 0 ? '#ff3358' : '#4d8dff'; ctx.fillRect(mapX(c.x) - 3, mapY(c.y) - 3, 6, 6); }
                 // 참가자 (선두가 위에 오도록 정렬)
                 const ordered = [...this.players].sort((a, b) =>
                     Number(a === this.watching) - Number(b === this.watching) || a.x - b.x);
-                const lead = (this.holdingWinner && this.winner) || ordered.findLast(p => !p.finished) || this.winner;
+                const lead = this.winner || ordered.findLast(p => !p.finished);
                 ordered.forEach(p => {
                     const px = mapX(p.x), py = mapY(p.y);
                     if (p === (this.watching || lead) && this.isRunning) {
@@ -3218,15 +4177,22 @@
                 if (this.viewTime >= this.captionUntil && byId('racePhase').textContent) {
                     byId('racePhase').textContent = '';
                 }
+                if (this.viewTime >= this.bannerUntil && !byId('banner').hidden) byId('banner').hidden = true;
                 // Spend wall-clock time on whole 60 Hz ticks. Re-evaluate the rate at
                 // each tick so even a 4× frame cannot skip the slow-motion transition.
                 this.accumulator += frameDt;
+                let cost = FIXED_DT / this.playbackRate();
                 for (let steps = 0; steps < 24; steps++) {
-                    const cost = FIXED_DT / this.playbackRate();
                     if (this.accumulator < cost) break;
                     this.accumulator -= cost;
-                    this.update(FIXED_DT);
+                    this.update();
+                    cost = FIXED_DT / this.playbackRate();
                 }
+                if (this.isRunning) {
+                    this.pose(Math.max(0, Math.min(1, this.accumulator / cost)));
+                    if (this.isAutoTracking) this.trackLeader(false, frameDt);
+                }
+                this.effects(this.isRunning && !this.resultTimer ? frameDt * this.playbackRate() : frameDt);
 
                 this.updateEngine();
                 this.draw();
@@ -3237,8 +4203,6 @@
                     this.accumulator = 0;
                 }
             }
-
-            
 
             getResultText() {
                 // 게임 중이 아니고 초기화된 상태라면 마지막 저장된 결과를 반환
@@ -3264,7 +4228,7 @@
                         text += `${rank}등: ${p.emoji} ${p.name} (${progress}%)\n`;
                     }
                 });
-                text += `트랙 ${this.raceLength} · 장애물 밀도 ${this.obstacleDensity}\n시드 ${this.seed} · HASH ${this.hash}`;
+                text += `트랙 ${this.setting} · 장애물 밀도 ${this.obstacleDensity}\n시드 ${this.seed} · HASH ${this.hash}`;
                 if (this.earlyFinish) text += `\n중도 종료 (${this.simTime.toFixed(3)}s)`;
                 return text;
             }
