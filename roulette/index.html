@@ -5,13 +5,13 @@
   "title": "룰렛 추첨",
   "emoji": "🎡",
   "category": "classic",
-  "description": "최대 400명이 함께하는 연속 추첨 룰렛",
-  "features": ["정밀 포인터 판정", "다중 당첨", "매회 랜덤 회전", "회전 기록"],
+  "description": "마지막 핀에 걸린 바퀴가 넘어갈까 되돌아올까, 최대 400명이 숨죽이는 룰렛 추첨",
+  "features": ["📌 핀에 걸려 휘청이는 포인터", "🔍 마지막 두세 이름 클로즈업", "🎟️ 추첨권마다 똑같은 확률", "🏆 최대 5명 연속 당첨"],
   "tags": ["룰렛", "추첨", "행운", "이벤트", "랜덤"],
   "color": "blue",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "created": "2025-12-23",
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -42,24 +42,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#305df4">
-  <meta name="description" content="매 회전 새로운 정지 위치와 당첨 순서를 만드는 룰렛 추첨">
+  <meta name="description" content="마지막 핀에 걸린 바퀴가 넘어갈까 되돌아올까, 최대 400명이 숨죽이는 룰렛 추첨">
   <meta name="robots" content="index, follow">
   <title>룰렛 추첨 | PLAYPICK</title>
   <link rel="canonical" href="https://pages.euiyun.com/lottery/roulette/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PLAYPICK">
   <meta property="og:title" content="룰렛 추첨 | PLAYPICK">
-  <meta property="og:description" content="빨간 포인터 아래 정확히 멈추는 무작위 다중 당첨 룰렛">
+  <meta property="og:description" content="마지막 핀에 걸린 바퀴가 넘어갈까 되돌아올까, 최대 400명이 숨죽이는 룰렛 추첨">
   <meta property="og:url" content="https://pages.euiyun.com/lottery/roulette/">
   <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/roulette.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="룰렛 추첨 | PLAYPICK">
-  <meta name="twitter:description" content="매번 새롭게 돌아가는 행운의 휠">
+  <meta name="twitter:description" content="마지막 한 핀에서 갈리는 행운의 휠">
   <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/thumbnails/roulette.webp">
   <link rel="icon" href="../favicon.svg">
   <link rel="stylesheet" href="roulette.css">
   <script defer src="../assets/analytics.js"></script>
   <script defer src="../assets/seeded-draw.js"></script>
+  <script defer src="spin.js"></script>
+  <script defer src="closeup.js"></script>
   <script defer src="roulette.js"></script>
 </head>
 <body>
@@ -170,6 +172,8 @@
         <circle cx="40" cy="37" r="11" fill="#fff7dc" stroke="#191932" stroke-width="4.5"/>
       </svg>
     </div>
+    <canvas id="closeup" aria-hidden="true"></canvas>
+    <div id="call" aria-hidden="true"></div>
     <div class="readout">
       <div class="shortcut"><kbd>Space</kbd> 키로도 돌릴 수 있어요</div>
       <div id="pointerStrip" aria-label="포인터 앞뒤의 참가자">
@@ -207,6 +211,7 @@
     </div>
     <p>이름을 쉼표나 줄바꿈으로 구분해 2~400명까지 입력하세요. 이름은 32자까지 사용합니다. <b>지민*3</b>은 3장의 추첨권이 됩니다. 같은 이름은 번호로 구분합니다.</p>
     <p>당첨자 수와 회전 시간을 고르고 <b>룰렛 돌리기</b>나 가운데 별을 누르세요. 빨간 포인터가 가리킨 추첨권이 당첨되면 다음 회전에서 빠집니다.</p>
+    <p>바퀴는 마지막 핀을 넘지 못하고 걸립니다. 흔들리다 <b>넘어가면 다음 이름</b>, <b>되돌아오면 지금 이름</b>이 당첨됩니다. 어느 추첨권이든 당첨 확률은 똑같고, 넘어갈 확률은 매번 반반입니다. 회전 시간은 마지막 핀에 다가가기 전까지의 시간입니다.</p>
     <p>긴 이름은 참가 번호로 표시하고 참가자가 많으면 일부 번호만 표시합니다. 아래 가운데 칸에서 현재 이름을, <b>명단 보기</b>에서 전체 번호를 확인하세요.</p>
     <p><b>다시 보기</b>는 같은 해시로 결과를 재생합니다. <b>다시 돌리기</b>는 새로 추첨합니다. 초기화 버튼으로 추첨을 중단해도 입력한 명단은 남습니다.</p>
   </dialog>

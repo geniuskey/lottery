@@ -1,6 +1,6 @@
 'use strict';
 
-const GAME_VERSION = '3.0.0';
+const GAME_VERSION = '4.0.0';
 const drawSeed = new SeededDraw('roulette-' + GAME_VERSION);
 const MAX_PARTICIPANTS = 400;
 const MAX_NAME_LENGTH = 32;
@@ -11,6 +11,7 @@ const TAU = Math.PI * 2;
 
 const COLORS = ['#ffda44', '#ff8172', '#66deeb', '#bda0ff', '#ffaf49', '#ff92c4', '#72e7b0', '#70baff'];
 const els = Object.fromEntries([...document.querySelectorAll('[id]')].map((el) => [el.id, el]));
+const closeup = new Closeup(els.closeup, els.wheelMachine, COLORS);
 const buttonLabel = els.startBtn.querySelector('span');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -61,11 +62,16 @@ const sound = {
     if (!this.enabled) return;
     if (!this.context) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) this.context = new AudioContext();
+      if (AudioContext) {
+        this.context = new AudioContext();
+        this.out = this.context.createDynamicsCompressor();
+        this.out.threshold.value = -14;
+        this.out.connect(this.context.destination);
+      }
     }
     if (this.context?.state === 'suspended') this.context.resume();
   },
-  tone(frequency, duration = 0.07, type = 'sine', volume = 0.035, delay = 0) {
+  tone(frequency, duration = 0.07, type = 'sine', volume = 0.035, delay = 0, to = frequency) {
     if (!this.enabled) return;
     this.init();
     if (!this.context) return;
@@ -74,17 +80,34 @@ const sound = {
     const gain = this.context.createGain();
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency, at);
+    oscillator.frequency.exponentialRampToValueAtTime(to, at + duration);
     gain.gain.setValueAtTime(volume, at);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    oscillator.connect(gain).connect(this.context.destination);
+    oscillator.connect(gain).connect(this.out);
     oscillator.start(at);
     oscillator.stop(at + duration);
   },
   start() {
     [330, 495, 660].forEach((note, index) => this.tone(note, 0.16, 'triangle', 0.04, index * 0.06));
   },
-  tick() {
-    this.tone(940, 0.05, 'triangle', 0.052);
+  // The slower the wheel, the heavier every single pin sounds.
+  tick(speed) {
+    const slow = Math.max(0, 1 - speed / 9);
+    this.tone(940 - slow * 330, 0.05 + slow * 0.05, 'triangle', 0.052 + slow * 0.07, 0, 940 - slow * 560);
+    if (slow > 0.2) this.tone(150, 0.09, 'sine', 0.14 * slow, 0, 70);
+  },
+  heart(force) {
+    this.tone(78, 0.15, 'sine', 0.2 * force, 0, 45);
+    this.tone(66, 0.17, 'sine', 0.16 * force, 0.17, 40);
+  },
+  creak() {
+    this.tone(210, 0.16, 'sawtooth', 0.018, 0, 290);
+  },
+  slip(over) {
+    if (over) {
+      this.tone(520, 0.13, 'square', 0.07, 0, 190);
+      this.tone(120, 0.2, 'sine', 0.2, 0, 55);
+    } else this.tone(260, 0.42, 'triangle', 0.13, 0, 660);
   },
   winner() {
     [523, 659, 784].forEach((note, index) => this.tone(note, 0.26, 'triangle', 0.047, index * 0.09));
@@ -122,6 +145,26 @@ function settings() {
 }
 const cards = [...els.pointerStrip.children];
 
+// 지민이냐, 도우냐: picks the particle by the final consonant.
+function josa(word, closed, open) {
+  const code = word.trim().charCodeAt(word.trim().length - 1);
+  if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+  return word + (/[013678lmnr]$/i.test(word) ? closed : open);
+}
+function call(text, tone = '') {
+  els.call.textContent = text;
+  els.call.className = tone;
+  if (!text || reducedMotion.matches) return;
+  els.call.animate(
+    [
+      { transform: 'translateX(-50%) scale(.6)', opacity: 0 },
+      { transform: 'translateX(-50%) scale(1.1)', opacity: 1, offset: 0.65 },
+      { transform: 'translateX(-50%)', opacity: 1 },
+    ],
+    { duration: 240, easing: 'ease-out' },
+  );
+}
+
 function showPointer(index) {
   const players = state.wheelPlayers;
   if (!players.length) return;
@@ -150,9 +193,6 @@ function renderRoster() {
 }
 function activePlayers() {
   return state.players.filter((player) => player.status === 'active');
-}
-function normalizeAngle(angle) {
-  return ((angle % TAU) + TAU) % TAU;
 }
 function formatTime(ms) {
   return `${(ms / 1000).toFixed(3)}s`;
@@ -194,6 +234,8 @@ function cancelRun() {
     resolve(false);
   });
   state.pending.clear();
+  closeup.close();
+  call('');
   cancelAnimationFrame(state.animationFrame);
   state.animationFrame = 0;
   if (state.animationResolve) state.animationResolve(false);
@@ -314,10 +356,7 @@ function decorateStage() {
 }
 
 // Angle zero centers the first ticket at twelve o'clock.
-function pointerIndex(rotation, count) {
-  if (!count) return -1;
-  return Math.floor((normalizeAngle(-rotation + Math.PI / count) * count) / TAU) % count;
-}
+const pointerIndex = Spin.pointerIndex;
 
 function drawWheel(players) {
   state.wheelPlayers = players;
@@ -370,6 +409,22 @@ function drawWheel(players) {
     ctx.lineWidth = Math.min(6, 93 / count);
     ctx.stroke();
   }
+  const pins = count * Spin.pinsPerName(count);
+  if (count > 1 && pins <= 100) {
+    for (let i = 0; i < pins; i++) {
+      const angle = ((i + 0.5) * TAU) / pins + (Spin.pinsPerName(count) % 2 ? 0 : Math.PI / pins);
+      const x = 482 * Math.sin(angle);
+      const y = -482 * Math.cos(angle);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(11, 520 / pins), 0, TAU);
+      ctx.fillStyle = '#191932';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(7.5, 340 / pins), 0, TAU);
+      ctx.fillStyle = '#fff7dc';
+      ctx.fill();
+    }
+  }
 
   const stride = dense ? Math.ceil(count / (size < 750 ? 10 : 18)) : 1;
   const radial = !dense && count > 10;
@@ -413,31 +468,25 @@ function rotateWheel(rotation) {
   els.nameLayer.style.setProperty('--rotation', rotation + 'rad');
 }
 
-// A short wind-up joins a quadratic coast at the same angular velocity.
-function spinCurve(t) {
-  const ramp = 0.12;
-  return t < ramp ? (t * t) / ramp : 1 - (1 - t) ** 2 / (1 - ramp);
-}
-function tickPointer() {
-  if (!reducedMotion.matches) {
-    els.wheelPointer.animate(
-      [{ transform: 'rotate(0)' }, { transform: 'rotate(-13deg)' }, { transform: 'rotate(0)' }],
-      { duration: 95 },
-    );
-  }
-  sound.tick();
+function bendPointer(angle) {
+  els.wheelPointer.style.transform = angle ? `rotate(${-angle}rad)` : '';
 }
 
-function animateWheel(startRotation, endRotation, duration, contestantCount, token) {
-  state.simulatedMs += duration;
-  const realDuration = Math.max(1, duration * reducedMotionValue());
-  let lastIndex = pointerIndex(startRotation, contestantCount);
+// The plan knows the whole motion; this only shows it and reacts to what happens on the way.
+function animateWheel(plan, contestants, grand, token) {
+  state.simulatedMs += plan.durationMs;
+  const still = reducedMotion.matches;
+  const realDuration = Math.max(1, plan.durationMs * reducedMotionValue());
+  const [stays, comes] = plan.rivals.map((index) => contestants[index].label);
   // With many slices the pointer crosses hundreds of segments per second;
   // throttle the tick feedback so it stays a ratchet, not a machine gun.
   const minTickGap = 55;
-  let lastTickAt = -Infinity,
+  let lastGap = plan.at(0).gap,
+    lastTickAt = -Infinity,
     lastReadAt = -Infinity,
-    lastReadIndex = -1;
+    lastReadIndex = -1,
+    beatAt = 0,
+    step = 0;
   return new Promise((resolve) => {
     const started = performance.now();
     state.animationResolve = resolve;
@@ -448,26 +497,54 @@ function animateWheel(startRotation, endRotation, duration, contestantCount, tok
         return;
       }
       const progress = Math.max(0, Math.min(1, (timestamp - started) / realDuration));
-      const eased = reducedMotion.matches ? (progress === 1 ? 1 : 0) : spinCurve(progress);
-      const rotation = startRotation + (endRotation - startRotation) * eased;
-      state.rotation = rotation;
-      rotateWheel(rotation);
-      const index = pointerIndex(rotation, contestantCount);
+      const ms = still && progress < 1 ? 0 : progress * plan.durationMs;
+      const { x, gap, speed } = plan.at(ms);
+      state.rotation = progress === 1 ? plan.finalRotation : plan.rotation(x);
+      const index = plan.names(gap);
       if (index !== lastReadIndex && (timestamp - lastReadAt > 70 || progress === 1)) {
         showPointer(index);
         lastReadIndex = index;
         lastReadAt = timestamp;
       }
-      if (index !== lastIndex) {
-        lastIndex = index;
-        if (timestamp - lastTickAt >= minTickGap) {
+      if (gap !== lastGap) {
+        const forward = gap > lastGap;
+        lastGap = gap;
+        if (timestamp - lastTickAt >= minTickGap && !(step > 2 && forward)) {
           lastTickAt = timestamp;
-          tickPointer();
+          sound.tick(speed);
+        }
+      }
+      if (!still) {
+        if (!closeup.on && ms > plan.coastMs - 1000 && progress < 1) {
+          closeup.open(plan, contestants);
+          if (grand) call(state.targetWinners > 1 ? '마지막 한 자리!' : '이제 마지막 몇 칸!');
+        }
+        if (closeup.on) closeup.draw(ms, timestamp);
+        else {
+          rotateWheel(state.rotation);
+          bendPointer(speed > 0.5 ? closeup.lean(x, gap, speed, timestamp) : 0);
+        }
+        if (step === 0 && ms > plan.hangFrom - 260) {
+          step = 1;
+          call(josa(stays, '이냐', '냐') + ', ' + josa(comes, '이냐', '냐') + '!', 'tense');
+          beatAt = 0;
+        }
+        if (step === 1 && ms > plan.hangTo) {
+          step = 3;
+          sound.slip(plan.over);
+          call(plan.over ? '넘어갔다!!' : '되돌아왔다!!', 'hot');
+        }
+        if (step === 1 && timestamp > beatAt) {
+          beatAt = timestamp + 520;
+          sound.heart(1);
+          sound.creak();
         }
       }
       if (progress < 1) {
         state.animationFrame = requestAnimationFrame(frame);
       } else {
+        rotateWheel(state.rotation);
+        bendPointer(0);
         state.animationFrame = 0;
         state.animationResolve = null;
         resolve(true);
@@ -480,17 +557,19 @@ function animateWheel(startRotation, endRotation, duration, contestantCount, tok
 async function performSpin(token) {
   const contestants = activePlayers();
   const spin = state.winners.length + 1;
-  const expectedIndex = Math.floor(state.rng() * contestants.length);
-  const turns = Math.round(state.durationMs / 1000) + Math.floor(state.rng() * 3);
-  const target = TAU * turns + normalizeAngle((-expectedIndex * TAU) / contestants.length);
+  // The last winner gets the long finish, the ones before a short one.
+  const grand = spin === state.targetWinners;
+  const plan = Spin.plan(contestants.length, state.durationMs, grand, state.rng);
+  const { index: expectedIndex, turns } = plan;
   state.rotation = 0;
+  closeup.close();
+  call('');
   els.gameArea.classList.remove('landed');
   els.arenaTitle.textContent = `추첨 ${spin} / ${state.targetWinners}`;
   setPhase('SPINNING');
   drawWheel(contestants);
   sound.start();
-  if (!(await animateWheel(0, target, state.durationMs, contestants.length, token)) || token !== state.token)
-    return false;
+  if (!(await animateWheel(plan, contestants, grand, token)) || token !== state.token) return false;
 
   const landedIndex = pointerIndex(state.rotation, contestants.length);
   if (landedIndex !== expectedIndex) {
@@ -509,13 +588,15 @@ async function performSpin(token) {
     landedIndex,
     winnerId: winner.id,
     turns,
-    durationMs: state.durationMs,
+    durationMs: plan.durationMs,
     finalRotation: state.rotation,
     timeMs: state.simulatedMs,
   });
   els.gameArea.classList.add('landed');
-  els.arenaTitle.textContent = spin + '번째 당첨';
   drawWheel(contestants);
+  if (closeup.on) closeup.land(landedIndex);
+  if (!reducedMotion.matches) call(winner.label + ' 당첨!', 'won');
+  els.arenaTitle.textContent = spin + '번째 당첨';
   renderWinnerHistory();
   setPhase('WINNER');
   sound.winner();
@@ -549,6 +630,8 @@ function finishGame() {
 
 function closeResult() {
   stopCelebration();
+  closeup.close();
+  call('');
   els.resultOverlay.classList.remove('show');
   document.querySelectorAll('.brand,.control-panel,main').forEach((el) => (el.inert = false));
 }
@@ -585,7 +668,7 @@ async function startGame(replay = false) {
     els.gameArea.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
   while (state.winners.length < state.targetWinners && token === state.token) {
     if (!(await performSpin(token))) return;
-    if (token !== state.token || !(await pause(1050, token))) return;
+    if (token !== state.token || !(await pause(state.winners.length === state.targetWinners ? 2100 : 1250, token))) return;
   }
   if (token === state.token) finishGame();
 }
@@ -774,6 +857,7 @@ document.addEventListener('keydown', (event) => {
 decorateStage();
 new ResizeObserver(() => {
   drawWheel(state.wheelPlayers);
+  closeup.resize();
   if (state.celebrationFrame) resizeCelebrationCanvas();
 }).observe(els.gameArea);
 
