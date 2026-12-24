@@ -5,12 +5,12 @@
   "title": "펀치 아레나 서바이벌",
   "emoji": "🥊",
   "category": "survival",
-  "description": "복싱 링에서 잽과 훅을 주고받으며 마지막까지 버티는 랜덤 난타전 추첨",
-  "features": ["고정 60Hz 난타전", "시드 기반 경기 재현", "체력 KO·링 아웃", "복서 스프라이트 캐싱"],
-  "tags": ["펀치", "복싱", "서바이벌", "링아웃", "추첨"],
+  "description": "쓰러져도 열을 세기 전에 일어나면 된다! 마지막 타이틀 매치까지 버티는 복싱 난타전 추첨",
+  "features": ["🔔 다운과 텐 카운트", "🏆 불 꺼진 타이틀 매치", "🪢 로프 반동 펀치", "🔁 시드 기반 경기 재현"],
+  "tags": ["펀치", "복싱", "서바이벌", "텐 카운트", "추첨"],
   "color": "red",
-  "version": "2.0.0",
-  "updated": "2026-12-20",
+  "version": "3.0.0",
+  "updated": "2026-12-24",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -33,16 +33,20 @@
     <meta name="theme-color" content="#080922" />
     <meta
       name="description"
-      content="매회 새롭게 움직이는 선수 AI와 고정 60Hz 넉백 물리의 펀치 아레나 서바이벌"
+      content="쓰러져도 열을 세기 전에 일어나면 된다! 마지막 타이틀 매치까지 버티는 복싱 난타전 추첨"
     />
     <meta property="og:title" content="펀치 아레나 서바이벌 | PLAYPICK" />
-    <meta property="og:description" content="잽, 훅, 어퍼컷과 카운터가 오가는 박진감 넘치는 복싱 추첨" />
+    <meta property="og:description" content="다운과 텐 카운트, 로프 반동, 불 꺼진 타이틀 매치까지. 끝까지 모르는 복싱 추첨" />
     <meta property="og:image" content="../assets/thumbnails/punch-survival.webp" />
+    <meta property="og:url" content="https://pages.euiyun.com/lottery/punch-survival/">
+    <link rel="canonical" href="https://pages.euiyun.com/lottery/punch-survival/">
+    <meta name="robots" content="index, follow">
     <title>펀치 아레나 서바이벌 | PLAYPICK</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="ring.webp" as="image" />
     <link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="arena.css" />
+    <link rel="stylesheet" href="match.css" />
     <script defer src="../assets/analytics.js"></script>
     <script defer src="boxing.js"></script>
     <script defer src="fighters.js"></script>
@@ -205,7 +209,7 @@
             </div>
             <div>KO <b id="kos">0</b></div>
           </div>
-          <div id="warning">POWER RUSH</div>
+          <div id="banner" hidden><strong></strong><span></span></div>
           <strong id="cue"></strong>
         </div>
         <footer>
@@ -226,7 +230,7 @@
         <div id="podium"></div>
         <div class="stats">
           <div><b id="resultTime"></b>경기 시간</div>
-          <div><b id="resultKOs"></b>KO / OUT</div>
+          <div><b id="resultKOs"></b>KO</div>
           <div><b id="resultMode"></b>난타 강도</div>
         </div>
         <div class="buttons">
@@ -248,8 +252,16 @@
           막습니다. 상대가 주먹을 준비할 때 적중하면 카운터입니다.
         </p>
         <p>
-          체력이 바닥나거나 링 밖으로 밀리면 탈락합니다. 10초가 지나거나 마지막 탈락을 앞두면 공방이
-          빨라집니다. 동시 탈락은 남은 체력과 경기 시드로 판정합니다.
+          체력이 바닥나면 다운입니다. 열을 셀 동안 일어나지 못하면 탈락하고, 일어나면 잠시 글러브가 타올라
+          주먹이 세집니다. 센 주먹에 밀려 로프에 닿으면 튕겨 나오며 돌진합니다.
+        </p>
+        <p>
+          경기 중에 난타전, 로프 돌진, 1위 협공이 벌어지고, 2라운드 공이 울리면 모두 체력을 되찾으며 쓰러져
+          있던 선수도 살아납니다. 앞설수록 표적이 됩니다.
+        </p>
+        <p>
+          생존자 수보다 한 명 많은 인원이 남으면 조명이 꺼지고 마지막 승부가 시작됩니다. 체력을 비슷하게
+          회복한 뒤, 열을 셀 동안 일어나지 못한 한 명이 탈락합니다. 둘이 함께 쓰러지면 먼저 일어나는 쪽이 이깁니다.
         </p>
         <p>
           좁은 화면에서는 선수가 11명 이상일 때 순위표와 같은 선수 번호를 표시합니다. 경기마다 새 시드가
