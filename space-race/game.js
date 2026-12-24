@@ -33,84 +33,218 @@
         if (!this.enabled || QA) return;
         if (!this.ctx) {
           const A = window.AudioContext || window.webkitAudioContext;
-          if (A) this.ctx = new A();
+          if (!A) return;
+          this.ctx = new A();
+          // Everything goes through one limiter, so a pile-up cannot clip.
+          this.out = this.ctx.createGain();
+          this.out.gain.value = 0.85;
+          const limiter = this.ctx.createDynamicsCompressor();
+          limiter.threshold.value = -16;
+          limiter.ratio.value = 9;
+          limiter.attack.value = 0.003;
+          this.out.connect(limiter).connect(this.ctx.destination);
+          this.music = this.ctx.createGain();
+          this.music.gain.value = 0.5;
+          this.music.connect(this.out);
+          this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+          const samples = this.noise.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
         }
-        if (this.ctx?.state === 'suspended') this.ctx.resume();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
       },
-      tone(f, d = 0.08, t = 'sine', v = 0.035, delay = 0, slide = 0) {
-        if (!this.enabled || QA) return;
-        this.init();
-        if (!this.ctx) return;
-        const at = this.ctx.currentTime + delay,
-          o = this.ctx.createOscillator(),
-          g = this.ctx.createGain();
-        o.type = t;
+      mute(value) {
+        this.enabled = !value;
+        if (this.ctx) this.out.gain.setTargetAtTime(value ? 0 : 0.85, this.ctx.currentTime, 0.02);
+      },
+      note(type, f, at, d, v, to = f, cut = 0, bus = this.music) {
+        const ctx = this.ctx,
+          o = ctx.createOscillator(),
+          g = ctx.createGain();
+        o.type = type;
         o.frequency.setValueAtTime(f, at);
-        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), at + d);
+        if (to !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + d);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(v, at + Math.min(0.012, d / 4));
+        g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+        let end = g;
+        if (cut) {
+          end = ctx.createBiquadFilter();
+          end.type = 'lowpass';
+          end.frequency.value = cut;
+          g.connect(end);
+        }
+        o.connect(g);
+        end.connect(bus);
+        o.start(at);
+        o.stop(at + d + 0.03);
+      },
+      hiss(at, d, v, from, to = from, type = 'bandpass', bus = this.out) {
+        const ctx = this.ctx,
+          source = ctx.createBufferSource(),
+          filter = ctx.createBiquadFilter(),
+          g = ctx.createGain();
+        source.buffer = this.noise;
+        source.loop = true;
+        filter.type = type;
+        filter.Q.value = 0.8;
+        filter.frequency.setValueAtTime(from, at);
+        if (to !== from) filter.frequency.exponentialRampToValueAtTime(to, at + d);
         g.gain.setValueAtTime(v, at);
         g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-        o.connect(g).connect(this.ctx.destination);
-        o.start(at);
-        o.stop(at + d);
+        source.connect(filter).connect(g).connect(bus);
+        source.start(at, (at * 7) % 0.8);
+        source.stop(at + d + 0.03);
+      },
+      ready() {
+        if (!this.enabled || QA) return false;
+        this.init();
+        return !!this.ctx;
+      },
+      tone(f, d = 0.08, t = 'sine', v = 0.035, delay = 0, slide = 0) {
+        if (this.ready()) this.note(t, f, this.ctx.currentTime + delay, d, v * 2, Math.max(30, f + slide), 0, this.out);
+      },
+      blow(d, v, from, to, type, delay = 0) {
+        if (this.ready()) this.hiss(this.ctx.currentTime + delay, d, v, from, to, type);
       },
       countdown(go = false) {
-        this.tone(
-          go ? 780 : 330,
-          go ? 0.24 : 0.1,
-          go ? 'sawtooth' : 'square',
-          go ? 0.04 : 0.025,
-          0,
-          go ? 620 : 0,
-        );
+        this.tone(go ? 780 : 330, go ? 0.24 : 0.1, go ? 'sawtooth' : 'square', go ? 0.04 : 0.025, 0, go ? 620 : 0);
       },
       start() {
-        [180, 330, 620].forEach((n, i) => this.tone(n, 0.2, 'sawtooth', 0.034, i * 0.08, 260));
+        this.tone(95, 0.7, 'sawtooth', 0.05, 0, 280);
+        this.blow(0.9, 0.3, 300, 2600);
       },
       boost() {
-        this.tone(360, 0.22, 'sawtooth', 0.026, 0, 780);
-        this.tone(740, 0.14, 'triangle', 0.02, 0.05, 420);
+        this.tone(440, 0.16, 'triangle', 0.03, 0, 500);
+        this.blow(0.22, 0.09, 900, 3600);
       },
       impact() {
-        this.tone(140, 0.34, 'sawtooth', 0.068, 0, -103);
+        this.tone(140, 0.34, 'sawtooth', 0.06, 0, -103);
         this.tone(71, 0.46, 'sine', 0.16, 0, -35);
-        if (!this.enabled || QA || !this.ctx) return;
-        const ctx = this.ctx;
-        if (!this.noise) {
-          this.noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.32), ctx.sampleRate);
-          const samples = this.noise.getChannelData(0);
-          for (let i = 0; i < samples.length; i++)
-            samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 4 * 0.12;
-        }
-        const source = ctx.createBufferSource();
-        source.buffer = this.noise;
-        source.connect(ctx.destination);
-        source.start();
+        this.blow(0.4, 0.34, 1600, 130, 'lowpass');
       },
       launch() {
         this.tone(920, 0.12, 'square', 0.018, 0, -230);
         this.tone(920, 0.12, 'square', 0.018, 0.14, -230);
-        this.tone(235, 0.45, 'triangle', 0.075, 0.08, 1050);
+        this.blow(0.5, 0.16, 500, 3200, 'bandpass', 0.06);
       },
       clang() {
         this.tone(215, 0.12, 'triangle', 0.06, 0, -165);
+        this.tone(1340, 0.07, 'square', 0.008, 0, -300);
       },
-      pulse() {
-        this.tone(137, 0.18, 'sine', 0.15, 0, -86);
-        this.tone(105, 0.12, 'sine', 0.09, 0.12, -60);
-      },
-      pursuit() {
-        this.tone(145, 0.45, 'triangle', 0.085, 0, 930);
-        this.tone(290, 0.38, 'triangle', 0.04, 0.08, 1180);
+      // Without engines every knock rings through the hull.
+      knock() {
+        this.tone(330, 0.3, 'triangle', 0.075, 0, -120);
+        this.tone(1180, 0.42, 'sine', 0.022);
+        this.tone(82, 0.24, 'sine', 0.13, 0, -30);
       },
       overtake() {
         this.tone(620, 0.08, 'triangle', 0.02);
         this.tone(920, 0.12, 'triangle', 0.023, 0.06);
       },
+      warning() {
+        for (const at of [0, 0.24, 0.48]) {
+          this.tone(740, 0.15, 'square', 0.02, at, -200);
+          this.tone(370, 0.15, 'sawtooth', 0.02, at, -100);
+        }
+      },
+      lock() {
+        for (let i = 0; i < 7; i++) this.tone(980 + i * 70, 0.05, 'square', 0.014, i * (0.17 - i * 0.012));
+      },
+      beam() {
+        this.tone(1700, 0.55, 'sawtooth', 0.05, 0, -1560);
+        this.tone(60, 0.7, 'sine', 0.19, 0, -25);
+        this.blow(0.6, 0.4, 5200, 240);
+      },
+      gulp() {
+        this.tone(520, 0.8, 'sine', 0.09, 0, -480);
+        this.tone(260, 0.9, 'triangle', 0.05, 0.05, -225);
+      },
+      spit() {
+        this.tone(120, 0.35, 'sine', 0.09, 0, 900);
+        this.blow(0.35, 0.2, 400, 5200);
+      },
+      sling() {
+        this.tone(240, 0.5, 'triangle', 0.05, 0, 900);
+        this.tone(480, 0.4, 'sine', 0.03, 0.08, 1300);
+      },
+      collapse() {
+        for (let i = 0; i < 4; i++) {
+          this.tone(120 - i * 14, 0.6, 'sawtooth', 0.05, i * 0.13, -70);
+          this.blow(0.7, 0.32, 1400, 90, 'lowpass', i * 0.13);
+        }
+      },
+      // Engines dying one after another: the noise is gone, not faded.
+      empty() {
+        this.tone(190, 0.9, 'sawtooth', 0.045, 0, -160);
+        this.tone(96, 1.1, 'sine', 0.08, 0.05, -66);
+      },
+      gas() {
+        this.blow(0.62, 0.32, 5200, 1900, 'highpass');
+      },
+      hook() {
+        this.blow(0.2, 0.2, 1200, 5200);
+        this.tone(1500, 0.06, 'square', 0.02, 0.2, -600);
+        this.tone(410, 0.35, 'triangle', 0.05, 0.21, -190);
+      },
+      doors() {
+        this.tone(52, 1.5, 'sawtooth', 0.05, 0, 14);
+        this.tone(78, 1.3, 'square', 0.02, 0.1, 10);
+        this.warning();
+      },
       finish(rank) {
         this.tone(rank === 1 ? 1047 : 720, 0.2, 'triangle', 0.036, 0, 240);
+        if (rank !== 1) return;
+        this.blow(1.1, 0.4, 2600, 300);
+        [261.6, 392, 523.3, 659.3, 784, 1046.5].forEach((f, i) => this.tone(f, 1.7, i < 2 ? 'sawtooth' : 'triangle', 0.03, i * 0.045));
+        this.tone(65, 0.9, 'sine', 0.2, 0, -24);
       },
       win() {
         [523, 659, 784, 1047].forEach((n, i) => this.tone(n, 0.32, 'triangle', 0.045, i * 0.11));
+      },
+      // An arpeggio over a pulsing bass. Out of fuel it stops dead: a drone, a heartbeat
+      // and the radio, slower and heavier with the picture. Looks 0.14 s ahead every frame.
+      score(mode, heat, slow) {
+        if (!mode || !this.enabled || QA || !this.ctx) {
+          this.beat = 0;
+          return;
+        }
+        const now = this.ctx.currentTime;
+        if (!this.beat || this.beat < now - 0.25 || this.mode !== mode) {
+          if (!this.beat || this.beat < now - 0.25) this.beat = now + 0.04;
+          if (this.mode !== mode) this.count = 0;
+          this.mode = mode;
+        }
+        const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+        const bpm = { cruise: 118, belt: 126, hole: 104, fort: 138, sprint: 152, coast: slow < 0.5 ? 78 : 66, dock: 128 }[mode],
+          step = 60 / bpm / 4;
+        const roots = { hole: [38, 39, 38, 36], fort: [38, 38, 41, 39], dock: [43, 48, 50, 43] }[mode] || [38, 34, 41, 36];
+        while (this.beat < now + 0.14) {
+          const at = this.beat,
+            n = this.count++,
+            i = n % 16,
+            root = roots[Math.floor(n / 16) % 4];
+          this.beat += step;
+          if (mode === 'coast') {
+            if (i % 8 === 0 || i % 8 === 2) this.note('sine', i % 8 ? 70 : 82, at, 0.26, (i % 8 ? 0.42 : 0.75) * (0.7 + heat * 0.3), 36);
+            if (i === 0) for (const k of [0, 7, 13]) this.note('sawtooth', hz(root + k + 12), at, step * 17, 0.03 + heat * 0.03, hz(root + k + 12 + (slow < 0.5 ? 1 : 0)), 500 + heat * 900);
+            if (i === 4 || i === 13) this.note('sine', 1870, at, 0.09, 0.035);
+            if (slow < 0.5 && i % 2 === 0) this.hiss(at, 0.03, 0.12, 7000, 7000, 'highpass', this.music);
+            continue;
+          }
+          const minor = [34, 41, 36, 39, 43, 48].includes(root) ? 4 : 3;
+          if (i % 4 === 0) this.note('sine', 145, at, 0.17, mode === 'cruise' ? 0.6 : 0.8, 40);
+          if (i % 8 === 4 && mode !== 'hole') this.hiss(at, 0.12, 0.24, 1900, 1900, 'highpass', this.music);
+          if (i % 4 === 2 || mode === 'sprint' || mode === 'fort') this.hiss(at, 0.03, i % 4 === 2 ? 0.13 : 0.06, 8200, 8200, 'highpass', this.music);
+          if (i % 2 === 0 || mode === 'sprint') this.note('sawtooth', hz(root - (i % 8 === 6 ? 0 : 12) + 12), at, 0.14, 0.2, undefined, 420 + 900 * heat);
+          const arp = [12, 19, 24, 24 + minor, 31, 24 + minor, 24, 19];
+          if (mode === 'hole') {
+            if (i % 2 === 0) this.note('sine', hz(root + arp[(n * 5) % 8] + 12), at, 0.34, 0.07, hz(root + arp[(n * 5) % 8] + 11));
+          } else if (i % 2 === 0 || heat > 0.55) this.note('square', hz(root + arp[(i + (n >> 4)) % 8] + 12), at, 0.1, 0.035 + heat * 0.025, undefined, 1300 + 2400 * heat);
+          if (i === 0) for (const k of [0, minor, 7]) this.note('sawtooth', hz(root + 24 + k), at, step * 15, 0.03, undefined, 900 + 800 * heat);
+          if (mode === 'fort' && i % 8 === 0) this.note('sawtooth', hz(root + 13), at, 0.3, 0.12, hz(root + 12), 800);
+          if (mode === 'sprint' && i % 4 === 0) this.note('triangle', hz([74, 77, 81, 79][(n / 4) % 4]), at, 0.26, 0.1);
+          if (mode === 'dock' && i % 4 === 0) this.note('triangle', hz([79, 83, 86, 91][(n / 4) % 4]), at, 0.34, 0.13);
+        }
       },
     };
   let game,
@@ -208,14 +342,14 @@
       ? '결승 · ' + margin()
       : first.finished
         ? '1위 결승선 통과'
-        : (slowMotion ? '슬로 모션' : '선두 경쟁') +
+        : (slowMotion ? '슬로 모션' : game.coasting ? '무동력 접전' : '선두 경쟁') +
           ' · ' +
           meters.toFixed(meters < 10 ? 1 : 0) +
           'm 차';
     by('remaining').textContent = first.finished
       ? 'FINISH'
       : Math.ceil((1 - first.progress) * SpaceRace.length) + 'm 남음';
-    by('game').classList.toggle('final', game.overdrive);
+    by('game').classList.toggle('final', game.overdrive || game.coasting);
   }
   let rows = [],
     resolveRun;
@@ -223,7 +357,7 @@
     const { ships, order, finishOrder, simTime } = game;
     const distance = order[0]?.progress || 0;
     if (simTime > 0 && running()) duel();
-    by('game').classList.toggle('targeted', game.projectiles.length > 0);
+    by('game').classList.toggle('targeted', game.projectiles.length > 0 || game.fort.shots.length > 0);
     by('time').textContent = (
       finishOrder.length && finishOrder.length === ships.length ? finishOrder.at(-1).finishTime : simTime
     ).toFixed(3);
@@ -238,27 +372,29 @@
       const rank = String(i + 1).padStart(2, '0');
       if (num.textContent !== rank) num.textContent = rank;
       let text = '대기';
-      const targeted = game.projectiles.some((p) => p.target === s);
+      const targeted = game.projectiles.some((p) => p.target === s) || game.fort.shots.some((b) => b.target === s && !b.fired) || game.hooks.some((k) => k.on === s);
       if (s.finished) text = format(s);
       else if (simTime > 0)
         text =
-          s.stun > 0
-            ? '고장'
-            : targeted
-              ? '조준됨'
-              : s.sling > 0
-                ? '추격!'
-                : s.chargeTicks > 0 && s.chargeTicks < SpaceRace.pursuitTicks
-                  ? '충전 ' + Math.floor((s.chargeTicks / SpaceRace.pursuitTicks) * 100) + '%'
+          s.lost > 0
+            ? '블랙홀'
+            : s.stun > 0
+              ? '고장'
+              : targeted
+                ? '조준됨'
+                : s.dry
+                  ? Math.max(0, Math.ceil((1 - s.progress) * SpaceRace.length)) + 'm'
                   : s.shield > 0
                     ? '실드'
                     : s.boost > 0
                       ? '부스트'
-                      : Math.floor(s.progress * 100) + '%';
+                      : s.wake
+                        ? '후류'
+                        : Math.floor(s.progress * 100) + '%';
       if (value.textContent !== text) value.textContent = text;
       value.classList.toggle('active', !s.finished && (s.boost > 0 || s.shield > 0 || s.stun > 0));
-      value.classList.toggle('danger', !s.finished && (s.stun > 0 || targeted));
-      value.classList.toggle('pursuit', !s.finished && s.sling > 0 && !s.stun);
+      value.classList.toggle('danger', !s.finished && (s.stun > 0 || s.lost > 0 || targeted));
+      value.classList.toggle('pursuit', !s.finished && !!s.wake && !s.stun);
     }
   }
   function prepare(seed) {
@@ -271,7 +407,10 @@
     countdown = '';
     phase = 'READY';
     slowMotion = false;
-    by('game').classList.remove('live', 'final', 'slow');
+    by('game').classList.remove('live', 'final', 'slow', 'targeted');
+    delete by('game').dataset.stage;
+    banner('');
+    sound.score(null);
     lastResult = '';
     if (result.open) result.close();
     stopConfetti();
@@ -300,8 +439,44 @@
     arena.resize();
     arena.draw(game);
   }
-  let lastNews = 0,
-    nextSound = 0;
+  // 은/는, 이/가 and so on after any name, digits included.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'),
+      last = word.replace(/[^0-9A-Za-z가-힣]/g, '').at(-1) || '',
+      code = last.charCodeAt(0) - 0xac00;
+    const shut = code >= 0 && code < 11172 ? code % 28 > 0 : /[013678lmnrLMNR]/.test(last);
+    return word + (shut ? closed : open);
+  }
+  const STAGES = {
+    belt: ['소행성대 진입!', '부딪히면 엔진이 멈춘다', '소행성대'],
+    hole: ['블랙홀!', '가까이 스칠수록 빠르다, 단 삼켜지지 않는다면', '블랙홀'],
+    fort: ['방어 요새 출현!', '붉은 조준선은 선두를 쫓는다', '방어 요새'],
+    sprint: ['남은 연료 전부 연소!', '뒤처진 만큼 더 오래 탄다', '최종 가속'],
+    coast: ['연료 고갈', '이제 관성뿐, 밀고 당기고 매달려라', '무동력 비행'],
+    dock: ['', '', '도킹'],
+  };
+  let lastNews = { at: -9, p: 0 },
+    nextSound = 0,
+    elapsed = 0,
+    bannerTimer = 0,
+    warned = false;
+  function banner(title, sub = '', time = 1.7) {
+    const box = by('banner');
+    box.replaceChildren();
+    if (title) {
+      const big = document.createElement('strong'),
+        small = document.createElement('span');
+      big.textContent = title;
+      small.textContent = sub;
+      box.append(big, small);
+    }
+    box.hidden = !title;
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.classList.add('pop');
+    bannerTimer = title ? elapsed + time : 0;
+  }
+  const pick = (e, lines) => lines[(e.ship.pad + Math.floor(e.timeMs / 700)) % lines.length];
   function react(events) {
     let news = '',
       priority = 0,
@@ -314,58 +489,113 @@
       }
     }
     for (const e of events) {
-      arena.burst(e);
-      const name = e.ship.label;
+      if (e.type === 'fort_down') arena.boom(e.progress, 0.5);
+      else arena.burst(e);
+      const name = e.ship.label,
+        other = e.otherId === undefined ? '' : game.ships[e.otherId].label,
+        first = e.ship.rank === 1;
       switch (e.type) {
+        case 'stage':
+          if (STAGES[e.stage][0]) banner(STAGES[e.stage][0], STAGES[e.stage][1], e.stage === 'coast' ? 2 : 1.7);
+          by('game').dataset.stage = e.stage;
+          report(
+            {
+              belt: '소행성 무리가 앞을 가로막는다!',
+              hole: '블랙홀 옆을 스쳐 지나가야 한다!',
+              fort: josa(name, '을/를') + ' 겨누는 방어 요새!',
+              sprint: '마지막 연료를 모두 태운다!',
+              coast: '엔진이 꺼졌다. 이제 관성만으로 간다',
+            }[e.stage],
+            9,
+            { belt: 'warning', hole: 'gulp', fort: 'warning', sprint: 'start', coast: 'empty' }[e.stage],
+          );
+          break;
         case 'missile':
-          report(name + ' → ' + game.ships[e.targetId].label + ' 미사일 발사!', 6, 'launch');
+          report(name + ', ' + josa(game.ships[e.targetId].label, '을/를') + ' 노리고 미사일 발사!', 6, 'launch');
           break;
         case 'collision':
-          report(name + ' · ' + game.ships[e.otherId].label + ' 충돌!', 2, 'clang');
+          report(e.shove ? pick(e, [name + ', ' + josa(other, '을/를') + ' 옆으로 밀어낸다!', josa(name, '이/가') + ' ' + josa(other, '을/를') + ' 들이받았다!']) : josa(name, '과/와') + ' ' + other + ' 충돌!', e.shove ? 3 : 2, 'clang');
           break;
         case 'restart':
-          report(name + ' 엔진 재시동!', 2, 'boost');
+          report(name + ' 엔진 재시동!', 1.5, 'boost');
           break;
         case 'boost':
           report(name + ' 부스트!', 1, 'boost');
           break;
         case 'hazard':
-          report(name + ' 소행성 충돌 · 엔진 정지!', 4, 'impact');
+          if (e.item === 'BEAM') report(first ? '선두 ' + josa(name, '이/가') + ' 요새 광선에 맞았다!' : josa(name, '이/가') + ' 광선에 휘말렸다!', 8, 'impact');
+          else report(first ? '선두 ' + josa(name, '이/가') + ' 소행성에 부딪혔다!' : josa(name, '이/가') + ' 소행성에 부딪혔다!', first ? 6 : 4, 'impact');
+          break;
+        case 'lock':
+          report('요새가 ' + josa(name, '을/를') + ' 조준한다!', 7, 'lock');
+          break;
+        case 'beam':
+          tone = 'beam';
+          sound.beam();
+          break;
+        case 'beam_miss':
+          report(josa(name, '이/가') + ' 광선을 피했다!', 6, 'overtake');
+          break;
+        case 'fort_down':
+          report('요새가 과열로 폭발했다! 길이 열린다!', 9, 'collapse');
+          break;
+        case 'swallow':
+          report(josa(name, '이/가') + ' 블랙홀에 삼켜졌다!', 8, 'gulp');
+          break;
+        case 'spit':
+          report(first ? josa(name, '이/가') + ' 다른 차원에서 튀어나와 선두로!' : name + ', 다른 차원에서 튀어나왔다!', 7, 'spit');
+          break;
+        case 'slingshot':
+          report(name + ', 블랙홀을 스치며 가속!', 5, 'sling');
           break;
         case 'item_use':
           report(name + ' ' + items[e.item] + ' 발동', 3, 'boost');
           break;
         case 'item_hit':
-          report(name + ' ' + items[e.item] + ' 피격 · 고장!', 6, 'impact');
+          report(first ? '선두 ' + josa(name, '이/가') + ' ' + items[e.item] + '에 맞았다!' : name + ' ' + items[e.item] + ' 피격!', 6, 'impact');
           break;
         case 'item_block':
-          report(name + ' 실드 방어!', 4, 'overtake');
+          report(name + ' 실드로 막았다!', 4, 'overtake');
           break;
         case 'lead':
-          report(name + ' 선두 진입!', 5, 'overtake');
+          report(game.coasting ? josa(name, '이/가') + ' 앞으로 나온다!' : pick(e, [name + ' 선두!', josa(name, '이/가') + ' 선두를 빼앗았다!', '새 선두는 ' + name + '!']), 5, 'overtake');
           break;
-        case 'sling':
-          report(name + ' 추격 부스트!', 4, 'pursuit');
+        case 'push':
+          report(pick(e, [josa(name, '이/가') + ' ' + josa(other, '을/를') + ' 밀치고 나간다!', name + ', ' + josa(other, '을/를') + ' 발판 삼아 전진!']), 6, 'knock');
           break;
-        case 'overdrive':
-          report('전원 오버드라이브!', 6, 'start');
+        case 'hook':
+          report(josa(name, '이/가') + ' ' + other + '에게 갈고리를 걸었다!', 7, 'hook');
+          break;
+        case 'gas':
+          report(josa(name, '이/가') + ' 소화기를 뿜으며 나아간다!', 6, 'gas');
+          break;
+        case 'tank':
+          report(name + ', 빈 연료통을 던졌다!', 4, 'clang');
+          break;
+        case 'tank_hit':
+          report(josa(name, '이/가') + ' 날아온 연료통에 맞았다!', 6, 'knock');
+          break;
+        case 'door':
+          report(josa(name, '이/가') + ' 닫히는 문에 부딪혔다!', game.finishOrder.length ? 2 : 9, 'impact');
           break;
         case 'finish':
-          report(e.rank + '위 ' + name + ' · ' + format(e.ship), e.rank === 1 ? 8 : 7, 'finish');
+          report(e.rank === 1 ? name + ' 도킹 성공! 1위!' : e.rank + '위 ' + name + ' · ' + format(e.ship), e.rank === 1 ? 10 : 7, 'finish');
           break;
       }
     }
     if (!news) return;
-    if (game.simTime >= nextSound || priority === 6 || priority === 8) {
-      sound[tone](priority === 8 ? 1 : 2);
-      nextSound = game.simTime + 0.21;
+    if (tone && (elapsed >= nextSound || priority >= 6)) {
+      if (tone !== 'beam') sound[tone](priority === 10 ? 1 : 2);
+      nextSound = elapsed + 0.14;
     }
-    if (priority === 6 || priority === 8 || game.simTime >= lastNews + (priority === 5 ? 0.36 : 0.78)) {
-      by('mode').classList.toggle('burn', game.overdrive);
-      status(game.finishOrder.length ? '결승 통과' : game.overdrive ? '최종 가속' : '레이스 중', news);
-      lastNews = game.simTime;
+    // A line stays long enough to be read, unless something clearly bigger happens.
+    const age = elapsed - lastNews.at;
+    if (priority >= 9 || age > (priority >= 5 ? 1 : 1.5) || (age > 0.45 && priority > lastNews.p + 1)) {
+      status(label(), news);
+      lastNews = { at: elapsed, p: priority };
     }
   }
+  const label = () => STAGES[game.stage]?.[2] || '레이스 중';
   function start(replay = false) {
     if (running()) return false;
     prepare(phase === 'COMPLETE' && !replay ? newSeed() : game.seed);
@@ -373,21 +603,19 @@
     phase = 'T-3';
     lock(true);
     sound.init();
-    lastNews = -1;
+    lastNews = { at: -9, p: 0 };
+    warned = false;
     nextSound = 0;
     status('출발 준비', game.ships.length + '대 출전');
     if (matchMedia('(max-width:800px)').matches) by('game').scrollIntoView({ block: 'start' });
     let last = performance.now(),
-      elapsed = 0,
       acc = 0,
       nextUpdate = 0,
-      nextBeat = 0,
+      crossed = 0,
       suspense = 0;
+    elapsed = 0;
     // Only change playback speed. Each physics tick still advances exactly 1/60 s.
-    function tickCost() {
-      if (game.finishOrder.length) return SpaceRace.dt / 1.35;
-      return SpaceRace.dt * (slowMotion ? 3.5 : 1);
-    }
+    const tickCost = () => SpaceRace.dt / game.slow;
     const previous = game.ships.map((s) => ({ x: s.x, progress: 0 }));
     function loop(now) {
       const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)) * RATE;
@@ -403,11 +631,13 @@
         }
       } else if (phase === 'SUSPENSE') {
         suspense += dt;
-        if (suspense >= 1) {
+        sound.score('dock', 0.6, 1);
+        // Leave the winner some seconds of glory before the result covers the arena.
+        if (suspense >= Math.max(1.4, 3.3 - crossed)) {
           finish();
           return;
         }
-        arena.draw(game, dt);
+        arena.draw(game, dt, '', undefined, 1, dt);
       } else {
         if (phase.startsWith('T-')) {
           phase = 'RACING';
@@ -427,42 +657,35 @@
             previous[s.id].x = s.x;
             previous[s.id].progress = s.progress;
           }
+          previous.fort = game.fort.at;
           react(game.step());
           if (game.overdrive) phase = 'OVERDRIVE';
-          const [leader, second] = game.order;
-          if (
-            !slowMotion &&
-            !leader.finished &&
-            leader.progress >= 0.985 &&
-            leader.progress - second.progress <= 0.013
-          ) {
-            slowMotion = true;
+          const tense = game.slow < 0.5 && game.coasting && !game.finishOrder.length;
+          if (tense !== slowMotion) {
+            slowMotion = tense;
             nextUpdate = 0;
-            by('game').classList.add('slow');
-            status('접전', '마지막 추월 기회!');
-            lastNews = game.simTime;
+            by('game').classList.toggle('slow', tense);
           }
-          if (slowMotion && leader.finished) {
-            slowMotion = false;
-            nextUpdate = 0;
-            by('game').classList.remove('slow');
+          if (game.coasting && !warned && game.opening < 0.42) {
+            warned = true;
+            banner('게이트가 닫힌다!', '문틈은 단 하나', 1.5);
+            sound.doors();
           }
           if (game.finishOrder.length === game.ships.length) {
             phase = 'SUSPENSE';
-            status('완주', '전원 결승선 통과');
+            status('완주', josa(game.finishOrder[0].label, '이/가') + ' 우승했다!');
             update();
             break;
           }
         }
-        if (game.overdrive && !game.finishOrder.length && elapsed >= nextBeat) {
-          sound.pulse();
-          nextBeat = elapsed + 0.34 + (1 - game.order[0].progress) * 1.5;
-        }
+        if (game.finishOrder.length) crossed += dt;
+        if (bannerTimer && elapsed > bannerTimer) banner('');
+        sound.score(game.stage, Math.min(1, game.order[0].progress * 1.1), game.slow);
         if (game.simTime >= nextUpdate) {
           update();
           nextUpdate = game.simTime + (slowMotion ? 0.015 : 0.09);
         }
-        arena.draw(game, advanced, countdown, previous, acc / tickCost());
+        arena.draw(game, advanced, countdown, previous, acc / tickCost(), dt);
       }
       frame = requestAnimationFrame(loop);
     }
@@ -473,7 +696,9 @@
   }
   function finish() {
     phase = 'COMPLETE';
-    by('game').classList.remove('live', 'final');
+    by('game').classList.remove('live', 'final', 'slow', 'targeted');
+    banner('');
+    sound.score(null);
     frame = 0;
     lock(false);
     update();
@@ -502,6 +727,8 @@
       game.collisionCount +
       '회 · 추월 ' +
       game.overtakeCount +
+      '회 · 블랙홀 ' +
+      game.swallowed +
       '회';
     by('summary').textContent = summary;
     lastResult = [
@@ -523,7 +750,7 @@
         game.impactCount +
         '회',
       '소행성 ' + density.selectedOptions[0].text + ' · 속도 ' + speed.selectedOptions[0].text,
-      'SEED ' + game.seed + ' · HASH ' + game.hash + ' · v3.1.0',
+      'SEED ' + game.seed + ' · HASH ' + game.hash + ' · v4.0.0',
     ].join('\n');
     result.showModal();
     sound.win();
@@ -593,7 +820,7 @@
       prepare(phase === 'COMPLETE' ? newSeed() : game.seed);
     });
   by('sound').onclick = () => {
-    sound.enabled = !sound.enabled;
+    sound.mute(sound.enabled);
     store.set('sound', sound.enabled);
     soundUi();
     if (sound.enabled) sound.tone(640);
