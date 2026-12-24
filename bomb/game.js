@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = '2.0.0',
+  const VERSION = '3.0.0',
     MAX = 36,
     NAME_MAX = 32,
     PREFIX = 'playpick-bomb-';
@@ -69,24 +69,22 @@
     eliminated = [],
     target,
     speed,
-    game,
-    event,
-    totalPasses,
-    elapsed,
-    cursor;
-  let phase, running, frame, previous, tick, lastResult, resolveGame;
+    match,
+    elapsed;
+  let phase, running, frame, previous, carry, beat, lastResult, resolveGame;
   let seed,
     hash,
     ready,
     nonce = 0;
   let sound = store.get('sound', 'true') !== 'false',
     party,
-    toastTimer;
+    toastTimer,
+    bannerTimer,
+    line = { until: 0, level: 0 };
   const survivors = () => players.filter((p) => !p.out);
   function setPhase(p) {
     phase = els.game.dataset.phase = p;
-    els.mode.textContent = els.livePill.textContent =
-      { COMPLETE: 'FINAL', SUSPENSE: 'BOOM', LOCKED: 'READY' }[p] || p;
+    els.mode.textContent = els.livePill.textContent = { COMPLETE: 'FINAL', LOCKED: 'READY' }[p] || p;
   }
   function message(value) {
     clearTimeout(toastTimer);
@@ -99,7 +97,7 @@
   function lock(value) {
     running = value;
     for (const el of [els.participants, els.survivorCount, els.bombSpeed, els.startBtn]) el.disabled = value;
-    els.startBtn.lastElementChild.textContent = value ? '게임 진행 중' : game ? '새 게임 시작' : '게임 시작';
+    els.startBtn.lastElementChild.textContent = value ? '게임 진행 중' : match ? '새 게임 시작' : '게임 시작';
   }
   function ranking(rebuild = false) {
     if (rebuild) {
@@ -120,21 +118,28 @@
     }
     const alive = survivors();
     els.alive.textContent = alive.length + '/' + players.length;
-    els.passes.textContent = totalPasses;
-    const holding = event?.kind === 'hold' ? event.id : null;
+    els.passes.textContent = match ? match.passes : 0;
+    const holding = new Set(match ? match.bombs.filter((b) => !b.done && b.holder !== null).map((b) => match.players[b.holder].id) : []);
     for (const p of players) {
       const row = p.row;
       row.classList.toggle('out', !!p.out);
-      row.classList.toggle('hot', holding === p.id);
-      row.lastChild.textContent = p.out
-        ? p.rank + '위 · ' + format(p.out / 1000)
-        : holding === p.id
-          ? '폭탄 보유'
-          : phase === 'READY'
-            ? '대기'
-            : phase === 'COMPLETE'
-              ? '우승'
-              : '생존';
+      row.classList.toggle('hot', holding.has(p.id));
+      const singed = match?.byId[p.id].singed,
+        rim = ['rim', 'hang', 'fly'].includes(match?.byId[p.id].state);
+      const text = p.out
+        ? p.rank + '위 · ' + format(p.out)
+        : phase === 'COMPLETE'
+          ? '우승'
+          : rim
+            ? '매달림!'
+            : holding.has(p.id)
+              ? '폭탄 보유'
+              : phase === 'READY' || phase === 'LOCKED'
+                ? '대기'
+                : singed
+                  ? '그을림'
+                  : '생존';
+      if (row.lastChild.textContent !== text) row.lastChild.textContent = text;
     }
   }
   async function prepareSeed() {
@@ -156,16 +161,18 @@
     cancelAnimationFrame(frame);
     resolveGame?.(false);
     resolveGame = null;
-    previous = elapsed = totalPasses = 0;
-    cursor = -1;
-    game = event = null;
+    previous = elapsed = carry = beat = 0;
+    match = null;
+    line = { until: 0, level: 0 };
+    banner('');
+    els.say.textContent = '';
     eliminated = [];
     lastResult = '';
     els.result.close();
     els.help.close();
     els.cue.textContent = els.round.textContent = '';
     els.round.classList.remove('rush');
-    hud.classList.remove('hot');
+    hud.classList.remove('hot', 'dark');
     els.fuseTime.textContent = 'READY';
     els.fuseFill.style.transform = 'scaleX(1)';
     players = parse();
@@ -194,7 +201,7 @@
       els.participants.focus();
       return Promise.resolve(false);
     }
-    if (game && !replay) ready = prepareSeed();
+    if (match && !replay) ready = prepareSeed();
     clearRun();
     lock(true);
     setPhase('LOCKED');
@@ -207,87 +214,259 @@
       resolveGame = resolve;
       ready.then(() => {
         if (version !== nonce) return;
-        game = Relay.match(players, target, speed, seed);
-        elapsed = -650;
+        match = new Relay.Match(players.length, { winners: target, speed }, Relay.stream(seed));
         els.cue.textContent = 'GO!';
         els.callout.textContent = players.length + '명 참가 · 최종 생존자 ' + target + '명';
         frame = requestAnimationFrame(loop);
       });
     });
   }
+
+  // ---------------------------------------------------------------- words
+  // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'),
+      ch = Array.from(word.trim()).at(-1) || '',
+      code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+    if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+    if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+    return word + closed + '(' + open + ')';
+  }
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  // Higher levels interrupt; equal ones wait until the line has been readable.
+  function say(text, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < line.until && level <= line.level) return;
+    line = { until: now + (level > 2 ? 1500 : 1050), level };
+    els.say.textContent = els.callout.textContent = text;
+    els.say.className = tone;
+    if (!reduced.matches)
+      els.say.animate(
+        [
+          { transform: 'translate(-50%,8px) scale(.96)', opacity: 0.2 },
+          { transform: 'translate(-50%,0)', opacity: 1 },
+        ],
+        { duration: 170, easing: 'ease-out' },
+      );
+  }
+  function banner(text, sub = '', tone = '', hold = 1500) {
+    clearTimeout(bannerTimer);
+    els.banner.hidden = !text;
+    els.banner.className = tone;
+    els.banner.firstElementChild.textContent = text;
+    els.banner.lastElementChild.textContent = sub;
+    if (!text) return;
+    if (!reduced.matches)
+      els.banner.animate(
+        [
+          { transform: 'translateX(-50%) scaleY(.1)', opacity: 0 },
+          { transform: 'translateX(-50%) scaleY(1.1)', opacity: 1, offset: 0.6 },
+          { transform: 'translateX(-50%)' },
+        ],
+        { duration: 220, easing: 'ease-out' },
+      );
+    bannerTimer = setTimeout(() => (els.banner.hidden = true), hold);
+  }
+  const THEMES = {
+    dud: ['수상한 폭탄', '심지가 이상하게 타들어 갑니다', 'cool'],
+    giant: ['왕폭탄!', '멀리 못 던지고, 넓게 터집니다', 'hot'],
+    twin: ['폭탄 두 개!', '하나를 던져도 하나가 날아옵니다', 'hot'],
+  };
   function enter(e) {
-    event = e;
-    const { kind, round, id, to } = e;
-    const p = players[id];
-    if (kind === 'launch') {
-      els.cue.textContent = '';
-      setPhase(round.rush ? 'RUSH' : 'LIVE');
-      const final = round.n === game.rounds.length;
-      els.round.textContent = final ? 'FINAL ROUND' : (round.rush ? 'RUSH · ' : '') + 'ROUND ' + round.n;
-      els.round.classList.toggle('rush', round.rush);
-      els.callout.textContent = players[to].label + '에게 첫 폭탄이 날아갑니다';
-      tick = Infinity;
-    } else if (kind === 'pass') {
-      totalPasses++;
-      p.passes = (p.passes || 0) + 1;
-      els.callout.textContent = p.label + '  →  ' + players[to].label + ' 패스';
-    } else if (kind === 'hold') {
-      els.callout.textContent = p.label + ' · 폭탄 보유';
-    } else {
-      p.out = round.end;
-      p.rank = round.alive.length;
-      els.ranking.insertBefore(p.row, eliminated.at(-1)?.row || null);
-      eliminated.push(p);
-      els.callout.textContent = p.label + ' 탈락 · ' + p.rank + '위 · ' + format(p.out / 1000);
-      if (round.n === game.rounds.length) setPhase('SUSPENSE');
+    const p = e.id >= 0 ? players[e.id] : null,
+      name = p?.label,
+      other = players[e.to ?? e.on]?.label,
+      few = survivors().length <= 12,
+      final = match.phase === 'final';
+    Arena.react(e, match);
+    RelaySound.play(e.type, Arena.pan(match, e.id), e);
+    switch (e.type) {
+      case 'go':
+        els.cue.textContent = '';
+        setPhase('LIVE');
+        break;
+      case 'round': {
+        const rush = e.n > 1;
+        setPhase(rush ? 'RUSH' : 'LIVE');
+        els.round.textContent = (rush ? 'RUSH · ' : '') + 'ROUND ' + e.n;
+        els.round.classList.toggle('rush', rush);
+        if (THEMES[e.theme] && e.bombs < 3) {
+          els.round.textContent = '';
+          banner(...THEMES[e.theme], 1500);
+        } else if (e.bombs > 1 && rush) {
+          els.round.textContent = '';
+          banner('폭탄 ' + e.bombs + '개!', '사방에서 날아옵니다', 'hot', 1300);
+        }
+        if (e.n === 1) say(e.bombs > 1 ? '첫 폭탄들이 던져집니다! 어서 넘기세요!' : '첫 폭탄이 던져집니다! 어서 넘기세요!', 3, 'gold');
+        break;
+      }
+      case 'pass':
+        if (few && !final) say(e.tricked ? josa(name, '이/가') + ' ' + other + '에게 진짜로 던집니다!' : josa(name, '이/가') + ' ' + other + '에게 넘깁니다', e.tricked ? 2 : 0, e.tricked ? 'gold' : '');
+        break;
+      case 'catch':
+        if (e.tips && few) say(name + ', 손끝으로 겨우 잡았습니다!', final ? 3 : 2, 'gold');
+        else if (e.two && few) say(name + ', 양손에 폭탄입니다!!', 3, 'hot');
+        break;
+      case 'feint':
+        if (few) say(pick([other + ', 속았습니다! 던지는 척이었어요!', josa(name, '이/가') + ' ' + other + '에게 던지는 척!']), 2, 'gold');
+        break;
+      case 'bat':
+        if (few) say(pick([josa(name, '이/가') + ' 바로 되받아칩니다!', name + ', 맨손으로 쳐 냈습니다!', other + '에게 그대로 돌려보냅니다!']), final ? 2 : 2, 'gold');
+        break;
+      case 'juggle':
+        if (few) say(name + (final ? ', 놓칠 뻔합니다!!' : ', 손에서 폭탄이 튑니다!'), final ? 3 : 2, 'hot');
+        break;
+      case 'drop':
+        if (few) say(name + ', 폭탄을 떨어뜨렸습니다!!', 3, 'hot');
+        break;
+      case 'kick':
+        if (few) say(josa(name, '이/가') + ' ' + other + '에게 걷어찹니다!', 3, 'gold');
+        break;
+      case 'duck':
+        if (few) say(name + ', 숙였습니다! ' + other + '에게 날아갑니다!', 2, 'cool');
+        break;
+      case 'shield':
+        if (few) say(josa(name, '이/가') + ' ' + josa(other, '을/를') + ' 방패로 세웁니다!!', 3, 'hot');
+        break;
+      case 'clash':
+        say('폭탄끼리 공중에서 부딪혔습니다!', 3, 'gold');
+        break;
+      case 'dud':
+        if (!few) break;
+        say(pick(['어…? 불이 꺼졌습니다', '불발인가요…?']), 5, 'cool');
+        break;
+      case 'relight':
+        if (!few) break;
+        line.until = 0;
+        say(pick(['다시 붙었습니다!!', '안 꺼졌습니다!! 도망치세요!!']), 4, 'hot');
+        break;
+      case 'blast':
+        if (e.last) {
+          line.until = 0;
+          say(e.mid ? '공중에서 터졌습니다!!' : name + '의 손에서 터졌습니다!!', 7, 'hot');
+        } else if (few && e.mid) say('던지는 순간 터졌습니다!!', 3, 'hot');
+        break;
+      case 'singe':
+        if (few) say(name + ', 그을렸지만 버텼습니다! 한 번 더면 탈락!', 3, 'cool');
+        break;
+      case 'cling':
+        if (few) say(name + ', 끝을 붙잡고 매달렸습니다!!', 5, 'gold');
+        break;
+      case 'back':
+        if (few) say(name + ', 기어 올라왔습니다! 다시 경기로!', 4, 'gold');
+        break;
+      case 'fall':
+      case 'out':
+        p.out = Math.max(0.001, match.time);
+        p.rank = e.rank;
+        els.ranking.insertBefore(p.row, eliminated.at(-1)?.row || null);
+        eliminated.push(p);
+        if (e.type === 'fall') {
+          line.until = 0;
+          say(name + ', 손을 놓쳤습니다!!', 9, 'hot');
+        } else if (few || match.n <= 12) say(josa(name, '이/가') + ' 날아갑니다! ' + e.rank + '위', 5, 'hot');
+        else say('쾅!! 남은 인원 ' + survivors().length + '명!', 3, 'hot');
+        break;
+      case 'shutter':
+        els.round.textContent = '';
+        els.say.textContent = '';
+        line = { until: 0, level: 0 };
+        setPhase('SHOWDOWN');
+        els.callout.textContent = e.ids.map((id) => players[id].label).join(' · ') + ' 결승 진출';
+        break;
+      case 'serve':
+        setPhase('FINAL');
+        els.round.textContent = 'FINAL ROUND';
+        els.round.classList.add('rush');
+        say('용암 위의 마지막 폭탄! 점점 빨라집니다!', 4, 'hot');
+        break;
+      case 'hang':
+        say('철골에 매달렸습니다! 먼저 놓치면 끝!', 7, 'hot');
+        break;
+      case 'slip':
+        say(name + ', 한 손이 미끄러졌습니다!!', 7, 'hot');
+        break;
+      case 'regrip':
+        say(name + ', 다시 붙잡았습니다!', 7, 'gold');
+        break;
+      case 'edge':
+        line.until = 0;
+        say('둘 다 한 손!! 누가 먼저 놓칠까요…', 8, 'cool');
+        break;
+      case 'win':
+        els.round.textContent = '';
+        line.until = 0;
+        if (e.ids.length > 1) {
+          banner('최종 생존!', e.ids.map((id) => players[id].label).join(', '), 'win', 4000);
+          say(e.ids.length + '명이 끝까지 살아남았습니다!', 9, 'gold');
+        } else {
+          banner(players[e.ids[0]].label + ' 우승!', '마지막까지 놓지 않았습니다', 'win', 4000);
+          say(josa(players[e.ids[0]].label, '이/가') + ' 폭탄 돌리기의 최후의 생존자입니다!', 9, 'gold');
+        }
+        break;
     }
-    RelaySound.play(kind, Arena.pan(round, id ?? to));
     ranking();
   }
+  function fuse() {
+    const b = match.bombs.filter((o) => !o.done).sort((a, c) => a.lit - c.lit || a.fuse - c.fuse)[0];
+    const state = !b ? '' : !b.lit ? 'dark' : b.hot ? 'hot' : 'burn';
+    const text = { dark: '꺼졌나?', hot: '곧 터짐!', burn: '타는 중' }[state] || (match.phase === 'hang' ? '버텨라!' : match.phase === 'win' ? '끝!' : '준비');
+    if (els.fuseTime.textContent !== text) els.fuseTime.textContent = text;
+    // Empty means it may go off at any moment, not that it will.
+    els.fuseFill.style.transform = 'scaleX(' + (!b ? 0 : state === 'burn' ? clamp((b.fuse - b.warn) / Math.max(0.1, b.full - b.warn), 0.04, 1) : 1) + ')';
+    hud.classList.toggle('hot', state === 'hot');
+    hud.classList.toggle('dark', state === 'dark');
+    if (state === 'dark' || !b) return;
+    const next = Math.floor(match.time / (state === 'hot' ? 0.17 : 0.5));
+    if (next !== beat) RelaySound.play(state === 'hot' ? 'urgent' : 'tick');
+    beat = next;
+  }
   function loop(now) {
-    if (!running) {
+    if (!running || !match) {
       if (!previous || now - previous >= 48) {
-        Arena.draw(null, now);
+        Arena.draw(match, 1, now);
         previous = now;
       }
       frame = requestAnimationFrame(loop);
       return;
     }
-    elapsed += (previous ? clamp(now - previous, 0, 100) : 0) * (QA ? 75 : 1);
+    carry += ((previous ? clamp(now - previous, 0, 100) : 0) / 1000) * (QA ? 75 : 1) * match.slow;
     previous = now;
-    while (game.events[cursor + 1]?.start <= elapsed) enter(game.events[++cursor]);
-    if (event) {
-      const r = event.round,
-        left = clamp(r.end - elapsed, 0, r.fuseMs);
-      const urgent = left > 0 && left < 1450;
-      els.fuseTime.textContent = (left / 1000).toFixed(3);
-      els.fuseFill.style.transform = 'scaleX(' + left / r.fuseMs + ')';
-      hud.classList.toggle('hot', urgent);
-      const beat = Math.ceil(left / (urgent ? 170 : 500));
-      if (left > 0 && beat !== tick) RelaySound.play(urgent ? 'urgent' : 'tick');
-      tick = beat;
-      if (elapsed >= game.durationMs) {
-        Arena.draw(event, elapsed, true);
-        finish();
-        return;
-      }
+    while (carry >= Relay.DT && match.phase !== 'done') {
+      carry -= Relay.DT;
+      const slow = match.slow;
+      Arena.keep(match);
+      match.step();
+      const events = match.events.splice(0);
+      for (const e of events) enter(e);
+      // Time left over from full speed must not rush through the slow part.
+      if (match.slow < slow) carry *= match.slow / slow;
     }
-    Arena.draw(event, elapsed);
+    elapsed = Math.max(0, match.time);
+    fuse();
+    RelaySound.score(match);
+    if (match.phase === 'done') {
+      Arena.draw(match, 1, now);
+      finish();
+      return;
+    }
+    Arena.draw(match, clamp(carry / Relay.DT, 0, 1), now);
     frame = requestAnimationFrame(loop);
   }
   function finish() {
-    frame = 0;
+    frame = requestAnimationFrame(loop);
     setPhase('COMPLETE');
     lock(false);
     ranking();
     const best = survivors();
-    const duration = format(game.finishMs / 1000);
+    const duration = format(match.decided);
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
     lastResult = [
       '🏆 PLAYPICK 폭탄 돌리기 결과',
-      ...best.map((p) => '우승 · ' + p.label + ' · 패스 ' + (p.passes || 0) + '회'),
-      ...[...eliminated].reverse().map((p) => p.rank + '위 · ' + p.label + ' · ' + format(p.out / 1000)),
-      game.rounds.length + '라운드 · 총 패스 ' + totalPasses + '회 · ' + duration,
+      ...best.map((p) => '우승 · ' + p.label + ' · 패스 ' + match.byId[p.id].passes + '회 · 위기 탈출 ' + match.byId[p.id].saves + '회'),
+      ...[...eliminated].reverse().map((p) => p.rank + '위 · ' + p.label + ' · ' + format(p.out)),
+      match.round + 1 + '라운드 · 총 패스 ' + match.passes + '회 · ' + duration,
       els.bombSpeed.selectedOptions[0].textContent + ' · HASH ' + hash + ' · v' + VERSION,
     ].join('\n');
     els.podium.replaceChildren();
@@ -297,12 +476,12 @@
       row.innerHTML = '<canvas></canvas><span class="name"></span><span class="status"></span>';
       Sprites.portrait(row.firstChild, p.id);
       row.children[1].textContent = p.label;
-      row.lastChild.textContent = '패스 ' + (p.passes || 0) + '회';
+      row.lastChild.textContent = '패스 ' + match.byId[p.id].passes + ' · 위기 탈출 ' + match.byId[p.id].saves;
       els.podium.append(row);
     }
     els.resultTime.textContent = duration;
-    els.resultRounds.textContent = game.rounds.length;
-    els.resultPasses.textContent = totalPasses;
+    els.resultRounds.textContent = match.round + 1;
+    els.resultPasses.textContent = match.passes;
     els.help.close();
     els.result.showModal();
     els.resultClose.focus({ preventScroll: true });
@@ -354,7 +533,7 @@
 
   function resize() {
     Arena.resize();
-    Arena.draw(event, elapsed, phase === 'COMPLETE');
+    Arena.draw(match, 1, performance.now());
   }
   restore();
   Sprites.emblem(els.emblem);
@@ -423,15 +602,11 @@
         hash,
         survivors: phase === 'COMPLETE' ? survivors().map(({ id, label }) => ({ id, label })) : [],
         eliminated: eliminated.map(({ id, label }, i) => ({ id, label, round: i + 1 })),
-        round: event?.round.n || 0,
-        totalPasses,
-        simulatedMs: Math.max(0, Math.min(elapsed, game?.finishMs || 0)),
-        audit: structuredClone(game?.rounds.slice(0, eliminated.length) || []),
+        round: match?.round || 0,
+        totalPasses: match?.passes || 0,
+        simulatedMs: Math.round(elapsed * 1000),
         players: players.map(({ id, label, out }) => ({ id, label, status: out ? 'eliminated' : 'active' })),
-        pendingTimers: 0,
         resultOpen: els.result.open,
-        currentHolderId: event?.kind === 'hold' ? event.id : null,
-        inFlightTo: event?.to ?? null,
         overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }),
     };

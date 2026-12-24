@@ -421,6 +421,10 @@ select {
 .hud > div + div {
   border-left: 1px solid #536179;
 }
+.hud #fuseTime {
+  font: 900 1.12em/1.3 -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  letter-spacing: -0.02em;
+}
 .hud b {
   font: 400 1.4em/1.1 Anton;
   letter-spacing: 0.05em;
@@ -454,6 +458,15 @@ select {
 }
 .hot #fuseFill {
   background: #ff3636;
+  animation: pulse 0.28s infinite alternate;
+}
+.dark #fuseFill {
+  background: #7a86a8;
+}
+@keyframes pulse {
+  to {
+    background: #ffd24a;
+  }
 }
 .hud.hot > div:nth-child(2) {
   color: #ff5e51;
@@ -464,8 +477,10 @@ select {
 }
 
 #round {
-  top: 11%;
-  font: italic 400 clamp(15px, 2cqw, 28px) Anton;
+  left: 2.5%;
+  bottom: 2.5%;
+  transform: none;
+  font: italic 400 clamp(13px, 1.8cqw, 25px) Anton;
   color: #fff2a9;
   padding: 1px 17px;
   text-shadow: 2px 2px 1px #08091b;
@@ -487,6 +502,76 @@ select {
   -webkit-text-stroke: 0.1em #060c20;
   paint-order: stroke fill;
   text-shadow: 0 0.06em #cd300e;
+}
+#banner,
+#say {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+  text-align: center;
+}
+#banner {
+  top: 11%;
+  width: 100%;
+  transform: translateX(-50%);
+  padding: 0.5em 4%;
+  background: linear-gradient(90deg, #070b1c00, #070b1ce0 22%, #070b1ce0 78%, #070b1c00);
+}
+#banner b {
+  display: block;
+  font: 900 min(7cqw, 9cqh) / 1.15 -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--gold);
+  -webkit-text-stroke: 0.14em #0a0c20;
+  paint-order: stroke fill;
+}
+#banner span {
+  display: block;
+  font-weight: 750;
+  font-size: min(3.6cqw, 3.4cqh);
+  color: #e6ecfb;
+  margin-top: 0.2em;
+}
+#banner.hot b {
+  color: #ff6a3d;
+}
+#banner.cool b {
+  color: #9fd4ff;
+}
+#banner.win b {
+  color: #ffe05a;
+}
+#say {
+  top: 11.5%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  font-weight: 850;
+  font-size: clamp(14px, min(2.5cqw, 3.9cqh), 30px);
+  line-height: 1.3;
+  padding: 0.32em 0.9em;
+  border-radius: 0.5em;
+  background: #080c1fd9;
+  border: 1px solid #55648a;
+  text-wrap: balance;
+}
+#banner:not([hidden]) + #say,
+#say:empty,
+#round:empty {
+  display: none;
+}
+#say.hot {
+  color: #ffd9c4;
+  background: #64170ee6;
+  border-color: #ff7a45;
+}
+#say.cool {
+  color: #d5ecff;
+  border-color: #6fb6ff;
+}
+#say.gold {
+  color: #fff0a8;
+  border-color: #ffc53a;
 }
 footer {
   width: 100%;
@@ -706,9 +791,6 @@ dialog::backdrop {
   #game:not([data-phase='READY']) #fullscreen {
     margin-left: auto;
   }
-  #round {
-    top: 13%;
-  }
   .field,
   .settings,
   .buttons,
@@ -754,9 +836,6 @@ dialog::backdrop {
     top: 2%;
     font-size: 9cqh;
   }
-  #round {
-    top: 15% !important;
-  }
 }
 @media (max-width: 370px) {
   #proof {
@@ -774,5 +853,6 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

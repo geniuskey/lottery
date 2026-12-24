@@ -193,47 +193,137 @@ const Sprites = (() => {
       r(3, 2, 4, 1, light);
       r(3, 3, 2, 1, shine);
     });
-    const kit = { head, body, paw, type, base };
+    const kit = { head, body, paw, type, base, sootHead: soot(head, 24, true), sootBody: soot(body, 9) };
     cache.set(id, kit);
     return kit;
   }
+  // Somebody who has been next to a blast: smoked fur, singed tufts and a plaster.
+  function soot(from, spots, tufts) {
+    const c = document.createElement('canvas');
+    c.width = from.width;
+    c.height = from.height;
+    const x = c.getContext('2d');
+    x.drawImage(from, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = '#1c10248c';
+    x.fillRect(0, 0, c.width, Math.round(c.height * (tufts ? 0.42 : 1)));
+    x.fillStyle = '#1a1022a8';
+    for (let i = 0; i < spots; i++)
+      x.fillRect((i * 17 + 3) % c.width, (i * 11 + 5) % c.height, 1 + ((i * 7) % 4), 1 + (i % 2));
+    x.globalCompositeOperation = 'source-over';
+    if (tufts) {
+      x.fillStyle = ink;
+      for (const [px, h] of [
+        [14, 5],
+        [18, 8],
+        [22, 6],
+      ])
+        x.fillRect(px, 10 - h, 2, h);
+      x.fillStyle = '#ff8a2a';
+      x.fillRect(18, 2, 2, 1);
+      x.fillStyle = '#f7e3c0';
+      x.fillRect(7, 16, 6, 3);
+      x.fillStyle = '#c99b77';
+      x.fillRect(9, 17, 2, 1);
+    }
+    return c;
+  }
+  // Paw positions per pose, in sprite pixels: left hand, right hand.
+  const POSES = {
+    '': [-18, 3, 6, 4],
+    hold: [6, 5, 13, -3],
+    wind: [-19, -9, -4, -9],
+    fake: [2, -10, 15, -8],
+    throw: [8, 0, 20, -8],
+    bat: [10, 2, 21, -11],
+    brace: [5, -5, 15, -9],
+    flinch: [-10, -8, 6, -7],
+    gasp: [-20, -8, 10, -8],
+    hide: [8, -2, 14, 4],
+    pulled: [-21, -14, 11, -15],
+    relief: [-18, 4, 2, -15],
+    stare: [5, 6, 13, -1],
+    kick: [-20, -2, 7, -3],
+    duck: [-13, -9, 3, -9],
+    dizzy: [-20, 0, 9, 1],
+    rim: [-15, -27, 4, -27],
+    one: [-22, -3, 1, -29],
+    fall: [-21, -17, 11, -17],
+    cheer: [-19, -19, 9, -19],
+  };
   // The hands follow the catch and wind-up independently of the face and feet.
   function draw(ctx, id, x, y, size, dir, bob, pose, blink) {
-    const { head, body, paw, type } = get(id);
+    const kit = get(id),
+      { paw, type } = kit;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale((dir * size) / 40, size / 40);
-    ctx.drawImage(body, -15, 2);
-    const reach = pose.reach || 0;
-    ctx.drawImage(paw, 6 + 7 * reach, 4 - 7 * reach);
+    if (pose.tilt) ctx.rotate(pose.tilt);
+    if (pose.squash) {
+      ctx.translate(0, 21 * pose.squash);
+      ctx.scale(1 + pose.squash * 0.3, 1 - pose.squash);
+    }
+    ctx.drawImage(pose.sooty ? kit.sootBody : kit.body, -15, 2);
+    const hands = pose.hands || POSES[pose.name || (pose.scared ? 'hold' : '')] || POSES[''];
+    const high = hands[3] < -20;
+    if (pose.name === 'kick') ctx.drawImage(paw, 12, 9);
+    if (!high) ctx.drawImage(paw, hands[2], hands[3]);
+    ctx.save();
     ctx.translate(0, Math.round(bob * 1.5));
-    ctx.drawImage(head, -19, -24);
-    const eyeY = type === 4 ? -12 : -6;
+    ctx.drawImage(pose.sooty ? kit.sootHead : kit.head, -19, -24);
+    face(ctx, type, pose, blink);
+    ctx.restore();
+    if (high) ctx.drawImage(paw, hands[2], hands[3]);
+    ctx.drawImage(paw, hands[0], hands[1]);
+    ctx.restore();
+  }
+  function face(ctx, type, pose, blink) {
+    const eyeY = type === 4 ? -12 : -6,
+      look = pose.eyes || (pose.scared ? 'scared' : 'calm'),
+      dot = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      };
     for (const ex of type === 4 ? [-9, 7] : [-5, 5]) {
-      ctx.fillStyle = ink;
-      if (blink) ctx.fillRect(ex, eyeY + 2, 4, 1);
-      else {
-        if (pose.scared) {
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(ex - 1, eyeY - 1, 6, 7);
-          ctx.fillStyle = ink;
+      if (look === 'happy') {
+        dot(ex, eyeY + 2, 1, 2, ink);
+        dot(ex + 1, eyeY + 1, 3, 1, ink);
+        dot(ex + 4, eyeY + 2, 1, 2, ink);
+      } else if (look === 'dizzy') {
+        dot(ex - 1, eyeY - 1, 6, 7, '#fff');
+        for (let i = 0; i < 5; i++) {
+          dot(ex + i - 0, eyeY + i, 1, 1, ink);
+          dot(ex + 4 - i, eyeY + i, 1, 1, ink);
         }
-        ctx.fillRect(ex + 1, eyeY, 3, 5);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(ex + 2, eyeY, 1, 2);
+      } else if (look === 'strain') {
+        const left = ex < 0;
+        for (let i = 0; i < 3; i++) {
+          dot(left ? ex + i : ex + 4 - i, eyeY + i, 2, 1, ink);
+          dot(left ? ex + i : ex + 4 - i, eyeY + 4 - i, 2, 1, ink);
+        }
+      } else if (blink || look === 'closed') dot(ex, eyeY + 2, 4, 1, ink);
+      else {
+        if (look === 'scared') dot(ex - 1, eyeY - 1, 6, 7, '#fff');
+        dot(ex + 1, eyeY, 3, look === 'scared' ? 4 : 5, ink);
+        dot(ex + 2, eyeY, 1, 2, '#fff');
+        if (look === 'sly') dot(ex - 1, eyeY - 1, 6, 2, ink);
       }
     }
-    if (pose.scared) {
-      ctx.fillStyle = ink;
-      ctx.fillRect(0, 1, 5, 4);
-      ctx.fillStyle = '#ff6868';
-      ctx.fillRect(1, 3, 3, 2);
-      ctx.fillStyle = '#61eeff';
-      ctx.fillRect(-13, -8, 2, 5);
-      ctx.fillRect(-14, -6, 4, 3);
-    }
-    ctx.drawImage(paw, -18 + 23 * reach, 3 + reach);
-    ctx.restore();
+    if (look === 'scared' || look === 'dizzy') {
+      dot(0, 1, 5, 4, ink);
+      dot(1, 3, 3, 2, '#ff6868');
+      dot(-13, -8, 2, 5, '#61eeff');
+      dot(-14, -6, 4, 3, '#61eeff');
+    } else if (look === 'strain') {
+      dot(-1, 2, 7, 3, ink);
+      dot(0, 3, 5, 1, '#fff');
+      dot(12, -10, 2, 4, '#61eeff');
+      dot(-13, -8, 2, 5, '#61eeff');
+    } else if (look === 'happy') {
+      dot(-1, 1, 7, 1, ink);
+      dot(0, 2, 5, 3, ink);
+      dot(1, 3, 3, 2, '#ff6868');
+    } else if (look === 'sly') dot(1, 2, 6, 1, ink);
   }
   function portrait(canvas, id) {
     canvas.width = canvas.height = 36;
@@ -305,6 +395,15 @@ const Sprites = (() => {
   }
   const bomb = makeBomb(false),
     hotBomb = makeBomb(true);
+  // Gone out: the same bomb with its colours asleep.
+  const deadBomb = tile(49, 52, () => {});
+  {
+    const x = deadBomb.getContext('2d');
+    x.drawImage(bomb, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = '#3b3f5caa';
+    x.fillRect(0, 0, 49, 52);
+  }
   function emblem(canvas) {
     canvas.width = canvas.height = 52;
     const ctx = canvas.getContext('2d');
@@ -315,5 +414,5 @@ const Sprites = (() => {
     ctx.fillStyle = '#fffa93';
     ctx.fillRect(39, 4, 4, 4);
   }
-  return { draw, get, portrait, bomb, hotBomb, emblem };
+  return { draw, get, portrait, bomb, hotBomb, deadBomb, emblem };
 })();
