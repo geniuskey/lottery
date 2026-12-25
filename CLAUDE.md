@@ -121,6 +121,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 ## 게임 이름과 확대
 - 홈 카드, `<title>`, @game-meta title, `<h1>`, 도움말, 결과 복사에는 같은 게임 이름을 씁니다. 기준은 홈 카드입니다.
 - 화면 확대를 막는 `user-scalable=no`와 `maximum-scale`은 쓰지 않습니다. iOS가 저절로 확대하지 않도록 모바일 입력창 글자는 16px 이상으로 합니다.
+- 터치 기기의 입력창과 선택창은 `assets/about.css`(홈은 `assets/home.css`)가 16px로 맞춥니다. 입력 요소를 추가하거나 바꾸면 `node scripts/check_mobile_fields.cjs`(Playwright 필요)를 실행합니다.
 
 ## 아이콘 규격
 - 게임마다 전용 아이콘 `assets/icons/{id}.svg`를 만듭니다. 사이트 아이콘은 `favicon.svg`입니다.
