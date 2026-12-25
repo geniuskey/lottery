@@ -22,14 +22,14 @@ for (const id of games) test(id + ' describes itself to search engines and messe
     assert.ok(!tags.has(key), key + ' appears twice');
     tags.set(key, tag.match(/content="([^"]*)"/)[1]);
   }
-  const url = 'https://pages.euiyun.com/lottery/' + id + '/';
+  const url = 'https://playpick.euiyun.com/' + id + '/';
   for (const key of ['description', 'author', 'keywords', 'og:title', 'og:description', 'og:image:alt']) assert.ok(tags.get(key), key);
   assert.match(tags.get('robots'), /^index, ?follow$/);
   assert.equal(tags.get('og:type'), 'website');
   assert.equal(tags.get('og:site_name'), 'PLAYPICK');
   assert.equal(tags.get('og:locale'), 'ko_KR');
   assert.equal(tags.get('og:url'), url);
-  assert.equal(tags.get('og:image'), 'https://pages.euiyun.com/lottery/assets/og/' + id + '.jpg');
+  assert.equal(tags.get('og:image'), 'https://playpick.euiyun.com/assets/og/' + id + '.jpg');
   assert.equal(tags.get('twitter:card'), 'summary_large_image');
   assert.equal(html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/)[1], url);
   // Invented ratings break the search engines' rules.
@@ -41,7 +41,7 @@ test('every game is listed in the portal, the sitemap and the README', () => {
   const home = read('index.html'), sitemap = read('sitemap.xml'), readme = read('README.md');
   for (const id of games) {
     assert.ok(home.includes('href="./' + id + '/"'), id);
-    assert.ok(sitemap.includes('<loc>https://pages.euiyun.com/lottery/' + id + '/</loc>'), id);
+    assert.ok(sitemap.includes('<loc>https://playpick.euiyun.com/' + id + '/</loc>'), id);
     assert.ok(readme.includes('](./' + id + '/)'), id);
   }
 });

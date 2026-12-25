@@ -9,7 +9,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-HOSTS = ["pages.euiyun.com", "geniuskey.github.io"]
+HOST = "playpick.euiyun.com"
+# Visits before the move to HOST were recorded under /lottery/ on these shared hosts.
+FORMER_HOSTS = ["pages.euiyun.com", "geniuskey.github.io"]
 ANALYTICS_SINCE = "2026-01-15"  # First GA4 tag in the portal repository.
 SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
 
@@ -37,21 +39,29 @@ def game_slugs(index):
     return cards.slugs
 
 
+def visits(hosts, path_filter=None):
+    expressions = [{"filter": {"fieldName": "hostName", "inListFilter": {"values": hosts}}}]
+    if path_filter:
+        expressions.append({"filter": {"fieldName": "pagePath", **path_filter}})
+    return {"andGroup": {"expressions": expressions}}
+
+
+def game_paths(path):
+    return {"inListFilter": {"values": [path, f"{path}/", f"{path}/index.html"], "caseSensitive": True}}
+
+
 def report_request(game=None, start="31daysAgo", end="2daysAgo", user_metric="activeUsers"):
     if game:
-        path = f"/lottery/{game}"
-        path_filter = {"inListFilter": {"values": [path, f"{path}/", f"{path}/index.html"], "caseSensitive": True}}
+        current, former = game_paths(f"/{game}"), game_paths(f"/lottery/{game}")
     else:
-        path_filter = {"stringFilter": {"matchType": "PARTIAL_REGEXP", "value": "^/lottery(/|$)", "caseSensitive": True}}
+        current = None  # The whole domain is the portal.
+        former = {"stringFilter": {"matchType": "PARTIAL_REGEXP", "value": "^/lottery(/|$)", "caseSensitive": True}}
 
     return {
         "dateRanges": [{"startDate": start, "endDate": end}],
         "metrics": [{"name": user_metric}, {"name": "screenPageViews"}],
         "dimensionFilter": {
-            "andGroup": {"expressions": [
-                {"filter": {"fieldName": "hostName", "inListFilter": {"values": HOSTS}}},
-                {"filter": {"fieldName": "pagePath", **path_filter}},
-            ]}
+            "orGroup": {"expressions": [visits([HOST], current), visits(FORMER_HOSTS, former)]}
         },
     }
 

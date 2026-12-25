@@ -25,7 +25,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     "github": "geniuskey"
   },
   "urls": {
-    "service": "https://pages.euiyun.com/lottery/{id}/",
+    "service": "https://playpick.euiyun.com/{id}/",
     "repository": "https://github.com/geniuskey/lottery"
   },
   "license": "MIT",
@@ -74,14 +74,14 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{urls.service}">
     <meta property="og:locale" content="ko_KR">
-    <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/og/{id}.jpg">
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/{id}.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{title} — PLAYPICK 추첨 게임">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/og/{id}.jpg">
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/{id}.jpg">
     <meta name="twitter:title" content="{title} – {검색어를 담은 짧은 설명} 추첨 게임">
     <meta name="twitter:description" content="{description}">
     
@@ -145,7 +145,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 <script defer src="../assets/analytics.js"></script>
 ```
 
-태그는 운영 주소의 PLAYPICK 경로에서만 실행됩니다. 측정 ID는 `G-GFTNV73W8L`입니다.
+태그는 운영 주소(`playpick.euiyun.com`)와 옛 주소(`pages.euiyun.com/lottery/`)에서만 실행됩니다. 측정 ID는 `G-GFTNV73W8L`입니다.
 
 ## Side Bar 구성 규격
 * 최상단: 좌측 title, 우측 ? 버튼(도움말 모달)

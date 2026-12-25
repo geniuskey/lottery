@@ -31,11 +31,24 @@ class TrafficTests(unittest.TestCase):
         games = game_slugs(Path(__file__).resolve().parents[1] / "index.html")
         self.assertIn("pinball", games)
         self.assertNotIn("rps-tournament", games)
-        filters = report_request("pinball")["dimensionFilter"]["andGroup"]["expressions"]
-        self.assertEqual(filters[0]["filter"]["inListFilter"]["values"], ["pages.euiyun.com", "geniuskey.github.io"])
-        self.assertEqual(filters[1]["filter"]["inListFilter"]["values"], [
-            "/lottery/pinball", "/lottery/pinball/", "/lottery/pinball/index.html",
+        current, former = self.address_filters("pinball")
+        self.assertEqual([entry["filter"]["inListFilter"]["values"] for entry in current], [
+            ["playpick.euiyun.com"], ["/pinball", "/pinball/", "/pinball/index.html"],
         ])
+        self.assertEqual([entry["filter"]["inListFilter"]["values"] for entry in former], [
+            ["pages.euiyun.com", "geniuskey.github.io"],
+            ["/lottery/pinball", "/lottery/pinball/", "/lottery/pinball/index.html"],
+        ])
+
+    def test_site_total_spans_the_domain_and_the_former_address(self):
+        current, former = self.address_filters()
+        self.assertEqual(len(current), 1)
+        self.assertEqual(current[0]["filter"]["inListFilter"]["values"], ["playpick.euiyun.com"])
+        self.assertEqual(former[1]["filter"]["stringFilter"]["value"], "^/lottery(/|$)")
+
+    def address_filters(self, game=None):
+        groups = report_request(game)["dimensionFilter"]["orGroup"]["expressions"]
+        return [group["andGroup"]["expressions"] for group in groups]
 
     def test_uses_property_timezone_and_independent_site_total(self):
         batches = []

@@ -208,7 +208,7 @@ const cards = new Map([...read('index.html').matchAll(
 )].map(([, id, name, limit, line]) => [id, { name, limit, line }]));
 assert.deepEqual(Object.keys(about).sort(), [...cards.keys()].sort(), 'Every home card needs an introduction');
 
-const site = 'https://pages.euiyun.com/lottery/';
+const site = 'https://playpick.euiyun.com/';
 
 function structuredData(id, { name, limit }, html) {
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];

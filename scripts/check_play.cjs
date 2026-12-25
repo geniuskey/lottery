@@ -102,7 +102,7 @@ async function check(browser, base, game) {
   assert.ok(text, 'has nothing to copy after three minutes');
   // Bingo and the roulette list the winner alone.
   if (!['bingo', 'roulette'].includes(game)) assert.ok(text.includes('막차'), 'leaves out who was added last');
-  const link = 'https://pages.euiyun.com/lottery/' + game + '/';
+  const link = 'https://playpick.euiyun.com/' + game + '/';
   assert.ok(text.endsWith('▶ ' + link), 'copies no link');
   assert.equal(text.split('http').length, 2, 'copies more than one link');
   assert.match(text, /하늘|나래|다솜|막차/, 'copies no names'); // some list the winner alone

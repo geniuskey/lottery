@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Tests](https://github.com/geniuskey/lottery/actions/workflows/tests.yml/badge.svg)](https://github.com/geniuskey/lottery/actions/workflows/tests.yml)
-[![Demo](https://img.shields.io/badge/demo-PLAYPICK-8b5cf6)](https://pages.euiyun.com/lottery/)
+[![Demo](https://img.shields.io/badge/demo-PLAYPICK-8b5cf6)](https://playpick.euiyun.com/)
 
 ## ✨ 특징
 
@@ -51,7 +51,7 @@
 ## 🚀 시작하기
 
 ### 온라인 플레이
-[https://pages.euiyun.com/lottery/](https://pages.euiyun.com/lottery/) 에서 바로 플레이하세요.
+[https://playpick.euiyun.com/](https://playpick.euiyun.com/) 에서 바로 플레이하세요.
 
 ### 로컬 실행
 ```bash

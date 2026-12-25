@@ -1,7 +1,9 @@
 (() => {
   const { hostname, origin, pathname } = window.location;
-  if (!['pages.euiyun.com', 'geniuskey.github.io'].includes(hostname)) return;
-  if (pathname !== '/lottery' && !pathname.startsWith('/lottery/')) return;
+  // The portal lived under /lottery/ on a shared host before it had its own domain.
+  const formerAddress = ['pages.euiyun.com', 'geniuskey.github.io'].includes(hostname) &&
+    (pathname === '/lottery' || pathname.startsWith('/lottery/'));
+  if (hostname !== 'playpick.euiyun.com' && !formerAddress) return;
 
   const measurementId = 'G-GFTNV73W8L';
   window.dataLayer = window.dataLayer || [];
