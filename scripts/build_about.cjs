@@ -1,4 +1,4 @@
-// Writes the introduction and related-game links below every game.
+// Writes the introduction, related-game links and structured data of every game.
 // Names, one-line summaries and player limits come from the home cards.
 // Run node scripts/build_about.cjs after editing the text here or a home card.
 const assert = require('node:assert/strict');
@@ -208,6 +208,41 @@ const cards = new Map([...read('index.html').matchAll(
 )].map(([, id, name, limit, line]) => [id, { name, limit, line }]));
 assert.deepEqual(Object.keys(about).sort(), [...cards.keys()].sort(), 'Every home card needs an introduction');
 
+const site = 'https://pages.euiyun.com/lottery/';
+
+function structuredData(id, { name, limit }, html) {
+  const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];
+  assert.ok(description, `${id}: description`);
+  const url = `${site}${id}/`;
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['VideoGame', 'WebApplication'],
+        '@id': `${url}#game`,
+        name, url, description,
+        image: `${site}assets/og/${id}.jpg`,
+        inLanguage: 'ko-KR',
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any',
+        gamePlatform: 'Web browser',
+        numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 2, maxValue: Number(limit) },
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' },
+        author: { '@type': 'Person', name: 'Euiyun Edwin Kim' },
+        isPartOf: { '@type': 'WebSite', name: 'PLAYPICK', url: site }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'PLAYPICK', item: site },
+          { '@type': 'ListItem', position: 2, name, item: url }
+        ]
+      }
+    ]
+  };
+  return JSON.stringify(data).replaceAll('<', '\\u003c');
+}
+
 const start = '<!-- about:start (scripts/build_about.cjs) -->';
 const end = '<!-- about:end -->';
 const assets = ['<link rel="stylesheet" href="../assets/about.css">', '<script defer src="../assets/about.js"></script>'];
@@ -216,7 +251,10 @@ for (const [id, { heading, text, winners, related }] of Object.entries(about)) {
   assert.ok(new Set(related).size === 4 && !related.includes(id) && related.every(other => cards.has(other)), `${id}: related games`);
   const card = cards.get(id);
   const links = related.map(other => `        <li><a href="../${other}/"><img src="../assets/icons/${other}.svg" width="52" height="52" alt="" loading="lazy"><span><strong>${cards.get(other).name}</strong><span>${cards.get(other).line}</span></span></a></li>`);
+  const file = `${id}/index.html`;
+  let html = read(file);
   const block = `${start}
+  <script type="application/ld+json">${structuredData(id, card, html)}</script>
   <section class="about" lang="ko" aria-labelledby="aboutTitle">
     <div class="about-copy">
       <h2 id="aboutTitle">${card.name}: ${heading}</h2>
@@ -236,8 +274,6 @@ ${links.join('\n')}
     </nav>
   </section>
   ${end}`;
-  const file = `${id}/index.html`;
-  let html = read(file);
   const from = html.indexOf(start);
   if (from >= 0) {
     html = html.slice(0, from) + block + html.slice(html.indexOf(end, from) + end.length);

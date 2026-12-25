@@ -46,7 +46,7 @@
   <link rel="apple-touch-icon" href="../assets/icons/chestnut-survival.png">
   <meta name="robots" content="index, follow">
   <title>밤송이 서바이벌 – 다람쥐 추첨 게임 | PLAYPICK</title>
-  <link rel="preload" href="art/grove.webp" as="image">
+  <link rel="preload" href="art/title.webp" imagesrcset="art/title-800.webp 800w, art/title.webp 1200w" imagesizes="68vw" as="image" type="image/webp" fetchpriority="high">
   <style>
     @font-face {
       font-family: Nunito;
@@ -993,7 +993,7 @@
       <button id="full" aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 24 24"><path class="on" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="off" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
     </div>
     <div class="intro">
-      <img src="art/title.webp" width="1200" height="400" alt="밤송이 서바이벌">
+      <img src="art/title.webp" srcset="art/title-800.webp 800w, art/title.webp 1200w" sizes="68vw" fetchpriority="high" width="1200" height="400" alt="밤송이 서바이벌">
       <p>피하고, 밀치고, 마지막 통나무 속 한 자리를 차지하세요!</p>
     </div>
     <div id="warning" role="status"></div>
@@ -1594,6 +1594,8 @@ const Forest = (() => {
   }
 
   async function init() {
+    // On slow connections the title should not share bandwidth with the scenery.
+    await document.querySelector('.intro img')?.decode?.().catch(() => {});
     await Promise.all(['grove', 'stand', 'look', 'stride', 'burr', 'open', 'nut', 'leaf'].map(async (name) => {
       const img = new Image(); img.src = 'art/' + name + '.webp'; await img.decode();
       if (name === 'stride') {
@@ -2318,6 +2320,7 @@ const Chestnut = (() => {
 })();
 </script>
   <!-- about:start (scripts/build_about.cjs) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://pages.euiyun.com/lottery/chestnut-survival/#game","name":"밤송이 서바이벌","url":"https://pages.euiyun.com/lottery/chestnut-survival/","description":"떨어지는 밤송이를 피하고 서로 밀치고 모자를 빼앗다가, 마지막 통나무 속 한 자리를 차지하면 이기는 다람쥐 추첨 게임. 최대 60명까지 함께합니다.","image":"https://pages.euiyun.com/lottery/assets/og/chestnut-survival.jpg","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":60},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://pages.euiyun.com/lottery/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://pages.euiyun.com/lottery/"},{"@type":"ListItem","position":2,"name":"밤송이 서바이벌","item":"https://pages.euiyun.com/lottery/chestnut-survival/"}]}]}</script>
   <section class="about" lang="ko" aria-labelledby="aboutTitle">
     <div class="about-copy">
       <h2 id="aboutTitle">밤송이 서바이벌: 다람쥐들이 대신 뛰는 추첨</h2>
