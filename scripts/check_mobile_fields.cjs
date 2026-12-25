@@ -2,6 +2,7 @@
 // iOS zooms the page into any focused field whose text is smaller than 16px.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
@@ -44,7 +45,7 @@ async function check(browser, name) {
   const browser = await chromium.launch();
   try {
     const queue = [...pages], problems = [];
-    await Promise.all(Array.from({ length: 6 }, async () => {
+    await Promise.all(Array.from({ length: Math.min(6, os.availableParallelism()) }, async () => {
       while (queue.length) problems.push(...await check(browser, queue.shift()));
     }));
     assert.deepEqual(problems.sort(), []);

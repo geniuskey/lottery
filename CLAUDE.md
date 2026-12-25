@@ -183,6 +183,9 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - **측정**: 방문당 첫 추첨(`draw_start`)과 결과 복사(`share`)를 GA4로 보냅니다. 참가 인원수만 보내고 이름은 절대 보내지 않습니다.
 - 고친 뒤에는 `node scripts/check_play.cjs`(Playwright 필요)를 실행합니다. 모든 게임을 끝까지 진행해 봅니다. `BROWSER=webkit`을 앞에 붙이면 Safari 엔진으로 확인합니다.
 
+## 자동 테스트
+`main` 푸시와 PR마다 GitHub Actions(`tests.yml`)가 `scripts/test_*.cjs`와 `scripts/check_*.cjs`를 모두 실행합니다. 같은 이름 형식으로 만든 새 파일도 자동으로 포함됩니다. 실패해도 사이트 배포는 막지 않으므로 푸시한 뒤 결과를 확인합니다.
+
 ## Footer 버튼 코드
 ```html
 <div class="sidebar-footer">

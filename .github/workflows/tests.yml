@@ -29,3 +29,39 @@ jobs:
           node-version: '26'
       - name: Test the games
         run: node --test --test-shard=${{ matrix.shard }}/4 scripts/test_*.cjs
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Playing every game to its end takes the longest, so three jobs share it.
+        part: [rest, play 0, play 1, play 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Check the games in a browser
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [[ "$PART" == rest ]]; then
+            failed=0
+            for file in scripts/check_*.cjs; do
+              [[ "$file" == scripts/check_play.cjs ]] && continue
+              echo "== $file"
+              node "$file" || failed=1
+            done
+            exit $failed
+          fi
+          mapfile -t games < <(ls -d */index.html | cut -d/ -f1 | awk -v part="${PART#play }" 'NR % 3 == part')
+          echo "${games[@]}"
+          TIMES=1 node scripts/check_play.cjs "${games[@]}"

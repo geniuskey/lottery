@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const engine = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=webkit stands in for Safari
 
@@ -132,7 +133,7 @@ async function check(browser, base, game) {
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await engine.launch({ executablePath: process.env.CHROMIUM_PATH });
   const failed = [];
-  await Promise.all(Array.from({ length: 8 }, async () => {
+  await Promise.all(Array.from({ length: Math.min(8, os.availableParallelism()) }, async () => {
     while (queue.length) {
       const game = queue.shift(), from = Date.now();
       await check(browser, base, game).catch((error) => failed.push(game + ': ' + error.message.replace(/\s+/g, ' ').slice(0, 300)));
