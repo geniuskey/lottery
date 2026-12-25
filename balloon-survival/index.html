@@ -268,6 +268,7 @@
   <script defer src="../assets/analytics.js"></script>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -1968,22 +1969,7 @@ class Sound {
   }
   async function copyResult() {
     if (!state.lastResult) return toast('추첨이 끝난 뒤 복사할 수 있어요.');
-    try {
-      await navigator.clipboard.writeText(state.lastResult);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = state.lastResult;
-      area.style.position = 'fixed';
-      area.style.opacity = 0;
-      (els.result.open ? els.result : document.body).append(area);
-      area.select();
-      try {
-        if (!document.execCommand('copy')) return toast('클립보드 접근을 허용해 주세요.');
-      } finally {
-        area.remove();
-      }
-    }
-    toast('전체 결과를 복사했습니다.');
+    toast(await Play.copy(state.lastResult) ? '전체 결과를 복사했습니다.' : '클립보드 접근을 허용해 주세요.');
   }
   function resizeCelebration() {
     const dpr = Math.min(devicePixelRatio || 1, 2);

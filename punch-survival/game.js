@@ -523,12 +523,7 @@
       message('완료된 결과가 없습니다.');
       return;
     }
-    try {
-      await navigator.clipboard.writeText(lastResult);
-      message('전체 결과를 복사했습니다.');
-    } catch {
-      message('클립보드 복사 권한을 확인해 주세요.');
-    }
+    message((await Play.copy(lastResult)) ? '전체 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
   function soundIcon() {
     els.sound.querySelector('use').setAttribute('href', sound ? '#speaker' : '#mute');

@@ -466,6 +466,7 @@
     </style>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
     <div class="container">
@@ -4331,35 +4332,22 @@ const Neon = (() => {
             });
 
             async function copyResult(button) {
-                const text = game.getResultText();
-                try {
-                    if (navigator.clipboard?.writeText) {
-                        await navigator.clipboard.writeText(text);
-                    } else {
-                        const textarea = document.createElement('textarea');
-                        textarea.value = text;
-                        textarea.style.position = 'fixed';
-                        textarea.style.opacity = '0';
-                        document.body.appendChild(textarea);
-                        textarea.select();
-                        document.execCommand('copy');
-                        textarea.remove();
-                    }
-                    if (button.id === 'copyResultBtn') {
-                        const originalLabel = button.getAttribute('aria-label');
-                        button.setAttribute('aria-label', '결과 복사 완료');
-                        button.dataset.tooltip = '복사 완료 ✓';
-                        setTimeout(() => {
-                            button.setAttribute('aria-label', originalLabel);
-                            button.dataset.tooltip = '결과 복사';
-                        }, 1400);
-                    } else {
-                        const original = button.textContent;
-                        button.textContent = '✓ 복사됨';
-                        setTimeout(() => { button.textContent = original; }, 1400);
-                    }
-                } catch (error) {
+                if (!await Play.copy(game.getResultText())) {
                     alert('결과를 복사하지 못했습니다. 브라우저 권한을 확인해 주세요.');
+                    return;
+                }
+                if (button.id === 'copyResultBtn') {
+                    const originalLabel = button.getAttribute('aria-label');
+                    button.setAttribute('aria-label', '결과 복사 완료');
+                    button.dataset.tooltip = '복사 완료 ✓';
+                    setTimeout(() => {
+                        button.setAttribute('aria-label', originalLabel);
+                        button.dataset.tooltip = '결과 복사';
+                    }, 1400);
+                } else {
+                    const original = button.textContent;
+                    button.textContent = '✓ 복사됨';
+                    setTimeout(() => { button.textContent = original; }, 1400);
                 }
             }
             document.getElementById('copyResultBtn').addEventListener('click', event => copyResult(event.currentTarget));

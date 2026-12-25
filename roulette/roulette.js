@@ -675,25 +675,7 @@ async function copyResult() {
     showToast('완료된 룰렛 결과가 없습니다.');
     return;
   }
-  try {
-    await navigator.clipboard.writeText(state.lastResult);
-  } catch {
-    const textarea = document.createElement('textarea');
-    textarea.value = state.lastResult;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    let copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch {
-    } finally {
-      textarea.remove();
-    }
-    if (!copied) return showToast('결과를 복사할 수 없습니다.');
-  }
-  showToast('당첨 결과와 해시를 복사했습니다.');
+  showToast((await Play.copy(state.lastResult)) ? '당첨 결과와 해시를 복사했습니다.' : '결과를 복사할 수 없습니다.');
 }
 function showToast(message) {
   clearTimeout(state.toastTimer);

@@ -386,12 +386,7 @@
       ...match.result.map((p,i)=>(i+1)+'. '+p.label+' · '+fate(p)+' · 통산 '+p.sum+'점 · 불 '+p.allBulls+' · 트리플 '+p.allTriples+(p.steals?' · 강탈 '+p.steals:'')),
       '경기 기록 '+match.time.toFixed(1)+'s · HASH '+draw.hash
     ].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      toast('전체 결과를 복사했습니다.');
-    } catch {
-      toast('클립보드 복사 권한을 확인해 주세요.');
-    }
+    toast(await Play.copy(text) ? '전체 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
   function soundIcon() {
     button('sound',sound.enabled?'volume':'mute',sound.enabled?'소리 끄기':'소리 켜기');

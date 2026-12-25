@@ -622,7 +622,6 @@ class ZombieSurvival {
       ...this.infectedOrder.map((e, i) => i + 1 + '. ' + e.name + ' (' + format(e.time) + ')'),
       '',
       'HASH ' + seed.hash,
-      'https://pages.euiyun.com/lottery/zombie-arena/',
     ].join('\n');
   }
 
@@ -757,11 +756,6 @@ $('replay').onclick = () => {
   game.start(true);
 };
 $('copyResultBtn').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(game.getResultText());
-    toast(t('copied'));
-  } catch {
-    toast(t('error'));
-  }
+  toast(t((await Play.copy(game.getResultText())) ? 'copied' : 'error'));
 };
 if (new URLSearchParams(location.search).has('qa')) window.__zombieArenaGame = game;

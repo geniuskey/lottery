@@ -243,8 +243,7 @@
   }
   async function copy() {
     if (!state.lastResult) { toast('완료된 납치 결과가 없습니다.'); return; }
-    try { await navigator.clipboard.writeText(state.lastResult); } catch { const t = document.createElement('textarea'); t.value = state.lastResult; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-    toast('결과를 복사했습니다.');
+    toast(await Play.copy(state.lastResult) ? '결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
   function resizeCelebration() { const dpr = Math.min(devicePixelRatio || 1, 2), c = els.celebration; c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); c.style.width = `${innerWidth}px`; c.style.height = `${innerHeight}px`; }
   function startCelebration() {

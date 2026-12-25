@@ -940,18 +940,7 @@
 
   async function copy() {
     if (phase !== 'COMPLETE') return toast('추첨이 끝나면 결과를 복사할 수 있어요.');
-    const text = resultText();
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const box = element('textarea', '', text);
-      (document.querySelector('dialog[open]') || document.body).append(box);
-      box.select();
-      const ok = document.execCommand('copy');
-      box.remove();
-      if (!ok) return toast('클립보드에 접근할 수 없습니다.');
-    }
-    toast('당첨자, 추첨 기록과 시드를 복사했습니다.');
+    toast(await Play.copy(resultText()) ? '당첨자, 추첨 기록과 시드를 복사했습니다.' : '클립보드에 접근할 수 없습니다.');
   }
 
   function setSetup(show) {

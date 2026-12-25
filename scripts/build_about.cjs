@@ -245,7 +245,8 @@ function structuredData(id, { name, limit }, html) {
 
 const start = '<!-- about:start (scripts/build_about.cjs) -->';
 const end = '<!-- about:end -->';
-const assets = ['<link rel="stylesheet" href="../assets/about.css">', '<script defer src="../assets/about.js"></script>'];
+const assets = ['<link rel="stylesheet" href="../assets/about.css">', '<script defer src="../assets/about.js"></script>',
+  '<script defer src="../assets/play.js"></script>'];
 
 for (const [id, { heading, text, winners, related }] of Object.entries(about)) {
   assert.ok(new Set(related).size === 4 && !related.includes(id) && related.every(other => cards.has(other)), `${id}: related games`);

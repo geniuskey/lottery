@@ -333,6 +333,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
     </style>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
 <aside class="panel" aria-label="게임 설정과 순위">
@@ -2760,10 +2761,7 @@ class Sound {
   }
   async function copy() {
     if (match.phase !== 'done') return toast('경기가 끝난 뒤 복사할 수 있어요.');
-    try {
-      await navigator.clipboard.writeText(resultText());
-      toast('전체 결과를 복사했어요.');
-    } catch { toast('클립보드 권한을 확인해 주세요.'); }
+    toast(await Play.copy(resultText()) ? '전체 결과를 복사했어요.' : '클립보드 권한을 확인해 주세요.');
   }
   function soundIcon() {
     $('sound').classList.toggle('off', !sound.enabled);

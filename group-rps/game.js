@@ -250,13 +250,7 @@
   }
   async function copyResult() {
     if (!lastResult) { toast('완료된 경기 결과가 없습니다.'); return; }
-    try { await navigator.clipboard.writeText(lastResult); }
-    catch {
-      const textarea = document.createElement('textarea'); textarea.value = lastResult;
-      textarea.style.position = 'fixed'; textarea.style.opacity = '0'; document.body.appendChild(textarea);
-      textarea.select(); document.execCommand('copy'); textarea.remove();
-    }
-    toast('경기 결과를 복사했습니다.');
+    toast(await Play.copy(lastResult) ? '경기 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
   function toast(message) {
     clearTimeout(toastTimer); els.toast.textContent = message; els.toast.classList.add('show');

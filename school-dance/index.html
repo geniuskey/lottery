@@ -560,6 +560,7 @@
   </style>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2474,18 +2475,7 @@
 
     async function copyResult() {
       if (!winners.length) return showToast('게임이 끝나면 결과를 복사할 수 있어요.');
-      const text = getResultText();
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('결과를 복사했어요.');
-      } catch {
-        const fallback = document.createElement('textarea');
-        fallback.value = text;
-        (winnerOverlay.open ? winnerOverlay : document.body).append(fallback);
-        fallback.select();
-        try { showToast(document.execCommand('copy') ? '결과를 복사했어요.' : '복사에 실패했어요.'); }
-        finally { fallback.remove(); }
-      }
+      showToast(await Play.copy(getResultText()) ? '결과를 복사했어요.' : '복사에 실패했어요.');
     }
 
     function setSpeed(value) {

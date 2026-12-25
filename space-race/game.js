@@ -797,22 +797,7 @@
   }
   async function copy() {
     if (!lastResult) return toast('레이스를 마치면 결과를 복사할 수 있습니다.');
-    try {
-      await navigator.clipboard.writeText(lastResult);
-    } catch {
-      const input = document.createElement('textarea');
-      (result.open ? result : document.body).append(input);
-      input.value = lastResult;
-      input.select();
-      try {
-        if (!document.execCommand('copy')) throw Error();
-      } catch {
-        return toast('클립보드 권한을 확인하세요.');
-      } finally {
-        input.remove();
-      }
-    }
-    toast('전체 순위를 복사했습니다.');
+    toast((await Play.copy(lastResult)) ? '전체 순위를 복사했습니다.' : '클립보드 권한을 확인하세요.');
   }
   for (const el of [roster, density, speed])
     el.addEventListener(el === roster ? 'input' : 'change', () => {

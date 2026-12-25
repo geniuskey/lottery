@@ -928,6 +928,7 @@
   <script defer src="../assets/analytics.js"></script>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2242,11 +2243,7 @@ const Chestnut = (() => {
   }
   async function copy() {
     if (!lastResult) { toast('경기가 끝나면 결과를 복사할 수 있어요.'); return; }
-    let done = false;
-    try { await navigator.clipboard.writeText(lastResult); done = true; } catch {
-      const field = document.createElement('textarea'); field.value = lastResult;
-      ($('result').open ? $('result').querySelector('section') : document.body).append(field); field.select(); done = document.execCommand('copy'); field.remove();
-    }
+    const done = await Play.copy(lastResult);
     if (!done) toast('복사하지 못했습니다.'); else if ($('result').open) $('resultCopy').textContent = '복사 완료'; else toast('전체 결과를 복사했습니다.');
   }
 
@@ -2296,6 +2293,8 @@ const Chestnut = (() => {
     new ResizeObserver(() => { Forest.resize(); draw(); }).observe($('game'));
     document.fonts.ready.then(() => { Forest.clearLabels(); draw(); });
     if (qa) window.__CHESTNUT_QA__ = { start, reset, seek, snapshot, parse: Chestnut.parse, get match() { return match; } };
+    // Unless this ran before the deferred script, which then does it.
+    if (typeof Play !== 'undefined') Play.carry();
   }
   for (const field of [names, winners, tempo, $('start')]) field.disabled = true;
   Forest.init().then(setup).catch((error) => { console.error(error); $('callout').textContent = '게임을 불러오지 못했습니다. 새로고침해 주세요.'; });

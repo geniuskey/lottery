@@ -443,26 +443,7 @@
       message('완료된 결과가 없습니다.');
       return;
     }
-    try {
-      await navigator.clipboard.writeText(lastResult);
-      message('전체 결과를 복사했습니다.');
-    } catch {
-      // Older browsers and local HTTP previews can lack the Clipboard API.
-      const input = document.createElement('textarea');
-      input.style.cssText = 'position:fixed;inset:0;opacity:0';
-      input.value = lastResult;
-      const focused = document.activeElement;
-      (els.result.open ? els.result : document.body).append(input);
-      input.select();
-      try {
-        message(
-          document.execCommand('copy') ? '전체 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.',
-        );
-      } finally {
-        input.remove();
-        focused?.focus({ preventScroll: true });
-      }
-    }
+    message((await Play.copy(lastResult)) ? '전체 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
 
   function resize() {

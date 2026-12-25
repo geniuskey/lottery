@@ -641,12 +641,9 @@
       lines.push('', i + '라운드 탈락', ...game.players.filter((p) => p.out === i).map((p) => p.label));
     }
     const target = ui.result.open ? ui.resultCopy : ui.copyResultBtn;
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      ui.toast.textContent = '전체 결과를 복사했어요.';
-    } catch {
-      ui.toast.textContent = '복사할 수 없어요. 클립보드 권한을 확인해 주세요.';
-    }
+    ui.toast.textContent = (await Play.copy(lines.join('\n')))
+      ? '전체 결과를 복사했어요.'
+      : '복사할 수 없어요. 클립보드 권한을 확인해 주세요.';
     target.parentElement.append(ui.toast);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => (ui.toast.textContent = ''), 2100);

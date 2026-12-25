@@ -272,6 +272,7 @@
     </style>
 <link rel="stylesheet" href="../assets/about.css">
 <script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
 </head>
 <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -2328,18 +2329,7 @@
             ...order.map((b,i)=>(i+1)+'위  '+b.name+' ('+(b.id+1)+'번)  '+b.time.toFixed(3)+'초'),
             '시드 '+seed,'SHA-256 '+hash
         ].join('\n');
-        try {
-            await navigator.clipboard.writeText(text);
-            toast('결과와 시드를 복사했습니다.');
-        } catch {
-            const field=document.createElement('textarea');
-            field.value=text;
-            (document.querySelector('dialog[open]')||document.body).append(field);
-            field.select();
-            const copied=document.execCommand('copy');
-            field.remove();
-            toast(copied?'결과와 시드를 복사했습니다.':'클립보드 권한을 확인하세요.');
-        }
+        toast(await Play.copy(text)?'결과와 시드를 복사했습니다.':'클립보드 권한을 확인하세요.');
     }
     participants.oninput=()=>{
         settings.set('participants',participants.value); prepare();

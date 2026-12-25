@@ -498,12 +498,7 @@ let tape = [];
   }
   async function copy() {
     if (!result) return toast('완료된 결과가 없습니다.');
-    try {
-      await navigator.clipboard.writeText(result);
-      toast('전체 결과를 복사했습니다.');
-    } catch {
-      toast('클립보드 복사 권한을 확인해 주세요.');
-    }
+    toast((await Play.copy(result)) ? '전체 결과를 복사했습니다.' : '클립보드 복사 권한을 확인해 주세요.');
   }
 
   // ------------------------------------------------------------ flippers by hand
