@@ -46,7 +46,8 @@
   <link rel="canonical" href="https://geniuskey.github.io/lottery/marble-olympics/">
   
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏅</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/marble-olympics.svg">
+  <link rel="apple-touch-icon" href="../assets/icons/marble-olympics.png">
   
   <!-- 구조화된 데이터 (JSON-LD) -->
   <script type="application/ld+json">
@@ -119,7 +120,7 @@
   <link rel="canonical" href="https://geniuskey.github.io/lottery/">
   
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   
   <!-- 구조화된 데이터 (JSON-LD) - 웹사이트 -->

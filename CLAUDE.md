@@ -78,14 +78,21 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{urls.service}">
     <meta property="og:locale" content="ko_KR">
+    <meta property="og:image" content="https://pages.euiyun.com/lottery/assets/og/{id}.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{title} — PLAYPICK 추첨 게임">
     
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/og/{id}.jpg">
     <meta name="twitter:title" content="{emoji} {title}">
     <meta name="twitter:description" content="{description}">
     
     <!-- 추가 SEO -->
     <link rel="canonical" href="{urls.service}">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/{id}.svg">
+    <link rel="apple-touch-icon" href="../assets/icons/{id}.png">
     <meta name="robots" content="index, follow">
     
     <!-- 기타 리소스 -->
@@ -105,9 +112,20 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 | og:description | 공유 시 설명 | @game-meta description |
 | og:url | 페이지 URL | @game-meta urls.service |
 | og:locale | 언어/지역 | "ko_KR" 기본 |
-| twitter:card | 카드 유형 | "summary" 기본 |
+| og:image | 공유 이미지 | `assets/og/{id}.jpg`의 전체 주소 (상대 경로 금지) |
+| twitter:card | 카드 유형 | "summary_large_image" 고정 |
 | canonical | 대표 URL | @game-meta urls.service |
 | robots | 크롤링 지시 | "index, follow" 고정 |
+
+## 아이콘 규격
+- 게임마다 전용 아이콘 `assets/icons/{id}.svg`를 만듭니다. 사이트 아이콘은 `favicon.svg`입니다.
+- 64×64 viewBox, 모서리 `rx="14"` 타일, 게임 고유의 배경 그라데이션 위에 핵심 소재 하나만 크게 그립니다. 글자와 이모지는 쓰지 않고, 16px에서도 알아볼 수 있어야 합니다.
+- SVG를 만들거나 고친 뒤 `node scripts/build_icons.cjs`로 홈 화면용 180px PNG를 다시 만듭니다.
+
+## 공유(OG) 이미지 규격
+- 1200×630 JPG `assets/og/{id}.jpg`를 사용합니다. 홈은 `assets/og/home.jpg`입니다.
+- `node scripts/build_og_images.cjs {id}`가 홈 카드의 제목·소개·그림과 게임 아이콘으로 만듭니다. 카드나 아이콘을 바꾸면 다시 실행합니다. 주인공이 글자에 가리면 스크립트의 `crop` 값을 조정합니다.
+- 이미 공유된 이미지를 바꿀 때는 주소 뒤에 `?v=2`처럼 버전을 붙여야 메신저 캐시가 갱신됩니다.
 
 ## Google Analytics 규격
 게임 페이지의 `<head>`에서 공용 Analytics 태그를 불러옵니다. 포털에서는 `./assets/analytics.js`를 사용합니다.
