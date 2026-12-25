@@ -23,7 +23,7 @@ const about = {
       '참가자마다 네온 자동차 한 대를 받아 자동으로 달리고, 결승선을 가장 먼저 지난 사람이 우승합니다. 경찰과 유도탄이 선두만 노리기 때문에 앞서 있다고 안심할 수 없습니다.',
       '지름길과 끊어진 다리, 엔진이 터지는 마지막 직선까지 지나면 전체 순위가 기록으로 남습니다. 발표 순서처럼 1등부터 꼴찌까지 한꺼번에 정해야 할 때 잘 맞습니다. 트랙 길이로 경기 시간을 조절할 수 있습니다.'
     ],
-    winners: '1명 (전체 순위 제공)', related: ['space-race', 'avalanche-rush', 'marble-olympics', 'gold-train']
+    winners: '1명 (전체 순위 제공)', related: ['space-race', 'avalanche-rush', 'marble-olympics', 'chariot-race']
   },
   'marble-olympics': {
     heading: '구슬 레이스로 하는 추첨',
@@ -39,7 +39,7 @@ const about = {
       '모두가 스노보드를 타고 뒤에서 덮쳐 오는 눈사태를 피해 달립니다. 마지막 얼음 호수에서 떨어지지 않고 낭떠러지 끝에 가장 가까이 멈춘 사람이 당첨됩니다.',
       '밀치고 눈덩이를 던지며 앞서가도, 너무 빠르면 낭떠러지로 떨어집니다. 출발 자리는 매번 무작위로 섞으므로 이름을 먼저 적었다고 유리하지 않습니다. 탈출 기회와 경기 길이를 바꿔 짧게도 길게도 즐길 수 있습니다.'
     ],
-    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'lava-escape', 'neon-race', 'gold-train']
+    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'lava-escape', 'sky-dive', 'gold-train']
   },
   'gold-train': {
     heading: '금괴 쟁탈전으로 하는 추첨',
@@ -47,7 +47,7 @@ const about = {
       '끊어진 다리로 폭주하는 열차 지붕에서 금괴를 두고 다툽니다. 오래 쥐고 있던 사람이 아니라, 열차가 다리를 뛰어넘어 착지하는 순간 금괴를 쥔 사람이 당첨됩니다.',
       '올가미와 줄다리기, 캄캄한 터널과 급정거가 금괴의 주인을 계속 바꿉니다. 마지막 1초에 결과가 뒤집힐 수 있어 여러 사람이 함께 보는 경품 추첨에 어울립니다. 당첨 인원만큼 금괴 수를 늘릴 수 있습니다.'
     ],
-    winners: '1명, 2명, 3명, 5명', related: ['avalanche-rush', 'lava-escape', 'tornado-escape', 'punch-survival']
+    winners: '1명, 2명, 3명, 5명', related: ['avalanche-rush', 'lava-escape', 'tornado-escape', 'night-heist']
   },
   'lava-escape': {
     heading: '화산 탈출로 하는 추첨',
@@ -55,7 +55,7 @@ const about = {
       '차오르는 용암을 피해 바위를 타고 화산을 오릅니다. 정상에 온 마지막 헬기의 좌석 수가 곧 당첨 인원이고, 줄사다리를 끝까지 올라 자리를 차지한 사람이 당첨됩니다.',
       '남의 머리를 밟고 더 높이 뛰거나 사다리에 매달린 사람의 다리를 잡아당기기도 합니다. 용암은 남은 인원에 맞춰 빨라지거나 느려집니다. 목숨 수를 1개로 줄이면 초반부터 긴장감이 커집니다.'
     ],
-    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'avalanche-rush', 'gravity-orbit', 'gold-train']
+    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'avalanche-rush', 'kaiju-climb', 'gold-train']
   },
   'tornado-escape': {
     heading: '재난 탈출로 하는 대규모 추첨',
@@ -64,6 +64,38 @@ const about = {
       '한 번에 200명까지 달릴 수 있어 전 직원 행사나 방송 시청자 추첨처럼 사람이 많은 자리에 알맞습니다. 당첨 인원도 10명까지 고를 수 있습니다. 순위표에서 이름을 누르면 그 사람만 따라가며 응원할 수 있습니다.'
     ],
     winners: '1명, 2명, 3명, 5명, 10명', related: ['avalanche-rush', 'lava-escape', 'roulette', 'group-rps']
+  },
+  'kaiju-climb': {
+    heading: '괴수 영화처럼 하는 추첨',
+    text: [
+      '한밤의 도시를 걷는 거대 괴수의 꼬리에 모두 함께 올라타 머리를 향해 기어오릅니다. 괴수가 바다로 들어가면 물이 몸을 타고 차오르고, 낮은 곳에 있는 사람부터 휩쓸려 나갑니다.',
+      '꼬리 채찍에 맞으면 꼴찌가 단숨에 선두로 날아오르기도 합니다. 머리 위에 남은 몇 사람은 간식을 노리는 괴수의 입을 피해 뿔을 붙잡고 버티고, 끝까지 남은 사람이 당첨됩니다. 발표자나 벌칙자를 한 명만 뽑을 때도 긴장이 오래갑니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['lava-escape', 'chaser-survival', 'sky-dive', 'tornado-escape']
+  },
+  'sky-dive': {
+    heading: '스카이다이빙으로 하는 추첨',
+    text: [
+      '4,000m 상공의 수송기에서 모두 뛰어내려, 까마득한 아래에 있는 작은 수영장에 가장 먼저 빠진 사람이 당첨됩니다. 낙하산이 펴지면 위로 끌려 올라가고 복귀 기회가 없으면 그대로 탈락하기 때문에, 서로 상대의 줄을 잡아당깁니다.',
+      '순위는 고도로 정해져서 화면 아래쪽에 있을수록 앞선 사람입니다. 앞선 사람은 새 떼와 열기구를 먼저 만나고, 뒤처진 사람은 떨어지는 화물을 타고 앞지를 수 있습니다. 사람이 많으면 도심에 들어가기 전에 안전선이 올라와, 먼저 통과한 몇 명만 결승에 남습니다. 경기 길이를 바꾸면 뛰어내리는 높이도 달라집니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['avalanche-rush', 'balloon-survival', 'kaiju-climb', 'chariot-race']
+  },
+  'chariot-race': {
+    heading: '고대 전차 경주로 하는 추첨',
+    text: [
+      '쌍두마차를 탄 참가자들이 관중으로 가득한 원형 경기장을 돕니다. 황제가 지루해할 때마다 사자와 불 항아리가 나오고, 부서진 전차는 다음 바퀴에도 그 자리에 남아 장애물이 됩니다.',
+      '전차가 부서져도 말에 올라타 계속 달릴 수 있습니다. 마지막 직선에서는 모두 땅에 나뒹굴고, 남은 30미터를 걷고 기어서 결승선을 가장 먼저 넘은 사람이 당첨됩니다. 바퀴 수로 경기 시간을 조절할 수 있습니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['neon-race', 'gold-train', 'marble-olympics', 'sky-dive']
+  },
+  'night-heist': {
+    heading: '보물 훔치기로 하는 추첨',
+    text: [
+      '한밤의 박물관에 숨어든 괴도들이 방마다 보물을 쓸어 담고, 셔터가 닫히기 전에 다음 방으로 빠져나갑니다. 보물을 많이 담을수록 순위는 높지만, 가방이 커져 발이 느려지고 셔터에 끼기도 합니다.',
+      '가방을 통째로 바꿔치기하면 1등과 꼴찌가 뒤바뀌기도 합니다. 탈출 차량에 올라탄 몇 명만 감정 무대에 서고, 감정사가 보물을 세 점씩 확인해 가짜는 0원, 국보급은 네 배로 칩니다. 마지막 감정가가 가장 높은 사람이 당첨됩니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['gold-train', 'bomb', 'chariot-race', 'kaiju-climb']
   },
   'zombie-arena': {
     heading: '좀비 서바이벌로 하는 추첨',
@@ -103,7 +135,7 @@ const about = {
       '언제 터질지 모르는 폭탄을 서로에게 던집니다. 터지는 순간 가장 가까이 있던 사람이 날아가고, 목표 인원만 남으면 살아남은 사람이 모두 우승합니다.',
       '던지는 척 속이거나 되받아치고, 옆 사람을 방패로 삼기도 합니다. 첫 폭탄에는 아무도 탈락하지 않아 시작하자마자 끝나는 일이 없습니다. 벌칙이나 심부름할 사람을 정하는 소규모 모임에 어울립니다.'
     ],
-    winners: '1~5명', related: ['punch-survival', 'chair', 'chaser-survival', 'school-dance']
+    winners: '1~5명', related: ['punch-survival', 'chair', 'night-heist', 'school-dance']
   },
   roulette: {
     heading: '이름을 넣고 돌리는 온라인 돌림판',
@@ -127,7 +159,7 @@ const about = {
       '화난 술래의 주먹을 피해 옥상에서 끝까지 살아남으면 당첨됩니다. 참가자들은 옆으로 뛰고, 주먹 밑으로 미끄러지고, 상자 뒤에 숨으며 스스로 움직입니다.',
       '술래는 자기를 자주 피한 사람과 체력이 많은 사람을 특히 싫어해서 앞서는 사람도 위험합니다. 옥상 끝에 한 번은 매달려 버틸 수 있습니다. 시작 HP를 높이면 주먹이 더 많이 오가는 긴 경기가 됩니다.'
     ],
-    winners: '1~10명', related: ['devil-survival', 'zombie-arena', 'school-dance', 'punch-survival']
+    winners: '1~10명', related: ['devil-survival', 'zombie-arena', 'school-dance', 'kaiju-climb']
   },
   'devil-survival': {
     heading: '악마를 피해 버티는 추첨',
@@ -159,7 +191,7 @@ const about = {
       '참가자가 저마다 열기구를 타고 떠오릅니다. 지붕에 닿으면 탈락하고, 가장 늦게까지 하늘에 남은 사람이 이깁니다.',
       '다트에 맞아도 구멍을 고치고 모래주머니를 던져 다시 떠오를 수 있습니다. 번개는 가장 높은 열기구에 떨어지니 높이 난다고 유리하지만은 않습니다. 바람을 강풍으로 바꾸면 비행이 짧아지고, 재생 속도를 바꿔도 결과는 같습니다.'
     ],
-    winners: '1~5명', related: ['ufo-abduction', 'disk-shove', 'chestnut-survival', 'gravity-orbit']
+    winners: '1~5명', related: ['ufo-abduction', 'disk-shove', 'chestnut-survival', 'sky-dive']
   },
   'dart-tournament': {
     heading: '다트 점수로 겨루는 추첨',
