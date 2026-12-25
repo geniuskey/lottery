@@ -16,6 +16,10 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,4 +28,4 @@ jobs:
         with:
           node-version: '26'
       - name: Test the games
-        run: node --test scripts/test_*.cjs
+        run: node --test --test-shard=${{ matrix.shard }}/4 scripts/test_*.cjs
