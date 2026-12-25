@@ -732,7 +732,7 @@
       '회';
     by('summary').textContent = summary;
     lastResult = [
-      '🚀 PLAYPICK 코스믹 부스트 레이스 · 16.8 km',
+      '🚀 PLAYPICK 우주 경주 · 16.8 km',
       '1·2위 ' + margin(),
       ...game.finishOrder.map((s) => s.rank + '. ' + s.label + ' · ' + format(s)),
       summary,

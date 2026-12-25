@@ -60,11 +60,11 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 ```html
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <script defer src="../assets/analytics.js"></script>
 
-    <title>{emoji} {title}</title>
+    <title>{title} – {검색어를 담은 짧은 설명} 추첨 게임 | PLAYPICK</title>
 
     <!-- SEO 기본 -->
     <meta name="description" content="{description}">
@@ -74,7 +74,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     <!-- Open Graph (카카오톡, 페이스북, 슬랙 등) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="추첨 게임 포탈">
-    <meta property="og:title" content="{emoji} {title}">
+    <meta property="og:title" content="{title} – {검색어를 담은 짧은 설명} 추첨 게임">
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{urls.service}">
     <meta property="og:locale" content="ko_KR">
@@ -86,7 +86,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://pages.euiyun.com/lottery/assets/og/{id}.jpg">
-    <meta name="twitter:title" content="{emoji} {title}">
+    <meta name="twitter:title" content="{title} – {검색어를 담은 짧은 설명} 추첨 게임">
     <meta name="twitter:description" content="{description}">
     
     <!-- 추가 SEO -->
@@ -108,7 +108,8 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 | keywords | 검색 키워드 | 제목, 카테고리, 관련어 조합 |
 | og:type | 콘텐츠 유형 | "website" 고정 |
 | og:site_name | 사이트명 | "추첨 게임 포탈" 고정 |
-| og:title | 공유 시 제목 | emoji + title |
+| title | 검색 결과 제목 | 페이지마다 다르게, "추첨"을 포함해 이모지 없이 작성 |
+| og:title | 공유 시 제목 | title에서 "\| PLAYPICK"을 뺀 값 |
 | og:description | 공유 시 설명 | @game-meta description |
 | og:url | 페이지 URL | @game-meta urls.service |
 | og:locale | 언어/지역 | "ko_KR" 기본 |
@@ -116,6 +117,10 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 | twitter:card | 카드 유형 | "summary_large_image" 고정 |
 | canonical | 대표 URL | @game-meta urls.service |
 | robots | 크롤링 지시 | "index, follow" 고정 |
+
+## 게임 이름과 확대
+- 홈 카드, `<title>`, @game-meta title, `<h1>`, 도움말, 결과 복사에는 같은 게임 이름을 씁니다. 기준은 홈 카드입니다.
+- 화면 확대를 막는 `user-scalable=no`와 `maximum-scale`은 쓰지 않습니다. iOS가 저절로 확대하지 않도록 모바일 입력창 글자는 16px 이상으로 합니다.
 
 ## 아이콘 규격
 - 게임마다 전용 아이콘 `assets/icons/{id}.svg`를 만듭니다. 사이트 아이콘은 `favicon.svg`입니다.

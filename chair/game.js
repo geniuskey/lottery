@@ -635,7 +635,7 @@
   }
 
   async function copyResult() {
-    const lines = ['의자 뺏기 · ' + game.round + '라운드 · ' + format(game.time), 'HASH ' + hash, '', '우승'];
+    const lines = ['의자 앉기 · ' + game.round + '라운드 · ' + format(game.time), 'HASH ' + hash, '', '우승'];
     for (const p of game.alive) lines.push(p.label + ' · 밀어내기 ' + p.won + '번 성공');
     for (let i = game.round; i > 0; i--) {
       lines.push('', i + '라운드 탈락', ...game.players.filter((p) => p.out === i).map((p) => p.label));

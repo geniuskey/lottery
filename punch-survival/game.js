@@ -473,7 +473,7 @@
     els.callout.className = 'gold';
     els.callout.textContent = '최종 생존 · ' + best.map((f) => f.label).join(', ');
     lastResult = [
-      '🥊 PLAYPICK 펀치 아레나',
+      '🥊 PLAYPICK 펀치 서바이벌',
       ...best.map(
         (f, i) =>
           i +

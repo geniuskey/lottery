@@ -230,7 +230,7 @@
   // ---------------------------------------------------------------- result
   const crowns = () => match.crowns.map((id) => match.byId[id]);
   function resultText() {
-    return ['🛸 PLAYPICK UFO 나이트 인베이전 결과', ...crowns().map((p, i) => `${i + 1}. ${p.label}`), '', `정밀 기록: ${format(match.finishTime)}`, `납치: ${match.gone.length}명`, `지상 생존: ${match.winners}명`, ...[...match.gone].reverse().map((p) => `${p.rank}. ${p.label} · ${format(p.outAt)}`), `HASH ${seed.hash} · v${VERSION}`].join('\n');
+    return ['🛸 PLAYPICK UFO 납치 결과', ...crowns().map((p, i) => `${i + 1}. ${p.label}`), '', `정밀 기록: ${format(match.finishTime)}`, `납치: ${match.gone.length}명`, `지상 생존: ${match.winners}명`, ...[...match.gone].reverse().map((p) => `${p.rank}. ${p.label} · ${format(p.outAt)}`), `HASH ${seed.hash} · v${VERSION}`].join('\n');
   }
   function renderResult() {
     els.resultProof.textContent = 'HASH ' + seed.hash;

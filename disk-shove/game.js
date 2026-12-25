@@ -383,7 +383,7 @@
     els.callout.className = 'gold';
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
     lastResult = [
-      '🥏 PLAYPICK 네온 원판 밀치기',
+      '🥏 PLAYPICK 원판 밀치기',
       ...best.map((p) => '🏆 ' + p.rank + '위. ' + p.label + ' · 생존 · 밀어내기 ' + p.outs + '회'),
       ...game.out
         .slice()

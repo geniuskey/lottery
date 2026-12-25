@@ -4,6 +4,13 @@
 
 제목은 Black Han Sans, 본문은 Pretendard Variable 1.3.9에서 홈에 필요한 글자만 추려 사용합니다. 본문용 글꼴의 이름은 PortalSans로 변경했습니다. 각 글꼴의 사용 조건은 [BlackHanSans-OFL.txt](fonts/BlackHanSans-OFL.txt)와 [PortalSans-OFL.txt](fonts/PortalSans-OFL.txt)에 있습니다.
 
+## 작은 그림
+
+모바일에서 빨리 뜨도록 `srcset`용 작은 그림을 함께 둡니다. 원본을 바꾸거나 게임을 추가하면 같이 만듭니다.
+
+- 카드: `assets/thumbnails/{이름}.webp` 960×640 → `assets/thumbnails/small/{이름}.webp` 640×427, WebP 품질 76
+- 배너: `assets/home-race.webp` 1440×720 → `assets/home-race-960.webp` 960×480, WebP 품질 78
+
 ## 배너 생성 프롬프트
 
 `assets/home-race.webp` · `assets/home-race.jpg`

@@ -926,7 +926,7 @@
 
   function resultText() {
     return [
-      'PLAYPICK 빙고 노바 3.0.0',
+      'PLAYPICK 빙고 3.0.0',
       ...game.winners.map(
         (b) => b.winnerRank + '등 ' + b.label + ' (' + b.wonAt + '회, ' + b.complete.length + '줄' + extraBall(b, ', 동시 빙고 추첨 공 ') + ')',
       ),
