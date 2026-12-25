@@ -25,7 +25,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     "github": "geniuskey"
   },
   "urls": {
-    "service": "https://geniuskey.github.io/lottery/{id}/",
+    "service": "https://pages.euiyun.com/lottery/{id}/",
     "repository": "https://github.com/geniuskey/lottery"
   },
   "license": "MIT",
@@ -38,7 +38,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 - id: 게임 폴더명과 동일 (URL 경로에 사용)
 - title: 한글 게임 제목
 - emoji: 대표 이모지 1개
-- category: 레이싱|서바이벌|토너먼트|보드게임|회피게임|액션|퍼즐|전략
+- category: 레이싱|서바이벌|토너먼트|보드게임|회피게임|액션|퍼즐|전략|추첨
 - description: 게임 설명 (40-80자 권장)
 - features: 게임 특징 배열 (2개 권장, 이모지+텍스트 형식)
 - color: marble|zombie|rps|bingo|chestnut|blue|green|purple|pink|orange|yellow|red|cyan
@@ -47,10 +47,6 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 - updated: 최종 수정일
 - license: 라이선스 유형
 - copyright: 저작권 표시 문구
-
-### Copyright 표시 규격 (삭제 - 메타데이터로 통합)
-~~메인 게임 영역(game-area) 우하단에 저작권 표시를 포함합니다~~ 
-→ 화면 표시용 copyright는 메타데이터의 copyright 필드 값을 사용
 
 ## SEO 메타 태그 규격
 `<head>` 섹션에 다음 메타 태그를 포함하여 검색엔진 최적화 및 소셜 미디어 공유를 지원합니다.
@@ -73,7 +69,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
     
     <!-- Open Graph (카카오톡, 페이스북, 슬랙 등) -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="추첨 게임 포탈">
+    <meta property="og:site_name" content="PLAYPICK">
     <meta property="og:title" content="{title} – {검색어를 담은 짧은 설명} 추첨 게임">
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{urls.service}">
@@ -107,7 +103,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 | author | 제작자 | @game-meta author.name |
 | keywords | 검색 키워드 | 제목, 카테고리, 관련어 조합 |
 | og:type | 콘텐츠 유형 | "website" 고정 |
-| og:site_name | 사이트명 | "추첨 게임 포탈" 고정 |
+| og:site_name | 사이트명 | "PLAYPICK" 고정 |
 | title | 검색 결과 제목 | 페이지마다 다르게, "추첨"을 포함해 이모지 없이 작성 |
 | og:title | 공유 시 제목 | title에서 "\| PLAYPICK"을 뺀 값 |
 | og:description | 공유 시 설명 | @game-meta description |
@@ -117,6 +113,8 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 | twitter:card | 카드 유형 | "summary_large_image" 고정 |
 | canonical | 대표 URL | @game-meta urls.service |
 | robots | 크롤링 지시 | "index, follow" 고정 |
+
+`node --test scripts/test_metadata.cjs`가 메타데이터와 메타 태그의 빠진 항목을 찾습니다.
 
 ## 게임 이름과 확대
 - 홈 카드, `<title>`, @game-meta title, `<h1>`, 도움말, 결과 복사에는 같은 게임 이름을 씁니다. 기준은 홈 카드입니다.
@@ -178,11 +176,19 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - `overflow`가 참이면 정원 초과를 화면에 알리고 시작을 막습니다. 두 목록은 정원까지만 담기므로 그대로 시작하면 뒤쪽 참가자가 추첨에서 빠집니다.
 - 고친 뒤에는 `node --test scripts/test_roster.cjs`와 `node scripts/check_rosters.cjs`(Playwright 필요)를 실행합니다.
 
+## 명단 이어쓰기와 결과 복사 (공통)
+`assets/play.js`가 맡습니다. `scripts/build_about.cjs`가 모든 게임에 넣어 줍니다.
+- **명단 이어쓰기**: 마지막에 쓴 명단을 다른 게임에서도 불러오고, 되돌리기 알림을 띄웁니다. 명단 입력창의 `input` 이벤트에 화면이 갱신되어야 합니다. 그림을 불러온 뒤에야 입력창을 여는 게임은 준비가 끝날 때 `Play.carry()`를 부릅니다.
+- **결과 복사**: `await Play.copy(text)`를 씁니다. 게임 링크를 끝에 붙이고, 실제로 복사됐는지를 돌려줍니다. 결과 문구에 링크를 따로 넣지 않습니다.
+- **측정**: 방문당 첫 추첨(`draw_start`)과 결과 복사(`share`)를 GA4로 보냅니다. 참가 인원수만 보내고 이름은 절대 보내지 않습니다.
+- 고친 뒤에는 `node scripts/check_play.cjs`(Playwright 필요)를 실행합니다. 모든 게임을 끝까지 진행해 봅니다.
+
 ## Footer 버튼 코드
 ```html
 <div class="sidebar-footer">
-  <a href="https://geniuskey.github.io/lottery/" class="icon-btn" data-tooltip="추첨 포탈 홈">
+  <a href="../" class="icon-btn" data-tooltip="추첨 포탈 홈">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+  </a>
   <button class="icon-btn" id="copyResultBtn" data-tooltip="결과 복사">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
   </button>
@@ -205,23 +211,4 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - 실시간 랭킹 업데이트
 
 ## 저작권
-모든 파일에 포함: "© 2025 Euiyun Edwin Kim."
-
-## Copyright 표시 규격
-메인 게임 영역(game-area) 우하단에 저작권 표시를 포함합니다:
-```html
-© 2025 Euiyun Edwin Kim. 
-```
-```css
-.copyright {
-  position: absolute;
-  bottom: 10px;
-  right: 15px;
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.25);
-  pointer-events: none;
-  user-select: none;
-}
-```
-
-game-area에 `position: relative;` 필수 적용
+`@game-meta`의 `copyright` 필드에 `"© 2025 Euiyun Edwin Kim. Licensed under the MIT License."` 형식으로 적습니다. 화면에 표시하는 것은 선택입니다.

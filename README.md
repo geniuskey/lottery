@@ -3,15 +3,17 @@
 다양한 싱글 페이지 추첨 게임을 한 곳에서 즐기세요!
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-blue)](https://geniuskey.github.io/lottery)
+[![Tests](https://github.com/geniuskey/lottery/actions/workflows/tests.yml/badge.svg)](https://github.com/geniuskey/lottery/actions/workflows/tests.yml)
+[![Demo](https://img.shields.io/badge/demo-PLAYPICK-8b5cf6)](https://pages.euiyun.com/lottery/)
 
 ## ✨ 특징
 
-- **100% 브라우저 기반** - 서버 불필요, 오프라인 지원
+- **100% 브라우저 기반** - 설치와 가입이 없고, 입력한 이름은 서버로 보내지 않음
+- **명단 이어쓰기** - 한 번 입력한 명단을 24개 게임에서 그대로 사용
 - **모바일 반응형** - 어떤 기기에서든 플레이 가능
 - **다크 테마** - 눈이 편한 모던 UI
 - **실시간 랭킹** - 게임 진행 중 순위 확인
-- **결과 복사** - 추첨 결과를 쉽게 공유
+- **결과 복사** - 추첨 결과와 게임 링크를 한 번에 공유
 
 ## 🎮 게임 목록
 
@@ -49,7 +51,7 @@
 ## 🚀 시작하기
 
 ### 온라인 플레이
-[https://geniuskey.github.io/lottery](https://geniuskey.github.io/lottery) 에서 바로 플레이하세요.
+[https://pages.euiyun.com/lottery/](https://pages.euiyun.com/lottery/) 에서 바로 플레이하세요.
 
 ### 로컬 실행
 ```bash
