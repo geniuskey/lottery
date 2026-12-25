@@ -231,7 +231,7 @@
       slot.querySelector('b').textContent=text;
       slot.title=(i+1)+(m.duel?'번째 세트':'번째 다트')+(text?' · '+text:'');
     });
-    if(m.players.length<30 || complete || clock-listAt>.15 || clock<listAt) {
+    if(m.players.length<30 || !game.running || complete || clock-listAt>.15 || clock<listAt) {
       listAt=clock;
       ranking(m.result,$('ranking'),t && !complete ? p.id:-1);
     }

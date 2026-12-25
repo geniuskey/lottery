@@ -45,6 +45,8 @@ async function check(browser, base, game, max) {
   const text = await page.evaluate(() => document.body.innerText);
   const told = /초과|\d\+ ?\/|최대 \d+[명개]까지/.test(text) || text.includes(max + 1 + ' / ' + max);
   assert.ok(told, 'says nothing about the extra person');
+  // 상철 is only in the default list, while hints also mention 영수.
+  assert.ok(!text.includes('상철'), 'still shows the default list');
   await press();
   assert.equal(await running(), false, 'starts without the last person');
 
