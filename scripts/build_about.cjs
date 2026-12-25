@@ -1,0 +1,254 @@
+// Writes the introduction and related-game links below every game.
+// Names, one-line summaries and player limits come from the home cards.
+// Run node scripts/build_about.cjs after editing the text here or a home card.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+const about = {
+  pinball: {
+    heading: '핀볼로 하는 추첨',
+    text: [
+      '이름을 넣으면 한 사람이 공 하나가 되어 핀볼대로 쏘아 올려집니다. 핀과 범퍼, 가속 레일을 돌며 점수를 쌓고, 배수구에 빠지면 탈락합니다. 목표 인원만 남을 때까지 버틴 공의 주인이 당첨됩니다.',
+      '한 번 빠져도 킥백으로 되살아날 수 있고, 시간이 갈수록 배수구가 넓어지고 플리퍼가 약해져 끝까지 순위를 알 수 없습니다. 보기만 하는 자동 추첨과 플리퍼를 직접 움직이는 수동 플레이 중에서 고를 수 있습니다.'
+    ],
+    winners: '1명부터 여러 명까지', related: ['marble-olympics', 'roulette', 'disk-shove', 'bingo']
+  },
+  'neon-race': {
+    heading: '레이싱으로 하는 추첨',
+    text: [
+      '참가자마다 네온 자동차 한 대를 받아 자동으로 달리고, 결승선을 가장 먼저 지난 사람이 우승합니다. 경찰과 유도탄이 선두만 노리기 때문에 앞서 있다고 안심할 수 없습니다.',
+      '지름길과 끊어진 다리, 엔진이 터지는 마지막 직선까지 지나면 전체 순위가 기록으로 남습니다. 발표 순서처럼 1등부터 꼴찌까지 한꺼번에 정해야 할 때 잘 맞습니다. 트랙 길이로 경기 시간을 조절할 수 있습니다.'
+    ],
+    winners: '1명 (전체 순위 제공)', related: ['space-race', 'avalanche-rush', 'marble-olympics', 'gold-train']
+  },
+  'marble-olympics': {
+    heading: '구슬 레이스로 하는 추첨',
+    text: [
+      '이름이 붙은 구슬들이 트랙을 굴러 내려와 커다란 그릇을 빙글빙글 돌다가 가운데 구멍으로 떨어집니다. 첫 번째로 도착한 구슬과 마지막으로 도착한 구슬 중 어느 쪽을 당첨으로 할지 미리 정합니다.',
+      '회전 드럼이 있는 네온 시티, 시소가 있는 스타 필드, 용암이 솟는 라바 밸리로 맵이 나뉩니다. 1등에게 선물을 줄 때는 물론, 꼴찌가 커피를 사는 내기에도 쓰기 좋습니다.'
+    ],
+    winners: '1명 (첫 번째 또는 마지막 도착)', related: ['pinball', 'neon-race', 'roulette', 'gravity-orbit']
+  },
+  'avalanche-rush': {
+    heading: '스노보드 경주로 하는 추첨',
+    text: [
+      '모두가 스노보드를 타고 뒤에서 덮쳐 오는 눈사태를 피해 달립니다. 마지막 얼음 호수에서 떨어지지 않고 낭떠러지 끝에 가장 가까이 멈춘 사람이 당첨됩니다.',
+      '밀치고 눈덩이를 던지며 앞서가도, 너무 빠르면 낭떠러지로 떨어집니다. 출발 자리는 매번 무작위로 섞으므로 이름을 먼저 적었다고 유리하지 않습니다. 탈출 기회와 경기 길이를 바꿔 짧게도 길게도 즐길 수 있습니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'lava-escape', 'neon-race', 'gold-train']
+  },
+  'gold-train': {
+    heading: '금괴 쟁탈전으로 하는 추첨',
+    text: [
+      '끊어진 다리로 폭주하는 열차 지붕에서 금괴를 두고 다툽니다. 오래 쥐고 있던 사람이 아니라, 열차가 다리를 뛰어넘어 착지하는 순간 금괴를 쥔 사람이 당첨됩니다.',
+      '올가미와 줄다리기, 캄캄한 터널과 급정거가 금괴의 주인을 계속 바꿉니다. 마지막 1초에 결과가 뒤집힐 수 있어 여러 사람이 함께 보는 경품 추첨에 어울립니다. 당첨 인원만큼 금괴 수를 늘릴 수 있습니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['avalanche-rush', 'lava-escape', 'tornado-escape', 'punch-survival']
+  },
+  'lava-escape': {
+    heading: '화산 탈출로 하는 추첨',
+    text: [
+      '차오르는 용암을 피해 바위를 타고 화산을 오릅니다. 정상에 온 마지막 헬기의 좌석 수가 곧 당첨 인원이고, 줄사다리를 끝까지 올라 자리를 차지한 사람이 당첨됩니다.',
+      '남의 머리를 밟고 더 높이 뛰거나 사다리에 매달린 사람의 다리를 잡아당기기도 합니다. 용암은 남은 인원에 맞춰 빨라지거나 느려집니다. 목숨 수를 1개로 줄이면 초반부터 긴장감이 커집니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명', related: ['tornado-escape', 'avalanche-rush', 'gravity-orbit', 'gold-train']
+  },
+  'tornado-escape': {
+    heading: '재난 탈출로 하는 대규모 추첨',
+    text: [
+      '거대한 토네이도를 피해 농장과 마을을 달려 대피소로 갑니다. 대피소 앞에서는 밧줄에 매달려 서로를 끌어내리고, 끝까지 놓지 않은 사람이 당첨됩니다.',
+      '한 번에 200명까지 달릴 수 있어 전 직원 행사나 방송 시청자 추첨처럼 사람이 많은 자리에 알맞습니다. 당첨 인원도 10명까지 고를 수 있습니다. 순위표에서 이름을 누르면 그 사람만 따라가며 응원할 수 있습니다.'
+    ],
+    winners: '1명, 2명, 3명, 5명, 10명', related: ['avalanche-rush', 'lava-escape', 'roulette', 'group-rps']
+  },
+  'zombie-arena': {
+    heading: '좀비 서바이벌로 하는 추첨',
+    text: [
+      '묘지에 모인 참가자들이 좀비를 피해 새벽까지 버팁니다. 물려도 바로 끝나지 않고, 시간이 다 되기 전에 해독제를 마시면 살아납니다. 늦으면 좀비가 되어 옛 친구들을 쫓습니다.',
+      '정한 인원만 남으면 추첨이 끝나고, 마지막 자리는 함께 물린 두 사람이 하나뿐인 해독제를 두고 다툽니다. 처음에 나오는 좀비 수를 늘리면 더 치열해집니다. 화면 언어는 한국어, 영어, 중국어를 지원합니다.'
+    ],
+    winners: '1~5명', related: ['chaser-survival', 'devil-survival', 'ufo-abduction', 'bomb']
+  },
+  'school-dance': {
+    heading: '선생님 몰래 춤추는 추첨',
+    text: [
+      '선생님이 칠판을 볼 때는 춤추고, 돌아보면 그대로 멈춰야 합니다. 움직이다 걸리면 옐로카드, 두 번째에는 퇴장입니다. 정한 인원만 남을 때까지 버틴 학생이 당첨됩니다.',
+      '‘무궁화 꽃이 피었습니다’를 교실로 옮긴 듯한 규칙이라 설명 없이도 바로 이해할 수 있습니다. 발표자나 당번을 뽑는 수업 시간에 특히 잘 어울립니다. 급할 때는 결과만 바로 볼 수도 있습니다.'
+    ],
+    winners: '1~10명', related: ['chair', 'group-rps', 'chaser-survival', 'bomb']
+  },
+  'group-rps': {
+    heading: '최대 600명이 함께하는 가위바위보',
+    text: [
+      '모두가 하트 두 개를 갖고 심판과 가위바위보를 합니다. 지면 하트를 잃고, 혼자만 이기면 하트가 가장 많은 사람의 하트를 빼앗습니다. 마지막은 1:1 결승으로 가립니다.',
+      'PLAYPICK에서 가장 많은 인원이 참가할 수 있는 게임입니다. 사람이 많으면 먼저 예선을 치르고, 하나 빼기와 서든데스, 패자부활전도 나옵니다. 강당이나 행사장에서 손을 들고 하던 가위바위보를 화면으로 옮겨 진행해 보세요.'
+    ],
+    winners: '1~10명', related: ['roulette', 'tornado-escape', 'bingo', 'school-dance']
+  },
+  bingo: {
+    heading: '번호를 자동으로 찍어 주는 빙고 추첨',
+    text: [
+      '이름을 입력하면 사람마다 빙고 카드가 만들어지고, 뽑힌 번호는 자동으로 찍힙니다. 가로, 세로, 대각선 중 정한 줄 수를 먼저 채운 카드가 당첨됩니다.',
+      '번호 범위는 1~25부터 1~100까지, 승리 조건은 1줄부터 4줄까지 고를 수 있습니다. 한 칸만 남은 카드가 생기면 다음 번호를 한 자리씩 공개해 긴장감을 높입니다. 종이와 펜을 준비하기 어려운 온라인 모임에서도 바로 할 수 있습니다.'
+    ],
+    winners: '1~5명', related: ['roulette', 'group-rps', 'pinball', 'dart-tournament']
+  },
+  bomb: {
+    heading: '폭탄 돌리기로 정하는 최후의 1인',
+    text: [
+      '언제 터질지 모르는 폭탄을 서로에게 던집니다. 터지는 순간 가장 가까이 있던 사람이 날아가고, 목표 인원만 남으면 살아남은 사람이 모두 우승합니다.',
+      '던지는 척 속이거나 되받아치고, 옆 사람을 방패로 삼기도 합니다. 첫 폭탄에는 아무도 탈락하지 않아 시작하자마자 끝나는 일이 없습니다. 벌칙이나 심부름할 사람을 정하는 소규모 모임에 어울립니다.'
+    ],
+    winners: '1~5명', related: ['punch-survival', 'chair', 'chaser-survival', 'school-dance']
+  },
+  roulette: {
+    heading: '이름을 넣고 돌리는 온라인 돌림판',
+    text: [
+      '참가자 이름을 적고 돌림판을 돌리면 포인터가 가리킨 사람이 당첨됩니다. 모든 추첨권의 당첨 확률은 똑같습니다. ‘지민*3’처럼 적으면 한 사람에게 추첨권을 세 장 줄 수 있습니다.',
+      '바퀴는 마지막 핀에 걸려 흔들리다가 다음 이름으로 넘어가거나 되돌아옵니다. 여러 명을 뽑을 때는 당첨된 추첨권이 다음 회전에서 빠집니다. 회전 시간이 3초, 5초, 7초라 빨리 결과를 내야 할 때 가장 간단합니다.'
+    ],
+    winners: '1~5명', related: ['bingo', 'pinball', 'dart-tournament', 'group-rps']
+  },
+  'disk-shove': {
+    heading: '밀어내기로 하는 추첨',
+    text: [
+      '참가자를 태운 원판들이 힘을 모아 서로에게 돌진합니다. 경기장 밖으로 떨어지면 탈락하고, 정한 인원만 남으면 끝납니다.',
+      '밀려나도 테두리에 매달렸다가 다시 올라올 수 있습니다. 바닥 붕괴와 압력파, 기울어지는 경기장이 매번 다른 순서로 찾아옵니다. 마지막에는 작은 원판 위에서 둘씩 정면충돌해 승부를 냅니다.'
+    ],
+    winners: '1~5명', related: ['punch-survival', 'gravity-orbit', 'pinball', 'balloon-survival']
+  },
+  'chaser-survival': {
+    heading: '술래잡기로 하는 추첨',
+    text: [
+      '화난 술래의 주먹을 피해 옥상에서 끝까지 살아남으면 당첨됩니다. 참가자들은 옆으로 뛰고, 주먹 밑으로 미끄러지고, 상자 뒤에 숨으며 스스로 움직입니다.',
+      '술래는 자기를 자주 피한 사람과 체력이 많은 사람을 특히 싫어해서 앞서는 사람도 위험합니다. 옥상 끝에 한 번은 매달려 버틸 수 있습니다. 시작 HP를 높이면 주먹이 더 많이 오가는 긴 경기가 됩니다.'
+    ],
+    winners: '1~10명', related: ['devil-survival', 'zombie-arena', 'school-dance', 'punch-survival']
+  },
+  'devil-survival': {
+    heading: '악마를 피해 버티는 추첨',
+    text: [
+      '용암이 끓는 성에서 마법사가 된 참가자들이 악마의 돌진과 운석, 번개를 피합니다. 맞을 때마다 HP가 줄고, 정한 인원만 남을 때까지 버틴 사람이 당첨됩니다.',
+      '옆 사람과 자리를 바꿔치기하거나 저주받은 해골을 떠넘길 수 있어 서로가 가장 위험합니다. 한 자리를 두고 두 사람이 남으면 마법 대결로 정합니다. 시작 HP를 1로 두면 한 방에 끝나는 짧은 추첨이 됩니다.'
+    ],
+    winners: '1~5명', related: ['chaser-survival', 'zombie-arena', 'lava-escape', 'ufo-abduction']
+  },
+  'ufo-abduction': {
+    heading: 'UFO에 잡혀가지 않으면 이기는 추첨',
+    text: [
+      'UFO의 빔을 피해 끝까지 땅에 남은 지구인이 당첨됩니다. 빔에 잡혀도 가로등을 붙들거나 옆 사람의 다리를 잡고 버틸 수 있습니다.',
+      '마지막에는 모선이 남은 사람을 모두 끌어 올립니다. 이때는 반대로 몸싸움 끝에 땅으로 떨어지는 쪽이 이깁니다. UFO 속도를 빠르게 하면 경기가 짧아져 가벼운 내기나 쉬는 시간에 하기 좋습니다.'
+    ],
+    winners: '1~5명', related: ['zombie-arena', 'space-race', 'balloon-survival', 'gravity-orbit']
+  },
+  'space-race': {
+    heading: '로켓 경주로 하는 추첨',
+    text: [
+      '참가자마다 로켓을 타고 16.8km를 솟구쳐, 가장 먼저 결승 게이트를 통과한 사람이 우승합니다. 출발 자리는 매번 추첨하고 순위는 통과 시각으로 정합니다.',
+      '소행성대와 블랙홀, 방어 요새를 지나면 마지막 2.9km는 연료 없이 관성으로만 날아갑니다. 앞 로켓에 갈고리를 걸거나 빈 연료통을 던져 순위를 뒤집습니다. 등수가 모두 나오므로 순서를 정할 때도 쓸 수 있습니다.'
+    ],
+    winners: '1명 (전체 순위 제공)', related: ['neon-race', 'gravity-orbit', 'ufo-abduction', 'marble-olympics']
+  },
+  'balloon-survival': {
+    heading: '열기구로 하는 추첨',
+    text: [
+      '참가자가 저마다 열기구를 타고 떠오릅니다. 지붕에 닿으면 탈락하고, 가장 늦게까지 하늘에 남은 사람이 이깁니다.',
+      '다트에 맞아도 구멍을 고치고 모래주머니를 던져 다시 떠오를 수 있습니다. 번개는 가장 높은 열기구에 떨어지니 높이 난다고 유리하지만은 않습니다. 바람을 강풍으로 바꾸면 비행이 짧아지고, 재생 속도를 바꿔도 결과는 같습니다.'
+    ],
+    winners: '1~5명', related: ['ufo-abduction', 'disk-shove', 'chestnut-survival', 'gravity-orbit']
+  },
+  'dart-tournament': {
+    heading: '다트 점수로 겨루는 추첨',
+    text: [
+      '라운드마다 다트를 세 발씩 던지고 점수가 낮은 선수부터 탈락합니다. 마지막 두 명은 한 발씩 주고받는 1:1 결승으로 우승자를 가립니다.',
+      '정중앙 50점, 트리플 3배처럼 실제 다트와 비슷한 점수를 쓰고, 상대 다트를 맞혀 점수를 빼앗기도 합니다. 라운드 수로 경기 길이를 조절할 수 있어 짧은 추첨부터 토너먼트 같은 이벤트까지 진행할 수 있습니다.'
+    ],
+    winners: '1명', related: ['roulette', 'punch-survival', 'bingo', 'disk-shove']
+  },
+  'punch-survival': {
+    heading: '복싱 난타전으로 하는 추첨',
+    text: [
+      '링에 오른 선수들이 자동으로 주먹을 주고받습니다. 쓰러져도 열을 세기 전에 일어나면 계속 싸우고, 일어나지 못하면 탈락합니다. 정한 인원만 남으면 끝납니다.',
+      '1위가 되면 협공의 표적이 되고, 2라운드 공이 울리면 모두 체력을 되찾아 초반 결과가 쉽게 뒤집힙니다. 난타 강도는 테크니컬, 보통, 메이헴 중에서 고릅니다. 팀 대표나 내기 승자를 정할 때 응원하며 보기 좋습니다.'
+    ],
+    winners: '1~5명', related: ['disk-shove', 'bomb', 'chaser-survival', 'dart-tournament']
+  },
+  chair: {
+    heading: '온라인으로 하는 의자 뺏기',
+    text: [
+      '음악이 멈추면 빈 의자로 달려가 앉는 의자 뺏기를 추첨으로 옮겼습니다. 호루라기가 울릴 때 서 있으면 탈락하고, 의자는 라운드마다 줄어듭니다.',
+      '음악이 잠깐 끊겼다가 다시 나오는 속임수에 걸리면 넘어져 늦게 출발합니다. 한 의자에 둘이 앉으면 엉덩이로 밀어 한 명만 남습니다. 넓은 공간이나 의자가 없어도 레크리에이션 분위기를 낼 수 있습니다.'
+    ],
+    winners: '1~10명', related: ['school-dance', 'bomb', 'group-rps', 'chestnut-survival']
+  },
+  'gravity-orbit': {
+    heading: '블랙홀에서 살아남는 추첨',
+    text: [
+      '우주비행사들이 블랙홀 둘레를 돌며 점점 낮아지는 궤도에서 버팁니다. 삼켜지지 않고 끝까지 남은 사람이 구조되어 당첨됩니다.',
+      '연료가 떨어지면 다른 사람에게 줄을 걸어 대신 끌어내릴 수 있습니다. 마지막에는 손을 잡고 돌다가 놓는 순간 블랙홀 쪽에 있던 한 명만 삼켜집니다. 출발 궤도와 마지막 회전이 매번 무작위라 이름을 적은 순서는 상관없습니다.'
+    ],
+    winners: '1~10명', related: ['space-race', 'lava-escape', 'disk-shove', 'ufo-abduction']
+  },
+  'chestnut-survival': {
+    heading: '다람쥐들이 대신 뛰는 추첨',
+    text: [
+      '다람쥐가 된 참가자들이 가을 숲에서 떨어지는 밤송이를 피합니다. 한 번 맞으면 다치고, 다친 채로 또 맞으면 탈락합니다. 알밤을 먹으면 낫고 도토리 모자는 한 대를 막아 줍니다.',
+      '마지막에는 모두 통나무 속으로 숨는데 구멍은 언제나 하나 모자랍니다. 귀여운 그림과 쉬운 규칙 덕분에 아이들과 함께하는 자리에서도 쓰기 좋습니다. 관전 속도를 바꿔도 결과는 달라지지 않습니다.'
+    ],
+    winners: '1~5명', related: ['balloon-survival', 'chair', 'zombie-arena', 'bomb']
+  }
+};
+
+const cards = new Map([...read('index.html').matchAll(
+  /href="\.\/([\w-]+)\/" data-category[\s\S]*?<h2>(.*?)<\/h2>[\s\S]*?최대 <span>(\d+)<\/span>[\s\S]*?<p>(.*?)<\/p>/g
+)].map(([, id, name, limit, line]) => [id, { name, limit, line }]));
+assert.deepEqual(Object.keys(about).sort(), [...cards.keys()].sort(), 'Every home card needs an introduction');
+
+const start = '<!-- about:start (scripts/build_about.cjs) -->';
+const end = '<!-- about:end -->';
+const assets = ['<link rel="stylesheet" href="../assets/about.css">', '<script defer src="../assets/about.js"></script>'];
+
+for (const [id, { heading, text, winners, related }] of Object.entries(about)) {
+  assert.ok(new Set(related).size === 4 && !related.includes(id) && related.every(other => cards.has(other)), `${id}: related games`);
+  const card = cards.get(id);
+  const links = related.map(other => `        <li><a href="../${other}/"><img src="../assets/icons/${other}.svg" width="52" height="52" alt="" loading="lazy"><span><strong>${cards.get(other).name}</strong><span>${cards.get(other).line}</span></span></a></li>`);
+  const block = `${start}
+  <section class="about" lang="ko" aria-labelledby="aboutTitle">
+    <div class="about-copy">
+      <h2 id="aboutTitle">${card.name}: ${heading}</h2>
+${text.map(paragraph => `      <p>${paragraph}</p>`).join('\n')}
+      <dl>
+        <div><dt>참가 인원</dt><dd>2~${card.limit}명</dd></div>
+        <div><dt>당첨 인원</dt><dd>${winners}</dd></div>
+        <div><dt>이용 방법</dt><dd>무료, 설치와 가입 없음</dd></div>
+      </dl>
+    </div>
+    <nav class="about-more" aria-labelledby="aboutMore">
+      <h2 id="aboutMore">비슷한 추첨 게임</h2>
+      <ul>
+${links.join('\n')}
+      </ul>
+      <a class="about-all" href="../">추첨 게임 ${cards.size}가지 모두 보기</a>
+    </nav>
+  </section>
+  ${end}`;
+  const file = `${id}/index.html`;
+  let html = read(file);
+  const from = html.indexOf(start);
+  if (from >= 0) {
+    html = html.slice(0, from) + block + html.slice(html.indexOf(end, from) + end.length);
+  } else {
+    const body = html.lastIndexOf('</body>');
+    assert.ok(body > 0, file);
+    html = `${html.slice(0, body).trimEnd()}\n  ${block}\n${html.slice(body)}`;
+  }
+  for (const tag of assets) {
+    if (!html.includes(tag)) html = html.replace('</head>', () => `${tag}\n</head>`);
+  }
+  fs.writeFileSync(path.join(root, file), html);
+}
+console.log(`Wrote ${cards.size} introductions`);
