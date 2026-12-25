@@ -13,33 +13,10 @@ const Bingo = (() => {
   const waiting = [0.21, 0.41, 0.52, 0.6];
   const specials = { steal: '스틸 공', star: '별 공' };
 
-  function parse(input) {
-    const names = [];
-    for (const token of input.split(/[,\n]/)) {
-      const [, base, repeat] = token.trim().match(/^(.*?)(?:\*(\d+))?$/s);
-      const name = Array.from(base.trim()).slice(0, 32).join('');
-      if (!name) continue;
-      const quantity = Math.max(1, Number(repeat ?? 1));
-      if (names.length + quantity > maxPlayers) return null;
-      for (let i = 0; i < quantity; i++) names.push(name);
-    }
-    const used = new Set(names);
-    return names.map((name, id) => {
-      let label = name;
-      if (names.indexOf(name) !== names.lastIndexOf(name)) {
-        let n = 0;
-        do {
-          label = name + ' ' + ++n;
-        } while (used.has(label));
-        used.add(label);
-      }
-      return { id, label };
-    });
-  }
-
   // FNV-1a and Mulberry32, as in space-race. Playback speed and UI never consume draws.
-  function create(players, maxNumber, requiredLines, maxWinners, seed) {
-    const config = ['bingo-3', seed, players.map((p) => p.label), maxNumber, requiredLines, maxWinners];
+  function create(labels, maxNumber, requiredLines, maxWinners, seed) {
+    const players = labels.map((label, id) => ({ id, label }));
+    const config = ['bingo-3', seed, labels, maxNumber, requiredLines, maxWinners];
     let key = 2166136261;
     for (const byte of new TextEncoder().encode(JSON.stringify(config))) {
       key = Math.imul(key ^ byte, 16777619);
@@ -268,6 +245,6 @@ const Bingo = (() => {
     }
     return game;
   }
-  return { parse, create, maxPlayers, specials };
+  return { create, maxPlayers, specials };
 })();
 if (typeof module !== 'undefined') module.exports = Bingo;

@@ -3,7 +3,6 @@
 const GAME_VERSION = '4.0.0';
 const drawSeed = new SeededDraw('roulette-' + GAME_VERSION);
 const MAX_PARTICIPANTS = 400;
-const MAX_NAME_LENGTH = 32;
 const STORAGE_PREFIX = 'playpick-roulette-';
 const QA_MODE = new URLSearchParams(location.search).has('qa');
 const TIME_SCALE = QA_MODE ? 0.018 : 1;
@@ -122,23 +121,10 @@ function setSoundUi() {
   els.soundBtn.setAttribute('aria-label', els.soundBtn.title);
   els.soundBtn.setAttribute('aria-pressed', sound.enabled);
 }
-function parseParticipants(value = els.participants.value) {
-  state.overflow = false;
-  const names = [];
-  for (const rawToken of value.split(/[,\n]/)) {
-    const token = rawToken.trim();
-    if (!token) continue;
-    const match = token.match(/^(.*?)(?:\*(\d+))?$/);
-    const rawName = (match?.[1] || '').trim();
-    if (!rawName) continue;
-    const name = [...rawName].slice(0, MAX_NAME_LENGTH).join('');
-    const requested = match?.[2] ? Number.parseInt(match[2], 10) : 1;
-    if (names.length + Math.max(1, requested) > MAX_PARTICIPANTS) state.overflow = true;
-    const count = Math.min(Math.max(1, requested), MAX_PARTICIPANTS - names.length);
-    for (let index = 0; index < count && names.length < MAX_PARTICIPANTS; index += 1) names.push(name);
-  }
-  const labels = SeededDraw.labels(names);
-  return names.map((name, id) => ({ id, name, label: labels[id], status: 'active' }));
+function parseParticipants() {
+  const { labels, overflow } = Roster.parse(els.participants.value, MAX_PARTICIPANTS);
+  state.overflow = overflow;
+  return labels.map((label, id) => ({ id, label, status: 'active' }));
 }
 function settings() {
   return [state.players.map((p) => p.label), els.winnerCount.value, els.spinDuration.value];

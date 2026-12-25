@@ -442,6 +442,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
   <button type="button" class="primary" id="helpClose">확인</button>
 </dialog>
 <div id="toast" role="status"></div>
+<script src="../assets/roster.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -2382,19 +2383,6 @@ class Sound {
     if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
     return word + closed + '(' + open + ')';
   }
-  // 줄바꿈과 쉼표로 분리, 이름*n은 n명. Counts everybody but only builds up to MAX + 1 names.
-  function parseParticipants(input) {
-    const names = input.split(/[,\n]/).map(n => n.trim()).filter(n => n);
-    const result = [];
-    let total = 0;
-    for (const name of names) {
-      const hit = name.match(/^(.+)\*(\d+)$/);
-      const base = hit ? hit[1].trim() : name, times = hit ? parseInt(hit[2], 10) : 1;
-      total += times;
-      for (let i = 0; i < times && result.length <= MAX; i++) result.push(base);
-    }
-    return { names: result.slice(0, MAX), total };
-  }
   function toast(text) {
     clearTimeout(toastTimer);
     const el = $('toast');
@@ -2567,15 +2555,14 @@ class Sound {
     if ($('result').open) $('result').close();
     document.body.classList.remove('playing', 'paused', 'over');
     inputs.forEach(el => el.disabled = false);
-    const { names, total } = parseParticipants($('participants').value);
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX);
     count = total;
-    const labels = SeededDraw.labels(names);
     const options = settings();
     draw.prepare([labels, options], fresh);
     // The waiting crew is only a picture; the real match is dealt on start.
     prepare(new Tornado.Match(labels.length > 1 ? labels : [...labels, '?', '?'].slice(0, 2), options, Art.rng(7)));
     $('count').textContent = total + ' / ' + MAX + '명';
-    $('count').classList.toggle('bad', total < 2 || total > MAX);
+    $('count').classList.toggle('bad', total < 2 || overflow);
     $('proof').textContent = 'HASH ' + draw.hash;
     $('start').textContent = $('stageStart').textContent = '🎮 시작';
     $('callout').textContent = '';
@@ -2598,19 +2585,18 @@ class Sound {
   }
   function start(replay = false) {
     if (running) return false;
-    const { names, total } = parseParticipants($('participants').value), options = settings();
-    if (total < 2 || total > MAX) {
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX), options = settings();
+    if (total < 2 || overflow) {
       toast(total < 2 ? '참가자를 2명 이상 입력해 주세요.' : `최대 ${MAX}명까지 참가할 수 있어요. (현재 ${total}명)`);
       $('participants').focus();
       return false;
     }
-    if (options.winners >= names.length) {
-      toast(`당첨 인원(${options.winners}명)은 참가자(${names.length}명)보다 적어야 해요.`);
+    if (options.winners >= labels.length) {
+      toast(`당첨 인원(${options.winners}명)은 참가자(${labels.length}명)보다 적어야 해요.`);
       $('winners').focus();
       return false;
     }
     if ($('result').open) $('result').close();
-    const labels = SeededDraw.labels(names);
     const random = draw.start([labels, options], replay);
     prepare(new Tornado.Match(labels, options, random));
     $('proof').textContent = 'HASH ' + draw.hash;
@@ -2833,7 +2819,7 @@ class Sound {
   requestAnimationFrame(now => { last = now; loop(now); });
 
   if (qa) window.__TORNADO_QA__ = {
-    start, pause, stage, reset: () => lobby(true), track: id => tracked = id, parseParticipants, josa, resultText,
+    start, pause, stage, reset: () => lobby(true), track: id => tracked = id, josa, resultText,
     // Play ahead without waiting for the wall clock.
     skip(seconds, until) {
       for (let i = 0; i < seconds * 60 && running && !(until && until(match)); i++) { step(); stage.advance(match, DT, DT); }

@@ -1,6 +1,7 @@
 // node --test scripts/test_ufo_abduction.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const Roster = require('../assets/roster.js');
 const SeededDraw = require('../assets/seeded-draw.js');
 
 const Invasion = require('../ufo-abduction/match.js');
@@ -13,7 +14,7 @@ function stream(key) {
 }
 
 function play(count, options, key, watch, random = stream(key)) {
-  const match = new Invasion.Match(SeededDraw.labels(Array(count).fill('가')), options, random);
+  const match = new Invasion.Match(Roster.labels(Array(count).fill('가')), options, random);
   const events = [];
   let wall = 0;
   while (match.phase !== 'done' && wall < 120) {

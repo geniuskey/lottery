@@ -415,17 +415,17 @@
     if (result.open) result.close();
     stopConfetti();
     lock(false);
-    const parsed = SpaceRace.parse(roster.value);
-    by('count').textContent = parsed ? parsed.length + ' / ' + max : max + '명 초과';
-    const invalid = !parsed || parsed.length < 2;
+    const { labels, overflow } = Roster.parse(roster.value, max);
+    by('count').textContent = overflow ? max + '명 초과' : labels.length + ' / ' + max;
+    const invalid = overflow || labels.length < 2;
     by('note').parentNode.classList.toggle('invalid', invalid);
-    by('note').textContent = !parsed
+    by('note').textContent = overflow
       ? '최대 36명까지 참가할 수 있습니다.'
       : invalid
         ? '참가자를 2명 이상 입력하세요.'
         : '쉼표 또는 줄바꿈으로 구분 · 이름*인원';
     startButton.disabled = invalid;
-    game = SpaceRace.create(parsed || [], density.value, speed.value, seed);
+    game = SpaceRace.create(overflow ? [] : labels, density.value, speed.value, seed);
     by('proof').textContent = 'HASH ' + game.hash;
     by('proof').setAttribute('aria-label', '항로 시드 설정 · HASH ' + game.hash);
     by('mode').classList.remove('burn');

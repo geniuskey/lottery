@@ -413,14 +413,15 @@
     seed = nextSeed;
     undecided = cue = null;
     beats = 0;
-    const players = Bingo.parse($('participants').value);
-    const count = players?.length || 0;
+    const { labels, overflow } = Roster.parse($('participants').value, Bingo.maxPlayers);
+    const players = overflow ? [] : labels;
+    const count = players.length;
     const select = $('winnerCount');
     for (const o of select.options) o.disabled = Number(o.value) >= Math.max(2, count);
     if (select.selectedOptions[0].disabled) select.value = String(Math.max(1, count - 1));
     storage.set('winner-count', select.value);
-    game = Bingo.create(players || [], +$('maxNumber').value, +$('requiredLines').value, +select.value, seed);
-    $('participantCount').textContent = (players ? count : '100+') + ' / 100';
+    game = Bingo.create(players, +$('maxNumber').value, +$('requiredLines').value, +select.value, seed);
+    $('participantCount').textContent = (overflow ? '100+' : count) + ' / 100';
     $('boardsSummary').textContent = count + '명';
     $('stageProof').textContent = 'HASH ' + game.hash;
     showBall('none');
@@ -439,9 +440,9 @@
       $('rankingList').append(views[b.id].row);
     }
     if (count < 2) {
-      const warning = players
-        ? '참가자를 2명 이상 입력해 주세요.'
-        : '참가자가 100명을 초과했습니다. 명단을 줄여 주세요.';
+      const warning = overflow
+        ? '참가자가 100명을 초과했습니다. 명단을 줄여 주세요.'
+        : '참가자를 2명 이상 입력해 주세요.';
       container.prepend(element('p', 'warning', warning));
     }
     spotlight([], false);

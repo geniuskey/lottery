@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const Roster = require('../assets/roster.js');
 const SeededDraw = require('../assets/seeded-draw.js');
 
 // The game is a single HTML file, so take the simulation straight out of the page.
@@ -18,7 +19,7 @@ function stream(key) {
 }
 
 function play(count, options, key, watch, random = stream(key)) {
-  const labels = SeededDraw.labels(Array(count).fill('가'));
+  const labels = Roster.labels(Array(count).fill('가'));
   const match = new Tornado.Match(labels, options, random);
   const events = [];
   let wall = 0;

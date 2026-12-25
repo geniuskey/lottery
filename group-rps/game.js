@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const GAME_VERSION = '2.0.0', MAX_PARTICIPANTS = 600, MAX_NAME_LENGTH = 32, STORAGE_PREFIX = 'playpick-group-rps-', DT = Rps.DT;
+  const GAME_VERSION = '2.0.0', MAX_PARTICIPANTS = 600, STORAGE_PREFIX = 'playpick-group-rps-', DT = Rps.DT;
   const QA_MODE = new URLSearchParams(location.search).has('qa');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
@@ -21,20 +21,7 @@
     if (/[a-z]/i.test(ch)) return word+(/[lmnr]/i.test(ch) ? closed : open);
     return word+closed+'('+open+')';
   }
-  function parseParticipants(value=els.participants.value) {
-    const output = [];
-    for (const rawToken of value.split(/[,\n]/)) {
-      if (output.length >= MAX_PARTICIPANTS) break;
-      const token = rawToken.trim();
-      if (!token) continue;
-      const found = token.match(/^(.*?)(?:\*(\d+))?$/), rawName = (found?.[1] || '').trim();
-      if (!rawName) continue;
-      const name = rawName.slice(0,MAX_NAME_LENGTH), requested = found?.[2] ? Number.parseInt(found[2],10) : 1;
-      const count = Math.max(1,Math.min(Number.isFinite(requested) ? requested : 1,MAX_PARTICIPANTS - output.length));
-      for (let i=0; i<count && output.length<MAX_PARTICIPANTS; i+=1) output.push(name);
-    }
-    return output;
-  }
+  const roster = () => Roster.parse(els.participants.value,MAX_PARTICIPANTS);
   function element(tag,className,text) {
     const node = document.createElement(tag);
     node.className = className;
@@ -168,17 +155,18 @@
   }
   function updatePreview(fresh=false) {
     if (running) return;
-    const names = parseParticipants(), maxWinners = Math.max(1,Math.min(10,names.length - 1 || 1));
+    const {labels:names,overflow} = roster(), maxWinners = Math.max(1,Math.min(10,names.length - 1 || 1));
     els.winnerCount.max = String(maxWinners);
     if (Number(els.winnerCount.value) > maxWinners) els.winnerCount.value = String(maxWinners);
     els.winnerValue.value = els.winnerValue.textContent = els.winnerCount.value;
-    els.participantCount.textContent = `${names.length} / ${MAX_PARTICIPANTS}`;
+    els.participantCount.textContent = overflow ? `${MAX_PARTICIPANTS}명 초과` : `${names.length} / ${MAX_PARTICIPANTS}`;
     draw.prepare([names,Number(els.winnerCount.value)],fresh === true);
     // Nobody has a place yet, so the preview keeps the order that was typed.
-    match = new Rps.Match(SeededDraw.labels(names),{winners:Number(els.winnerCount.value)},() => .999999);
+    match = new Rps.Match(names,{winners:Number(els.winnerCount.value)},() => .999999);
     lastResult = ''; rows = 0;
     theatre.reset(); banner('');
-    if (names.length < 2) say('참가자를 입력하세요','2명부터 경기할 수 있어요','');
+    if (overflow) say('참가자가 너무 많아요',`최대 ${MAX_PARTICIPANTS}명까지 참가할 수 있어요`,'');
+    else if (names.length < 2) say('참가자를 입력하세요','2명부터 경기할 수 있어요','');
     else say(names.length === 2 ? '1:1 맞대결' : names.length > Rps.CROWD ? '이긴 사람만 살아남는다!' : '하트를 지켜라!',`참가 ${names.length}명  ·  최종 당첨 ${els.winnerCount.value}명`,'');
     hud(); paint();
   }
@@ -213,11 +201,12 @@
   function startGame(replay=false) {
     if (running) return;
     clearTimeout(inputTimer);
-    const names = parseParticipants(), winnerCount = Number.parseInt(els.winnerCount.value,10);
+    const {labels:names,overflow} = roster(), winnerCount = Number.parseInt(els.winnerCount.value,10);
+    if (overflow) { toast(`최대 ${MAX_PARTICIPANTS}명까지 참가할 수 있어요. 명단을 줄여 주세요.`); els.participants.focus(); return; }
     if (names.length < 2) { toast('참가자를 2명 이상 입력해주세요.'); els.participants.focus(); return; }
     if (winnerCount < 1 || winnerCount >= names.length) { toast('당첨자 수는 참가자 수보다 적어야 합니다.'); return; }
     sound.init();
-    match = new Rps.Match(SeededDraw.labels(names),{winners:winnerCount},draw.start([names,winnerCount],replay));
+    match = new Rps.Match(names,{winners:winnerCount},draw.start([names,winnerCount],replay));
     running = true; carry = 0; rows = 0; lastResult = '';
     storage.set('participants',els.participants.value); storage.set('winner-count',els.winnerCount.value);
     setControlsLocked(true);

@@ -1,20 +1,9 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const Battle = require('../disk-shove/battle.js');
+const Roster = require('../assets/roster.js');
 
-test('Parsing keeps duplicate entries distinct and rejects excess entries', () => {
-  assert.deepEqual(Battle.parse(' 영수*2 ,\n 영수 1,영희,영희'), [
-    '영수 2',
-    '영수 3',
-    '영수 1',
-    '영희 1',
-    '영희 2',
-  ]);
-  assert.equal(Battle.parse('a*60').length, 60);
-  assert.equal(Battle.parse('a*60,b'), null);
-  assert.equal(Battle.parse('a*99999999999999999999999'), null);
-  assert.deepEqual(Battle.parse(' ,\n '), []);
-});
+const parse = (text) => Roster.parse(text, Battle.max).labels;
 
 function simulate(names, goal, tempo, seed) {
   const game = Battle.create(names, goal, tempo, seed);
@@ -44,7 +33,7 @@ function simulate(names, goal, tempo, seed) {
   assert.deepEqual(game.step(), []);
   return { hash: game.hash, events, shown, slots: order.map((p) => p.slot), order: order.map((p) => p.id) };
 }
-const crowd = (n) => Battle.parse('참가자*' + n);
+const crowd = (n) => parse('참가자*' + n);
 
 test('Replays reproduce every event and rank at all tempos', () => {
   for (const count of [2, 3, 6, 20, 36, 60]) {
@@ -147,7 +136,7 @@ test('Whoever is pushed over the edge first catches the rim', () => {
 
 test('The starting lineup fits inside the arena without overlapping', () => {
   for (let n = 2; n <= Battle.max; n++) {
-    const game = Battle.create(Battle.parse('A*' + n), 1, 'standard', 42);
+    const game = Battle.create(parse('A*' + n), 1, 'standard', 42);
     for (const p of game.players) {
       assert.ok(Math.hypot(p.x, p.y) + p.r < game.radius);
       for (const other of game.players) {

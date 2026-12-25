@@ -1030,6 +1030,7 @@
   </section>
 </dialog>
 <div id="toast" role="status"></div>
+<script src="../assets/roster.js"></script>
 <script id="simulation">
 // Rendering-free, fixed 60 Hz simulation on the forest floor. x runs across, z runs towards
 // the viewer, both in the same unit. Every random number comes from the seeded stream, so
@@ -1627,7 +1628,7 @@ const Forest = (() => {
   function tag(p, compact, mark) {
     const key = p.id + '-' + compact + '-' + mark; if (labels.has(key)) return labels.get(key);
     const size = compact ? clamp(w * 0.013, 10, 14) : clamp(w * 0.0145, 11, 19), font = '800 ' + size + 'px Nunito, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; ctx.font = font;
-    const name = Array.from(p.label), limit = compact ? 4 : w < 560 ? 5 : 9, text = name.length > limit ? name.slice(0, limit - 1).join('') + '…' + (p.label.match(/ #\d+$/)?.[0] || '') : p.label;
+    const name = Array.from(p.label), limit = compact ? 4 : w < 560 ? 5 : 9, text = name.length > limit ? name.slice(0, limit - 1).join('') + '…' + (p.label.match(/ \d+$/)?.[0] || '') : p.label;
     const icon = mark ? size * 1.25 : 0, width = Math.ceil(ctx.measureText(text).width + size * (compact ? 1 : 1.96) + icon), height = Math.round(size * (compact ? 1.44 : 1.82)), c = buffer((width + 8) * dpr, (height + 12) * dpr), g = c.getContext('2d');
     g.scale(dpr, dpr); g.translate(4, 3); g.shadowColor = '#240b0177'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = mark === 'hurt' ? '#5a160cee' : '#20130ded'; g.beginPath(); g.roundRect(0, 0, width, height, height * 0.38); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = p.color; g.lineWidth = 1.3; g.stroke();
     g.fillStyle = p.color; g.beginPath(); g.moveTo(width / 2 - 4, height); g.lineTo(width / 2, height + 5); g.lineTo(width / 2 + 4, height); g.fill();
@@ -1962,30 +1963,10 @@ class Sound {
 </script>
 <script>
 const Chestnut = (() => {
-  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   function parse(raw) {
-    const players = [],
-      seen = new Map();
-    for (const token of raw.split(/[\n,]/)) {
-      const match = token.trim().match(/^(.+?)\s*\*\s*(\d+)$/);
-      const name = Array.from((match ? match[1] : token).trim())
-        .slice(0, 28)
-        .join('');
-      if (!name) continue;
-      const count = match ? clamp(Number(match[2]), 1, 60) : 1;
-      for (let i = 0; i < count && players.length < 60; i++) {
-        const id = players.length,
-          n = (seen.get(name) || 0) + 1;
-        seen.set(name, n);
-        players.push({
-          id,
-          name,
-          label: n === 1 ? name : name + ' #' + n,
-          color: Forest.colors[id % Forest.colors.length],
-        });
-      }
-    }
-    return players;
+    const { names, labels, overflow } = Roster.parse(raw, 60);
+    const players = names.map((name, id) => ({ id, name, label: labels[id], color: Forest.colors[id % Forest.colors.length] }));
+    return { players, overflow };
   }
 
   // Seed the simulation once. Cosmetic events never draw from this stream.
@@ -2016,7 +1997,7 @@ const Chestnut = (() => {
   const startLabel = $('start').querySelector('span'), shell = document.querySelector('.shell');
   const storageKey = 'playpick-chestnut-', reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = (t) => t.toFixed(3) + '초', pick = (list) => list[Math.floor(Math.random() * list.length)];
-  let match = null, view = null, roster = [], rows = [], seed, hash, pending, lastResult = '', storedSeed, enabled = true;
+  let match = null, view = null, roster = [], overflow = false, rows = [], seed, hash, pending, lastResult = '', storedSeed, enabled = true;
   let lastFrame = 0, accumulator = 0, slow = 1, frame = 0, uiAt = 0, order = '', focus = -1, toastTimeout, bannerTimeout, partyFrame, line = { until: 0, level: 0 };
   let sound;
   const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0').toUpperCase();
@@ -2165,14 +2146,14 @@ const Chestnut = (() => {
     if (match) sound.score(match, false);
     match = null; seed = nextSeed; focus = -1; slow = 1; lastResult = '';
     try { localStorage.setItem(storageKey + 'seed', seed); } catch {}
-    roster = Chestnut.parse(names.value);
+    ({ players: roster, overflow } = Chestnut.parse(names.value));
     // The lobby shows the squirrels in the order of the list; the draw deals the real places.
     view = roster.map((p, i) => ({ ...p, slot: i, ...Grove.lineup(i, roster.length), vx: 0, vz: 0, h: 0, t: 0, face: i % 2 ? 1 : -1, state: 'run', hole: -1, lunge: 0 }));
     for (const option of winners.options) option.disabled = +option.value >= Math.max(2, roster.length);
     if (winners.selectedOptions[0]?.disabled) winners.value = String(Math.max(1, roster.length - 1));
     $('game').classList.add('ready');
-    $('count').innerHTML = '<b>' + roster.length + '</b> / 60';
-    $('timer').textContent = '0.000'; $('callout').textContent = ''; banner(''); line.until = 0;
+    $('count').innerHTML = overflow ? '60명 초과' : '<b>' + roster.length + '</b> / 60';
+    $('timer').textContent = '0.000'; $('callout').textContent = overflow ? '최대 60명까지 참가할 수 있어요' : ''; banner(''); line.until = 0;
     startLabel.textContent = '게임 시작';
     lock(false); updateHash(); buildList(); Forest.reset(); draw();
     frame = requestAnimationFrame(idle);
@@ -2189,6 +2170,7 @@ const Chestnut = (() => {
   }
   function start(again = false) {
     if (match && match.phase !== 'done') return false;
+    if (overflow) { toast('최대 60명까지 참가할 수 있어요. 명단을 줄여 주세요.'); names.focus(); return false; }
     if (roster.length < 2) { toast('참가자를 2명 이상 입력해 주세요.'); names.focus(); return false; }
     sound.init();
     if (match) reset(again === true ? seed : undefined);

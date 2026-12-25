@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const Roster = require('../assets/roster.js');
 const SeededDraw = require('../assets/seeded-draw.js');
 
 // The game is a single HTML file, so take the simulation straight out of the page.
@@ -17,7 +18,7 @@ function stream(key) {
 }
 
 function play(count, options, key, watch, random = stream(key)) {
-  const match = new Grove.Match(SeededDraw.labels(Array(count).fill('가')), options, random);
+  const match = new Grove.Match(Roster.labels(Array(count).fill('가')), options, random);
   const events = [];
   let wall = 0;
   while (match.phase !== 'done' && wall < 120) {

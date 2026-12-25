@@ -649,6 +649,7 @@
 
     <canvas id="celebCanvas" aria-hidden="true" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:1100; pointer-events:none;"></canvas>
 
+    <script src="../assets/roster.js"></script>
     <script id="simulation">
 // Rendering-free, fixed 60 Hz simulation. x runs along the road, y across it (0 to ROAD).
 // Every random number comes from the seeded stream, so one seed always replays one race.
@@ -1211,20 +1212,6 @@ const Neon = (() => {
             if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
             return word + closed + '(' + open + ')';
         }
-        // 동명이인은 번호로 구분한다: 철수*3 → 철수 1, 철수 2, 철수 3
-        function tickets(names) {
-            const used = new Set(names), seen = new Map(), count = new Map();
-            for (const name of names) count.set(name, (count.get(name) || 0) + 1);
-            return names.map(name => {
-                if (count.get(name) === 1) return name;
-                let i = seen.get(name) || 0;
-                while (used.has(name + ' ' + ++i)) {}
-                seen.set(name, i);
-                used.add(name + ' ' + i);
-                return name + ' ' + i;
-            });
-        }
-
         // xmur3 hashes the normalized draw inputs into four words for sfc32.
         // Visual effects, playback speed and viewport size never consume this stream.
         function hashWords(text) {
@@ -2927,7 +2914,7 @@ const Neon = (() => {
                 const words = hashWords(JSON.stringify(['neon-3', seed, names, raceLength, density]));
                 this.hash = words.map(hex).join('').slice(0, 10);
                 byId('seedButton').textContent = (byId('seed').value.trim() ? '고정 ' : 'HASH ') + this.hash;
-                this.race = new Neon.Race(names.length ? tickets(names) : ['-'], { length: raceLength, density }, randomStream(words));
+                this.race = new Neon.Race(names.length ? Roster.labels(names) : ['-'], { length: raceLength, density }, randomStream(words));
                 this.raceLength = this.race.length;
                 this.players = names.length ? this.race.players : [];
                 for (const p of this.players) {
@@ -4259,29 +4246,6 @@ const Neon = (() => {
                 try { return localStorage.getItem(key); } catch (error) { return null; }
             };
 
-            function parseParticipants(input) {
-                const tokens = input.split(/[,\n]/).map(name => name.trim()).filter(Boolean);
-                const result = [];
-                let tooMany = false;
-                for (const token of tokens) {
-                    const match = token.match(/^(.+)\*(\d+)$/);
-                    if (match) {
-                        const baseName = match[1].trim().slice(0, 32);
-                        const count = Math.min(Number.parseInt(match[2], 10) || 0, MAX_PARTICIPANTS + 1);
-                        for (let index = 0; index < count; index++) {
-                            if (result.length >= MAX_PARTICIPANTS) { tooMany = true; break; }
-                            result.push(baseName);
-                        }
-                    } else if (result.length < MAX_PARTICIPANTS) {
-                        result.push(token.slice(0, 32));
-                    } else {
-                        tooMany = true;
-                    }
-                    if (tooMany) break;
-                }
-                return { names: result, tooMany };
-            }
-
             function getDensityText(val) { 
                 if (val < 40) return "적음"; if (val < 70) return "보통"; if (val < 90) return "많음"; return "매우 많음";
             }
@@ -4296,7 +4260,7 @@ const Neon = (() => {
             });
             byId('seed').value = loadSetting('neon-race-seed') || '';
             function updateInit(replaySeed) {
-                const { names, tooMany } = parseParticipants(participantsInput.value);
+                const { names, overflow: tooMany } = Roster.parse(participantsInput.value, MAX_PARTICIPANTS);
                 const length = raceLengthSlider.valueAsNumber;
                 const density = densitySlider.valueAsNumber;
                 game.valid = names.length >= 2 && !tooMany;

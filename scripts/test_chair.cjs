@@ -1,7 +1,7 @@
 // node --test scripts/test_chair.cjs
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { roster, match, random, ladder, HZ } = require('../chair/match.js');
+const { match, random, ladder, HZ } = require('../chair/match.js');
 
 const key = (i) => Math.imul(i + 1, 0x9e3779b1) >>> 0;
 function play(count, goal, seed, watch) {
@@ -117,15 +117,6 @@ test('It stays open, and the calm start stays calm', () => {
   assert.ok(ahead / matches < 0.4, `half-time leader won ${ahead} of ${matches}`);
   assert.ok(first / matches > 0.35 && first / matches < 0.65, `first on the last chair won ${first} of ${matches}`);
   assert.ok(early / matches < 0.05, `${early} of ${matches} lost somebody very early`);
-});
-
-test('Roster expansion handles repeats, blanks and oversized input', () => {
-  assert.deepEqual(roster(' 민수*2, 영희\n민수,,  '), { labels: ['민수 1', '민수 2', '영희', '민수 3'], overflow: false });
-  assert.equal(roster('사람*60').overflow, false);
-  assert.deepEqual(roster('민수*2,민수 1').labels, ['민수 2', '민수 3', '민수 1']);
-  const group = roster('이름*999999999999');
-  assert.equal(group.labels.length, 60);
-  assert.equal(group.overflow, true);
 });
 
 test('Knockouts leave race positions intact and lose height on the second bounce', () => {

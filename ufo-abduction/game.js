@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = '3.0.0', MAX = 100, NAME_MAX = 30, PREFIX = 'playpick-ufo-', DT = Invasion.DT, TAU = Math.PI * 2;
+  const VERSION = '3.0.0', MAX = 100, PREFIX = 'playpick-ufo-', DT = Invasion.DT, TAU = Math.PI * 2;
   const QA = new URLSearchParams(location.search).has('qa'), RATE = QA ? 40 : 1, MAX_STEPS = QA ? 420 : 18;
   const seed = new SeededDraw('ufo-' + VERSION), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const els = Object.fromEntries([...document.querySelectorAll('[id]')].map((e) => [e.id, e]));
@@ -16,20 +16,10 @@
   function phase(v) { state.phase = v; if (els.mode.textContent !== v) els.mode.textContent = v; }
   function soundUi() { els.sound.textContent = sound.enabled ? '🔊' : '🔇'; els.sound.setAttribute('aria-label', sound.enabled ? '소리 끄기' : '소리 켜기'); }
   function toast(m) { clearTimeout(state.toastTimer); els.toast.textContent = m; els.toast.classList.add('show'); state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800); }
-  function parse(value = els.participants.value) {
-    state.overflow = false;
-    const names = [];
-    for (const raw of value.split(/[\n,]/)) {
-      const token = raw.trim();
-      if (!token) continue;
-      const found = token.match(/^(.*?)(?:\*(\d+))?$/), base = (found?.[1] || '').trim();
-      if (!base) continue;
-      const name = base.slice(0, NAME_MAX), count = Math.max(1, found?.[2] ? parseInt(found[2], 10) : 1);
-      if (count > MAX - names.length) state.overflow = true;
-      for (let i = 0; i < count && names.length < MAX; i++) names.push(name);
-    }
-    const labels = SeededDraw.labels(names);
-    return names.map((name, id) => ({ id, name, label: labels[id] }));
+  function parse() {
+    const { labels, overflow } = Roster.parse(els.participants.value, MAX);
+    state.overflow = overflow;
+    return labels.map((label, id) => ({ id, label }));
   }
   const settings = (players) => [players.map((p) => p.label), els.winnerCount.value, els.speed.value];
   function updateOptions(count) {

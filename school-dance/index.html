@@ -1030,6 +1030,7 @@
   </dialog>
   <div id="toast" popover="manual" role="status"></div>
 
+  <script src="../assets/roster.js"></script>
   <script src="lesson.js"></script>
   <script>
     const MAX_PARTICIPANTS = 36;
@@ -1272,7 +1273,7 @@
         ['이제 눈으로 말할게요!', '눈빛만!']
       ]
     };
-    let participants = [], seats = [], eliminated = new Map(), winners = [], roundAudit = [];
+    let participants = [], overflow = false, seats = [], eliminated = new Map(), winners = [], roundAudit = [];
     const roster = new Map();
     let drawSeed, hash, words, speed, currentRound, simulationTimeMs;
     let gameRunning = false, paused = false, frame, lastFrame;
@@ -1286,39 +1287,6 @@
       try { localStorage.setItem(key, value); } catch (error) { /* 비공개 모드 등 저장 불가 환경 */ }
     }
 
-    function parseParticipants(input) {
-      const names = input.split(/[,\n]/).map(n => n.trim()).filter(n => n);
-      const result = [];
-      const usedNames = new Set();
-      let truncated = false;
-      const appendName = rawName => {
-        if (result.length >= MAX_PARTICIPANTS) { truncated = true; return; }
-        const base = Array.from(rawName).slice(0, 32).join('');
-        let name = base, suffix = 1;
-        while (usedNames.has(name)) name = base + '(' + (++suffix) + ')';
-        usedNames.add(name);
-        result.push(name);
-      };
-
-      for (let nameIndex = 0; nameIndex < names.length; nameIndex++) {
-        const rawName = names[nameIndex];
-        const match = rawName.match(/^(.+)\*(\d+)$/);
-        if (match) {
-          const baseName = match[1].trim();
-          const count = Math.min(MAX_PARTICIPANTS, Math.max(1, Number.parseInt(match[2], 10) || 1));
-          for (let index = 0; index < count; index++) appendName(baseName);
-        } else {
-          appendName(rawName);
-        }
-        if (result.length >= MAX_PARTICIPANTS) {
-          truncated = truncated || nameIndex < names.length - 1
-            || Boolean(match && Number.parseInt(match[2], 10) > MAX_PARTICIPANTS);
-          break;
-        }
-      }
-      result.truncated = truncated;
-      return result;
-    }
     // xmur3 hashes the normalized draw inputs into four words for sfc32.
     // Visual effects, playback speed and viewport size never consume this stream.
     function hashWords(text) {
@@ -1382,9 +1350,9 @@
         if (index % styles.length === 2) seat.querySelector('.specs').setAttribute('href', '#glasses');
         // Keep the number visible even when the name has to be shortened.
         const label = seat.querySelector('.student-name button');
-        const suffix = name.match(/\(\d+\)$/)?.[0] || '';
+        const suffix = name.match(/ \d+$/)?.[0] || '';
         label.querySelector('span').textContent = name.slice(0, name.length - suffix.length);
-        label.append(suffix);
+        label.append(suffix.replace(' ', '\u00a0')); // a plain space collapses in the flex tag
         label.onclick = () => {
           const reply = eliminated.get(name)?.reply;
           showToast(name + ' · ' + roster.get(name).status.textContent + (reply ? ' “' + reply + '”' : ''));
@@ -1458,10 +1426,10 @@
 
     function syncControls() {
       const target = Number(wCount.value);
-      const invalid = participants.length < 2 || participants.truncated;
-      $('count').textContent = participants.truncated ? '36명 초과' : participants.length + ' / 36명';
+      const invalid = participants.length < 2 || overflow;
+      $('count').textContent = overflow ? '36명 초과' : participants.length + ' / 36명';
       $('hint').classList.toggle('error', invalid);
-      $('hint').textContent = participants.truncated ? '최대 36명까지 참여할 수 있어요. 명단을 줄여 주세요.'
+      $('hint').textContent = overflow ? '최대 36명까지 참여할 수 있어요. 명단을 줄여 주세요.'
         : invalid ? '참여자를 2명 이상 입력해 주세요.' : '쉼표 또는 줄바꿈으로 구분 · 영희*3은 3명';
       $('winnerValue').textContent = $('goal').textContent = target + '명';
       wCount.style.setProperty('--progress', (target - 1) / Math.max(1, wCount.max - 1) * 100 + '%');
@@ -1930,8 +1898,8 @@
     // ---------------------------------------------------------------- words
     // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
     function josa(word, pair) {
-      const [closed, open] = pair.split('/'), bare = word.trim().replace(/\(\d+\)$/, m => m.slice(1, -1));
-      const ch = [...bare].at(-1) || '', code = ch.charCodeAt(0);
+      const [closed, open] = pair.split('/');
+      const ch = [...word.trim()].at(-1) || '', code = ch.charCodeAt(0);
       const pick = shut => word + (shut ? closed : open);
       if (code >= 0xac00 && code <= 0xd7a3) return pick((code - 0xac00) % 28 && !(closed === '으로' && (code - 0xac00) % 28 === 8));
       if (/\d/.test(ch)) return pick('013678'.includes(ch));
@@ -2118,7 +2086,8 @@
       sweepStage();
       lesson = null; marks = []; eliminated.clear(); winners = []; roundAudit = [];
       simulationTimeMs = currentRound = clock = 0;
-      const names = parseParticipants(pInput.value);
+      const parsed = Roster.parse(pInput.value, MAX_PARTICIPANTS), names = parsed.labels;
+      overflow = parsed.overflow;
       const changed = names.length !== participants.length || names.some((name, i) => name !== participants[i]);
       participants = names;
       wCount.max = Math.max(1, Math.min(10, participants.length - 1));

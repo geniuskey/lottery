@@ -36,21 +36,6 @@ class SeededDraw {
       return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
     };
   }
-
-  // Reserve literal names like “민수 1” before numbering duplicate tickets.
-  static labels(names) {
-    const used = new Set(names);
-    const seen = new Map();
-    return names.map((name) => {
-      if (names.indexOf(name) === names.lastIndexOf(name)) return name;
-      let i = seen.get(name) || 0;
-      while (used.has(name + ' ' + ++i)) {}
-      seen.set(name, i);
-      const label = name + ' ' + i;
-      used.add(label);
-      return label;
-    });
-  }
 }
 
 if (typeof module !== 'undefined') module.exports = SeededDraw;

@@ -41,18 +41,6 @@
       localStorage.setItem('devilSound', sound ? 'on' : 'off');
     } catch {}
   }
-  function parse() {
-    const names = [];
-    for (const token of els.participants.value.split(/[,\n]/)) {
-      const [, raw, qty] = token.trim().match(/^(.*?)(?:\*(\d+))?$/s);
-      const name = raw.trim();
-      if (!name) continue;
-      const count = Math.max(1, Number(qty ?? 1));
-      if (names.length + count > MAX) return null;
-      for (let i = 0; i < count; i++) names.push(name);
-    }
-    return SeededDraw.labels(names);
-  }
   function message(value) {
     clearTimeout(toastTimer);
     const box = els.winnerOverlay.open
@@ -192,14 +180,14 @@
     frame = requestAnimationFrame(loop);
   }
   function reset(fresh = true) {
-    const parsed = parse(),
-      names = parsed || [];
+    const { labels, overflow } = Roster.parse(els.participants.value, MAX),
+      names = overflow ? [] : labels;
     focus = 0;
     const limit = Math.max(1, names.length - 1);
     for (const option of els.winnerCount.options) option.disabled = +option.value > limit;
     const goal = Math.min(limit, +els.winnerCount.value || 1);
     els.winnerCount.value = goal;
-    els.count.textContent = parsed ? names.length + ' / ' + MAX : '60명 초과';
+    els.count.textContent = overflow ? '60명 초과' : names.length + ' / ' + MAX;
     settings = [names, +els.startHP.value, goal];
     seed.prepare(settings, fresh);
     setup();

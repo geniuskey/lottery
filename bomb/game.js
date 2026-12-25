@@ -2,7 +2,6 @@
   'use strict';
   const VERSION = '3.0.0',
     MAX = 36,
-    NAME_MAX = 32,
     PREFIX = 'playpick-bomb-';
   const QA = new URLSearchParams(location.search).has('qa');
   const els = Object.fromEntries(Array.from(document.querySelectorAll('[id]'), (node) => [node.id, node]));
@@ -23,28 +22,10 @@
         } catch {}
       },
     };
-  function parse(value = els.participants.value) {
-    const names = [];
-    for (const raw of value.split(/[\n,]/)) {
-      if (names.length >= MAX) break;
-      const token = raw.trim();
-      if (!token) continue;
-      const match = token.match(/^(.*?)(?:\*(\d+))?$/),
-        base = (match?.[1] || '').trim();
-      if (!base) continue;
-      const name = Array.from(base).slice(0, NAME_MAX).join(''),
-        requested = match?.[2] ? parseInt(match[2], 10) : 1,
-        count = clamp(Number.isFinite(requested) ? requested : 1, 1, MAX - names.length);
-      for (let i = 0; i < count && names.length < MAX; i++) names.push(name);
-    }
-    const totals = new Map(),
-      seen = new Map();
-    names.forEach((name) => totals.set(name, (totals.get(name) || 0) + 1));
-    return names.map((name, id) => {
-      const n = (seen.get(name) || 0) + 1;
-      seen.set(name, n);
-      return { id, name, label: totals.get(name) > 1 ? `${name} ${n}` : name };
-    });
+  function parse() {
+    const parsed = Roster.parse(els.participants.value, MAX);
+    overflow = parsed.overflow;
+    return parsed.labels.map((label, id) => ({ id, label }));
   }
 
   function save() {
@@ -66,6 +47,7 @@
   }
   const hud = document.querySelector('.hud');
   let players = [],
+    overflow = false,
     eliminated = [],
     target,
     speed,
@@ -188,16 +170,18 @@
     target = clamp(+els.survivorCount.value, 1, Math.max(1, players.length - 1));
     els.survivorCount.value = target;
     speed = els.bombSpeed.value;
-    els.count.textContent = players.length + ' / ' + MAX;
-    els.callout.textContent = players.length < 2 ? '참가자를 2명 이상 입력하세요' : '게임 시작을 눌러 주세요';
+    els.count.textContent = overflow ? MAX + '명 초과' : players.length + ' / ' + MAX;
+    els.callout.textContent = overflow
+      ? '최대 ' + MAX + '명까지 참가할 수 있어요'
+      : players.length < 2 ? '참가자를 2명 이상 입력하세요' : '게임 시작을 눌러 주세요';
     ranking(true);
     ready = prepareSeed();
     frame = requestAnimationFrame(loop);
   }
   function start(replay = false) {
     if (running) return Promise.resolve(false);
-    if (players.length < 2) {
-      message('참가자를 2명 이상 입력해 주세요.');
+    if (overflow || players.length < 2) {
+      message(overflow ? '최대 ' + MAX + '명까지 참가할 수 있어요. 명단을 줄여 주세요.' : '참가자를 2명 이상 입력해 주세요.');
       els.participants.focus();
       return Promise.resolve(false);
     }

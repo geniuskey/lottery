@@ -30,31 +30,15 @@
       sound = data.sound !== false;
     } catch {}
   }
-  function parse(value = els.participants.value) {
-    const names = [];
-    for (const raw of value.split(/[\n,]/)) {
-      if (names.length >= MAX) break;
-      const token = raw.trim();
-      if (!token) continue;
-      const match = token.match(/^(.*?)(?:\*(\d+))?$/),
-        base = (match?.[1] || '').trim();
-      if (!base) continue;
-      const requested = match?.[2] ? parseInt(match[2], 10) : 1,
-        count = clamp(requested, 0, MAX - names.length);
-      for (let i = 0; i < count && names.length < MAX; i++) names.push(base);
-    }
-    const totals = new Map(),
-      seen = new Map();
-    names.forEach((name) => totals.set(name, (totals.get(name) || 0) + 1));
-    return names.map((name, id) => {
-      const n = (seen.get(name) || 0) + 1;
-      seen.set(name, n);
-      return { id, name, label: totals.get(name) > 1 ? `${name} ${n}` : name };
-    });
+  function parse() {
+    const parsed = Roster.parse(els.participants.value, MAX);
+    overflow = parsed.overflow;
+    return parsed.labels.map((label, id) => ({ id, label }));
   }
 
   let game,
     players = [],
+    overflow = false,
     phase,
     finishTime,
     goal,
@@ -205,15 +189,16 @@
     goal = clamp(+els.winnerCount.value, 1, Math.max(1, players.length - 1));
     for (const o of els.winnerCount.options) o.disabled = +o.value >= players.length && +o.value > 1;
     els.winnerCount.value = goal;
-    els.count.textContent = players.length + ' / ' + MAX;
+    els.count.textContent = overflow ? MAX + '명 초과' : players.length + ' / ' + MAX;
     els.time.textContent = '0.000';
-    els.callout.textContent = '술래의 펀치를 피하세요';
+    els.callout.textContent = overflow ? '최대 ' + MAX + '명까지 참가할 수 있어요' : '술래의 펀치를 피하세요';
     ranking(true);
     ready = prepareSeed();
     frame = requestAnimationFrame(loop);
   }
   async function start(replay = false) {
     if (running) return;
+    if (overflow) return message('최대 ' + MAX + '명까지 참가할 수 있어요. 명단을 줄여 주세요.');
     if (players.length < 2) return message('참가자를 2명 이상 입력해 주세요.');
     if (game && !replay) ready = prepareSeed();
     els.toast.textContent = '';

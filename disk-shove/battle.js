@@ -11,28 +11,6 @@ const DiskBattle = (() => {
   const tempos = { rapid: 3, standard: 4.5, cinematic: 6 };
   const lengths = { rapid: 19, standard: 24.5, cinematic: 28 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  function parse(input) {
-    const names = [];
-    for (const token of input.split(/[,\n]/)) {
-      const [, base, count] = token.trim().match(/^(.*?)(?:\*(\d+))?$/s);
-      const name = base.trim();
-      if (!name) continue;
-      const copies = Math.max(1, Number(count ?? 1));
-      if (names.length + copies > max) return null;
-      for (let i = 0; i < copies; i++) names.push(name);
-    }
-    const used = new Set(names),
-      seen = new Map();
-    return names.map((name) => {
-      if (names.indexOf(name) === names.lastIndexOf(name)) return name;
-      let i = seen.get(name) || 0;
-      while (used.has(name + ' ' + ++i)) {}
-      seen.set(name, i);
-      const label = name + ' ' + i;
-      used.add(label);
-      return label;
-    });
-  }
   // FNV-1a over any description.
   function digest(value) {
     let key = 2166136261;
@@ -860,6 +838,6 @@ const DiskBattle = (() => {
     }
     return game;
   }
-  return { dt, radius, max, version, SECTORS, BITE, parse, create };
+  return { dt, radius, max, version, SECTORS, BITE, create };
 })();
 if (typeof module !== 'undefined') module.exports = DiskBattle;

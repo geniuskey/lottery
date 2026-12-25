@@ -498,7 +498,7 @@
     cancelAnimationFrame(frame);
     paused = false;
     ui.result.close();
-    const parsed = Chairs.roster(input.value);
+    const parsed = Roster.parse(input.value, 60);
     labels = parsed.labels;
     for (const option of goal.options) option.disabled = +option.value >= labels.length && +option.value > 1;
     if (+goal.value >= labels.length) goal.value = String(Math.max(1, labels.length - 1));

@@ -35,17 +35,7 @@
       }
     }
   }
-  function labels() {
-    const names=[];
-    for(const token of $('participants').value.split(/[,\n]/)) {
-      const [,base,count] = token.trim().match(/^(.*?)(?:\*(\d+))?$/);
-      const name=Array.from(base.trim()).slice(0,30).join('');
-      if(!name) continue;
-      for(let i=0;i<Math.max(1,Number(count || 1)) && names.length<100;i++) names.push(name);
-      if(names.length===100) break;
-    }
-    return SeededDraw.labels(names);
-  }
+  const roster = () => Roster.parse($('participants').value,100);
   function toast(text) {
     clearTimeout(toastTimer);
     const el=$('toast');
@@ -273,14 +263,14 @@
     $('result').close();
     sound.rest();
     inputs.forEach(el=>el.disabled=false);
-    const names=labels(), rounds=Number($('roundCount').value);
+    const {labels:names,overflow}=roster(), rounds=Number($('roundCount').value);
     draw.prepare([names,rounds],fresh);
     // Nobody has drawn a seat yet, so the waiting list keeps the order it was typed in.
     match=build(names,()=>.999999);
     quiet();
     banner();
-    $('count').innerHTML='<b>'+names.length+'</b> / 100명';
-    $('callout').textContent=names.length<2?'참가자를 2명 이상 입력하세요':match.rounds+'라운드 · 낮은 점수부터 탈락, 결승은 1:1';
+    $('count').innerHTML=overflow?'100명 초과':'<b>'+names.length+'</b> / 100명';
+    $('callout').textContent=overflow?'최대 100명까지 참가할 수 있어요':names.length<2?'참가자를 2명 이상 입력하세요':match.rounds+'라운드 · 낮은 점수부터 탈락, 결승은 1:1';
     button('start','play','경기 시작');
     status('경기 대기','READY');
     hud();
@@ -288,9 +278,9 @@
   }
   function start(replay=false) {
     if(game.running) return false;
-    const names=labels();
-    if(names.length<2) {
-      toast('참가자를 2명 이상 입력해 주세요.');
+    const {labels:names,overflow}=roster();
+    if(overflow || names.length<2) {
+      toast(overflow?'최대 100명까지 참가할 수 있어요. 명단을 줄여 주세요.':'참가자를 2명 이상 입력해 주세요.');
       $('participants').focus();
       return false;
     }

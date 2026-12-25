@@ -112,34 +112,6 @@ const Chairs = (() => {
     }
   }
 
-  function roster(text) {
-    const names = [];
-    let overflow = false;
-    for (const token of text.split(/[,\n]/)) {
-      const [, raw, count = '1'] = token.trim().match(/^(.*?)(?:\*(\d+))?$/s);
-      const name = raw.trim();
-      if (!name) continue;
-      if (+count > 60 - names.length) overflow = true;
-      for (let i = 0; i < +count && names.length < 60; i++) names.push(name);
-    }
-    const totals = new Map(),
-      seen = new Map(),
-      used = new Set();
-    for (const name of names) totals.set(name, (totals.get(name) || 0) + 1);
-    const labels = names.map((name) => {
-      if (totals.get(name) === 1) return name;
-      let number = seen.get(name) || 0;
-      let label;
-      do {
-        label = name + ' ' + ++number;
-      } while (totals.has(label) || used.has(label));
-      seen.set(name, number);
-      used.add(label);
-      return label;
-    });
-    return { labels, overflow };
-  }
-
   function random(seed) {
     return () => {
       seed = (seed + 0x6d2b79f5) >>> 0;
@@ -721,6 +693,6 @@ const Chairs = (() => {
     preview();
     return game;
   }
-  return { match, roster, random, ladder, HZ, WAVE_SPEED, SETTLE_TICKS, SPILL };
+  return { match, random, ladder, HZ, WAVE_SPEED, SETTLE_TICKS, SPILL };
 })();
 if (typeof module !== 'undefined') module.exports = Chairs;

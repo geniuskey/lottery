@@ -44,22 +44,6 @@ let tape = [];
     result = '';
 
   // ------------------------------------------------------------ settings
-  function parse(input) {
-    const list = [];
-    for (const token of input.split(/[,\n]/)) {
-      const name = token.trim();
-      if (!name) continue;
-      const many = name.match(/^(.+)\*(\d+)$/),
-        base = (many ? many[1].trim() : name).slice(0, 32);
-      let copies = many ? parseInt(many[2]) : 1;
-      if (!base) continue;
-      while (copies-- > 0) {
-        if (list.length > MAX) return list;
-        list.push(base);
-      }
-    }
-    return list;
-  }
   const settings = () => [labels, els.survivorCount.value, els.gameSpeed.value, els.mode.value];
   function save() {
     store.set('mode', els.mode.value);
@@ -79,14 +63,14 @@ let tape = [];
     readNames();
   }
   function readNames() {
-    const names = parse(els.participants.value),
-      over = names.length > MAX;
-    labels = over ? [] : SeededDraw.labels(names);
-    els.survivorCount.max = Math.max(1, (over ? MAX : names.length) - 1);
+    const parsed = Roster.parse(els.participants.value, MAX),
+      over = parsed.overflow;
+    labels = over ? [] : parsed.labels;
+    els.survivorCount.max = Math.max(1, (over ? MAX : labels.length) - 1);
     els.survivorValue.textContent = els.survivorCount.value;
     els.speedValue.textContent = (els.gameSpeed.value / 10).toFixed(1) + 'x';
     els.participantCount.classList.toggle('invalid', over);
-    els.participantCount.textContent = over ? MAX + '명 초과' : names.length + ' / ' + MAX;
+    els.participantCount.textContent = over ? MAX + '명 초과' : labels.length + ' / ' + MAX;
   }
   const preview = (fresh) => (els.proof.textContent = 'HASH ' + draw.prepare(settings(), fresh));
   function changed() {

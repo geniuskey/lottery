@@ -1,9 +1,12 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const Race = require('../space-race/race.js');
+const Roster = require('../assets/roster.js');
+
+const parse = (text) => Roster.parse(text, Race.max).labels;
 
 function simulate(count, density, speed, seed) {
-  const game = Race.create(Race.parse('파일럿*' + count), density, speed, seed);
+  const game = Race.create(parse('파일럿*' + count), density, speed, seed);
   assert.ok(game.ships.every((s) => s.progress === 0));
   while (game.finishOrder.length < count && game.simTime < 60) {
     game.step();
@@ -48,7 +51,7 @@ test('Identical seeds replay every event and finish time', () => {
 
 test('The course depends on seed, roster, order and race options', () => {
   const course = (names = 'A,B', density = 'low', speed = 'normal', seed = '12345678') =>
-    Race.create(Race.parse(names), density, speed, seed);
+    Race.create(parse(names), density, speed, seed);
   const variants = [
     course(),
     course('B,A'),
@@ -61,19 +64,8 @@ test('The course depends on seed, roster, order and race options', () => {
   assert.equal(new Set(variants.map((g) => g.ships[0].base)).size, variants.length);
 });
 
-test('Duplicate names, repeated entries and excessive rosters', () => {
-  assert.deepEqual(
-    Race.parse(' 영수*2, 영호\n영수 , 영수 1').map((s) => s.label),
-    ['영수 2', '영수 3', '영호', '영수 4', '영수 1'],
-  );
-  assert.deepEqual(Race.parse(', ,\n'), []);
-  assert.equal(Race.parse('a*36').length, 36);
-  assert.equal(Race.parse('a*36,b'), null);
-  assert.equal(Race.parse('a*9999999999999'), null);
-});
-
 test('Two ships crossing within a tick are ranked by interpolated time', () => {
-  const g = Race.create(Race.parse('A,B'), 'low', 'normal', 'ABCD1234');
+  const g = Race.create(parse('A,B'), 'low', 'normal', 'ABCD1234');
   g.ships.forEach((s, i) => {
     Object.assign(s, { x: 0.48 + i * 0.04, dry: true, v: 500, speed: 500, progress: 0.9995 + i * 0.00001 });
   });
@@ -90,7 +82,7 @@ test('Two ships crossing within a tick are ranked by interpolated time', () => {
 test('Starting pads are a seeded draw, not the order of the names', () => {
   const pads = [0, 0, 0, 0];
   for (let i = 0; i < 800; i++) {
-    const g = Race.create(Race.parse('A,B,C,D'), 'low', 'normal', i.toString(16).padStart(8, '0'));
+    const g = Race.create(parse('A,B,C,D'), 'low', 'normal', i.toString(16).padStart(8, '0'));
     assert.deepEqual(g.ships.map((s) => s.pad).sort(), [0, 1, 2, 3]);
     pads[g.ships[0].pad]++;
   }
@@ -105,7 +97,7 @@ test('Six pilots win equally often and the race stays open', () => {
     dry = 0;
   for (let i = 0; i < races; i++) {
     const g = Race.create(
-      Race.parse('영수, 영호, 영식, 영철, 광수, 상철'),
+      parse('영수, 영호, 영식, 영철, 광수, 상철'),
       'medium',
       'normal',
       (i * 2654435 + 17).toString(16).toUpperCase().padStart(8, '0'),
@@ -134,7 +126,7 @@ test('Six pilots win equally often and the race stays open', () => {
 test('In a duel the first ship out of fuel is not the likely winner', () => {
   let ahead = 0;
   for (let i = 0; i < 300; i++) {
-    const g = Race.create(Race.parse('A,B'), 'medium', 'normal', (i * 991 + 5).toString(16).padStart(8, '0'));
+    const g = Race.create(parse('A,B'), 'medium', 'normal', (i * 991 + 5).toString(16).padStart(8, '0'));
     while (!g.coasting) g.step();
     const first = g.order[0];
     while (!g.finishOrder.length) g.step();
@@ -147,7 +139,7 @@ test('No race exceeds a minute, whatever the settings', () => {
   for (let i = 0; i < 90; i++) {
     const n = 2 + ((i * 13) % 35);
     const g = Race.create(
-      Race.parse('파일럿*' + n),
+      parse('파일럿*' + n),
       ['low', 'medium', 'high'][i % 3],
       ['cinematic', 'normal', 'turbo'][Math.floor(i / 3) % 3],
       (i * 48271).toString(16).padStart(8, '0'),
@@ -163,7 +155,7 @@ test('No race exceeds a minute, whatever the settings', () => {
 });
 
 test('Pushing off without fuel gives to one what it takes from the other', () => {
-  const g = Race.create(Race.parse('A,B'), 'low', 'normal', 'BAD00001');
+  const g = Race.create(parse('A,B'), 'low', 'normal', 'BAD00001');
   const [a, b] = g.ships;
   Object.assign(a, { dry: true, v: 500, speed: 500, progress: 0.9, x: 0.47, push: 0, tank: false, hook: 0, gasUsed: true });
   Object.assign(b, { dry: true, v: 500, speed: 500, progress: 0.9, x: 0.53, push: 9, tank: false, hook: 0, gasUsed: true });
@@ -177,7 +169,7 @@ test('Pushing off without fuel gives to one what it takes from the other', () =>
 
 test('The black hole swallows a ship at its centre, throws it out again and spares a shield', () => {
   for (const shield of [0, 5]) {
-    const g = Race.create(Race.parse('A,B'), 'low', 'normal', '0000BEEF');
+    const g = Race.create(parse('A,B'), 'low', 'normal', '0000BEEF');
     g.field.length = 0;
     const [a, b] = g.ships;
     Object.assign(a, { progress: g.hole.at - 0.001, x: g.hole.x, shield, stun: 0.01 });
@@ -194,7 +186,7 @@ test('The black hole swallows a ship at its centre, throws it out again and spar
 test('The fortress only hits what is inside its beam', () => {
   let hits = 0;
   for (let i = 0; i < 12; i++) {
-    const g = Race.create(Race.parse('A,B,C'), 'low', 'normal', '00C0FF' + (16 + i).toString(16));
+    const g = Race.create(parse('A,B,C'), 'low', 'normal', '00C0FF' + (16 + i).toString(16));
     while (g.finishOrder.length < 3) {
       const beams = g.fort.shots.map((s) => s.x);
       for (const e of g.step())
@@ -208,7 +200,7 @@ test('The fortress only hits what is inside its beam', () => {
 });
 
 test('Before the first arrival a ship outside the gap bounces off the doors', () => {
-  const g = Race.create(Race.parse('A,B'), 'low', 'normal', 'ABCD1234');
+  const g = Race.create(parse('A,B'), 'low', 'normal', 'ABCD1234');
   const [a, b] = g.ships;
   Object.assign(a, { dry: true, v: 500, speed: 500, progress: 0.9999, x: 0.1 });
   Object.assign(b, { dry: true, v: 500, speed: 500, progress: 0.98, x: 0.5 });
@@ -220,7 +212,7 @@ test('Before the first arrival a ship outside the gap bounces off the doors', ()
 });
 
 test('Head-on contact separates the ships without throwing them across the course', () => {
-  const game = Race.create(Race.parse('A,B'), 'medium', 'normal', '18A22BC2');
+  const game = Race.create(parse('A,B'), 'medium', 'normal', '18A22BC2');
   const [a, b] = game.ships;
   Object.assign(a, { x: 0.48, vx: 0.25, aim: 0.75, turn: 0.6 });
   Object.assign(b, { x: 0.52, vx: -0.25, aim: 0.25, turn: 0.6 });
@@ -233,7 +225,7 @@ test('Head-on contact separates the ships without throwing them across the cours
 });
 
 test('Ships cruise straight and smoothly approach only nearby pickups', () => {
-  const game = Race.create(Race.parse('A,B'), 'medium', 'turbo', '1510FFFF');
+  const game = Race.create(parse('A,B'), 'medium', 'turbo', '1510FFFF');
   const [a, b] = game.ships;
   game.field.splice(0, game.field.length,
     { kind: 'item', x: 0.49, at: 0.025, roll: 0.5 },
@@ -250,7 +242,7 @@ test('Ships cruise straight and smoothly approach only nearby pickups', () => {
 
 test('A rock can be missed, hit or blocked, and a damaged ship restarts', () => {
   for (const outcome of ['miss', 'hit', 'shield']) {
-    const game = Race.create(Race.parse('A,B'), 'low', 'normal', 'ABCD1234');
+    const game = Race.create(parse('A,B'), 'low', 'normal', 'ABCD1234');
     const ship = game.ships[0];
     const rock = {
       x: outcome === 'miss' ? 0.5 : ship.x,
@@ -276,7 +268,7 @@ test('A rock can be missed, hit or blocked, and a damaged ship restarts', () => 
 });
 
 test('A pursuing ship locks onto the leader and its missile disables the engine', () => {
-  const game = Race.create(Race.parse('A,B'), 'medium', 'normal', 'FEDCBA98');
+  const game = Race.create(parse('A,B'), 'medium', 'normal', 'FEDCBA98');
   game.field.length = 0;
   const [front, back] = game.ships;
   front.base = 0.028;

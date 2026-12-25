@@ -2,11 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const SeededDraw = require('../assets/seeded-draw.js');
 
-test('Numbering repeated names preserves existing literal names', () => {
-  const names = ['영희', '영수', '영희 1', '영희', '영희 3', '영수'];
-  assert.deepEqual(SeededDraw.labels(names), ['영희 2', '영수 1', '영희 1', '영희 4', '영희 3', '영수 2']);
-});
-
 test('Lobby previews and repeated replays start at the same point', () => {
   const draw = new SeededDraw('test');
   const settings = [['영희', '영수'], 1];

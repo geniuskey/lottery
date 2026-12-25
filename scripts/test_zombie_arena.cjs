@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Outbreak = require('../zombie-arena/simulation.js');
+const Roster = require('../assets/roster.js');
 const SeededDraw = require('../assets/seeded-draw.js');
 
 const people = (n) => Array.from({ length: n }, (_, i) => 'P' + i);
@@ -50,7 +51,7 @@ test('A replay reproduces all infections and the exact survivor count', () => {
     [60, 1, 1],
     [60, 5, 5],
   ]) {
-    const names = SeededDraw.labels(Array(count).fill('시민'));
+    const names = Roster.labels(Array(count).fill('시민'));
     const draw = new SeededDraw('zombie-arena-v4');
     const settings = [names, zombies, goal];
     const hash = draw.prepare(settings);

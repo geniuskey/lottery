@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const Darts = require('../dart-tournament/match.js');
+const Roster = require('../assets/roster.js');
 const SeededDraw = require('../assets/seeded-draw.js');
 
 test('All wedges score clockwise from 20, including both multipliers and the bull', () => {
@@ -22,7 +23,7 @@ function stream(key) {
 }
 
 function play(count, options, key, watch, random = stream(key)) {
-  const match = new Darts.Match(SeededDraw.labels(Array(count).fill('선수')), options, random);
+  const match = new Darts.Match(Roster.labels(Array(count).fill('선수')), options, random);
   const events = [];
   while (match.phase !== 'done' && match.time < 120) {
     match.step();

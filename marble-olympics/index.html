@@ -421,6 +421,7 @@
         </div>
     </dialog>
     <div id="toast" role="status" popover="manual"></div>
+    <script src="../assets/roster.js"></script>
     <script id="simulation">
     "use strict";
     // Physics always runs in the same 1000-unit world, independent of display and playback speed.
@@ -1021,19 +1022,8 @@
     const colors = ['#ff355c','#129dff','#ffbe09','#1bd887','#a462ff','#ff7028','#03dde6','#ff52be'];
     const ballColor = id => colors[id % colors.length];
     function parseNames(text) {
-        const names = [];
-        for (const item of text.split(/[,，\n]+/)) {
-            const raw = item.trim();
-            if (!raw) continue;
-            const match = raw.match(/^(.+?)\*(\d+)$/);
-            const name = match ? match[1].trim() : raw;
-            const count = match ? Number(match[2]) : 1;
-            if (!count) return { names, error: '응모 횟수는 1 이상으로 입력하세요.' };
-            if (Array.from(name).length > 32) return { names, error: '이름은 32자까지 입력할 수 있어요.' };
-            if (names.length + count > LIMIT) return { names, error: '구슬은 최대 60개까지 등록할 수 있어요.' };
-            for (let i = 0; i < count; i++) names.push(name);
-        }
-        return { names, error: names.length < 2 ? '참여자를 2명 이상 입력하세요.' : '' };
+        const { names, overflow } = Roster.parse(text, LIMIT);
+        return { names, error: overflow ? '구슬은 최대 60개까지 등록할 수 있어요.' : names.length < 2 ? '참여자를 2명 이상 입력하세요.' : '' };
     }
 
     // Cached scenery and pinball artwork. Coordinates are in track units unless noted.

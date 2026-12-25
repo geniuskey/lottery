@@ -160,34 +160,22 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 ## 참여자 입력 규격
 ### 입력 형식
 - **구분자**: 쉼표(,) 또는 줄바꿈으로 참여자 구분
-- **복제 표기**: `이름*n` 형식으로 동명이인 n명 생성 (예: 철수*3 → 철수, 철수, 철수)
+- **복제 표기**: `이름*n` 형식으로 n명 생성 (예: 철수*3 → 철수 1, 철수 2, 철수 3). `이름*0`은 0명
 - **placeholder**: `이름을 입력하세요 (줄바꿈 또는 쉼표)\n예: 철수, 영희*3, 민수`
 - **기본값**: `영수, 영호, 영식, 영철, 광수, 상철`
 
 ### 파싱 함수 (공통)
-```javascript
-function parseParticipants(input) {
-    // 줄바꿈과 쉼표로 분리
-    const names = input.split(/[,\n]/).map(n => n.trim()).filter(n => n);
-    const result = [];
+게임마다 따로 만들지 않고 `assets/roster.js`를 게임 스크립트보다 먼저 불러와 씁니다.
 
-    for (const name of names) {
-        // *n 패턴 체크 (예: 철수*3)
-        const match = name.match(/^(.+)\*(\d+)$/);
-        if (match) {
-            const baseName = match[1].trim();
-            const count = parseInt(match[2]);
-            for (let i = 0; i < count; i++) {
-                result.push(baseName);
-            }
-        } else {
-            result.push(name);
-        }
-    }
-
-    return result;
-}
+```html
+<script src="../assets/roster.js"></script>
 ```
+```javascript
+const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
+```
+- `labels`는 서로 겹치지 않는 표시 이름입니다. 화면, 결과, 추첨 시드에 씁니다. `names`는 입력한 그대로의 이름입니다.
+- `overflow`가 참이면 정원 초과를 화면에 알리고 시작을 막습니다. 두 목록은 정원까지만 담기므로 그대로 시작하면 뒤쪽 참가자가 추첨에서 빠집니다.
+- 고친 뒤에는 `node --test scripts/test_roster.cjs`와 `node scripts/check_rosters.cjs`(Playwright 필요)를 실행합니다.
 
 ## Footer 버튼 코드
 ```html

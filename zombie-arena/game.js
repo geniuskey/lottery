@@ -219,22 +219,6 @@ function toast(text) {
 
 audio.enabled = read('sound', 'on') !== 'off';
 
-function parseParticipants(text) {
-  const names = [];
-  for (const part of text.split(/[,，\n]/)) {
-    const raw = part.trim();
-    if (!raw) continue;
-    const match = raw.match(/^(.+)\*(\d+)$/);
-    const name = Array.from(match ? match[1].trim() : raw)
-      .slice(0, 32)
-      .join('');
-    const count = match ? Number(match[2]) || 1 : 1;
-    for (let i = 0; i < count && names.length <= MAX_PARTICIPANTS; i++) names.push(name);
-    if (names.length > MAX_PARTICIPANTS) break;
-  }
-  return SeededDraw.labels(names);
-}
-
 class ZombieSurvival {
   constructor() {
     this.view = new ArenaView($('gameCanvas'));
@@ -271,13 +255,14 @@ class ZombieSurvival {
     clearTimeout(this.resultTimer);
     this.resultTimer = null;
     this.stopCelebration();
-    const participants = parseParticipants($('participants').value);
+    const { labels: participants, overflow } = Roster.parse($('participants').value, MAX_PARTICIPANTS);
+    this.overflow = overflow;
     if (participants[this.view.selected] !== this.participants?.[this.view.selected])
       this.view.selected = null;
     this.participants = participants;
     this.goal = Number($('survivorCount').value);
     this.settings = [
-      this.participants.slice(0, MAX_PARTICIPANTS),
+      this.participants,
       Number($('zombieCount').value),
       this.goal,
     ];
@@ -299,7 +284,7 @@ class ZombieSurvival {
     this.cheered = false;
     audio.music('off');
     $('count').textContent =
-      this.participants.length > MAX_PARTICIPANTS ? MAX_PARTICIPANTS + '+' : this.participants.length;
+      this.overflow ? MAX_PARTICIPANTS + '+' : this.participants.length;
     $('proof').textContent = 'HASH ' + seed.hash;
     $('copyResultBtn').disabled = true;
     document.querySelector('.marquee').hidden = playing;
@@ -311,7 +296,7 @@ class ZombieSurvival {
 
   start(replay = false) {
     if (this.isRunning || this.resultTimer) return false;
-    if (this.participants.length < 2 || this.participants.length > MAX_PARTICIPANTS)
+    if (this.participants.length < 2 || this.overflow)
       return toast(t('invalid'));
     if (this.goal >= this.participants.length) return toast(t('goalError'));
     audio.init();

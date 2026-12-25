@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const els = Object.fromEntries(Array.from(document.querySelectorAll('[id]'), (node) => [node.id, node]));
-  const { dt, create, parse, max, version } = DiskBattle;
+  const { dt, create, max, version } = DiskBattle;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const qa = new URLSearchParams(location.search).has('qa');
   const format = (t) => t.toFixed(3) + 's';
@@ -150,7 +150,8 @@
     els.help.close();
     setPhase('READY');
     lock(false);
-    names = parse(els.participants.value);
+    const { labels, overflow } = Roster.parse(els.participants.value, max);
+    names = overflow ? null : labels;
     const count = names?.length || 0;
     for (const o of els.winnerCount.options) o.disabled = +o.value >= count && +o.value > 1;
     els.winnerCount.value = Math.max(1, Math.min(+els.winnerCount.value, count - 1));

@@ -1,17 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Bingo = require('../bingo/bingo.js');
+const Roster = require('../assets/roster.js');
 
-test('Expanded labels are distinct even when explicit names overlap generated ones', () => {
-  assert.deepEqual(
-    Bingo.parse('민수*2, 민수 1\n\n지연, 지연').map((p) => p.label),
-    ['민수 2', '민수 3', '민수 1', '지연 1', '지연 2'],
-  );
-  assert.equal(Bingo.parse('선수*100').length, 100);
-  assert.equal(Bingo.parse('선수*100, 선우'), null);
-  assert.equal(Bingo.parse('선수*99999999999999'), null);
-  assert.deepEqual(Bingo.parse(' , \n'), []);
-});
+const parse = (text) => Roster.parse(text, Bingo.maxPlayers).labels;
 
 function play(game) {
   while (game.draw()) assert.ok(game.called.length <= game.maxNumber);
@@ -20,7 +12,7 @@ function play(game) {
 
 test('Same seed, roster and rules reproduce the deal, timing, draw order and results', () => {
   const run = (roster = 'A,B,C,D', max = 50, goal = 3, winners = 2, seed = 'AB12CD34') =>
-    play(Bingo.create(Bingo.parse(roster), max, goal, winners, seed));
+    play(Bingo.create(parse(roster), max, goal, winners, seed));
   const first = run();
   const replay = run();
   assert.deepEqual(first.boards, replay.boards);
@@ -58,7 +50,7 @@ test('Every card, call, frozen winner and leaderboard stays consistent at all ga
     for (const max of [25, 50, 75, 100]) {
       for (const goal of [1, 2, 3, 4]) {
         const winners = Math.min(count - 1, 5);
-        const game = Bingo.create(Bingo.parse('참가*' + count), max, goal, winners, '00ABC123');
+        const game = Bingo.create(parse('참가*' + count), max, goal, winners, '00ABC123');
         for (const b of game.boards) {
           assert.equal(b.grid[12], null);
           assert.equal(new Set(b.grid).size, 25);
@@ -96,7 +88,7 @@ test('A single intersection can finish multiple lines and simultaneous qualifier
   let intersection = false,
     tied = false;
   for (let round = 0; round < 50 && !(intersection && tied); round++) {
-    const game = Bingo.create(Bingo.parse('팀*12'), 25, 3, 1, String(round));
+    const game = Bingo.create(parse('팀*12'), 25, 3, 1, String(round));
     while (!game.winners.length) {
       for (const b of game.boards) {
         const needed = b.grid.filter((_, i) => !b.marked.has(i) && !b.lost.has(i) && countLines(b, i) >= 3);
@@ -120,7 +112,7 @@ test('A single intersection can finish multiple lines and simultaneous qualifier
   assert.ok(intersection && tied);
 });
 
-const roster = (n) => Bingo.parse('참가*' + n);
+const roster = (n) => parse('참가*' + n);
 const chi = (counts, expected) => counts.reduce((sum, n) => sum + (n - expected) ** 2 / expected, 0);
 
 test('Special balls are announced before the draw and do what was announced', () => {
@@ -179,7 +171,7 @@ test('Six cards win equally often, whatever their place in the list, and the lea
   const people = ['영수', '영호', '영식', '영철', '광수', '상철'];
   for (let round = 0; round < 6000; round++) {
     const names = people.map((_, i) => people[(i + round) % 6]);
-    const run = () => Bingo.create(Bingo.parse(names.join()), 50, 3, 1, 'fair' + round);
+    const run = () => Bingo.create(parse(names.join()), 50, 3, 1, 'fair' + round);
     const game = play(run());
     wins[game.winners[0].id]++;
     named[people.indexOf(game.winners[0].label)]++;

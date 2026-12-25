@@ -24,37 +24,12 @@ const SpaceRace = (() => {
     '#ff886e',
     '#9490ff',
   ];
-  function parse(input) {
-    const names = [];
-    for (const raw of input.split(/[,\n]/)) {
-      const [, base, quantity] = raw.trim().match(/^(.*?)(?:\*(\d+))?$/s);
-      const name = Array.from(base.trim()).slice(0, 30).join('');
-      if (!name) continue;
-      for (let i = 0; i < Math.max(1, Number(quantity ?? 1)); i++) {
-        names.push(name);
-        if (names.length > max) return null;
-      }
-    }
-    const seen = new Map(),
-      used = new Set(names);
-    return names.map((name, id) => {
-      let label = name;
-      if (names.indexOf(name) !== names.lastIndexOf(name)) {
-        let n = seen.get(name) || 0;
-        do {
-          label = name + ' ' + ++n;
-        } while (used.has(label));
-        seen.set(name, n);
-        used.add(label);
-      }
-      return { id, label, color: colors[id % colors.length] };
-    });
-  }
   // FNV-1a of the complete race configuration, then Mulberry32 for everything that happens.
-  function create(roster, density, speed, seed) {
+  function create(labels, density, speed, seed) {
+    const roster = labels.map((label, id) => ({ id, label, color: colors[id % colors.length] }));
     let hash = 2166136261;
     for (const byte of new TextEncoder().encode(
-      JSON.stringify([seed, density, speed, roster.map((s) => s.label)]),
+      JSON.stringify([seed, density, speed, labels]),
     )) {
       hash = Math.imul(hash ^ byte, 16777619);
     }
@@ -797,6 +772,6 @@ const SpaceRace = (() => {
     return game;
   }
   const items = { SHIELD: '실드', MISSILE: '미사일', TURBO: '터보', EMP: 'EMP', WARP: '워프' };
-  return { create, parse, max, length, dry, doors, slit, dt, colors, speeds, densities, items };
+  return { create, max, length, dry, doors, slit, dt, colors, speeds, densities, items };
 })();
 if (typeof module !== 'undefined') module.exports = SpaceRace;
