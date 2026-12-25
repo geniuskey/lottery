@@ -3280,10 +3280,16 @@ class Sound {
   }
 
   // ---------------------------------------------------------------- wiring
+  // Redrawing a long list on every key made typing lag. Starting reads the list itself.
+  let typing;
   for (const el of inputs) {
     const value = read(el.id);
     if (value !== null && (!el.options || [...el.options].some(o => o.value === value))) el.value = value;
-    el.addEventListener('input', () => { save(el.id, el.value); lobby(); });
+    el.addEventListener('input', () => {
+      save(el.id, el.value);
+      clearTimeout(typing);
+      typing = setTimeout(() => running || lobby(), 120);
+    });
   }
   $('start').onclick = () => running ? pause() : start();
   $('stageStart').onclick = () => start();

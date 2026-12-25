@@ -498,7 +498,16 @@
     document.body.dataset.phase = phase;
   }
 
+  // Dealing new cards on every key made typing lag, so they wait for a pause.
+  let typing = 0;
+  function redeal() {
+    clearTimeout(typing);
+    typing = 0;
+    deal(phase === 'READY' ? seed : newSeed());
+  }
+
   function start() {
+    if (typing) redeal();
     if (phase === 'DRAW') return setPhase('PAUSED');
     if (phase === 'CHAMPION' || game.boards.length < 2) return;
     if (phase === 'COMPLETE') deal();
@@ -1000,7 +1009,9 @@
   for (const [id, key] of Object.entries(settings)) {
     $(id).addEventListener(id === 'participants' ? 'input' : 'change', () => {
       storage.set(key, $(id).value);
-      if (id !== 'speed') deal(phase === 'READY' ? seed : newSeed());
+      clearTimeout(typing);
+      if (id === 'participants') typing = setTimeout(redeal, 120);
+      else if (id !== 'speed') redeal();
     });
   }
   $('dynamicSort').onchange = () => {

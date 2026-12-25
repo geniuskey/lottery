@@ -2361,8 +2361,17 @@
       else { lastFrame = performance.now(); frame = requestAnimationFrame(advance); }
     }
 
+    // Drawing the class anew on every key made typing lag, so it waits for a pause.
+    let typing = 0;
+    function readList() {
+      clearTimeout(typing);
+      typing = 0;
+      resetGame();
+    }
+
     function startGame(replay = false) {
       if (gameRunning) return;
+      if (typing) readList();
       if (winners.length) resetGame(replay ? drawSeed : null);
       if (startBtn.disabled) return;
       sound.playStart();
@@ -2511,7 +2520,8 @@
     };
     pInput.oninput = () => {
       writeStorage('school-dance-participants', pInput.value);
-      resetGame();
+      clearTimeout(typing);
+      typing = setTimeout(readList, 120);
     };
     wCount.oninput = () => resetGame();
     $('less').onclick = () => { wCount.stepDown(); resetGame(); };

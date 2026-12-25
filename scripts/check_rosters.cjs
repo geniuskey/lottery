@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const engine = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=webkit stands in for Safari
 
 const root = path.resolve(__dirname, '..');
 const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -77,7 +77,7 @@ async function check(browser, base, game, max) {
   const total = queue.length;
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await engine.launch({ executablePath: process.env.CHROMIUM_PATH });
   const failed = [];
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (queue.length) {

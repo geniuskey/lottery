@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const engine = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=webkit stands in for Safari
 
 const root = path.resolve(__dirname, '..');
 const games = fs.readdirSync(root).filter((dir) => fs.existsSync(path.join(root, dir, 'index.html')));
@@ -71,10 +71,24 @@ async function check(browser, base, game) {
   await page.evaluate((text) => localStorage.setItem('playpick-roster', text), '하늘, 나래, 다솜*2');
   await page.clock.install();
   await open();
+  // Somebody added right before the start still takes part.
+  const late = await list.inputValue() + ', 막차';
   const before = await shown();
   if (game !== 'pinball') assert.ok(before.includes('나래'), 'takes the text but not the people'); // names appear at the start
 
-  await page.locator('#start, #startBtn, #startButton').first().evaluate((el) => el.click());
+  await page.evaluate((text) => {
+    const field = document.querySelector('textarea');
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#start, #startBtn, #startButton').click();
+  }, late);
+  // Games that hash the list first keep the button off for a moment.
+  await page.clock.runFor(100);
+  await page.waitForTimeout(100);
+  await page.evaluate(() => {
+    const field = document.querySelector('textarea'), button = document.querySelector('#start, #startBtn, #startButton');
+    if (!field.matches(':disabled') && !field.readOnly && !field.closest('[inert]')) button.click();
+  });
   const copy = () => page.evaluate(() => {
     document.querySelectorAll('[id^="copy"], [id^="resultCopy"]').forEach((el) => el.checkVisibility() && el.click());
     return window.copied;
@@ -85,17 +99,19 @@ async function check(browser, base, game) {
     text = await copy();
   }
   assert.ok(text, 'has nothing to copy after three minutes');
+  // Bingo and the roulette list the winner alone.
+  if (!['bingo', 'roulette'].includes(game)) assert.ok(text.includes('막차'), 'leaves out who was added last');
   const link = 'https://pages.euiyun.com/lottery/' + game + '/';
   assert.ok(text.endsWith('▶ ' + link), 'copies no link');
   assert.equal(text.split('http').length, 2, 'copies more than one link');
-  assert.match(text, /하늘|나래|다솜/, 'copies no names'); // some list the winner alone
+  assert.match(text, /하늘|나래|다솜|막차/, 'copies no names'); // some list the winner alone
 
   const events = await page.evaluate(() => window.events);
   const started = events.filter(([, name]) => name === 'draw_start');
   assert.equal(started.length, 1, 'counts ' + started.length + ' starts');
-  assert.deepEqual(started[0][2], { participants: 4, item_id: game });
+  assert.deepEqual(started[0][2], { participants: 5, item_id: game });
   assert.ok(events.some(([, name]) => name === 'share'), 'does not count copies');
-  assert.doesNotMatch(JSON.stringify(events), /하늘|나래|다솜/, 'measures a name');
+  assert.doesNotMatch(JSON.stringify(events), /하늘|나래|다솜|막차/, 'measures a name');
 
   // Without the Clipboard API the older command has to work, even over an open dialog.
   await page.evaluate(() => {
@@ -114,7 +130,7 @@ async function check(browser, base, game) {
   const total = queue.length;
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await engine.launch({ executablePath: process.env.CHROMIUM_PATH });
   const failed = [];
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (queue.length) {

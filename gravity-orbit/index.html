@@ -2380,9 +2380,15 @@ class SoundManager {
   }
 
   // ---------------------------------------------------------------- wiring
+  // Redrawing a long list on every key made typing lag. Starting reads the list itself.
+  let typing;
   for (const [el, value] of [[$('participantsInput'), stored.participants], [$('winnerCount'), stored.winnerCount], [$('fuel'), stored.fuel], [$('length'), stored.length]]) {
     if (value != null && (!el.options || [...el.options].some(o => o.value === String(value)))) el.value = value;
-    el.addEventListener('input', () => { saveSettings(); lobby(); });
+    el.addEventListener('input', () => {
+      saveSettings();
+      clearTimeout(typing);
+      typing = setTimeout(() => running || lobby(), 120);
+    });
   }
   $('winnerCount').addEventListener('change', () => { $('winnerCount').value = settings().winners; saveSettings(); });
   $('startBtn').onclick = () => running ? pause() : start();

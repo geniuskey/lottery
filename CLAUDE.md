@@ -181,7 +181,7 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - **명단 이어쓰기**: 마지막에 쓴 명단을 다른 게임에서도 불러오고, 되돌리기 알림을 띄웁니다. 명단 입력창의 `input` 이벤트에 화면이 갱신되어야 합니다. 그림을 불러온 뒤에야 입력창을 여는 게임은 준비가 끝날 때 `Play.carry()`를 부릅니다.
 - **결과 복사**: `await Play.copy(text)`를 씁니다. 게임 링크를 끝에 붙이고, 실제로 복사됐는지를 돌려줍니다. 결과 문구에 링크를 따로 넣지 않습니다.
 - **측정**: 방문당 첫 추첨(`draw_start`)과 결과 복사(`share`)를 GA4로 보냅니다. 참가 인원수만 보내고 이름은 절대 보내지 않습니다.
-- 고친 뒤에는 `node scripts/check_play.cjs`(Playwright 필요)를 실행합니다. 모든 게임을 끝까지 진행해 봅니다.
+- 고친 뒤에는 `node scripts/check_play.cjs`(Playwright 필요)를 실행합니다. 모든 게임을 끝까지 진행해 봅니다. `BROWSER=webkit`을 앞에 붙이면 Safari 엔진으로 확인합니다.
 
 ## Footer 버튼 코드
 ```html
