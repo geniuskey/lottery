@@ -5,14 +5,14 @@
   "title": "우주 경주",
   "emoji": "🚀",
   "category": "레이싱",
-  "description": "소행성대와 블랙홀, 방어 요새를 뚫고 솟구치는 로켓 경주. 마지막엔 연료가 바닥나 서로 밀고 당기며 닫히는 게이트로 미끄러집니다.",
-  "features": ["수직 자유 비행", "기체 충돌과 긴급 재시동", "선두 추적 미사일", "순위별 전투 아이템", "니트로 부스트 존", "실시간 추월 레이스", "소행성 충돌", "고정 60Hz 레이스", "매 경기 새 항로", "시드 리플레이", "블랙홀 스윙바이", "선두를 노리는 방어 요새", "연료 없는 마지막 활공"],
+  "description": "발사장을 떠난 동물 조종사들이 소행성대와 블랙홀, 방어 요새를 뚫고, 연료 없이 우주 도시의 닫히는 게이트로 미끄러지는 로켓 경주입니다.",
+  "features": ["수직 자유 비행", "기체 충돌과 긴급 재시동", "선두 추적 미사일", "순위별 전투 아이템", "니트로 부스트 존", "실시간 추월 레이스", "소행성 충돌", "고정 60Hz 레이스", "매 경기 새 항로", "시드 리플레이", "블랙홀 스윙바이", "선두를 노리는 방어 요새", "연료 없는 마지막 활공", "구간마다 바뀌는 일곱 배경", "표정이 바뀌는 동물 조종사", "결정적 순간 클로즈업"],
   "tags": ["우주", "레이스", "로켓", "소행성", "추첨"],
   "color": "violet",
   "badge": null,
-  "version": "4.0.0",
+  "version": "5.0.0",
   "created": "2025-01-26",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "author": { "name": "Euiyun Edwin Kim", "email": "geniuskey@gmail.com", "github": "geniuskey" },
   "requirements": { "minParticipants": 2, "maxParticipants": 36, "recommendedParticipants": "4-10" },
   "settings": { "asteroidDensity": true, "gameSpeed": true, "soundEnabled": true },
@@ -30,7 +30,7 @@
     <title>우주 경주 – 로켓 레이스 추첨 게임 | PLAYPICK</title>
     <meta
       name="description"
-      content="소행성대와 블랙홀, 방어 요새를 지나 연료 없이 결승 게이트로 미끄러지는 16.8km 우주 추첨 레이스 게임입니다."
+      content="발사장을 떠난 동물 조종사들이 소행성대와 블랙홀, 방어 요새를 뚫고, 연료 없이 우주 도시의 닫히는 게이트로 미끄러지는 로켓 경주입니다."
     />
     <meta name="keywords" content="우주 레이스,아이템 레이스,로켓 경주,소행성 게임,랜덤 추첨,PLAYPICK" />
     <meta name="author" content="Euiyun Edwin Kim" />
@@ -45,12 +45,12 @@
       content="블랙홀과 방어 요새를 뚫고, 연료가 바닥난 채 닫히는 게이트로 먼저 들어가세요."
     />
     <meta property="og:url" content="https://playpick.euiyun.com/space-race/" />
-    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/space-race.jpg?v=2" />
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/space-race.jpg?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="우주 경주 — PLAYPICK 추첨 게임" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/space-race.jpg?v=2" />
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/space-race.jpg?v=3" />
     <meta name="twitter:title" content="우주 경주 – 로켓 레이스 추첨 게임" />
     <meta name="twitter:description" content="연료가 떨어진 뒤가 진짜 승부인 무작위 우주 레이스" />
     <link rel="canonical" href="https://playpick.euiyun.com/space-race/" />
@@ -60,6 +60,7 @@
     <script defer src="../assets/analytics.js"></script>
     <script defer src="../assets/roster.js"></script>
     <script defer src="race.js"></script>
+    <script defer src="scenery.js"></script>
     <script defer src="arena.js"></script>
     <script defer src="game.js"></script>
   <link rel="stylesheet" href="../assets/about.css">
@@ -168,6 +169,7 @@
       </section>
     </aside>
     <main id="game">
+      <canvas id="backdrop" aria-hidden="true"></canvas>
       <header class="hud row">
         <div id="raceTitle" class="grow">
           <small><i></i>ORION CIRCUIT</small>
@@ -175,7 +177,7 @@
         </div>
         <div id="duel" class="grow">
           <small><i></i><span id="gap"></span></small>
-          <h2><span id="first"></span><em>VS</em><span id="second"></span></h2>
+          <h2><canvas id="firstFace" width="80" height="80" aria-hidden="true"></canvas><span id="first"></span><em>VS</em><canvas id="secondFace" width="80" height="80" aria-hidden="true"></canvas><span id="second"></span></h2>
         </div>
         <div class="stat"><small>레이스 시간</small><strong id="time">0.000</strong><span> s</span></div>
         <div class="stat"><small>완주</small><strong id="finished">0/6</strong></div>
@@ -202,7 +204,7 @@
         참가자 2~36명을 입력하고 레이스를 시작하세요. 같은 이름을 여러 번 넣으려면 영수*3처럼 입력하세요.
       </p>
       <p>
-        로켓은 아래에서 위로 16.8km를 솟구칩니다. 가장 먼저 결승 게이트에 들어간 참가자가 우승하고, 순위는
+        로켓은 발사장에서 우주 도시까지 16.8km를 솟구칩니다. 가장 먼저 결승 게이트에 들어간 참가자가 우승하고, 순위는
         통과 시각으로 정합니다. 출발 자리는 매번 추첨합니다.
       </p>
       <p>
@@ -265,7 +267,7 @@
       <canvas id="celebration" aria-hidden="true"></canvas>
       <div class="card">
         <button class="icon close" id="resultClose" aria-label="트랙으로 돌아가기">×</button>
-        <canvas id="champion" width="140" height="80" aria-hidden="true"></canvas
+        <canvas id="champion" width="420" height="240" aria-hidden="true"></canvas
         ><small>ORION CIRCUIT · WINNER</small>
         <h2 id="resultTitle"></h2>
         <strong id="best"></strong>
@@ -280,12 +282,12 @@
     </dialog>
     <div id="toast" role="status" popover="manual"></div>
   <!-- about:start (scripts/build_about.cjs) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/space-race/#game","name":"우주 경주","url":"https://playpick.euiyun.com/space-race/","description":"소행성대와 블랙홀, 방어 요새를 지나 연료 없이 결승 게이트로 미끄러지는 16.8km 우주 추첨 레이스 게임입니다.","image":"https://playpick.euiyun.com/assets/og/space-race.jpg?v=2","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":36},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"우주 경주","item":"https://playpick.euiyun.com/space-race/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/space-race/#game","name":"우주 경주","url":"https://playpick.euiyun.com/space-race/","description":"발사장을 떠난 동물 조종사들이 소행성대와 블랙홀, 방어 요새를 뚫고, 연료 없이 우주 도시의 닫히는 게이트로 미끄러지는 로켓 경주입니다.","image":"https://playpick.euiyun.com/assets/og/space-race.jpg?v=3","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":36},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"우주 경주","item":"https://playpick.euiyun.com/space-race/"}]}]}</script>
   <section class="about" lang="ko" aria-labelledby="aboutTitle">
     <div class="about-copy">
       <h2 id="aboutTitle">우주 경주: 로켓 경주로 하는 추첨</h2>
-      <p>참가자마다 로켓을 타고 16.8km를 솟구쳐, 가장 먼저 결승 게이트를 통과한 사람이 우승합니다. 출발 자리는 매번 추첨하고 순위는 통과 시각으로 정합니다.</p>
-      <p>소행성대와 블랙홀, 방어 요새를 지나면 마지막 2.9km는 연료 없이 관성으로만 날아갑니다. 앞 로켓에 갈고리를 걸거나 빈 연료통을 던져 순위를 뒤집습니다. 등수가 모두 나오므로 순서를 정할 때도 쓸 수 있습니다.</p>
+      <p>참가자마다 동물 조종사가 모는 로켓을 타고 16.8km를 솟구쳐, 가장 먼저 결승 게이트를 통과한 사람이 우승합니다. 출발 자리는 매번 추첨하고 순위는 통과 시각으로 정합니다.</p>
+      <p>발사장을 떠나 소행성대와 블랙홀, 전쟁터의 방어 요새를 지나면 마지막 2.9km는 연료 없이 관성으로만 날아갑니다. 앞 로켓에 갈고리를 걸거나 빈 연료통을 던져 순위를 뒤집습니다. 등수가 모두 나오므로 순서를 정할 때도 쓸 수 있습니다.</p>
       <dl>
         <div><dt>참가 인원</dt><dd>2~36명</dd></div>
         <div><dt>당첨 인원</dt><dd>1명 (전체 순위 제공)</dd></div>

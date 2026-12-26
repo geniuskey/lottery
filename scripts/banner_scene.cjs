@@ -5,7 +5,8 @@
 module.exports = [
   { game: 'space-race', x: 205, y: 190, height: 330, turn: 0.42, draw: ({ c, at }) => {
     const art = (name, ...args) => { globalThis.args = args; return $Arena(name + '(...globalThis.args)'); };
-    at(480, 250, 1, () => { c.drawImage(art('flame', '#ff6268'), -330, -64, 200, 128); c.drawImage(art('rocket', '#ff6268'), -160, -91, 320, 183); }, -Math.PI / 2);
+    at(480, 250, 1, () => { c.drawImage(art('flame', '#ff6268'), -330, -64, 200, 128); }, -Math.PI / 2);
+    at(480, 250, 1, () => art('model', c, { id: 1, color: '#ff6268' }, 320, 'happy', -Math.PI / 2));
   } },
   { game: 'ufo-abduction', x: 985, y: 135, height: 140, turn: 0.1, draw: ({ c, at }) => {
     globalThis.scene = c;

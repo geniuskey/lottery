@@ -178,21 +178,22 @@ module.exports = {
   },
   'space-race': {
     patch: { 'arena.js': [['canvas.width = w * 2;\n    canvas.height = h * 2;', 'canvas.width = w * 9;\n    canvas.height = h * 9;'], ["const x = canvas.getContext('2d');\n    x.scale(2, 2);", "const x = canvas.getContext('2d');\n    x.scale(9, 9);"]] },
-    draw: async ({ c, load, glow, dim }) => {
-      const bg = await load('orbit.webp');
-      c.drawImage(bg, bg.width - bg.height * 1.5 * 0.9, 0, bg.height * 1.35, bg.height * 0.9, 0, 0, 960, 640);
-      dim('#050218b0');
+    draw: ({ c, glow, dim }) => {
+      // The black hole stretch of the course, with three pilots on their way past it.
+      Scenery.live.hole(c, Scenery.paint.hole(960, 640, 2), 960, 640, 0.5, 3, { x: 480, y: 40 });
+      dim('#0a021cb0');
       const art = (name, ...args) => { globalThis.args = args; return $Arena(name + '(...globalThis.args)'); };
-      c.drawImage(art('blackHole'), -60, -190, 460, 460);
+      c.drawImage(art('blackHole'), 130, -290, 700, 700);
       const rock = (x, y, s, turn) => { c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(art('object', 'rock'), -s / 2, -s / 2, s, s); c.restore(); };
-      rock(850, 130, 150, 0.5); rock(92, 440, 130, 2); rock(700, 590, 90, 1);
-      const fly = (color, x, y, s, turn, fire) => {
-        glow(x, y, s * 0.6, color + 'ff', 0.28);
-        c.save(); c.translate(x, y); c.rotate(turn - Math.PI / 2);
-        c.drawImage(art('flame', color), -s * 0.38 - s * fire, -s * 0.2, s * fire, s * 0.4);
-        c.drawImage(art('rocket', color), -s / 2, -s * 2 / 7, s, s * 4 / 7); c.restore();
+      rock(872, 96, 130, 0.5); rock(80, 120, 110, 2);
+      const fly = (id, x, y, s, turn, mood, fire = 1) => {
+        const color = SpaceRace.colors[id];
+        glow(x, y, s * 0.6, color + 'ff', 0.3);
+        c.save(); c.translate(x, y); c.rotate(turn);
+        c.save(); c.rotate(-Math.PI / 2); c.drawImage(art('flame', color), -s * 0.38 - s * fire, -s * 0.2, s * fire, s * 0.4); c.restore();
+        art('model', c, { id, color }, s, mood, -Math.PI / 2); c.restore();
       };
-      fly('#31ddff', 262, 330, 330, 0.3, 1.1); fly('#bd83ff', 742, 370, 300, 0.36, 1.1); fly('#ff6268', 500, 300, 470, 0.34, 1);
+      fly(0, 190, 370, 370, -0.16, 'scared'); fly(2, 772, 370, 370, 0.16, 'push'); fly(1, 480, 330, 470, 0.05, 'happy');
     },
   },
   'dart-tournament': {

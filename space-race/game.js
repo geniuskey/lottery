@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const by = (id) => document.getElementById(id);
-  const arena = Arena.create(by('canvas')),
+  const arena = Arena.create(by('canvas'), by('backdrop')),
     max = SpaceRace.max;
   const roster = by('participants'),
     density = by('density'),
@@ -314,9 +314,9 @@
     name.className = 'grow';
     value.className = 'status';
     const icon = document.createElement('canvas');
-    icon.width = 84;
-    icon.height = 48;
-    icon.getContext('2d').drawImage(Arena.rocket(ship.color), 0, 0, 84, 48);
+    icon.width = 126;
+    icon.height = 72;
+    Arena.portrait(icon, ship);
     name.textContent = ship.label;
     name.title = ship.label;
     li.append(num, icon, name, value);
@@ -336,6 +336,12 @@
     ]) {
       const label = by(id);
       if (label.textContent !== ship.label) label.textContent = ship.label;
+      const face = by(id + 'Face'),
+        mood = ship.stun > 0 ? 'hit' : ship.finished ? 'happy' : 'calm';
+      if (face.dataset.look !== ship.id + mood) {
+        face.dataset.look = ship.id + mood;
+        Arena.portrait(face, ship, mood);
+      }
       label.style.color = ship.color;
     }
     by('gap').textContent = second.finished
@@ -460,7 +466,12 @@
     nextSound = 0,
     elapsed = 0,
     bannerTimer = 0,
-    warned = false;
+    warned = false,
+    // Close-ups: how many so far, when the next one may come, and until when time drags.
+    closeUps = 0,
+    nextCloseUp = 0,
+    nextWord = 0,
+    drag = 0;
   function banner(title, sub = '', time = 1.7) {
     const box = by('banner');
     box.replaceChildren();
@@ -477,6 +488,38 @@
     box.classList.add('pop');
     bannerTimer = title ? elapsed + time : 0;
   }
+  const WORDS = {
+    MISSILE: ['쾅!', '#ff8a3c'],
+    EMP: ['찌릿!', '#d59bff'],
+    BEAM: ['지이잉!', '#ff6a5a'],
+    HAZARD: ['쿵!', '#ffc46b'],
+    swallow: ['꿀꺽!', '#d9a4ff'],
+    spit: ['뿅!', '#9dffd8'],
+    slingshot: ['슈웅!', '#ffe14d'],
+    collision: ['퍽!', '#ffe14d'],
+    push: ['퍽!', '#ffe14d'],
+    hook: ['철컥!', '#ffd36a'],
+    gas: ['치이익!', '#ffffff'],
+    tank_hit: ['깡!', '#ff9d6b'],
+    door: ['쿵!', '#ff7a6a'],
+  };
+  // The leader being hit, somebody vanishing in the hole and the first hook get a close-up.
+  // Everything else is content with a word next to the ship.
+  function show(e) {
+    const word = WORDS[e.type === 'hazard' || e.type === 'item_hit' ? e.item : e.type];
+    if (!word || (e.type === 'collision' && !e.shove)) return;
+    const big = e.type === 'swallow' || e.type === 'hook' || ((e.type === 'hazard' || e.type === 'item_hit') && e.ship.rank === 1);
+    if (big && !bannerTimer && closeUps < 6 && elapsed >= nextCloseUp && !game.finishOrder.length && game.order[0].progress < 0.95) {
+      closeUps++;
+      nextCloseUp = elapsed + 3.4;
+      nextWord = elapsed + 1;
+      drag = elapsed + 0.55;
+      arena.lean(e.ship, ...word);
+    } else if (elapsed >= nextWord) {
+      nextWord = elapsed + 0.8;
+      arena.say(e.ship, ...word);
+    }
+  }
   const pick = (e, lines) => lines[(e.ship.pad + Math.floor(e.timeMs / 700)) % lines.length];
   function react(events) {
     let news = '',
@@ -492,6 +535,7 @@
     for (const e of events) {
       if (e.type === 'fort_down') arena.boom(e.progress, 0.5);
       else arena.burst(e);
+      show(e);
       const name = e.ship.label,
         other = e.otherId === undefined ? '' : game.ships[e.otherId].label,
         first = e.ship.rank === 1;
@@ -606,6 +650,7 @@
     sound.init();
     lastNews = { at: -9, p: 0 };
     warned = false;
+    closeUps = nextCloseUp = nextWord = drag = 0;
     nextSound = 0;
     status('출발 준비', game.ships.length + '대 출전');
     if (matchMedia('(max-width:800px)').matches) by('game').scrollIntoView({ block: 'start' });
@@ -616,7 +661,7 @@
       suspense = 0;
     elapsed = 0;
     // Only change playback speed. Each physics tick still advances exactly 1/60 s.
-    const tickCost = () => SpaceRace.dt / game.slow;
+    const tickCost = () => SpaceRace.dt / (elapsed < drag ? Math.min(game.slow, 0.4) : game.slow);
     const previous = game.ships.map((s) => ({ x: s.x, progress: 0 }));
     function loop(now) {
       const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)) * RATE;
@@ -708,8 +753,7 @@
     status('경기 종료', winner.label + ' 우승 · ' + format(winner));
     by('resultTitle').textContent = winner.label;
     const champion = by('champion');
-    champion.getContext('2d').clearRect(0, 0, 140, 80);
-    champion.getContext('2d').drawImage(Arena.rocket(winner.color), 0, 0, 140, 80);
+    Arena.portrait(champion, winner, 'happy');
     by('best').textContent = format(winner);
     by('margin').textContent = '2위와 ' + margin() + ' · 선두 교체 ' + game.leadChanges + '회';
     by('podium').replaceChildren(
@@ -752,7 +796,7 @@
         game.impactCount +
         '회',
       '소행성 ' + density.selectedOptions[0].text + ' · 속도 ' + speed.selectedOptions[0].text,
-      'SEED ' + game.seed + ' · HASH ' + game.hash + ' · v4.0.0',
+      'SEED ' + game.seed + ' · HASH ' + game.hash + ' · v5.0.0',
     ].join('\n');
     result.showModal();
     sound.win();

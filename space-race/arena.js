@@ -29,51 +29,255 @@ const Arena = (() => {
       x.stroke(p);
     }
   }
-  function rocket(color) {
-    return sprite(color, 140, 80, (x) => {
+  // Four hulls, seen from above with the nose to the right. The pilot sits at the centre.
+  function rocket(color, hull = 0) {
+    return sprite(color + (hull || ''), 140, 80, (x) => {
       const ink = '#111733',
-        metal = gradient(x, 0, 19, 0, 62, '#bbceef', '#fff', '#ebf4ff', '#9eb3d5', '#4a558a');
-      const paint = gradient(x, 0, 15, 0, 62, '#fff', color, color, '#31396e');
+        metal = gradient(x, 0, 14, 0, 66, '#cfdcf5', '#fff', '#eef5ff', '#a9bbdb', '#56669a'),
+        paint = gradient(x, 0, 12, 0, 68, '#fff', color, color, '#31396e'),
+        dark = gradient(x, 0, 28, 0, 52, '#bcc6ef', '#374368', '#7486b1', '#232d52');
       x.lineJoin = 'round';
-      for (const flip of [false, true]) {
-        x.save();
-        if (flip) {
-          x.translate(0, 80);
-          x.scale(1, -1);
+      const both = (draw) => {
+        for (const flip of [false, true]) {
+          x.save();
+          if (flip) {
+            x.translate(0, 80);
+            x.scale(1, -1);
+          }
+          draw();
+          x.restore();
         }
-        shape(x, 'M41 34 18 6Q34 4 45 10L79 26Z', paint, ink, 2);
-        shape(x, 'M25 9L43 13L60 22L39 16Z', '#ffffffa0');
-        shape(x, 'M24 31 16 20 30 20 54 29Z', color, ink, 1.6);
-        shape(x, 'M30 31 9 28 6 35 30 37Z', '#5b73a3', ink, 2);
-        x.restore();
+      };
+      if (hull === 1) {
+        // A saucer with two pods.
+        both(() => {
+          shape(x, 'M22 6H66Q80 8 84 15Q80 22 66 24H22Q14 15 22 6Z', paint, ink, 2.4);
+          shape(x, 'M12 8H24V22H12Z', dark, ink, 2);
+          shape(x, 'M30 9H62Q70 10 74 13H30Z', '#ffffffa0');
+        });
+        shape(x, 'M20 40Q24 12 74 11Q128 14 134 40Q128 66 74 69Q24 68 20 40Z', metal, ink, 2.6);
+        shape(x, 'M96 15Q130 20 134 40Q130 60 96 65Q112 40 96 15Z', paint, ink, 1.6);
+        for (const [u, v] of [[36, 26], [36, 54], [50, 18], [50, 62], [108, 28], [108, 52]]) {
+          x.beginPath();
+          x.arc(u, v, 3.4, 0, tau);
+          x.fillStyle = '#ffe28c';
+          x.fill();
+          x.stroke();
+        }
+      } else if (hull === 2) {
+        // A shark, teeth included.
+        both(() => {
+          shape(x, 'M64 22 34 0Q30 12 40 28Z', paint, ink, 2.4);
+          shape(x, 'M26 32 4 12Q6 28 18 40Z', paint, ink, 2.2);
+        });
+        shape(x, 'M14 40Q30 17 74 13Q118 18 138 40Q118 62 74 67Q30 63 14 40Z', paint, ink, 2.6);
+        shape(x, 'M100 22Q124 28 137 40Q124 52 100 58Q112 40 100 22Z', '#f4f8ff', ink, 1.8);
+        shape(x, 'M107 28 112 33 114 28 119 35 121 32 125 40 121 48 119 45 114 52 112 47 107 52Q113 40 107 28Z', '#c9314d', ink, 1.3);
+        both(() => {
+          x.beginPath();
+          x.arc(100, 21, 5, 0, tau);
+          x.fillStyle = '#fff';
+          x.fill();
+          x.stroke();
+          x.beginPath();
+          x.arc(101.5, 21, 2.2, 0, tau);
+          x.fillStyle = ink;
+          x.fill();
+          shape(x, 'M44 20 50 27M37 23 43 30', '#0000', ink, 2);
+        });
+      } else if (hull === 3) {
+        // A hot rod with side boosters.
+        both(() => {
+          shape(x, 'M14 2H58L68 9 58 17H14Z', metal, ink, 2.4);
+          shape(x, 'M58 2 68 9 58 17Z', '#ff5a4a', ink, 2);
+          shape(x, 'M40 16H52V26H40Z', dark, ink, 2);
+          shape(x, 'M104 14 118 8 122 26H106Z', color, ink, 2);
+        });
+        shape(x, 'M16 20H100Q126 24 134 40Q126 56 100 60H16Z', paint, ink, 2.6);
+        shape(x, 'M18 34H132V46H18Z', '#ffffffd8');
+        shape(x, 'M18 38H134V42H18Z', color);
+        shape(x, 'M112 26Q128 31 134 40Q128 49 112 54Q120 40 112 26Z', '#ffd84f', ink, 1.8);
+      } else {
+        both(() => {
+          shape(x, 'M46 30 14 2Q36 -1 50 8L86 24Z', paint, ink, 2.4);
+          shape(x, 'M24 6 44 11 64 21 42 16Z', '#ffffffa0');
+          shape(x, 'M30 31 9 27 6 35 30 37Z', '#5b73a3', ink, 2);
+        });
+        shape(x, 'M20 27Q74 -4 136 40Q74 84 20 53Z', metal, ink, 2.6);
+        shape(x, 'M22 27Q31 20 42 16V64Q31 60 22 53Z', paint, ink, 1.4);
+        shape(x, 'M104 21Q124 29 135 40Q124 51 104 59Q118 40 104 21Z', paint, ink, 1.6);
       }
-      shape(
-        x,
-        'M15 28 39 26 39 54 15 52Z',
-        gradient(x, 0, 28, 0, 52, '#bcc6ef', '#374368', '#7486b1', '#232d52'),
-        ink,
-        2,
-      );
-      shape(x, 'M12 28H19V52H12Z', color, ink, 2);
-      shape(x, 'M20 27 Q79 2 133 40 Q79 78 20 53Z', metal, ink, 2.5);
-      shape(x, 'M21 28Q32 23 43 22L43 58Q32 57 21 52Z', paint);
-      shape(x, 'M47 21L53 20 53 60 47 59Z', paint);
-      shape(x, 'M102 25Q118 30 132 40Q119 49 102 55Q114 40 102 25Z', paint, ink, 1.1);
-      shape(
-        x,
-        'M59 36 Q61 14 88 23Q98 27 103 37L63 39Z',
-        gradient(x, 69, 21, 77, 39, '#afffff', '#43bbf6', '#184285', '#101936'),
-        ink,
-        2.6,
-      );
-      shape(x, 'M64 31Q67 22 82 25L76 28Z', '#fff');
-      shape(x, 'M58 46 99 44 90 49 57 49Z', color);
-      shape(x, 'M10 40 28 35 69 40 28 45Z', paint, ink, 1.5);
+      shape(x, 'M10 30H20V50H10Z', dark, ink, 2);
+      // The hatch.
+      x.beginPath();
+      x.arc(70, 40, 22, 0, tau);
+      x.fillStyle = '#17204a';
+      x.fill();
+      x.lineWidth = 3;
+      x.strokeStyle = ink;
+      x.stroke();
       x.shadowBlur = 10;
       x.shadowColor = color;
       x.fillStyle = 'white';
-      x.fillRect(12, 30, 3, 20);
+      x.fillRect(9, 31, 3, 18);
     });
+  }
+  // Twelve pilots. Everyone has a head, a pair of ears and, depending on the race, a mood.
+  const cast = [
+    { fur: '#ffb259', ear: 'point', in: '#ff8f7a', face: '#fff0d8' }, // cat
+    { fur: '#ffffff', ear: 'long', in: '#ffb3cc', face: '#ffffff' }, // rabbit
+    { fur: '#b67a4c', ear: 'round', in: '#e9b98a', face: '#f0cfa4' }, // bear
+    { fur: '#ffffff', ear: 'round', in: '#2a2c42', dark: true, face: '#ffffff', patch: '#2a2c42' }, // panda
+    { fur: '#ff7d3b', ear: 'point', in: '#3d2436', face: '#ffffff', cheeks: true }, // fox
+    { fur: '#7fd858', ear: 'eyes', in: '#7fd858', face: '#d9f7b5' }, // frog
+    { fur: '#ffe04a', ear: 'tuft', in: '#ffb52e', face: '#ffe04a', beak: '#ff8d2b' }, // chick
+    { fur: '#ffaac4', ear: 'flop', in: '#ff7fa6', face: '#ffaac4', snout: '#ff86ab' }, // pig
+    { fur: '#a9b6cc', ear: 'wide', in: '#f3d3de', face: '#c9d3e2', nose: '#39405c' }, // koala
+    { fur: '#3b4d7c', ear: 'none', in: '#3b4d7c', face: '#ffffff', mask: true, beak: '#ffb02e' }, // penguin
+    { fur: '#f3dcb8', ear: 'flop', in: '#9a6238', face: '#fff6e4' }, // dog
+    { fur: '#ffa533', ear: 'round', in: '#ffffff', face: '#ffffff', stripes: true }, // tiger
+  ];
+  function pilot(kind, color, mood = 'calm') {
+    return sprite('pilot' + kind + color + mood, 100, 100, (x) => {
+      const p = cast[kind],
+        ink = '#1a1636';
+      x.lineJoin = x.lineCap = 'round';
+      x.lineWidth = 3;
+      const blob = (u, v, a, b, fill, line = true, turn = 0) => {
+        x.beginPath();
+        x.ellipse(u, v, a, b, turn, 0, tau);
+        x.fillStyle = fill;
+        x.fill();
+        x.strokeStyle = ink;
+        if (line) x.stroke();
+      };
+      const two = (draw) => {
+        for (const f of [-1, 1]) {
+          x.save();
+          x.translate(50, 0);
+          x.scale(f, 1);
+          draw(f);
+          x.restore();
+        }
+      };
+      // A collar in the colour of the ship.
+      blob(50, 84, 28, 11, color);
+      blob(50, 81, 21, 7, '#ffffff', false);
+      two(() => {
+        if (p.ear === 'point') {
+          shape(x, 'M8 32 27 6 34 42Z', p.fur, ink, 3);
+          shape(x, 'M16 30 26 15 29 34Z', p.in);
+        } else if (p.ear === 'long') {
+          blob(15, 19, 8.5, 21, p.fur, true, 0.22);
+          blob(15, 20, 4, 14, p.in, false, 0.22);
+        } else if (p.ear === 'round') {
+          blob(25, 27, 11, 11, p.dark ? p.in : p.fur);
+          blob(25, 27, 5.5, 5.5, p.in, false);
+        } else if (p.ear === 'wide') {
+          blob(31, 34, 15, 15, p.fur);
+          blob(31, 35, 9, 9, p.in, false);
+        } else if (p.ear === 'flop') {
+          blob(31, 42, 8.5, 17, p.in, true, -0.35);
+        } else if (p.ear === 'eyes') blob(17, 28, 12, 12, p.fur);
+      });
+      if (p.ear === 'tuft') shape(x, 'M50 30Q38 12 44 9Q49 12 50 18Q54 6 60 9Q62 16 50 30Z', p.in, ink, 3);
+      blob(50, 54, 34, 29, p.fur);
+      if (p.mask) {
+        blob(39, 56, 16, 17, p.face, false);
+        blob(61, 56, 16, 17, p.face, false);
+        blob(50, 66, 20, 13, p.face, false);
+      }
+      if (p.cheeks) two(() => shape(x, 'M4 70Q26 68 32 50Q34 74 8 81Z', p.face));
+      if (p.stripes)
+        for (const d of ['M50 27V38M41 29 43 37M59 29 57 37', 'M18 50 27 52M18 59 27 59M82 50 73 52M82 59 73 59']) {
+          x.lineWidth = 3.4;
+          x.strokeStyle = '#6b3410';
+          x.stroke(new Path2D(d));
+          x.lineWidth = 3;
+        }
+      if (p.patch) two(() => blob(14, 51, 10, 12, p.patch, false, 0.5));
+      if (!p.mask && !p.beak && !p.snout) blob(50, 66, 14, 10, p.face, false);
+      if (p.snout) blob(50, 63, 11, 8, p.snout, true);
+      // Eyes sit higher on a frog.
+      const ey = p.ear === 'eyes' ? 29 : 51,
+        ex = p.ear === 'eyes' ? 17 : 14;
+      const line = (d, width = 4, stroke = ink) => {
+        x.strokeStyle = stroke;
+        x.lineWidth = width;
+        x.stroke(new Path2D(d));
+        x.lineWidth = 3;
+      };
+      two((f) => {
+        if (mood === 'hit') {
+          if (p.patch) blob(ex, ey, 7, 7, '#fff', false);
+          line(`M${ex - 5} ${ey - 5} ${ex + 5} ${ey + 5}M${ex + 5} ${ey - 5} ${ex - 5} ${ey + 5}`, 4.4);
+        } else if (mood === 'happy') line(`M${ex - 6} ${ey + 3}Q${ex} ${ey - 9} ${ex + 6} ${ey + 3}`, 4.6, p.patch ? '#fff' : ink);
+        else {
+          const big = mood === 'scared' ? 10 : 7.5;
+          blob(ex, ey, big, big * 1.08, '#fff', true);
+          blob(ex + (mood === 'scared' ? 0 : f), ey, mood === 'scared' ? 3 : 5, mood === 'scared' ? 3 : 5.6, ink, false);
+          if (mood !== 'scared') blob(ex + f * 2.6, ey - 2.4, 1.8, 1.8, '#fff', false);
+          if (mood === 'push') line(`M${ex - 9} ${ey - 5} ${ex + 9} ${ey - 13}`, 5);
+        }
+      });
+      if (p.snout) two(() => blob(4, 63, 1.8, 2.8, ink, false));
+      else if (p.nose) blob(50, 59, 6, 8, p.nose, false);
+      else if (!p.beak && p.ear !== 'eyes') blob(50, 61, 4.2, 3, ink, false);
+      const my = p.snout ? 75 : 70;
+      if (p.beak) {
+        const open = mood === 'calm' || mood === 'push' ? 0 : 7;
+        if (open) shape(x, `M41 64H59L50 ${72 + open}Z`, '#c4442e', ink, 2.6);
+        shape(x, 'M39 62Q50 53 61 62L50 70Z', p.beak, ink, 2.6);
+      } else if (mood === 'happy') shape(x, `M41 ${my - 4}H59Q57 ${my + 8} 50 ${my + 8}Q43 ${my + 8} 41 ${my - 4}Z`, '#c22f4d', ink, 2.6);
+      else if (mood === 'scared') line(`M40 ${my + 2}Q43 ${my - 4} 46 ${my + 1}T53 ${my + 1}T60 ${my + 1}`, 3.4);
+      else if (mood === 'hit') blob(50, my + 1, 5, 6, '#7d1f3a', true);
+      else if (mood === 'push') {
+        shape(x, `M40 ${my - 4}H60V${my + 4}H40Z`, '#fff', ink, 2.6);
+        line(`M46 ${my - 4}V${my + 4}M53 ${my - 4}V${my + 4}M40 ${my}H60`, 1.6);
+      } else line(`M43 ${my - 2}Q50 ${my + 5} 57 ${my - 2}`, 3.4);
+      if (mood === 'scared') shape(x, 'M84 26Q92 38 84 42Q76 38 84 26Z', '#8fe3ff', ink, 2.2);
+      // The glass over it all.
+      x.beginPath();
+      x.arc(50, 50, 47, 0, tau);
+      x.fillStyle = '#c8f0ff1c';
+      x.fill();
+      x.strokeStyle = '#e8faff90';
+      x.lineWidth = 2;
+      x.stroke();
+      x.strokeStyle = '#ffffffc8';
+      x.lineWidth = 4;
+      x.beginPath();
+      x.arc(50, 50, 40, 3.5, 4.3);
+      x.stroke();
+    });
+  }
+  // Looks follow the place in the list. They have no influence on the race.
+  const look = (s) => {
+    const turn = Math.floor(s.id / 12);
+    return { kind: (s.id + turn * 5) % 12, hull: (s.id + turn) % 4 };
+  };
+  // Ship and pilot, nose at `angle` (0 is to the right). The head always stays upright.
+  function model(x, s, size, mood, angle, fade = 1) {
+    const { kind, hull } = look(s);
+    x.save();
+    x.rotate(angle);
+    x.globalAlpha *= fade;
+    x.drawImage(rocket(s.color, hull), -size / 2, (-size * 2) / 7, size, (size * 4) / 7);
+    x.restore();
+    const d = size * 0.6;
+    x.drawImage(pilot(kind, s.color, mood), -d / 2, -d * 0.56, d, d);
+  }
+  function portrait(canvas, s, mood = 'calm') {
+    const x = canvas.getContext('2d'),
+      { width: w, height: h } = canvas;
+    x.clearRect(0, 0, w, h);
+    x.save();
+    x.translate(w / 2, h / 2);
+    if (w < h * 1.3) {
+      const { kind } = look(s);
+      x.drawImage(pilot(kind, s.color, mood), -w / 2, -h / 2, w, h);
+    } else model(x, s, Math.min(w, (h * 7) / 4), mood, 0);
+    x.restore();
   }
   function flame(color) {
     return sprite('fire' + color, 160, 52, (x) => {
@@ -339,8 +543,9 @@ const Arena = (() => {
     });
   }
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  function create(canvas) {
+  function create(canvas, backdrop) {
     const x = canvas.getContext('2d'),
+      scenery = Scenery.create(backdrop),
       reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     const effects = [],
@@ -348,7 +553,7 @@ const Arena = (() => {
       trails = new Map(),
       tags = new Map(),
       fireworks = [],
-      mood = [0, 0, 0, 0];
+      words = [];
     let w,
       h,
       dpr,
@@ -363,8 +568,14 @@ const Arena = (() => {
       focus = 0,
       gunAt = 0.5,
       crossed = 0,
-      nextRocket = 0;
+      nextRocket = 0,
+      // Where the scenery sits relative to the track, and the event the camera leans into.
+      offset = 0,
+      strike = null,
+      pivot = 0;
     function resize() {
+      scenery.resize();
+      offset = canvas.getBoundingClientRect().top - backdrop.getBoundingClientRect().top;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       dpr = Math.min(devicePixelRatio || 1, 2, 2200 / w);
@@ -379,7 +590,9 @@ const Arena = (() => {
       low = 0.78;
       zoom = 1;
       focus = w / 2;
-      mood.fill(0);
+      words.length = 0;
+      strike = null;
+      pivot = 0;
       crossed = nextRocket = 0;
       trails.clear();
       tags.clear();
@@ -428,29 +641,71 @@ const Arena = (() => {
         effects.push({ x: x + d, progress: at + 0.002, color: '#ff822f', blast: true, big: 1.7, born: clock + Math.abs(d) });
       if (!reduced.matches) shake = 9;
     }
-    function haze(game, dt) {
-      const tint = { cruise: null, belt: [255, 137, 66, 0.13], hole: [125, 48, 255, 0.26], fort: [255, 40, 52, 0.2], sprint: [255, 150, 40, 0.12], coast: [32, 74, 160, 0.3], dock: [255, 190, 90, 0.16] }[game.stage];
-      const k = 1 - Math.exp(-dt * 1.8);
-      if (tint) for (let i = 0; i < 3; i++) mood[i] += (tint[i] - mood[i]) * (mood[3] < 0.01 ? 1 : k);
-      mood[3] += ((tint ? tint[3] : 0) - mood[3]) * k;
-      if (mood[3] < 0.005) return;
-      const c = 'rgba(' + mood.slice(0, 3).map(Math.round).join() + ',';
-      x.fillStyle = gradient(x, 0, 0, 0, h, c + '0)', c + mood[3] + ')', c + mood[3] * 0.25 + ')', c + mood[3] * 0.8 + ')', c + '0)');
-      x.fillRect(0, 0, w, h);
+    // Something big happened: lean in on this ship for a moment, with a word to go with it.
+    function lean(ship, word, color) {
+      if (reduced.matches) return;
+      strike = { ship, born: clock, x: ship.x, progress: ship.progress };
+      say(ship, word, color, 1.5);
     }
-    // Faraway rocks only show that a belt is coming. They are dark and never hit anyone.
-    function dust(game) {
-      const { from, to } = game.belt;
-      const amount = clamp((camera + span - from) / 0.02, 0, 1) * clamp((to + 0.02 - camera) / 0.03, 0, 1);
-      if (!amount) return;
+    function say(ship, word, color = '#ffe14d', scale = 1) {
+      if (reduced.matches || words.length > 2) return;
+      words.push({ ship, word, color, scale, born: clock, turn: (words.length % 2 ? 1 : -1) * 0.14 });
+    }
+    function drawWords(px, py, size, place) {
+      for (let i = words.length - 1; i >= 0; i--) {
+        const e = words[i],
+          t = (clock - e.born) / (e.scale > 1 ? 0.95 : 0.7);
+        if (t >= 1) {
+          words.splice(i, 1);
+          continue;
+        }
+        const [u, v] = place(e.ship),
+          pop = t < 0.14 ? 1.7 - t * 5 : 1,
+          fs = clamp(size * 0.34, 15, 32) * e.scale * pop;
+        x.save();
+        x.translate(clamp(u + size * 0.55, fs * 1.6, w - fs * 1.6), clamp(v - size * 0.62, fs, h - fs));
+        x.rotate(e.turn);
+        x.globalAlpha = Math.min(1, (1 - t) * 4);
+        x.font = '900 ' + fs + 'px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.lineJoin = 'round';
+        x.lineWidth = fs * 0.4;
+        x.strokeStyle = '#ffffff';
+        x.strokeText(e.word, 0, 0);
+        x.lineWidth = fs * 0.26;
+        x.strokeStyle = '#120a2e';
+        x.strokeText(e.word, 0, 0);
+        x.fillStyle = e.color;
+        x.fillText(e.word, 0, 0);
+        x.restore();
+      }
+    }
+    // Lines rush in from the edge towards what matters.
+    function focusLines(u, v, power) {
+      const far = Math.hypot(w, h);
       x.save();
-      x.globalAlpha = amount * 0.3;
-      for (let i = 0; i < 26; i++) {
-        const d = 9 + (i % 5) * 5,
-          y = ((i * 211 + camera * h * (4 + (i % 4))) % (h + 80)) - 40;
-        x.drawImage(object('rock'), (i * 167) % w, y, d, d);
+      x.globalAlpha = 0.5 * power;
+      x.fillStyle = '#ffffff';
+      for (let i = 0; i < 44; i++) {
+        const a = (i / 44) * tau + Math.sin(i * 7 + Math.floor(clock * 14)) * 0.05,
+          from = Math.min(w, h) * (0.42 + ((i * 0.37 + Math.floor(clock * 14) * 0.21) % 0.3)),
+          b = 0.006 + (i % 4) * 0.005;
+        x.beginPath();
+        x.moveTo(u + Math.cos(a) * from, v + Math.sin(a) * from);
+        x.lineTo(u + Math.cos(a - b) * far, v + Math.sin(a - b) * far);
+        x.lineTo(u + Math.cos(a + b) * far, v + Math.sin(a + b) * far);
+        x.fill();
       }
       x.restore();
+    }
+    function feeling(s, game, hunted) {
+      if (s.stun > 0) return 'hit';
+      if (hunted.has(s)) return 'scared';
+      if (s.sling || s.boost > 0.15) return 'happy';
+      if (s.bump || game.hooks.some((k) => k.by === s)) return 'push';
+      if (Math.abs(s.progress - game.hole.at) < 0.03 && Math.abs(s.x - game.hole.x) < 0.2) return 'scared';
+      return 'calm';
     }
     function holeSize(px) {
       const rx = px(0.074) - px(0),
@@ -503,7 +758,7 @@ const Arena = (() => {
       x.scale(1 + t * 0.7, 1 - t * 0.75);
       const d = size * (1 - t * 0.75);
       x.globalAlpha = 1 - t * t * t;
-      x.drawImage(rocket(s.color), -d / 2, (-d * 2) / 7, d, (d * 4) / 7);
+      model(x, s, d, 'scared', 0);
       x.restore();
     }
     function drawFort(game, px, py, at, size) {
@@ -682,8 +937,7 @@ const Arena = (() => {
         }
         x.restore();
       }
-      x.rotate(-Math.PI / 2 + (reduced.matches ? 0 : Math.sin(Math.min(t, 2.2) * 2.85) * 0.22));
-      x.drawImage(rocket(s.color), -big / 2, (-big * 2) / 7, big, (big * 4) / 7);
+      model(x, s, big, 'happy', -Math.PI / 2 + (reduced.matches ? 0 : Math.sin(Math.min(t, 2.2) * 2.85) * 0.22));
       x.restore();
       if (!reduced.matches && t > nextRocket && t < 6) {
         nextRocket = t + 0.24;
@@ -890,7 +1144,7 @@ const Arena = (() => {
       x.stroke();
       x.restore();
     }
-    function drawShip(point, size, px, py, time) {
+    function drawShip(point, size, px, py, time, mood) {
       const { s, u, v } = point,
         stun = s.stun > 0,
         lit = s.boost || s.sling,
@@ -954,8 +1208,10 @@ const Arena = (() => {
           x.stroke();
         }
       }
-      x.globalAlpha = stun ? 0.68 : 1;
-      x.drawImage(rocket(s.color), -size / 2, (-size * 2) / 7, size, (size * 4) / 7);
+      x.save();
+      x.rotate(Math.PI / 2 - angle * 0.4);
+      model(x, s, size, mood, angle * 0.4 - Math.PI / 2, stun ? 0.72 : 1);
+      x.restore();
       if (cold && !s.gasUsed) {
         // What is left to throw: the red bottle on the tail.
         x.fillStyle = '#ff4d47';
@@ -1065,10 +1321,10 @@ const Arena = (() => {
       const spread = Math.max(0, 1 - time * 1.4);
       const columns = Math.ceil(n / rows) || 1;
       const launchSize = Math.min(
-        mobile ? 58 : 96,
-        h * 0.16,
-        (w * 0.87) / columns,
-        n > 20 ? 37 : n > 12 ? 55 : 100,
+        mobile ? 64 : 116,
+        h * 0.2,
+        (w * 0.94) / columns,
+        n > 20 ? 46 : n > 12 ? 66 : 120,
       );
       const size = launchSize * (1 - (1 - spread) * (mobile ? 0.18 : 0.1));
       const edge = size * 0.42 + 10,
@@ -1099,26 +1355,30 @@ const Arena = (() => {
       camera = time ? Math.max(camera, target) : 0;
       if (lead - camera > span * (low - 0.12)) camera = lead - span * (low - 0.12);
       const py = (p) => h * (low - (p - camera) / span);
+      scenery.draw((p) => offset + py(p), reduced.matches ? 0 : clock, { x: px(game.hole.x), y: offset + py(game.hole.at) });
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
       x.clearRect(0, 0, w, h);
       x.save();
       const side = (s) => (previous ? previous[s.id].x + (s.x - previous[s.id].x) * alpha : s.x);
       if (!reduced.matches && n) {
         const near = last && !over && (lead - nearest < 0.02 || left < 0.02);
-        const goal = over ? (over && clock - crossed > 0.5 ? 1.12 : zoom) : near ? (n > 14 ? 1.75 : mobile ? 1.22 : 1.42) : 1;
-        zoom += (goal - zoom) * (1 - Math.exp(-wall * 2.2));
-        const eye = over ? w / 2 : (px(side(order[0])) + px(side(order[1] || order[0]))) / 2;
-        focus += (eye - focus) * (1 - Math.exp(-wall * 3));
+        const lens = strike ? 1 - (clock - strike.born) / 0.85 : 0;
+        if (lens <= 0 || over || near) strike = null;
+        const goal = strike ? (n > 14 ? 1.9 : mobile ? 1.4 : 1.6) : over ? (over && clock - crossed > 0.5 ? 1.12 : zoom) : near ? (n > 14 ? 1.75 : mobile ? 1.22 : 1.42) : 1;
+        zoom += (goal - zoom) * (1 - Math.exp(-wall * (strike ? 9 : zoom > goal ? 3.4 : 2.2)));
+        const eye = strike ? px(side(strike.ship)) : over ? w / 2 : (px(side(order[0])) + px(side(order[1] || order[0]))) / 2;
+        focus += (eye - focus) * (1 - Math.exp(-wall * (strike ? 10 : 3)));
         focus = clamp(focus, w / 2 / zoom, w - w / 2 / zoom);
-        x.translate(w / 2, h * high);
+        const level = strike ? clamp(py(position(strike.ship)), h * 0.2, h * 0.85) : h * high;
+        pivot = pivot ? pivot + (level - pivot) * (1 - Math.exp(-wall * (strike ? 10 : 3))) : level;
+        x.translate(w / 2, pivot);
         x.scale(zoom, zoom);
-        x.translate(-focus, -h * high);
+        x.translate(-focus, -pivot);
       }
       x.translate(0, shake * Math.cos(clock * 48));
       shake = Math.max(0, shake - wall * 21);
-      haze(game, wall);
       if (!reduced.matches) {
-        for (let i = 0; i < 105; i++) {
+        for (let i = 0; i < 70; i++) {
           const speed = game.overdrive ? 1.65 : 1;
           const y = ((i * 137 + (camera * h * 5 + clock * (game.coasting ? 60 : 240)) * (1 + (i % 4))) % (h + 110)) - 100;
           x.fillStyle = i % 4 ? '#a3beff56' : '#fff9';
@@ -1140,7 +1400,6 @@ const Arena = (() => {
       }
       const rowHeight = Math.min(size + 27, (h * 0.56) / rows);
       gate(py(0) - size * 0.57 - spread * (rows - 1) * (rowHeight * 0.68 + 3));
-      dust(game);
       const line = py(1) - size * 0.45;
       if (game.coasting) dock(game, px, line);
       drawHole(game, px, py);
@@ -1163,12 +1422,20 @@ const Arena = (() => {
       spot.size = size;
       drawTanks(game, px, py, size);
       drawFort(game, px, py, previous?.fort ? previous.fort + (game.fort.at - previous.fort) * alpha : game.fort.at, size);
-      for (let i = points.length - 1; i >= 0; i--) if (points[i].v < h + size) drawShip(points[i], size, px, py, time);
+      const hunted = new Set([
+        ...game.projectiles.map((p) => p.target),
+        ...game.fort.shots.filter((b) => b.t < b.fire).map((b) => b.target),
+        ...game.hooks.map((k) => k.on),
+      ]);
+      for (let i = points.length - 1; i >= 0; i--)
+        if (points[i].v < h + size) drawShip(points[i], size, px, py, time, time ? feeling(points[i].s, game, hunted) : countdown ? 'push' : 'calm');
       drawHooks(game, spot);
       drawEffects(px, py, size, game);
       for (const p of game.projectiles) missile(p, px, py, size);
       drawTags(points, size, n > 14);
       champion(game, px, line, size);
+      drawWords(px, py, size, spot);
+      if (strike) focusLines(px(side(strike.ship)), py(position(strike.ship)), 1 - (clock - strike.born) / 0.85);
       x.restore();
       if (countdown) {
         x.fillStyle = '#03061765';
@@ -1196,11 +1463,13 @@ const Arena = (() => {
       reset,
       burst,
       boom,
+      lean,
+      say,
       resize,
       get cameraY() {
         return camera * SpaceRace.length;
       },
     };
   }
-  return { create, rocket };
+  return { create, portrait };
 })();

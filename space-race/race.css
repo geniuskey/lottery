@@ -277,8 +277,8 @@ li .num {
   font-weight: 700;
 }
 li canvas {
-  width: 36px;
-  height: 22px;
+  width: 42px;
+  height: 24px;
 }
 li .grow {
   overflow: hidden;
@@ -310,10 +310,22 @@ li.lead {
   height: 100dvh;
   min-height: 560px;
   flex-direction: column;
-  background:
-    linear-gradient(#04081da8, transparent 25%, transparent 75%, #03071daf),
-    url('orbit.webp') 75% center / cover;
+  background: #071038;
+  isolation: isolate;
   overflow: hidden;
+}
+#backdrop,
+#game::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#game::after {
+  content: '';
+  background: linear-gradient(#050a26c9, #050a2670 13%, transparent 24%, transparent 82%, #03071d8c);
 }
 .hud {
   margin: clamp(22px, 4vh, 50px) var(--inset) 0;
@@ -411,6 +423,9 @@ li.lead {
   width: 100%;
   height: 100%;
   display: block;
+  /* What reaches the border of the track fades instead of being cut off. */
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 96%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 96%, transparent);
 }
 .telemetry {
   margin: 0 var(--inset) clamp(18px, 3.5vh, 40px);
@@ -707,11 +722,10 @@ dialog .primary,
 }
 #champion {
   display: block;
-  width: 90px;
+  width: 150px;
   height: auto;
-  margin: 0 auto 6px;
+  margin: -14px auto 0;
   filter: drop-shadow(0 0 14px #8b68ff88);
-  transform: rotate(-15deg);
 }
 .card {
   background: radial-gradient(ellipse at top, #714ed83b, transparent 56%);
@@ -762,6 +776,12 @@ dialog .primary,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+#duel canvas {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: -0.25em;
 }
 #duel em {
   font-size: 0.51em;
