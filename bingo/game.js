@@ -469,6 +469,7 @@
     phase = next;
     const playing = phase === 'DRAW';
     const complete = phase === 'COMPLETE';
+  $('copyResultBtn').disabled = !complete;
     const ending = phase === 'CHAMPION';
     for (const id of ['participants', 'winnerCount', 'requiredLines', 'maxNumber']) $(id).disabled = active();
     $('editBtn').disabled = ending;

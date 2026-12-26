@@ -1,6 +1,7 @@
 // With Playwright and Chromium installed, run node scripts/check_play.cjs [game ...]
 // Every game takes over the list used last, gives its own back on request,
-// and copies a finished draw together with its link.
+// and copies a finished draw together with its link. The panel leads home,
+// and offers the result only once there is one.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -51,6 +52,10 @@ async function check(browser, base, game) {
 
   await open();
   assert.equal(await note.count(), 0, 'announces a list on the first visit');
+  const panelCopy = page.locator('.copy-result'), home = page.locator('.home-link');
+  assert.equal(await panelCopy.isVisible(), false, 'offers a result before the draw');
+  assert.equal(await home.evaluate((link) => link.href), base + '/', 'has no way home');
+  assert.ok(await home.isVisible(), 'hides the way home');
   assert.equal(await shared(), null, 'shares the default list');
   const own = await list.inputValue();
 
@@ -100,6 +105,7 @@ async function check(browser, base, game) {
     text = await copy();
   }
   assert.ok(text, 'has nothing to copy after three minutes');
+  assert.ok(await panelCopy.isVisible(), 'offers no result in the panel after the draw');
   // Bingo and the roulette list the winner alone.
   if (!['bingo', 'roulette'].includes(game)) assert.ok(text.includes('막차'), 'leaves out who was added last');
   const link = 'https://playpick.euiyun.com/' + game + '/';

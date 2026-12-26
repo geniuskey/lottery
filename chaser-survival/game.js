@@ -172,6 +172,7 @@
     game = null;
     finishTime = 0;
     lastResult = '';
+    els.copyResultBtn.disabled = true;
     previous = carry = freeze = delay = clock = suspense = 0;
     cheered = false;
     lock(false);
@@ -211,6 +212,7 @@
     cheered = false;
     hush();
     lastResult = '';
+    els.copyResultBtn.disabled = true;
     setPhase('LOCKED');
     if (matchMedia('(max-width:800px), (max-height:540px) and (max-width:1024px)').matches)
       els.game.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
@@ -478,6 +480,7 @@
     ChaseAudio.music('off');
     const best = game.winners();
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
+    els.copyResultBtn.disabled = false;
     lastResult = [
       '👹 PLAYPICK 술래로부터 살아남기',
       '🏆 생존자',

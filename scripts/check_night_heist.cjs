@@ -31,13 +31,13 @@ async function check(browser, first, second) {
   const snapshot = () => page.evaluate(() => window.__NIGHT_HEIST_QA__.snapshot());
   const skip = seconds => page.evaluate(n => window.__NIGHT_HEIST_QA__.skip(n), seconds);
 
-  // Lobby: default names, nothing sticking out, footer inside the panel.
+  // Lobby: default names, nothing sticking out, ranking down to the end of the panel.
   assert.equal(await page.inputValue('#participants'), '영수, 영호, 영식, 영철, 광수, 상철');
   assert.equal(await page.locator('#ranking li').count(), 6);
   assert.equal((await snapshot()).overflowX, 0);
   if (first === desktop) {
-    const footer = await page.locator('.sidebar-footer').boundingBox();
-    assert.ok(footer.y + footer.height <= first.height && footer.y > first.height - 110);
+    const board = await page.locator('.draw-board').boundingBox();
+    assert.ok(Math.abs(board.y + board.height - first.height) < 2, 'the ranking fills the panel');
   }
 
   // Too many, too few, and as many winners as players are refused.

@@ -412,6 +412,7 @@
     banner('');
     sound.score(null);
     lastResult = '';
+    by('copy').disabled = true;
     if (result.open) result.close();
     stopConfetti();
     lock(false);
@@ -731,6 +732,7 @@
       game.swallowed +
       '회';
     by('summary').textContent = summary;
+    by('copy').disabled = false;
     lastResult = [
       '🚀 PLAYPICK 우주 경주 · 16.8 km',
       '1·2위 ' + margin(),

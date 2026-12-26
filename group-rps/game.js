@@ -29,7 +29,7 @@
     return node;
   }
   function setSoundUi() {
-    els.soundBtn.textContent = sound.enabled ? '🔊' : '🔇';
+    els.soundBtn.classList.toggle('muted',!sound.enabled);
     els.soundBtn.setAttribute('aria-label',sound.enabled ? '소리 끄기' : '소리 켜기');
   }
 
@@ -163,7 +163,7 @@
     draw.prepare([names,Number(els.winnerCount.value)],fresh === true);
     // Nobody has a place yet, so the preview keeps the order that was typed.
     match = new Rps.Match(names,{winners:Number(els.winnerCount.value)},() => .999999);
-    lastResult = ''; rows = 0;
+    lastResult = ''; els.copyResultBtn.disabled = true; rows = 0;
     theatre.reset(); banner('');
     if (overflow) say('참가자가 너무 많아요',`최대 ${MAX_PARTICIPANTS}명까지 참가할 수 있어요`,'');
     else if (names.length < 2) say('참가자를 입력하세요','2명부터 경기할 수 있어요','');
@@ -207,7 +207,7 @@
     if (winnerCount < 1 || winnerCount >= names.length) { toast('당첨자 수는 참가자 수보다 적어야 합니다.'); return; }
     sound.init();
     match = new Rps.Match(names,{winners:winnerCount},draw.start([names,winnerCount],replay));
-    running = true; carry = 0; rows = 0; lastResult = '';
+    running = true; carry = 0; rows = 0; lastResult = ''; els.copyResultBtn.disabled = true;
     storage.set('participants',els.participants.value); storage.set('winner-count',els.winnerCount.value);
     setControlsLocked(true);
     els.resultOverlay.classList.remove('show'); stopCelebration(); els.startBtn.textContent = replay ? '다시 보는 중…' : '경기 진행 중…';
@@ -225,8 +225,9 @@
     return out;
   }
   function finishGame() {
-    running = false; setControlsLocked(false); els.startBtn.textContent = '🎮 다시 경기';
+    running = false; setControlsLocked(false); els.startBtn.textContent = '다시 경기';
     const list = standings(), time = match.time.toFixed(1)+'s';
+    els.copyResultBtn.disabled = false;
     lastResult = ['🏆 PLAYPICK 단체 가위바위보 결과',`참가 ${list.length}명 · 당첨 ${match.winners}명`,'',...list.map(({player,place,detail}) => `${place} ${player.label} (${detail})`),'',`라운드: ${match.round} · 경기 시간: ${time}`,`HASH ${draw.hash} · 버전 ${GAME_VERSION}`].join('\n');
     els.resultStats.textContent = `참가 ${list.length}명 · 당첨 ${match.winners}명 · ${match.round}라운드 · ${time} · HASH ${draw.hash}`;
     els.resultList.replaceChildren(...list.map(({player,place,detail}) => {
@@ -245,7 +246,7 @@
   function resetGame() {
     running = false;
     els.resultOverlay.classList.remove('show'); stopCelebration(); sound.rest(); setControlsLocked(false);
-    els.startBtn.textContent = '🎮 아레나 입장';
+    els.startBtn.textContent = '아레나 입장';
     updatePreview(true);
   }
   async function copyResult() {

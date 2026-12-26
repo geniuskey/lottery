@@ -157,6 +157,7 @@
     game = null;
     finishTime = 0;
     lastResult = '';
+    els.copy.disabled = true;
     previous = carry = freeze = delay = clock = 0;
     line = { until: 0, level: 0 };
     banner('');
@@ -197,6 +198,7 @@
     line = { until: 0, level: 0 };
     banner('');
     lastResult = '';
+    els.copy.disabled = true;
     els.winnerCount.value = winnerCount;
     save();
     setPhase('LOCKED');
@@ -454,6 +456,7 @@
     const best = winners();
     els.callout.className = 'gold';
     els.callout.textContent = '최종 생존 · ' + best.map((f) => f.label).join(', ');
+    els.copy.disabled = false;
     lastResult = [
       '🥊 PLAYPICK 펀치 서바이벌',
       ...best.map(

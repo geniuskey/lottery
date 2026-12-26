@@ -256,6 +256,7 @@ function renderLobby() {
   state.winners = [];
   state.audit = [];
   state.lastResult = '';
+  els.copyResultBtn.disabled = true;
   state.rotation = 0;
   const count = state.players.length;
   updateWinnerOptions(count);
@@ -598,6 +599,7 @@ function finishGame() {
   els.arenaTitle.textContent = '추첨 완료';
   const stats = `${state.players.length}명 중 ${state.winners.length}명 당첨 · ${formatTime(state.simulatedMs)}`;
   const proof = 'HASH ' + drawSeed.hash;
+  els.copyResultBtn.disabled = false;
   state.lastResult = [
     'PLAYPICK 룰렛 추첨 결과',
     ...state.winners.map((p, i) => `${i + 1}. ${p.label} (#${p.id + 1})`),
@@ -645,6 +647,7 @@ async function startGame(replay = false) {
   state.simulatedMs = 0;
   state.totalTurns = 0;
   state.lastResult = '';
+  els.copyResultBtn.disabled = true;
   setControlsLocked(true);
   buttonLabel.textContent = '추첨 중…';
   renderWinnerHistory();

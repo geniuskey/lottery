@@ -13,6 +13,7 @@
     running = false,
     finished = false,
     lastResult = '';
+    els.copyResultBtn.disabled = true;
   let focus = 0;
   let frame, previous, carry, clock, delay, party, toastTimer, freeze, cheered, angry;
   const play = (type) => {
@@ -168,6 +169,7 @@
     clock = carry = delay = freeze = 0;
     finished = false;
     lastResult = '';
+    els.copyResultBtn.disabled = true;
     const [names, hp, goal] = settings;
     battle = new DevilBattle(names, hp, goal, start ? seed.start(settings, replay) : seed.stream());
     els.proof.textContent = 'HASH ' + seed.hash;
@@ -430,6 +432,7 @@
     hush();
     DevilSound.music('off');
     const best = leaders();
+    els.copyResultBtn.disabled = false;
     lastResult = [
       '😈 악마로부터 살아남기',
       '🏆 생존자',

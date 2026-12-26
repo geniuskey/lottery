@@ -14,7 +14,7 @@
   let match = null, rows = new Map();
 
   function phase(v) { state.phase = v; if (els.mode.textContent !== v) els.mode.textContent = v; }
-  function soundUi() { els.sound.textContent = sound.enabled ? '🔊' : '🔇'; els.sound.setAttribute('aria-label', sound.enabled ? '소리 끄기' : '소리 켜기'); }
+  function soundUi() { els.sound.classList.toggle('muted', !sound.enabled); els.sound.setAttribute('aria-label', sound.enabled ? '소리 끄기' : '소리 켜기'); }
   function toast(m) { clearTimeout(state.toastTimer); els.toast.textContent = m; els.toast.classList.add('show'); state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800); }
   function parse() {
     const { labels, overflow } = Roster.parse(els.participants.value, MAX);
@@ -154,14 +154,14 @@
     seed.prepare(settings(parsed), fresh === true || seed.used);
     deal(parsed);
     els.time.textContent = '0.000'; els.title.textContent = state.overflow ? '지구인은 최대 100명입니다' : '외계의 밤이 지구인을 기다립니다';
-    els.proof.textContent = 'HASH ' + seed.hash; els.count.textContent = state.overflow ? '100명 초과' : parsed.length + ' / ' + MAX; els.start.textContent = '🛸 침공 시작';
+    els.proof.textContent = 'HASH ' + seed.hash; els.count.textContent = state.overflow ? '100명 초과' : parsed.length + ' / ' + MAX; els.start.textContent = '침공 시작';
     state.line.until = 0; banner(''); els.callout.className = 'callout'; els.callout.textContent = '지구인을 확인한 뒤 침공을 시작해주세요';
     phase('READY'); renderRanking(true); draw();
   }
   // One seed, one match: sound, camera and playback speed never touch this stream.
   function deal(parsed) {
     match = parsed.length ? new Invasion.Match(parsed.map((p) => p.label), { winners: Math.min(+els.winnerCount.value, Math.max(1, parsed.length - 1)), speed: els.speed.value }, seed.stream()) : { n: 0, players: [], byId: [], ships: [], alive: 0, k: 1, phase: 'ready', cow: { x: 600, z: 80, h: 0, vx: 0, vz: 0, face: 1, state: 'run' } };
-    Object.assign(state, { acc: 0, slow: 1, order: '', focus: -1, audit: [], lastResult: '' });
+    Object.assign(state, { acc: 0, slow: 1, order: '', focus: -1, audit: [], lastResult: '' }); els.copy.disabled = true;
     rows = new Map(); Stage.reset();
   }
   function lockControls(v) { [els.participants, els.winnerCount, els.speed, els.start].forEach((e) => (e.disabled = v)); }
@@ -233,9 +233,9 @@
   function finish() {
     if (!state.running) return;
     cancelAnimationFrame(state.frame); state.frame = 0; state.running = false; sound.score(match, false);
-    lockControls(false); phase('COMPLETE'); banner(''); els.start.textContent = '🛸 다시 침공'; els.title.textContent = '최종 지상 생존 신호가 확정되었습니다';
+    lockControls(false); phase('COMPLETE'); banner(''); els.start.textContent = '다시 침공'; els.title.textContent = '최종 지상 생존 신호가 확정되었습니다';
     els.time.textContent = match.finishTime.toFixed(3); state.line.until = 0; caster(`${crowns().map((p) => p.label).join(' · ')} 지상 생존`, 10, 'gold');
-    renderRanking(true); els.ranking.scrollTop = 0; state.lastResult = resultText(); renderResult(); draw();
+    renderRanking(true); els.ranking.scrollTop = 0; state.lastResult = resultText(); els.copy.disabled = false; renderResult(); draw();
     if (!reduced.matches) startCelebration();
     els.help.close(); document.querySelector('.panel').inert = els.game.inert = true;
     els.result.classList.add('show'); els.result.querySelector('.result-card').scrollTop = 0; els.resultClose.focus({ preventScroll: true });

@@ -82,9 +82,7 @@ const words = {
     '回放可重现相同结果。新游戏将生成新的哈希值。',
   ],
   copyResult: ['결과 복사', 'Copy results', '复制结果'],
-  github: ['GitHub 저장소', 'GitHub repository', 'GitHub 仓库'],
-  coffee: ['커피 후원', 'Buy me a coffee', '请我喝咖啡'],
-  home: ['포털 홈', 'Portal home', '门户首页'],
+  home: ['PLAYPICK 홈', 'PLAYPICK home', 'PLAYPICK 首页'],
   copied: ['결과를 복사했습니다.', 'Results copied.', '结果已复制。'],
   error: ['복사할 수 없습니다.', 'Could not copy.', '无法复制。'],
   invalid: [
@@ -690,10 +688,7 @@ function translate() {
   document.documentElement.lang = language;
   $('langSelect').value = language;
   document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  document.querySelectorAll('.icon-btn').forEach((el) => {
-    el.dataset.tooltip = t(el.dataset.tooltipI18n || 'home');
-    el.setAttribute('aria-label', el.dataset.tooltip);
-  });
+  document.querySelector('.home-link').setAttribute('aria-label', t('home'));
   $('gameCanvas').setAttribute('aria-label', t('title'));
   $('participants').placeholder = t('hint');
   syncTools();

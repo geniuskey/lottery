@@ -150,6 +150,7 @@
     els.say.textContent = '';
     eliminated = [];
     lastResult = '';
+    els.copy.disabled = true;
     els.result.close();
     els.help.close();
     els.cue.textContent = els.round.textContent = '';
@@ -446,6 +447,7 @@
     const best = survivors();
     const duration = format(match.decided);
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
+    els.copy.disabled = false;
     lastResult = [
       '🏆 PLAYPICK 폭탄 돌리기 결과',
       ...best.map((p) => '우승 · ' + p.label + ' · 패스 ' + match.byId[p.id].passes + '회 · 위기 탈출 ' + match.byId[p.id].saves + '회'),

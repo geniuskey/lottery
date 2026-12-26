@@ -128,6 +128,7 @@
   function prepare(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
     game = create(names || [], Number(els.winnerCount.value), els.tempo.value, seed);
     lastResult = '';
+    els.copyButton.disabled = true;
     previous = carry = delay = finishTime = 0;
     alpha = 1;
     line = { until: 0, level: 0 };
@@ -383,6 +384,7 @@
     DiskSound.score(null);
     els.callout.className = 'gold';
     els.callout.textContent = '최종 생존 · ' + best.map((p) => p.label).join(', ');
+    els.copyButton.disabled = false;
     lastResult = [
       '🥏 PLAYPICK 원판 밀치기',
       ...best.map((p) => '🏆 ' + p.rank + '위. ' + p.label + ' · 생존 · 밀어내기 ' + p.outs + '회'),

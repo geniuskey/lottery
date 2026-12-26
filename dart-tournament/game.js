@@ -203,6 +203,7 @@
   }
   function hud() {
     const m=match, t=m.turn, complete=m.phase==='done' || m.phase==='win';
+    $('copy').disabled=m.phase!=='done';
     const p=complete ? m.champion : t ? m.byId[t.id] : m.standing[0];
     $('playerTitle').textContent=complete?'우승 선수':t?'지금 던지는 선수':m.phase==='start'?'첫 번째 선수':'현재 선두';
     $('player').textContent=$('player').title=p?.label || '—';
@@ -343,6 +344,7 @@
     game.running=false;
     inputs.forEach(el=>el.disabled=false);
     status('경기 종료','FINAL');
+    $('copy').disabled=false;
     button('start','play','새 경기 시작');
     $('resultTitle').textContent=winner.label;
     $('stats').textContent=['결승 '+final.join(' : '),'통산 '+winner.sum+'점','불 '+winner.allBulls+'회','트리플 '+winner.allTriples+'회',winner.steals?'강탈 '+winner.steals+'회':''].filter(Boolean).join('  ·  ');

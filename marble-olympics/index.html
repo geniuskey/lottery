@@ -78,7 +78,7 @@
         * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #424363 transparent; }
         body, h1, h2, ol, p { margin: 0; }
         button, a, input, textarea { font: inherit; color: inherit; }
-        button, .bottom-btn {
+        button {
             border: 1px solid var(--line); border-radius: 10px; background: #ffffff09;
             display: inline-flex; gap: 6px; align-items: center; justify-content: center;
             padding: 0; cursor: pointer; font-weight: 750; touch-action: manipulation;
@@ -97,7 +97,7 @@
             width: clamp(308px,24vw,362px); padding: 0 21px; flex-shrink: 0; border-right: 1px solid #a594ff35;
             z-index: 1; box-shadow: 6px 0 26px #08071d55; font-size: .875rem;
         }
-        header,.label,label,.actions,.hud,.racebar,.metrics,.location,.bottom-btn-group { display: flex; align-items: center; }
+        header,.label,label,.actions,.hud,.racebar,.metrics,.location { display: flex; align-items: center; }
         header { gap: 7px; height: clamp(68px,9vh,88px); border-bottom: 1px solid var(--line); }
         .logo { width: 43px; margin-left: -2px; filter: drop-shadow(0 3px 9px #ea28fa4f); }
         h1 { margin-right:auto; font-size:1.38rem; font-weight:950; letter-spacing:-1.15px; transform:skew(-7deg); }
@@ -157,8 +157,6 @@
         li.won { background:#ffc74012; border-radius:9px; color:#ffdf72; }
         li.won b,li.won span { color:inherit; }
         li.rising span { color:#ffaf52; }
-        .bottom-btn-group { flex-shrink:0; border-top:1px solid var(--line); gap:9px; padding:15px 0 18px; }
-        .bottom-btn { flex:1; height:37px; color:#cbcee6; }
         .coffee { color:#ffd262; background:#ffb21a0e; border-color:#ffca442b; }
         main { position:relative; flex:1; min-width:0; overflow:hidden; isolation:isolate; background:#0a0722; }
         main.expanded { position:fixed; inset:0; z-index:5; height:100dvh; }
@@ -220,7 +218,6 @@
             .board { padding-top:10px; }
             header { height:60px; }
             .label { margin-bottom:6px; }
-            .bottom-btn-group { padding:9px 0; }
             textarea { height:58px; padding:6px 11px; }
             #mapSelect canvas { height:36px; }
         }
@@ -230,7 +227,7 @@
         @media (max-width:760px) {
             .shell { height:auto; display:flex; flex-direction:column; }
             aside { display:contents; }
-            .setup,.board,.bottom-btn-group { padding:0 16px; background:var(--panel); }
+            .setup,.board { padding:0 16px; background:var(--panel); }
             header { height:57px; }
             .logo { width:36px; }
             h1 { font-size:1.22rem; }
@@ -248,7 +245,6 @@
             main { order:2; flex:none; width:100%; height:clamp(470px,112vw,78dvh); }
             .board { order:3; flex:none; margin:0; padding-block:15px; }
             #rankingList { flex:auto; max-height:235px; }
-            .bottom-btn-group { order:4; padding-block:12px; }
             dialog { padding:21px 17px; }
         }
         @media (max-width:960px) {
@@ -307,7 +303,7 @@
                         <path d="M8 24C-18 54 60 21 44 11C68 17 -24 68 8 24" fill="url(#ring)"/>
                         <path d="m7 2 1.5 4.5L13 8l-4.5 1.5L7 14 5.5 9.5 1 8l4.5-1.5z" fill="#fff"/>
                     </svg>
-                    <h1>구슬 올림픽</h1>
+                    <div class="brand-name"><a class="home-link" href="../" aria-label="PLAYPICK 홈"><span>PLAYPICK</span></a><h1>구슬 올림픽</h1></div>
                     <button class="icon" id="soundToggle" title="소리 끄기" aria-label="소리 끄기"><svg><use href="#volume"/></svg></button>
                     <button class="icon" id="helpBtn" title="게임 도움말" aria-label="게임 도움말"><svg><use href="#help"/></svg></button>
                 </header>
@@ -337,26 +333,11 @@
                     <button id="resetBtn" title="새 시드로 초기화" aria-label="새 시드로 초기화"><svg><use href="#reset"/></svg></button>
                 </div>
             </div>
-            <section class="board">
+            <section class="board draw-board">
                 <div class="label"><svg><use href="#cup"/></svg>실시간 순위 <span id="state">대기 중</span></div>
                 <ol id="rankingList" aria-label="실시간 순위"></ol>
+              <button type="button" class="copy-result" id="copyResultBtn2" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
             </section>
-            <div class="bottom-btn-group">
-                    <a href="../" class="bottom-btn" title="PLAYPICK 홈" aria-label="PLAYPICK 홈">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                    </a>
-                    <button class="bottom-btn" id="copyResultBtn2" type="button" disabled title="결과 복사" aria-label="게임 결과 복사">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                    </button>
-                    <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer" class="bottom-btn" title="GitHub 저장소" aria-label="GitHub 저장소 새 창에서 열기">
-                        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
-                            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                        </svg>
-                    </a>
-                    <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer" class="bottom-btn coffee" title="개발자에게 커피 사주기" aria-label="후원 페이지 새 창에서 열기">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"></path><path d="M17 9h2a3 3 0 0 1 0 6h-2"></path><path d="M7 3v2M11 3v2M15 3v2"></path></svg>
-                    </a>
-                </div>
         </aside>
         <main id="arena">
             <canvas id="gameCanvas" role="img" aria-label="구슬 올림픽 경기장"></canvas>
@@ -2431,6 +2412,11 @@
       </ul>
       <a class="about-all" href="../">추첨 게임 28가지 모두 보기</a>
     </nav>
+    <p class="about-site">
+      <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>
+      <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer">커피 한 잔 후원하기</a>
+      <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
+    </p>
   </section>
   <!-- about:end -->
 </body>
