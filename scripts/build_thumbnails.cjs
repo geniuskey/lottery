@@ -1,5 +1,6 @@
 // Builds the home card pictures from the art of the games themselves, so that a card
 // never shows anybody or anything the game does not have. The scenes are in thumbnail_scenes.cjs.
+// The id home stands for the banner, which is in banner_scene.cjs.
 // With Playwright, Chromium and sharp installed, run node scripts/build_thumbnails.cjs [game-id ...]
 const fs = require('node:fs');
 const http = require('node:http');
@@ -7,6 +8,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const sharp = require('sharp');
 const scenes = require('./thumbnail_scenes.cjs');
+const banner = require('./banner_scene.cjs');
 
 const root = path.resolve(__dirname, '..');
 const out = process.env.OUT || path.join(root, 'assets', 'thumbnails');
@@ -37,13 +39,13 @@ const server = http.createServer((request, response) => {
   });
 });
 
-async function build(browser, base, id) {
+// Paints one scene on the page of its game and returns it as a PNG.
+async function paint(browser, base, id, { draw, dom }) {
   const page = await browser.newPage({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 2, locale: 'ko-KR' });
   page.on('pageerror', (error) => console.error(id, error.message));
   await page.route((url) => url.origin !== base, (route) => route.abort());
   await page.goto(base + '/' + id + '/', { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  const { draw, dom } = scenes[id];
   // Games drawn with elements instead of a canvas are arranged on the page and photographed.
   const image = dom ? (await page.evaluate(dom), await page.waitForTimeout(400), await page.screenshot()) : Buffer.from((await page.evaluate(async (scene) => {
     const canvas = document.createElement('canvas');
@@ -71,15 +73,43 @@ async function build(browser, base, id) {
     return canvas.toDataURL('image/png');
   }, draw.toString())).split(',')[1], 'base64');
   await page.close();
-  const name = scenes[id].name || id;
+  return image;
+}
+
+async function build(browser, base, id) {
+  if (id === 'home') return buildBanner(browser, base);
+  const image = await paint(browser, base, id, scenes[id]), name = scenes[id].name || id;
   fs.mkdirSync(path.join(out, 'small'), { recursive: true });
   await sharp(image).resize(960, 640).webp({ quality: 82 }).toFile(path.join(out, name + '.webp'));
   await sharp(image).resize(640, 427).webp({ quality: 76 }).toFile(path.join(out, 'small', name + '.webp'));
 }
 
+async function buildBanner(browser, base) {
+  const cuts = [];
+  for (let i = 0; i < banner.length; i += 4) {
+    cuts.push(...await Promise.all(banner.slice(i, i + 4).map(async ({ game, draw, ...place }) => {
+      const image = await sharp(await paint(browser, base, game, { draw })).trim({ background: '#0000', threshold: 1 }).png().toBuffer();
+      return { ...place, src: 'data:image/png;base64,' + image.toString('base64') };
+    })));
+  }
+  const page = await browser.newPage({ viewport: { width: 1440, height: 720 }, deviceScaleFactor: 2 });
+  await page.setContent(`<style>
+    body { margin: 0; height: 720px; overflow: hidden; background:
+      radial-gradient(circle at 50% 52%, #b98bff, #8a45f6 30%, #6a2be400 62%),
+      repeating-conic-gradient(from 4deg at 50% 52%, #ffffff12 0 9deg, #fff0 9deg 20deg), #5b1fd6; }
+    img { position: absolute; transform: translate(-50%, -50%) rotate(var(--turn)); filter: drop-shadow(0 10px 12px #22046699); }
+  </style>` + cuts.map(({ src, x, y, height, turn = 0 }) => `<img src="${src}" style="left:${x}px;top:${y}px;height:${height}px;--turn:${turn}rad">`).join(''));
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
+  const image = await page.screenshot();
+  await page.close();
+  const assets = process.env.OUT || path.join(root, 'assets');
+  await sharp(image).resize(1440, 720).webp({ quality: 82 }).toFile(path.join(assets, 'home-cast.webp'));
+  await sharp(image).resize(960, 480).webp({ quality: 78 }).toFile(path.join(assets, 'home-cast-960.webp'));
+}
+
 (async () => {
   const only = process.argv.slice(2);
-  const jobs = Object.keys(scenes).filter((id) => !only.length || only.includes(id));
+  const jobs = ['home', ...Object.keys(scenes)].filter((id) => !only.length || only.includes(id));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();

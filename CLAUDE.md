@@ -130,6 +130,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 - 카드 그림에는 게임에 실제로 나오는 캐릭터, 배경, 도구만 씁니다. 이미지 생성 도구로 만든 그림은 쓰지 않습니다.
 - 게임마다 `scripts/thumbnail_scenes.cjs`에 장면을 하나 두고 `node scripts/build_thumbnails.cjs {id}`(Playwright, sharp 필요)로 만듭니다. 게임의 그리기 함수를 불러와 캐릭터를 크게 배치합니다.
 - 게임 그림을 바꾸면 카드 그림과 공유 이미지를 함께 다시 만듭니다.
+- 홈 배너도 같은 규칙을 따릅니다. 장면은 `scripts/banner_scene.cjs`에 있고 `node scripts/build_thumbnails.cjs home`으로 만듭니다.
 
 ## 공유(OG) 이미지 규격
 - 1200×630 JPG `assets/og/{id}.jpg`를 사용합니다. 홈은 `assets/og/home.jpg`입니다.

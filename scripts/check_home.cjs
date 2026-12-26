@@ -12,8 +12,8 @@ const snapshot = {
   games: { roulette: { activeUsers: 25, pageViews: 50 } }
 };
 
-async function check(browser, viewport) {
-  const page = await browser.newPage({ viewport, locale: 'ko-KR' });
+async function check(browser, viewport, touch = false) {
+  const page = await browser.newPage({ viewport, locale: 'ko-KR', isMobile: touch, hasTouch: touch });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   let online = true;
@@ -29,7 +29,22 @@ async function check(browser, viewport) {
   await page.selectOption('#gameSort', 'popular');
   assert.equal((await links())[0], './roulette/');
   assert.equal(await page.locator('.card-badge:visible').count(), 1);
-  await page.locator('.game').first().locator('.save').click();
+  // With a mouse the heart shows only on the card under the pointer or with the keyboard focus.
+  const heart = page.locator('.game').first().locator('.save'), shown = async value => page.waitForFunction(
+    ([node, wanted]) => getComputedStyle(node).opacity === wanted, [await heart.elementHandle(), value], { timeout: 3000 });
+  await page.mouse.move(0, 0);
+  await shown(touch ? '1' : '0');
+  if (!touch) {
+    await page.locator('.game').first().hover();
+    await shown('1');
+    await page.mouse.move(0, 0);
+    await shown('0');
+    await heart.focus();
+    await page.keyboard.press('Shift+Tab');
+    await shown('1');
+  }
+  await heart.click();
+  await page.mouse.move(0, 0);
   await page.click('#favorites');
   assert.deepEqual(await links(), ['./roulette/']);
   await page.click('#favorites');
@@ -70,7 +85,7 @@ async function check(browser, viewport) {
   const browser = await chromium.launch();
   try {
     await check(browser, { width: 1440, height: 900 });
-    await check(browser, { width: 390, height: 844 });
+    await check(browser, { width: 390, height: 844 }, true);
   } finally {
     await browser.close();
   }

@@ -77,7 +77,7 @@ const html = ({ id, title, line, limit, art, icon }) => `<!doctype html><html la
     const jobs = games.map(game => ({ ...game, icon: url(`assets/icons/${game.id}.svg`) }));
     jobs.push({
       id: 'home', title: '추첨을 게임처럼!', line: `이름만 입력하면 바로 시작하는 ${games.length}가지 무료 추첨 게임`,
-      art: url('assets/home-race.jpg'), icon: url('favicon.svg')
+      art: url('assets/home-cast.webp'), icon: url('favicon.svg')
     });
     for (const job of jobs.filter(job => !only.length || only.includes(job.id))) {
       fs.writeFileSync(draft, html(job));
