@@ -29,7 +29,9 @@ for (const id of games) test(id + ' describes itself to search engines and messe
   assert.equal(tags.get('og:site_name'), 'PLAYPICK');
   assert.equal(tags.get('og:locale'), 'ko_KR');
   assert.equal(tags.get('og:url'), url);
-  assert.equal(tags.get('og:image'), 'https://playpick.euiyun.com/assets/og/' + id + '.jpg');
+  // A replaced picture gets a new address, so that messengers fetch it again.
+  assert.equal(tags.get('og:image').replace(/\?v=\d+$/, ''), 'https://playpick.euiyun.com/assets/og/' + id + '.jpg');
+  assert.equal(tags.get('twitter:image'), tags.get('og:image'));
   assert.equal(tags.get('twitter:card'), 'summary_large_image');
   assert.equal(html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/)[1], url);
   // Invented ratings break the search engines' rules.

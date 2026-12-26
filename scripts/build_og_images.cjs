@@ -15,25 +15,29 @@ const only = process.argv.slice(2);
 // How far down the 3:2 art to crop, in percent. The default keeps the top.
 const crop = {
   'avalanche-rush': 45,
-  bomb: 80,
-  chair: 90,
-  'chaser-survival': 40,
+  'balloon-survival': 100,
+  bingo: 25,
+  bomb: 75,
+  chair: 100,
+  'chaser-survival': 85,
   'chestnut-survival': 100,
-  'dart-tournament': 60,
+  'dart-tournament': 50,
+  'devil-survival': 55,
   'disk-shove': 100,
-  'gravity-orbit': 70,
-  'group-rps': 70,
+  'gravity-orbit': 45,
+  'group-rps': 55,
   'kaiju-climb': 28,
-  'marble-olympics': 90,
+  'marble-olympics': 55,
   'neon-race': 100,
   'night-heist': 20,
-  pinball: 50,
-  'punch-survival': 90,
-  'school-dance': 100,
+  pinball: 85,
+  'punch-survival': 55,
+  roulette: 45,
+  'school-dance': 45,
   'sky-dive': 50,
-  'space-race': 90,
-  'ufo-abduction': 15,
-  'zombie-arena': 60
+  'space-race': 60,
+  'ufo-abduction': 85,
+  'zombie-arena': 100
 };
 
 const html = ({ id, title, line, limit, art, icon }) => `<!doctype html><html lang="ko"><meta charset="utf-8">

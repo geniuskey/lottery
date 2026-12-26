@@ -253,7 +253,7 @@ function structuredData(id, { name, limit }, html) {
         '@type': ['VideoGame', 'WebApplication'],
         '@id': `${url}#game`,
         name, url, description,
-        image: `${site}assets/og/${id}.jpg`,
+        image: html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)[1],
         inLanguage: 'ko-KR',
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',

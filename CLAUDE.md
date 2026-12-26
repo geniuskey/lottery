@@ -126,6 +126,11 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 - 64×64 viewBox, 모서리 `rx="14"` 타일, 게임 고유의 배경 그라데이션 위에 핵심 소재 하나만 크게 그립니다. 글자와 이모지는 쓰지 않고, 16px에서도 알아볼 수 있어야 합니다.
 - SVG를 만들거나 고친 뒤 `node scripts/build_icons.cjs`로 홈 화면용 180px PNG를 다시 만듭니다.
 
+## 홈 카드 그림
+- 카드 그림에는 게임에 실제로 나오는 캐릭터, 배경, 도구만 씁니다. 이미지 생성 도구로 만든 그림은 쓰지 않습니다.
+- 게임마다 `scripts/thumbnail_scenes.cjs`에 장면을 하나 두고 `node scripts/build_thumbnails.cjs {id}`(Playwright, sharp 필요)로 만듭니다. 게임의 그리기 함수를 불러와 캐릭터를 크게 배치합니다.
+- 게임 그림을 바꾸면 카드 그림과 공유 이미지를 함께 다시 만듭니다.
+
 ## 공유(OG) 이미지 규격
 - 1200×630 JPG `assets/og/{id}.jpg`를 사용합니다. 홈은 `assets/og/home.jpg`입니다.
 - `node scripts/build_og_images.cjs {id}`가 홈 카드의 제목·소개·그림과 게임 아이콘으로 만듭니다. 카드나 아이콘을 바꾸면 다시 실행합니다. 주인공이 글자에 가리면 스크립트의 `crop` 값을 조정합니다.
