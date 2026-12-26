@@ -67,7 +67,7 @@ open http://localhost:8000
 - [ ] 실시간 순위 보드 구현
 - [ ] 모바일 반응형 테스트
 - [ ] 10-60초 게임 시간 확인
-- [ ] Footer 버튼 포함
+- [ ] `scripts/build_about.cjs`에 소개 글을 추가하고 실행 (GitHub·후원 링크 포함)
 - [ ] `node --test scripts/test_*.cjs` 통과
 
 ## Pull Request 가이드
