@@ -3,7 +3,7 @@
 let tape = [];
 (() => {
   'use strict';
-  const VERSION = '2.0.0',
+  const VERSION = '3.0.0',
     MAX = 60;
   const els = Object.fromEntries(Array.from(document.querySelectorAll('[id]'), (node) => [node.id, node]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -380,9 +380,10 @@ let tape = [];
       steps = 0;
     while (budget > 0 && running) {
       // Slow motion changes how long a step stays on screen, never what happens in it.
-      const need = (Pinball.dt - carry) / match.slow;
+      const pace = match.slow * (qa ? 1 : Table.pace()),
+        need = (Pinball.dt - carry) / pace;
       if (budget < need) {
-        carry += budget * match.slow;
+        carry += budget * pace;
         break;
       }
       budget -= need;

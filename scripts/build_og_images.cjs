@@ -14,6 +14,14 @@ const only = process.argv.slice(2);
 
 // How far down the 3:2 art to crop, in percent. The default keeps the top.
 const crop = {
+  'pirate-roulette': 0,
+  'fishing-derby': 40,
+  'duck-race': 100,
+  'claw-machine': 18,
+  'tug-of-war': 70,
+  'yutnori': 20,
+  'mugunghwa': 85,
+  'ladder-game': 100,
   'avalanche-rush': 45,
   'balloon-survival': 100,
   bingo: 25,

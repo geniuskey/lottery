@@ -104,7 +104,7 @@
     sound.handle(e,m);
     switch (e.type) {
       case 'round':
-        banner(e.semi ? '준결승' : 'ROUND '+pad(e.round),e.field+'명 중 '+(e.field-e.seats)+'명 탈락',1.15*m.pace);
+        banner((e.semi ? '준결승' : 'ROUND '+pad(e.round))+(Venues.info[Venues.of(m)] ? ' · '+Venues.info[Venues.of(m)].title : ''),e.field+'명 중 '+(e.field-e.seats)+'명 탈락',1.15*m.pace);
         caster(e.round === 1 ? '경기 시작! 점수가 낮으면 떨어집니다' : e.semi ? '여기서 살아남으면 결승이 보입니다!' : '점수는 다시 0점부터! '+e.field+'명이 남았습니다',2,'cool');
         break;
       case 'volley':
@@ -122,6 +122,7 @@
         caster('지금 탈락선에 걸린 선수는 '+name(e.holder)+'!',3,'hot');
         break;
       case 'turn': {
+        $('hit').style.display = 'none';
         const rival = name(e.rival);
         if (e.heckler >= 0) { caster(josa(name(e.heckler),'이/가')+' 헛기침으로 흔듭니다! '+(e.nerve === 'shaky' ? josa(p,'이/가')+' 떨고 있습니다!' : p+', 꿈쩍도 하지 않습니다!'),4,'hot'); break; }
         if (e.kind === 'open') caster(p+', 먼저 던집니다. 높은 점수를 남겨야 합니다!',3,'cool');
@@ -146,11 +147,11 @@
         banner(e.ids.length > 2 ? e.ids.length+'명 탈락' : e.ids.map(name).join(', ')+' 탈락',e.gap ? name(e.holder)+', '+e.gap+'점 차로 생존' : name(e.holder)+', 동점에서 가까스로 생존',1.25*m.pace);
         caster(!e.gap ? '점수는 같았지만, 불과 트리플에서 운명이 갈렸습니다!' : e.gap <= 5 ? '겨우 '+e.gap+'점 차이로 운명이 갈렸습니다!' : e.seats+'명이 다음 라운드로 갑니다!',7,'hot',1);
         break;
-      case 'shootout': banner('불 쟁탈전','셋이 동시에 던져 가장 먼 한 명 탈락!',1.5*m.pace,'gold'); caster('점수는 잊으세요. 오직 정중앙에 가까운 두 명만 결승으로!',7,'cool'); break;
+      case 'shootout': banner('불 쟁탈전 · 달 기지','셋이 동시에 던져 가장 먼 한 명 탈락!',1.5*m.pace,'gold'); caster('점수는 잊으세요. 오직 정중앙에 가까운 두 명만 결승으로!',7,'cool'); break;
       case 'hush': caster(e.ids.map(name).join(', ')+'… 숨을 고릅니다',7,'cool'); break;
       case 'gauge': caster(e.tight < .05 ? '눈으로는 구분이 안 됩니다! 거리를 잽니다!' : '거리를 잽니다! 원이 먼저 닿는 두 명이 결승!',8,'gold'); break;
       case 'reach': if (e.out) { headline(p+' 탈락'); caster(e.by < 8 ? '단 '+e.by.toFixed(1)+'mm 차이! '+josa(p,'이/가')+' 결승 문턱에서 멈춥니다!' : josa(p,'이/가')+' 결승 문턱에서 멈춥니다!',9,'hot'); } else caster(p+', '+e.mm.toFixed(1)+'mm! 결승 진출!',9,'good'); break;
-      case 'final': banner('결승 1 : 1',name(e.a)+' vs '+name(e.b)+' · '+(e.target > 1 ? e.target+'세트 먼저 따면 우승' : '단 한 세트!'),1.75*m.pace,'gold'); caster('한 발씩 주고받습니다. 뒤처진 선수가 나중에 던집니다!',9,'gold'); break;
+      case 'final': banner('결승 · 다트 아레나',name(e.a)+' vs '+name(e.b)+' · '+(e.target > 1 ? e.target+'세트 먼저 따면 우승' : '단 한 세트!'),1.75*m.pace,'gold'); caster('한 발씩 주고받습니다. 뒤처진 선수가 나중에 던집니다!',9,'gold'); break;
       case 'leg':
         if (e.bull) { banner('마지막 한 발','불에 더 가까운 다트가 우승!',1.6*m.pace); caster('모든 것이 이 한 발에 달렸습니다!',9,'hot'); }
         else if (e.leg > 1 && !e.ties) caster(e.point ? name(e.first)+', 이 세트만 따면 우승! '+name(e.second)+'에게는 마지막 기회!' : e.leg+'세트 시작!',5,'hot');

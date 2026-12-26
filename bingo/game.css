@@ -357,26 +357,12 @@ main {
     radial-gradient(ellipse at 50% 32%, #4f38bc 0, #261977 35%, transparent 69%),
     linear-gradient(#0a0d36, #19134f 42%, #0b0b28);
 }
-main::before,
-main::after {
-  content: '';
+#voyage {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
   z-index: -1;
-}
-main::before {
-  background:
-    radial-gradient(circle at 11% 9%, #fff 1px, transparent 2px) 0 0 / 143px 109px,
-    radial-gradient(circle at 89% 44%, #9788ff 1px, transparent 2px) 0 0 / 191px 101px,
-    radial-gradient(circle at 60% 53%, #fff9 1px, transparent 2px) 0 0 / 101px 157px,
-    radial-gradient(circle at 80% 38%, #a9cbffab 0.6px, transparent 1.3px) 0 0 / 59px 71px,
-    radial-gradient(circle at 60% 73%, #9cdfff8c 0.7px, transparent 1.3px) 0 0 / 79px 45px;
-}
-main::after {
-  background:
-    url(sky.svg) top center / 100% calc(var(--stage) * 1.19) no-repeat,
-    radial-gradient(ellipse 37% 18% at 50% 16%, #893eff77, transparent);
 }
 .stage {
   display: grid;
@@ -539,7 +525,11 @@ main::after {
   font-size: 0.84rem;
 }
 #drawMessage {
-  flex: 1;
+  margin: 0 auto;
+  min-width: 0;
+  padding: 3px 14px;
+  border-radius: 99px;
+  background: #0b0626b8;
   color: #ffe479;
   text-align: center;
   overflow: hidden;
@@ -774,13 +764,19 @@ main::after {
     transform: scale(1.06);
   }
 }
+/* The mark appears when the flying ball gets there. */
 #boardsContainer .latest {
-  animation: stamp 0.31s ease-out;
+  animation: stamp 0.34s 0.2s ease-out backwards;
 }
 @keyframes stamp {
   0% {
-    transform: scale(1.22);
-    filter: brightness(1.7);
+    color: #161d43;
+    background: #fff;
+    outline-color: transparent;
+  }
+  1% {
+    transform: scale(1.35);
+    filter: brightness(1.9);
   }
   50% {
     transform: scale(0.86);
@@ -1078,14 +1074,13 @@ dialog .actions button {
   .ranking {
     order: 7;
     margin: 12px var(--side);
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #0d1030d9;
   }
   #rankingList {
     max-height: 292px;
     flex: auto;
-  }
-  main::before,
-  main::after {
-    display: none;
   }
   .stage {
     order: 3;
@@ -1093,10 +1088,6 @@ dialog .actions button {
     margin: 0 0 8px;
     padding: 0 var(--side);
     position: relative;
-    background:
-      url(sky.svg) center / 100% 100% no-repeat,
-      radial-gradient(circle at 10% 20%, #fff9 1px, transparent 1.5px) 0 0 / 53px 62px,
-      radial-gradient(ellipse at bottom, #5836c9, transparent 85%);
   }
   .machine {
     width: min(112%, var(--stage) * 1.22);
@@ -1591,17 +1582,13 @@ main {
     0 0 0 4px #fff3ab,
     0 0 54px #ffd12e !important;
 }
-.flyer {
+#show {
   position: fixed;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  font-weight: 1000;
-  color: white;
-  background: #d61d5e;
-  box-shadow: 0 0 22px #ff5b95;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
   pointer-events: none;
+  z-index: 7;
 }
 #partyCanvas {
   position: fixed;
@@ -1662,4 +1649,15 @@ main {
     order: 6;
     min-height: 1.4em;
   }
+}
+
+/* Up to twelve cards fit on the stage without scrolling. */
+@media (min-width: 901px) {
+  #boardsContainer.many.dozen:not(.spot) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(148px, 1fr);
+  }
+}
+#drawMessage:empty {
+  visibility: hidden;
 }

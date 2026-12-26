@@ -1,0 +1,2588 @@
+<!--
+@game-meta
+{
+  "id": "pirate-roulette",
+  "title": "해적 룰렛",
+  "emoji": "🏴‍☠️",
+  "category": "추첨",
+  "description": "문어 선장이 숨은 통에 번갈아 칼을 꽂으세요. 숨은 함정 하나를 찌르면 선장이 튀어나와 함께 바다로 풍덩! 끝까지 버틴 사람이 당첨되는 추첨 게임",
+  "features": ["🗡️ 찌를수록 커지는 위험과 헛놀람", "🐙 차례 넘기기와 쌍칼로 뒤집히는 순서"],
+  "color": "cyan",
+  "badge": "NEW",
+  "version": "1.0.0",
+  "updated": "2026-12-26",
+  "author": {
+    "name": "Euiyun Edwin Kim",
+    "email": "geniuskey@gmail.com",
+    "github": "geniuskey"
+  },
+  "urls": {
+    "service": "https://playpick.euiyun.com/pirate-roulette/",
+    "repository": "https://github.com/geniuskey/lottery"
+  },
+  "license": "MIT",
+  "copyright": "© 2025 Euiyun Edwin Kim. Licensed under the MIT License."
+}
+@end-game-meta
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script defer src="../assets/analytics.js"></script>
+
+    <title>해적 룰렛 – 통 속 칼 꽂기 추첨 게임 | PLAYPICK</title>
+
+    <!-- SEO 기본 -->
+    <meta name="description" content="문어 선장이 숨은 통에 번갈아 칼을 꽂으세요. 숨은 함정 하나를 찌르면 선장이 튀어나와 함께 바다로 풍덩! 끝까지 버틴 사람이 당첨되는 추첨 게임">
+    <meta name="author" content="Euiyun Edwin Kim">
+    <meta name="keywords" content="해적 룰렛, 추첨, 게임, lottery, 해적, 문어 선장, 칼 꽂기, 복불복, 벌칙 게임, 랜덤 뽑기, 당첨자 추첨">
+
+    <!-- Open Graph (카카오톡, 페이스북, 슬랙 등) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PLAYPICK">
+    <meta property="og:title" content="해적 룰렛 – 통 속 칼 꽂기 추첨 게임">
+    <meta property="og:description" content="문어 선장이 숨은 통에 번갈아 칼을 꽂으세요. 숨은 함정 하나를 찌르면 선장이 튀어나와 함께 바다로 풍덩! 끝까지 버틴 사람이 당첨되는 추첨 게임">
+    <meta property="og:url" content="https://playpick.euiyun.com/pirate-roulette/">
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/pirate-roulette.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="해적 룰렛 — PLAYPICK 추첨 게임">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/pirate-roulette.jpg">
+    <meta property="og:locale" content="ko_KR">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:title" content="해적 룰렛 – 통 속 칼 꽂기 추첨 게임">
+    <meta name="twitter:description" content="문어 선장이 숨은 통에 번갈아 칼을 꽂으세요. 숨은 함정 하나를 찌르면 선장이 튀어나와 함께 바다로 풍덩! 끝까지 버틴 사람이 당첨되는 추첨 게임">
+
+    <!-- 추가 SEO -->
+    <link rel="canonical" href="https://playpick.euiyun.com/pirate-roulette/">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/pirate-roulette.svg">
+    <link rel="apple-touch-icon" href="../assets/icons/pirate-roulette.png">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0a1b22">
+
+    <!-- 기타 리소스 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+    <style>
+:root{
+  color-scheme:dark;
+  --ink:#24131f;--gold:#ffcf4a;--coral:#ff6a4f;--sea:#46d3c4;--cream:#fff4dc;
+  --muted:#93b5b6;--line:#fff4dc1f;
+  --big:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  background:#0a1b22;color:#fff8ea;
+}
+*{box-sizing:border-box}
+body,h1,h2,ol,ul,p{margin:0}
+ol,ul{padding:0;list-style:none}
+button,textarea,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+body{
+  height:100dvh;min-height:560px;overflow:hidden;
+  display:grid;grid-template-columns:clamp(306px,24vw,356px) minmax(0,1fr);
+}
+
+/* Side bar: a sea chart at night */
+.panel{
+  position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
+  background:radial-gradient(circle at 100% 0,#1f8b9840,transparent 46%),radial-gradient(#46d3c414 1.4px,transparent 1.6px) 0 0/13px 13px,linear-gradient(175deg,#12404bf5,#0c2831f7 50%,#081a21);
+  border-right:4px solid var(--ink);backdrop-filter:blur(20px);
+}
+.brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
+.brand img{flex:none;width:42px;height:42px}
+.brand-name{flex:1;min-width:0;--home:var(--sea)}
+.brand h1{margin-top:3px;font:400 1.36rem/1.1 var(--big);letter-spacing:-.02em;white-space:nowrap}
+.icon-btn{
+  position:relative;display:grid;place-items:center;height:38px;min-width:38px;padding:0;color:#d9efe9;text-decoration:none;
+  background:#fff4dc12;border:2px solid #fff4dc2b;border-radius:12px;font-weight:800;transition:background .15s,transform .1s;
+}
+.icon-btn:hover{background:#fff4dc2b;color:#fff}
+.icon-btn:active,.primary:active{transform:translateY(2px)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn::after{
+  content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:9;
+  background:var(--ink);border:1px solid #fff4dc3b;border-radius:8px;padding:4px 9px;font-size:.72rem;font-weight:650;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .12s;
+}
+.brand .icon-btn::after{bottom:auto;top:calc(100% + 8px);left:auto;right:0;transform:none}
+.icon-btn:hover::after,.icon-btn:focus-visible::after{opacity:1}
+#sound .off,#sound.off .on{display:none}
+#sound.off .off{display:inline}
+.row{display:flex;align-items:center;justify-content:space-between}
+label,.row h2{font-size:.86rem;font-weight:750;letter-spacing:-.01em}
+#count{font-size:.78rem;font-weight:700;color:var(--sea);font-variant-numeric:tabular-nums}
+#count.bad{color:#ff9d8a}
+textarea,select{background:#06151bb8;border:2px solid #fff4dc26;border-radius:12px}
+textarea{display:block;width:100%;height:clamp(64px,11vh,112px);min-height:58px;max-height:26vh;resize:vertical;margin-top:7px;padding:10px 12px;font-size:.88rem;line-height:1.65}
+textarea::placeholder{color:#769596}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.settings label{font-size:.76rem;color:#cfe3de}
+select{
+  display:block;width:100%;height:40px;margin-top:5px;padding:0 22px 0 9px;font-size:.84rem;font-weight:700;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%2346d3c4' stroke-linecap='round' stroke-width='2.4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center;background-size:16px;
+}
+option{background:#0c2831}
+:disabled{opacity:.55;cursor:default}
+.controls{display:flex;gap:9px;padding-bottom:4px}
+.primary{
+  flex:1;height:48px;border:3px solid var(--ink);border-radius:14px;color:var(--ink);font-size:1.02rem;font-weight:900;letter-spacing:-.01em;
+  background:linear-gradient(#ffe07a,#ffc33a);box-shadow:0 4px 0 #b9541f,0 10px 24px #0007;transition:filter .15s,transform .1s;
+}
+.primary:hover{filter:brightness(1.07)}
+.primary:active{box-shadow:0 2px 0 #b9541f}
+#reset{width:48px;height:48px;border-radius:14px}
+.ranking{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:14px;border-top:2px dashed var(--line)}
+.ranking .row{padding:12px 0 9px}
+#pill{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;color:var(--muted)}
+#pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.live #pill{color:var(--gold)}
+.live #pill::before{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f7379 transparent;margin-right:-8px;padding-right:8px}
+#ranking{position:relative}
+#ranking li{position:absolute;inset:0 0 auto;transition:transform .32s cubic-bezier(.2,.9,.3,1.15)}
+#ranking button{
+  display:grid;grid-template-columns:22px 32px minmax(0,1fr) auto auto;align-items:center;gap:7px;width:100%;height:38px;padding:0 11px 0 6px;text-align:left;
+  background:#fff4dc0f;border:2px solid #fff4dc12;border-radius:11px;font-size:.86rem;font-weight:700;
+}
+#ranking button:hover{background:#fff4dc22}
+#ranking canvas{width:34px;height:34px}
+#ranking i{font:800 .78rem system-ui;color:var(--muted);text-align:center}
+#ranking span,#podium span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ranking em{padding:0 6px;border-radius:6px;background:#ff6a4f33;font-style:normal;font-size:.66rem;font-weight:800;color:#ffb4a2}
+#ranking em:empty{display:none}
+#ranking b{font-size:.76rem;font-variant-numeric:tabular-nums;text-align:right;color:#cfe3de;white-space:nowrap}
+#ranking .turn button{border-color:var(--gold);background:#ffcf4a33}
+#ranking .turn b{color:var(--gold)}
+#ranking .gold button{border-color:#ffcf4ab0;background:linear-gradient(90deg,#ffcf4a55,#ffcf4a1f)}
+#ranking .gold b{color:var(--gold)}
+#ranking .out{opacity:.42}
+#ranking .out canvas{filter:grayscale(1)}
+#ranking .mine button{box-shadow:inset 4px 0 var(--sea);border-color:#46d3c490}
+
+/* Game area */
+#game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#12303f;isolation:isolate}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
+.chip{background:#102d36e0;border:3px solid var(--ink);border-radius:15px;box-shadow:0 0 0 1.5px #fff4dc3d inset,0 6px 18px #0006;backdrop-filter:blur(10px)}
+#clockBox{min-width:206px;padding:7px 18px 13px;text-align:center;overflow:hidden;position:relative}
+#clockLabel{display:block;font-size:.78rem;font-weight:750;color:#d7ece6;white-space:nowrap}
+#clock{display:block;font:400 1.7rem/1.1 var(--big);font-variant-numeric:tabular-nums;color:var(--gold)}
+#clockBar{position:absolute;left:0;right:0;bottom:0;height:7px;transform-origin:0 0;background:linear-gradient(90deg,var(--gold),var(--coral));transition:transform .25s}
+#clockBox.final{animation:alarm .5s infinite alternate}
+#clockBox.final #clock{color:#ff8d74}
+@keyframes alarm{to{background:#5a1a22e8}}
+.tools{display:flex;justify-content:flex-end;gap:8px;pointer-events:auto}
+.survivors{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;font-size:.78rem;font-weight:750;color:#d7ece6}
+.survivors b{font:400 1.35rem/1 var(--big);color:#fff}
+.survivors small{font-size:.8rem;color:var(--muted)}
+#full{height:44px;width:44px;border-radius:15px;background:#102d36e0;border:3px solid var(--ink)}
+#full::after{display:none}
+#banner{position:absolute;left:0;right:0;top:79%;transform:translateY(-50%);padding:0 12px;text-align:center;pointer-events:none}
+#banner strong,#banner span{display:block}
+#banner strong{font:400 clamp(2rem,4.6vw,3.7rem)/1.1 var(--big);letter-spacing:-.01em;color:#fff;-webkit-text-stroke:11px var(--ink);paint-order:stroke fill}
+#banner span{width:max-content;max-width:100%;margin:7px auto 0;padding:5px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--cream);color:var(--ink);font-size:clamp(.85rem,1.3vw,1.06rem);font-weight:850;word-break:keep-all}
+#banner span:empty{display:none}
+#banner.hot strong{color:#ff8a66}
+#banner.cool strong{color:#7deadd}
+#banner.gas strong{color:#ffb3d1}
+#banner.tavern strong{color:var(--gold)}
+#banner.storm strong{color:#a5ecf2}
+#banner.island strong{color:#ffe98a}
+#banner.cave strong{color:#ffc07a}
+#banner.ghost strong{color:#b6ffcb}
+#banner.win{top:80%}
+#banner.win strong{color:var(--gold);font-size:clamp(2.3rem,5.6vw,4.4rem)}
+#banner.count{top:40%}
+#banner.count strong{font-size:clamp(6rem,15vw,10.5rem)}
+#callout{
+  position:absolute;left:50%;bottom:36px;transform:translateX(-50%);max-width:min(720px,92%);padding:8px 20px;border:3px solid var(--ink);border-radius:14px;text-align:center;
+  font-size:clamp(.9rem,1.35vw,1.1rem);font-weight:850;letter-spacing:-.01em;color:var(--ink);background:var(--cream);box-shadow:0 6px 0 #24131f59;pointer-events:none;word-break:keep-all;
+}
+#callout:empty{display:none}
+#callout.hot{background:#ffb39c}
+#callout.cool{background:#b5f1ea}
+#callout.gold{background:#ffe07a}
+#callout.gas{background:#ffd0e2}
+.copyright{position:absolute;bottom:10px;right:15px;font-size:.7rem;color:rgba(255,255,255,.25);pointer-events:none;user-select:none}
+#proof{position:absolute;left:15px;bottom:10px;font:600 .7rem ui-monospace,Menlo,monospace;color:#ffffff66;pointer-events:none}
+#lobby{position:absolute;inset:0 0 auto;display:grid;justify-items:center;gap:12px;padding:clamp(56px,9vh,96px) 20px 40px;text-align:center;background:linear-gradient(#0a1b22c9,#0a1b2280 65%,transparent)}
+body:not(.playing):not(.over) #clockBox{visibility:hidden}
+.playing #lobby,.over #lobby h2,.over #lobby p{display:none}
+.over #lobby{background:none;padding-top:112px}
+#lobby h2{font:400 clamp(3.1rem,7.6vw,6rem)/1 var(--big);letter-spacing:-.03em;color:var(--gold);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;transform:rotate(-2deg)}
+#lobby p{font-size:clamp(.95rem,1.7vw,1.2rem);font-weight:800;color:var(--cream);text-shadow:0 2px 6px #000;word-break:keep-all}
+#stageStart{flex:none;width:min(280px,76vw);height:62px;font-size:1.25rem;border-radius:18px;animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.045)}}
+#pauseVeil{position:absolute;inset:0;z-index:2;display:none;place-items:center;background:#08181fa8;backdrop-filter:blur(6px)}
+.paused #pauseVeil{display:grid}
+#resumeButton{flex:none;width:230px;height:60px;font-size:1.15rem}
+
+/* Dialogs */
+dialog{
+  width:min(480px,94vw);max-height:94dvh;padding:26px;color:inherit;border:4px solid var(--ink);border-radius:24px;overflow:auto;
+  background:radial-gradient(#46d3c414 1.4px,transparent 1.6px) 0 0/13px 13px,linear-gradient(170deg,#17505cf7,#0b252ef8 60%);box-shadow:0 0 0 2px #fff4dc3d inset,0 30px 100px #000b;scrollbar-width:thin;
+}
+dialog::backdrop{background:#06141aa6;backdrop-filter:blur(8px)}
+dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(26px) scale(.95);opacity:0}}
+#help h2{font:400 1.6rem/1.2 var(--big);margin-bottom:12px}
+#help p,#help li{font-size:.9rem;line-height:1.68;color:#e6f2ec;word-break:keep-all}
+#help ul{display:grid;gap:8px;margin:12px 0}
+#help li{padding:9px 13px;background:#fff4dc12;border-radius:12px}
+#help b{color:var(--gold)}
+#help .primary{width:100%;margin-top:16px}
+#result{text-align:center;padding:0 24px 22px}
+#celebration{position:absolute;inset:0 0 auto;width:100%;height:320px;pointer-events:none;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.hero-gap{height:200px}
+#result small.crew{display:block;font-size:.8rem;font-weight:850;letter-spacing:.1em;color:var(--sea)}
+#resultTitle{position:relative;font:400 clamp(2rem,8vw,3rem)/1.15 var(--big);color:var(--gold);overflow-wrap:anywhere}
+#resultTitle:focus{outline:0}
+#resultTitle.many{font-size:1.5rem}
+#resultSub{font-size:.95rem;font-weight:750}
+#resultFeats{min-height:1.2em;font-size:.84rem;color:#ffd9b0}
+#awards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:12px 0 10px}
+#awards div{padding:8px 6px;background:#fff4dc14;border:2px solid #fff4dc1f;border-radius:13px}
+#awards small,#awards strong,#awards span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#awards small{font-size:.72rem;font-weight:800;color:#ffb39c}
+#awards strong{font-size:.92rem}
+#awards span{font-size:.72rem;color:var(--muted)}
+#podium{display:grid;gap:4px;max-height:164px;overflow-y:auto;text-align:left;scrollbar-width:thin}
+#podium li{display:grid;grid-template-columns:20px 32px minmax(60px,1fr) auto;align-items:center;gap:8px;height:38px;padding:0 12px 0 8px;background:#fff4dc0f;border-radius:10px;font-size:.86rem;font-weight:750}
+#podium canvas{width:34px;height:34px}
+#podium b{text-align:center;color:var(--muted)}
+#podium em{font-style:normal;font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#podium .gold{background:#ffcf4a2b}
+#podium .gold b,#podium .gold em{color:var(--gold)}
+#resultProof{margin:11px 0;font:600 .7rem ui-monospace,Menlo,monospace;color:#9dbcbb}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.ghost{height:44px;border-radius:13px;background:#fff4dc14;border:2px solid #fff4dc2e;font-size:.9rem;font-weight:800}
+.ghost:hover{background:#fff4dc2b}
+#result .primary{width:100%;margin-bottom:4px}
+.close{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;min-width:36px}
+.close::after{display:none}
+#toast{position:fixed;left:50%;bottom:calc(30px + var(--start-bar,0px));transform:translateX(-50%);z-index:20;max-width:92vw;padding:12px 19px;border-radius:14px;background:var(--ink);border:2px solid #fff4dc4d;font-size:.88rem;font-weight:700;box-shadow:0 12px 40px #000a}
+#toast:empty{display:none}
+
+@media (max-height:760px) and (min-width:861px){
+  .brand{height:58px}.settings{margin:9px 0}.ranking{margin-top:10px}
+  textarea{height:62px}
+}
+@media (max-width:1080px) and (min-width:861px){
+  .survivors span{display:none}
+}
+@media (max-width:860px){
+  /* Names first, then the match, then the standings right under it. */
+  body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:auto;background:linear-gradient(#12404b,#0a1f27 420px,#081a21);--start-bar-color:#0a1f27ec}
+  .panel{display:contents}
+  .panel>*{order:1;margin-inline:16px}
+  #game{order:2;flex:none;height:min(72dvh,700px);min-height:440px;margin-top:16px}
+  .ranking{order:3;flex:none;margin-top:0;border-top:0}
+  textarea{width:auto}
+  .brand{height:64px}
+  .top{padding:10px;gap:6px}
+  #clockBox{min-width:158px;padding:5px 12px 11px}
+  #clock{font-size:1.4rem}
+  #clockLabel{font-size:.7rem}
+  .survivors{height:40px;padding:0 11px;gap:4px}
+  .survivors span{display:none}
+  .survivors b{font-size:1.15rem}
+  #full{height:40px;width:40px;min-width:40px}
+  #callout{bottom:28px;width:max-content;padding:6px 13px}
+  #banner strong{-webkit-text-stroke-width:9px}
+  .scroll{flex:none;max-height:344px}
+  #proof{bottom:8px;left:10px;font-size:.62rem}
+  .copyright{font-size:.62rem;right:10px;bottom:8px;max-width:58%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  textarea{height:92px;font-size:1rem}
+  select{font-size:1rem;padding-left:7px}
+  #lobby{padding:58px 16px 30px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+}
+    </style>
+<link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 860px) and (min-height: 480px)">
+<script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
+</head>
+<body>
+<aside class="panel" aria-label="게임 설정과 순위">
+  <header class="brand">
+    <img src="../assets/icons/pirate-roulette.svg" width="42" height="42" alt="">
+    <div class="brand-name"><a class="home-link" href="../" aria-label="PLAYPICK 홈"><span>PLAYPICK</span></a><h1>해적 룰렛</h1></div>
+    <button type="button" class="icon-btn" id="sound" aria-label="소리 끄기" data-tooltip="소리 끄기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" class="icon-btn" id="helpButton" aria-label="게임 방법" data-tooltip="게임 방법">?</button>
+  </header>
+  <div class="row"><label for="participants">참가자 명단</label><span id="count"></span></div>
+  <textarea id="participants" maxlength="6000" spellcheck="false" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)&#10;예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+  <div class="settings">
+    <label>당첨 인원
+      <select id="winners">
+        <option value="1" selected>1명</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="5">5명</option>
+      </select>
+    </label>
+    <label>돌발 상황
+      <select id="twists">
+        <option value="few">적게</option>
+        <option value="normal" selected>보통</option>
+        <option value="many">많이</option>
+      </select>
+    </label>
+    <label>진행 속도
+      <select id="pace">
+        <option value="fast">빠르게</option>
+        <option value="normal" selected>보통</option>
+        <option value="slow">느긋하게</option>
+      </select>
+    </label>
+  </div>
+  <div class="controls start-bar">
+    <button type="button" class="primary play-mark" id="start">칼 뽑기</button>
+    <button type="button" class="icon-btn" id="reset" aria-label="초기화" data-tooltip="초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
+  </div>
+  <section class="ranking draw-board" aria-label="실시간 순위">
+    <div class="row"><h2>실시간 순위</h2><span id="pill">대기 중</span></div>
+    <div class="scroll"><ol id="ranking"></ol></div>
+    <button type="button" class="copy-result" id="copy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
+  </section>
+</aside>
+<main id="game" class="game-area" aria-label="해적 룰렛 경기 화면">
+  <canvas id="canvas" role="img" aria-label="문어 선장이 숨은 통에 칼을 꽂는 선원들"></canvas>
+  <header class="top">
+    <div class="chip" id="clockBox"><span id="clockLabel"></span><strong id="clock"></strong><i id="clockBar"></i></div>
+    <div class="tools">
+      <div class="chip survivors"><span>남은 인원</span><b id="alive">0</b><small id="total"></small></div>
+      <button type="button" class="icon-btn" id="full" aria-label="전체 화면" title="전체 화면">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="banner" hidden><strong></strong><span></span></div>
+  <div id="callout" role="status" aria-live="polite"></div>
+  <div id="proof"></div>
+  <div class="copyright">© 2025 Euiyun Edwin Kim. Licensed under the MIT License.</div>
+  <div id="lobby">
+    <h2>해적 룰렛</h2>
+    <p>함정을 찌르면 문어 선장과 함께 풍덩!</p>
+    <button type="button" class="primary play-mark" id="stageStart">칼 뽑기</button>
+  </div>
+  <div id="pauseVeil"><button type="button" class="primary play-mark" id="resumeButton">계속하기</button></div>
+</main>
+
+<dialog id="result" aria-labelledby="resultTitle">
+  <canvas id="celebration" aria-hidden="true"></canvas>
+  <button type="button" class="icon-btn close" id="resultClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div class="hero-gap"></div>
+  <small class="crew">보물의 주인</small>
+  <h2 id="resultTitle" tabindex="-1" autofocus></h2>
+  <p id="resultSub"></p>
+  <p id="resultFeats"></p>
+  <div id="awards"></div>
+  <ol id="podium" aria-label="최종 순위"></ol>
+  <div id="resultProof"></div>
+  <div class="pair">
+    <button type="button" class="ghost" id="replay">다시 보기</button>
+    <button type="button" class="ghost" id="resultCopy">전체 결과 복사</button>
+  </div>
+  <button type="button" class="primary play-mark" id="again">새 경기 시작</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">게임 방법</h2>
+  <p>문어 선장이 통 속에 숨어 있습니다. 칼구멍 가운데 함정을 찌르면 선장이 튀어나와 사람을 안고 바다로 날아갑니다. <b>끝까지 날아가지 않은 사람</b>이 당첨됩니다. 칼은 모두 자동으로 꽂습니다.</p>
+  <ul>
+    <li><b>참가</b> 2~100명. 쉼표나 줄바꿈으로 구분하고, 같은 이름은 ‘영희*3’처럼 입력하세요.</li>
+    <li><b>일제 찌르기</b> 사람이 많으면 여러 통에 나눠 서서 한꺼번에 칼을 던집니다. 함정에 꽂은 사람은 모두 탈락합니다.</li>
+    <li><b>한 자루씩</b> 몇 명만 남으면 통 하나에 돌아가며 찌릅니다. 구멍이 줄수록 위험이 커지고, 한 명이 날아가면 새 통으로 바꿉니다.</li>
+    <li><b>돌발 상황</b> 차례 넘기기, 자리 바꾸기, 쌍칼이 순서를 뒤집습니다. 선장이 돌아앉으면 찌른 사람 대신 다음 사람이 날아갑니다.</li>
+    <li><b>헛놀람</b> 선장이 깜짝 솟았다가 도로 앉으면 무사합니다.</li>
+    <li><b>구명튜브</b> 탈락자가 한두 명뿐인 짧은 추첨에서는 튜브를 하나씩 받습니다. 한 번 날아가도 돌아오지만, 나중에는 파도가 튜브를 모두 쓸어 갑니다.</li>
+    <li><b>순위</b> 살아남은 사람, 늦게 탈락한 사람 순서입니다. 살아남은 사람끼리는 더 큰 위험을 견딘 ‘담력’ 점수로 정합니다.</li>
+  </ul>
+  <p>함정의 위치는 통을 바꿀 때마다 첫 칼을 들기 전에 무작위로 정합니다. 서는 자리도 무작위로 섞으므로 입력 순서는 유불리에 영향이 없습니다. 순위표의 이름을 누르면 그 사람을 응원하며 볼 수 있고, ‘다시 보기’는 같은 경기를 그대로 재생합니다.</p>
+  <button type="button" class="primary" id="helpClose">확인</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="../assets/roster.js"></script>
+<script src="../assets/seeded-draw.js"></script>
+<script id="simulation">
+'use strict';
+// The whole draw, without a single pixel. Fixed steps, one seeded stream, no clock.
+// Every hidden slot is chosen before the first sword of its round is lifted.
+const PirateRoulette = (() => {
+  const DT = 1 / 60, READY = 2.5;
+  // How many people the last barrels throw out one by one, at most.
+  const DUELS = 3;
+  const PLACES = ['tavern', 'storm', 'island', 'cave', 'ghost', 'dawn'];
+  const TWISTS = ['pass', 'swap', 'double', 'turn'];
+  const PACE = { fast: .8, normal: 1, slow: 1.22 };
+  const TWIST_COUNT = { few: 1, normal: 2, many: 3 };
+
+  // Seats around the big barrel, from the back to the front of one side.
+  const SEATS = [[], [[190, 10]], [[176, -36], [236, 52]], [[172, -58], [244, 6], [214, 96]], [[168, -72], [238, -26], [268, 44], [216, 114]]];
+
+  // The survivors after each volley: the same share leaves every time.
+  function plan(n, winners) {
+    const out = n - winners, duels = Math.min(DUELS, out), steps = [];
+    const volleys = out === duels ? 0 : Math.max(1, Math.min(3, Math.ceil(Math.log(out / duels) / Math.log(3))));
+    for (let i = 1, before = n; i <= volleys; i++) {
+      const left = Math.min(before - 1, winners + Math.round(duels * (out / duels) ** ((volleys - i) / volleys)));
+      steps.push(left);
+      before = left;
+    }
+    return { volleys: steps, duels };
+  }
+
+  class Match {
+    constructor(labels, { winners = 1, pace = 'normal', twists = 'normal' } = {}, random) {
+      this.random = random;
+      this.n = labels.length;
+      this.winners = Math.max(1, Math.min(winners, this.n - 1));
+      this.pace = PACE[pace] || 1;
+      this.twistCount = TWIST_COUNT[twists] || 2;
+      this.byId = labels.map((label, id) => ({
+        id, label, slot: 0, state: 'in', tube: false, mood: 'calm', rank: 0, barrel: 0, x: 0, y: 0, tx: 0, ty: 0, side: 1, hole: -1, trap: false,
+        stats: { stabs: 0, nerve: 0, scares: 0, escapes: 0, dips: 0 }
+      }));
+      // The only place where somebody's number matters: a fair shuffle decides who gets which slot.
+      this.players = this.shuffle(this.byId.slice());
+      this.players.forEach((p, i) => p.slot = i);
+      this.alive = this.players.slice();
+      this.gone = [];
+      this.result = null;
+      this.events = [];
+      this.time = -READY;
+      this.slow = 1;
+      this.round = 0;
+      this.pops = 0;
+      const { volleys, duels } = plan(this.n, this.winners);
+      this.volleys = volleys;
+      this.duels = duels;
+      // A short draw would be over at once: there everybody has one swimming ring.
+      this.rings = volleys.length ? 0 : DUELS - duels;
+      if (this.rings) for (const p of this.players) p.tube = true;
+      this.deck = this.shuffle(TWISTS.slice());
+      this.rounds = volleys.length + duels + this.rings;
+      this.haste = this.rounds > 4 ? .88 : this.rounds < 4 ? 1.16 : 1;
+      this.place = 'tavern';
+      this.deal();
+      for (const p of this.players) { p.x = p.tx; p.y = p.ty; }
+      this.set('ready', READY, true);
+    }
+
+    get crew() { return this.alive.length; }
+    get final() { return this.kind === 'duel' && this.last; }
+    // The barrel that settles everything: one person too many and no ring left.
+    get last() { return this.alive.length === this.winners + 1 && !this.rings; }
+    get stabber() { return this.kind === 'duel' ? this.ring[this.turn % this.ring.length] : null; }
+    get neighbour() { return this.ring[(this.turn + 1) % this.ring.length]; }
+    // Who flies if the captain jumps now.
+    get target() { return this.kind === 'duel' ? this.aim ? this.neighbour : this.stabber : null; }
+    // How far on it is at normal speed. A long match tightens up, on every device alike.
+    get late() { return Math.max(0, this.time) / this.pace; }
+    get swords() { return this.double ? 2 : 1; }
+    get danger() { return this.kind === 'duel' ? Math.min(1, this.swords / Math.max(1, this.free.length)) : this.traps / Math.max(1, this.slots); }
+
+    shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(this.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+    pick(n) { return Math.floor(this.random() * n); }
+    emit(type, data) { this.events.push({ type, ...data }); }
+    set(phase, length, exact) {
+      this.phase = phase;
+      this.t = 0;
+      this.length = length * (exact ? 1 : this.pace * this.haste * (this.late > 36 ? .62 : this.late > 26 ? .8 : 1));
+      this.fired = 0;
+    }
+
+    // ---------------------------------------------------------------- rounds
+    deal() {
+      this.round++;
+      this.pops = 0;
+      this.used = [];
+      this.double = false;
+      this.aim = 0;
+      for (const p of this.alive) { p.state = 'in'; p.mood = 'calm'; p.hole = -1; p.trap = false; }
+      this.place = this.round === 1 ? 'tavern' : this.last ? 'ghost' : PLACES[1 + (this.round - 2) % 3];
+      this.shuffle(this.alive);
+      if (this.volleys.length) this.volley();
+      else this.duel();
+    }
+    // Everybody throws at once, several barrels, several traps in each.
+    volley() {
+      this.kind = 'volley';
+      const crew = this.alive.length, lose = crew - this.volleys.shift();
+      const count = crew < 8 ? 1 : crew < 13 ? 2 : crew < 21 ? 3 : Math.ceil(crew / 10);
+      this.barrels = Array.from({ length: count }, () => ({ crew: [], traps: [], popped: false }));
+      this.alive.forEach((p, i) => {
+        const b = i % count, barrel = this.barrels[b], j = barrel.crew.length;
+        p.barrel = b;
+        p.side = j % 2 ? 1 : -1;
+        const row = j >> 1;
+        const rows = Math.ceil(Math.ceil(crew / count) / 2);
+        p.tx = p.side * (106 + row % 2 * 66);
+        p.ty = -72 + row * (rows < 4 ? 62 : rows < 5 ? 52 : 41);
+        barrel.crew.push(p);
+      });
+      this.slots = crew;
+      this.traps = lose;
+      const quota = this.barrels.map((_, i) => Math.floor(lose / count) + (i < lose % count ? 1 : 0));
+      this.barrels.forEach((barrel, i) => {
+        const size = barrel.crew.length, holes = this.shuffle(barrel.crew.map((_, h) => h));
+        barrel.traps = this.shuffle(barrel.crew.map((_, h) => h)).slice(0, quota[i]).sort((a, b) => a - b);
+        barrel.size = size;
+        barrel.crew.forEach((p, j) => { p.hole = holes[j]; p.trap = barrel.traps.includes(p.hole); });
+      });
+    }
+    // One barrel, one hidden slot, one sword at a time.
+    duel() {
+      this.kind = 'duel';
+      this.ring = this.alive.slice();
+      this.turn = 0;
+      this.slots = this.last ? (this.late > 26 ? 5 : this.late > 18 ? 6 : 7) : this.late > 24 ? 4 : 5;
+      this.traps = 1;
+      this.trap = this.pick(this.slots);
+      this.free = Array.from({ length: this.slots }, (_, i) => i);
+      this.barrels = [{ crew: this.ring, traps: [this.trap], size: this.slots, popped: false }];
+      this.stabs = 0;
+      // The moments at which something is about to change the order.
+      const count = this.late > 36 ? 0 : this.late > 24 ? 1 : this.twistCount;
+      const moments = this.shuffle([0, 1, 2, 3]).slice(0, count);
+      this.moments = new Set(count > 1 && !moments.includes(1) ? [1, ...moments.slice(1)] : moments);
+      this.saved = false;
+      this.seat();
+    }
+    // The ring runs clockwise: down the right side, up the left one.
+    seat() {
+      const count = this.ring.length, right = Math.ceil(count / 2), left = count - right;
+      this.ring.forEach((p, i) => {
+        p.barrel = 0;
+        p.side = i < right ? 1 : -1;
+        const [x, y] = i < right ? SEATS[right][i] : SEATS[left][left - 1 - (i - right)];
+        p.tx = p.side * x;
+        p.ty = y;
+      });
+    }
+
+    // ---------------------------------------------------------------- turns
+    next() {
+      this.double = false;
+      for (const p of this.ring) p.mood = 'calm';
+      if (this.wants()) return;
+      this.reach();
+    }
+    wants() {
+      const doom = this.free.length === 1;
+      let kind = null;
+      if (this.moments.has(this.stabs)) { this.moments.delete(this.stabs); kind = this.draw(); }
+      // One slot left and everybody knows which: now only a twist can help.
+      else if (doom && !this.saved) { this.saved = true; if (this.random() < .6) kind = this.random() < .5 ? 'pass' : 'turn'; }
+      if (!kind) return false;
+      this.twist = kind;
+      this.emit('twist', { kind, id: this.stabber.id, next: this.neighbour.id, doom });
+      this.stabber.mood = kind === 'double' ? 'shock' : 'smug';
+      this.set('twist', kind === 'turn' ? 1.6 : 1.4);
+      return true;
+    }
+    draw() {
+      const at = this.deck.findIndex(kind => kind !== 'double' || this.free.length > 2);
+      const [kind] = this.deck.splice(at, 1);
+      this.deck.push(kind);
+      return kind;
+    }
+    turnAround() {
+      const from = this.target;
+      if (this.twist === 'pass') { from.stats.escapes++; this.turn = (this.turn + 1) % this.ring.length; }
+      if (this.twist === 'turn') { this.aim = 1 - this.aim; from.stats.escapes++; }
+      if (this.twist === 'double') this.double = true;
+      if (this.twist === 'swap') {
+        const was = this.ring.map(p => p.id).join();
+        const step = this.ring.length > 2 ? 1 + this.pick(this.ring.length - 1) : 1;
+        this.shuffle(this.ring);
+        // A swap has to be one.
+        if (this.ring.map(p => p.id).join() === was) this.ring.push(...this.ring.splice(0, step));
+        if (from !== this.target) from.stats.escapes++;
+        this.seat();
+      }
+      this.emit('twisted', { kind: this.twist, id: this.stabber.id, target: this.target.id, from: from.id });
+    }
+    reach() {
+      this.chosen = [];
+      for (let i = 0; i < this.swords; i++) this.chosen.push(...this.free.splice(this.pick(this.free.length), 1));
+      this.odds = this.chosen.length / (this.free.length + this.chosen.length);
+      const calm = this.aim && this.stabber !== this.target;
+      this.stabber.mood = calm ? 'smug' : this.odds > .3 || this.final ? 'scared' : 'nervous';
+      this.target.mood = calm ? 'scared' : this.stabber.mood;
+      this.emit('reach', { id: this.stabber.id, target: this.target.id, left: this.free.length + this.chosen.length, odds: this.odds, final: this.final });
+      this.set('reach', (this.final ? this.late < 34 ? 1.45 : 1.1 : .72) + .55 * this.odds);
+    }
+    stab() {
+      const p = this.stabber;
+      p.stats.stabs += this.chosen.length;
+      this.stabs++;
+      for (const hole of this.chosen) this.used.push({ hole, id: p.id, side: p.side });
+      this.hit = this.chosen.includes(this.trap);
+      // The captain also jumps for nothing, more often when it is getting tight.
+      this.scare = !this.hit && this.random() < (this.final ? .5 : .25) + .25 * this.odds;
+      this.emit('stab', { id: p.id, holes: this.chosen, odds: this.odds });
+      // Until this pause is over a jump, a false alarm and nothing at all look alike.
+      this.set('hold', this.final && this.late < 34 ? .95 : this.hit || this.scare || this.final ? .62 : .3);
+    }
+    safe() {
+      const t = this.target;
+      t.stats.nerve += this.odds;
+      if (this.scare) t.stats.scares++;
+      this.stabber.mood = this.target.mood = 'joy';
+      this.emit(this.scare ? 'scare' : 'safe', { id: this.stabber.id, target: t.id, left: this.free.length });
+      this.set('relief', this.scare ? .95 : .34);
+    }
+    jump() {
+      const victim = this.target, spared = victim.tube && this.rings > 0;
+      this.victim = victim;
+      this.barrels[0].popped = true;
+      this.pops++;
+      victim.state = 'fly';
+      victim.mood = 'shock';
+      victim.stats.dips++;
+      for (const p of this.ring) if (p !== victim) p.mood = 'shock';
+      this.spared = spared;
+      this.decisive = this.alive.length - (spared ? 0 : 1) === this.winners;
+      if (spared) { victim.tube = false; this.rings--; }
+      else this.leave(victim);
+      this.emit('jump', { id: victim.id, by: this.stabber.id, hole: this.trap, saved: spared, place: victim.rank, final: this.decisive });
+      this.set('jump', this.decisive ? 2.3 : 2.15);
+    }
+    leave(p) {
+      p.rank = this.n - this.gone.length;
+      p.state = 'fly';
+      this.gone.push(p);
+      this.alive.splice(this.alive.indexOf(p), 1);
+    }
+
+    // ---------------------------------------------------------------- clock
+    step() {
+      if (this.phase === 'done') return;
+      this.time += DT;
+      this.t += DT;
+      // Swords, sprays and faces need a moment to be seen when it counts.
+      this.slow = this.phase === 'jump' && this.t < .3 ? (this.decisive ? .4 : .62) : this.phase === 'hold' && this.final && this.t > this.length * .5 ? .7 : 1;
+      const pull = 1 - Math.exp(-DT * 9);
+      for (const p of this.alive) {
+        const step = this.kind === 'duel' && p === this.stabber && ['reach', 'hold'].includes(this.phase);
+        const tx = step ? p.side * 128 : p.tx, ty = step ? 56 : p.ty;
+        p.x += (tx - p.x) * pull;
+        p.y += (ty - p.y) * pull;
+      }
+      this[this.phase + 'Step']();
+      if (this.t >= this.length) this.end();
+    }
+    readyStep() {}
+    openStep() {}
+    aimStep() {}
+    throwStep() {
+      // A ripple of swords through the crowd.
+      const list = this.alive, due = Math.min(list.length, Math.ceil(this.t / (this.length * .62) * list.length));
+      while (this.fired < due) {
+        const p = list[this.fired++];
+        p.stats.stabs++;
+        this.emit('throw', { id: p.id, barrel: p.barrel, hole: p.hole });
+      }
+    }
+    hushStep() {}
+    burstStep() {
+      const due = Math.min(this.barrels.length, Math.floor(this.t / (this.length * .42) * this.barrels.length) + 1);
+      while (this.fired < due) this.burst(this.fired++);
+    }
+    burst(index) {
+      const barrel = this.barrels[index], lost = barrel.crew.filter(p => p.trap);
+      barrel.popped = lost.length > 0;
+      barrel.at = this.time;
+      const odds = barrel.traps.length / barrel.size;
+      for (const p of barrel.crew) {
+        if (p.trap) { p.mood = 'shock'; p.stats.dips++; this.leave(p); }
+        else { p.mood = 'joy'; p.stats.nerve += odds; }
+      }
+      this.pops += lost.length;
+      this.emit('burst', { barrel: index, lost: lost.map(p => p.id), places: lost.map(p => p.rank) });
+    }
+    twistStep() {
+      if (!this.fired && this.t > this.length * .55) { this.fired = 1; this.turnAround(); }
+    }
+    reachStep() {}
+    holdStep() {}
+    reliefStep() {}
+    jumpStep() {}
+    moveStep() {
+      if (!this.fired && this.t > this.length * .5) {
+        this.fired = 1;
+        for (const p of this.gone) p.state = 'out';
+        if (this.alive.length === this.winners) {
+          this.place = 'dawn';
+          this.kind = 'dawn';
+          this.barrels = [];
+          this.alive.forEach((p, i) => { p.mood = 'joy'; p.barrel = 0; p.x = p.tx = (i - (this.winners - 1) / 2) * 128; p.y = p.ty = 30 + i % 2 * 26; p.side = i % 2 ? -1 : 1; });
+        } else {
+          const rings = this.rings;
+          this.deal();
+          for (const p of this.alive) { p.x = p.tx; p.y = p.ty; }
+          // The storm takes the last rings: from now on a flight is final.
+          if (!rings && this.alive.some(p => p.tube)) { for (const p of this.alive) p.tube = false; this.emit('washed', {}); }
+        }
+        this.emit('place', { place: this.place, kind: this.kind, round: this.round, final: this.final, traps: this.traps, slots: this.slots, crew: this.alive.length });
+      }
+    }
+    crownStep() {}
+
+    end() {
+      switch (this.phase) {
+        case 'ready': this.emit('go', { kind: this.kind, traps: this.traps, slots: this.slots }); this.open(); break;
+        case 'open':
+          if (this.kind === 'volley') { this.set('aim', .55); this.emit('aim', {}); for (const p of this.alive) p.mood = 'nervous'; }
+          else this.next();
+          break;
+        case 'aim': this.set('throw', .85); break;
+        case 'throw': this.set('hush', .6); this.emit('hush', {}); for (const p of this.alive) p.mood = 'scared'; break;
+        case 'hush': this.set('burst', 2.05); break;
+        case 'burst': this.emit('left', { crew: this.alive.length }); this.set('move', 1); break;
+        case 'twist': this.reach(); break;
+        case 'reach': this.stab(); break;
+        case 'hold': this.hit ? this.jump() : this.safe(); break;
+        case 'relief': this.turn = (this.turn + 1) % this.ring.length; this.next(); break;
+        case 'jump': this.set('move', 1); this.emit('leave', {}); break;
+        case 'move':
+          if (this.alive.length === this.winners && this.kind === 'dawn') { this.crown(); break; }
+          this.open();
+          break;
+        case 'crown': this.phase = 'done'; this.finishTime = this.time; this.emit('done', {}); break;
+      }
+    }
+    open() { this.set('open', this.kind === 'volley' ? 1.25 : this.final ? 1.35 : .95); }
+    crown() {
+      this.result = [...this.standing(), ...this.gone.slice().reverse()];
+      this.result.forEach((p, i) => p.rank = i + 1);
+      this.emit('crown', { ids: this.alive.map(p => p.id) });
+      this.set('crown', 3.6, true);
+    }
+    // Among those still dry the one who has risked most is first.
+    standing() { return this.alive.slice().sort((a, b) => b.stats.nerve - a.stats.nerve || a.slot - b.slot); }
+    rank() { return this.result || [...this.standing(), ...this.gone.slice().reverse()]; }
+  }
+  return { DT, READY, Match, plan, PLACES, TWISTS };
+})();
+</script>
+<script id="art">
+'use strict';
+// Sailors, the octopus captain, barrels and the five places. Everything is a path:
+// ink lines, flat colour, one shade. y grows downwards, feet and barrel stand on 0.
+const Art = (() => {
+  const TAU = Math.PI * 2, INK = '#24131f';
+  const surface = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6d2b79f5) | 0; let n = Math.imul(a ^ (a >>> 15), 1 | a); n ^= n + Math.imul(n ^ (n >>> 7), 61 | n); return ((n ^ (n >>> 14)) >>> 0) / 4294967296; };
+  }
+  const mix = (a, b, k) => {
+    const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = p(a), y = p(b);
+    return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  };
+  const dark = (c, k = .28) => mix(c, '#2a1038', k), light = (c, k = .35) => mix(c, '#fff6dc', k);
+  function ink(g, fill, width = 3.4, stroke = INK) {
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (width) { g.lineWidth = width; g.strokeStyle = stroke; g.stroke(); }
+  }
+  const oval = (g, x, y, rx, ry, turn = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, turn, 0, TAU); };
+  const poly = (g, ...pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  const line = (g, ...pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  function star(g, x, y, r, inner = .5, points = 5, turn = 0) {
+    g.beginPath();
+    for (let i = 0; i < points * 2; i++) { const a = turn - Math.PI / 2 + i * Math.PI / points, q = i % 2 ? r * inner : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    g.closePath();
+  }
+
+  // ---------------------------------------------------------------- the crew
+  const SKIN = ['#ffd3ae', '#f1b083', '#d98f61', '#a9643f', '#7a4530', '#ffc09a'];
+  const HAIR = ['#3b2230', '#7c3f22', '#d8742c', '#efc04e', '#b9b1a6', '#5a3a6b'];
+  const COATS = ['#e8503a', '#1f9e8f', '#f2b035', '#3c78c8', '#d65c8a', '#6aa84a', '#8e5bb0', '#e07a2e', '#2f6f86', '#c23b4e', '#b98a4a', '#4aa9c9'];
+  const HATS = ['bandana', 'cap', 'beanie', 'straw', 'paper', 'scarf', 'cook', 'tuft', 'feather', 'bucket'];
+  const BEARDS = ['none', 'stache', 'none', 'braid', 'stubble', 'none', 'full', 'none', 'goatee'];
+  const EXTRAS = ['none', 'patch', 'ring', 'glasses', 'none', 'scar', 'freckles', 'plaster'];
+  function look(id) {
+    const r = rng(id * 7919 + 77);
+    return {
+      id, color: COATS[(id * 5 + (id / 12 | 0)) % COATS.length], skin: SKIN[(id * 2 + (id / 3 | 0)) % SKIN.length], hair: HAIR[Math.floor(r() * HAIR.length)],
+      hat: HATS[(id * 3 + (id / 10 | 0)) % HATS.length], beard: BEARDS[(id * 4 + (id / 9 | 0)) % BEARDS.length], extra: EXTRAS[(id * 3 + (id / 8 | 0) + 1) % EXTRAS.length],
+      nose: id % 3, wide: .94 + r() * .14, trim: COATS[(id * 5 + 4 + (id / 12 | 0)) % COATS.length], beat: r() * 6
+    };
+  }
+
+  function limb(g, x0, y0, x1, y1, bend, width, color) {
+    const mx = (x0 + x1) / 2 + (y0 - y1) * bend, my = (y0 + y1) / 2 + (x1 - x0) * bend;
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1);
+    g.lineCap = 'round';
+    g.lineWidth = width + 6; g.strokeStyle = INK; g.stroke();
+    g.lineWidth = width; g.strokeStyle = color; g.stroke();
+  }
+  function hand(g, x, y, skin, r = 7.6) { oval(g, x, y, r, r * .95); ink(g, skin, 3); }
+
+  // A toy cutlass. The blade runs from the grip at 0,0 along +x.
+  function sword(g, color = '#e8503a', length = 74) {
+    g.beginPath(); g.moveTo(8, -6); g.quadraticCurveTo(length * .6, -11, length, -3); g.quadraticCurveTo(length * .62, 7, 8, 6); g.closePath();
+    ink(g, '#eef6f4', 3);
+    g.beginPath(); g.moveTo(12, 2.6); g.quadraticCurveTo(length * .6, 3.4, length - 9, -1.6); g.lineWidth = 3; g.strokeStyle = '#a9c3c8'; g.stroke();
+    hilt(g, color);
+  }
+  function hilt(g, color) {
+    g.beginPath(); g.roundRect(-17, -4.4, 22, 8.8, 4); ink(g, color, 3);
+    g.beginPath(); g.roundRect(3, -12, 7.6, 24, 3.8); ink(g, '#ffc94d', 3);
+    oval(g, -19, 0, 5, 5); ink(g, '#ffc94d', 3);
+  }
+
+  const EYES = { calm: [5.6, 7], nervous: [6.4, 8], scared: [7.8, 10], shock: [8.4, 10.6], smug: [6, 7], sad: [6, 7.4] };
+  function face(g, l, o) {
+    const { mood = 'calm', t = 0, lx = 0, ly = 0 } = o, blink = (t * .9 + l.beat) % 3.4 < .1 && !['shock', 'scared'].includes(mood);
+    const skin = l.skin;
+    // cheeks
+    g.fillStyle = mix(skin, '#ff4f42', .34);
+    oval(g, -17, -3, 5.4, 3.6); g.fill(); oval(g, 17, -3, 5.4, 3.6); g.fill();
+    if (l.extra === 'freckles') { g.fillStyle = dark(skin, .35); for (const [x, y] of [[-20, -5], [-15, -2], [-18, 0], [20, -5], [15, -2], [18, 0]]) { oval(g, x, y, 1.1, 1.1); g.fill(); } }
+    // eyes
+    const patch = l.extra === 'patch';
+    if (mood === 'joy' || blink) {
+      g.lineWidth = 3.4; g.strokeStyle = INK; g.lineCap = 'round';
+      for (const s of patch ? [-1] : [-1, 1]) { g.beginPath(); mood === 'joy' ? g.arc(s * 9.5, -10, 5.2, Math.PI * 1.08, Math.PI * 1.92) : g.arc(s * 9.5, -13, 5, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
+    } else if (mood === 'dizzy') {
+      g.lineWidth = 3; g.strokeStyle = INK;
+      for (const s of [-1, 1]) line(g, [s * 9.5 - 4, -16], [s * 9.5 + 4, -8]), g.stroke(), line(g, [s * 9.5 + 4, -16], [s * 9.5 - 4, -8]), g.stroke();
+    } else {
+      const [ew, eh] = EYES[mood] || EYES.calm, small = mood === 'scared' || mood === 'shock' ? 2.1 : 3;
+      for (const s of patch ? [-1] : [-1, 1]) {
+        oval(g, s * 9, -12, ew, eh); ink(g, '#fffdf4', 2.8);
+        oval(g, s * 9 + lx * (ew - small - 1), -12 + ly * (eh - small - 1.5), small, small * 1.15); g.fillStyle = INK; g.fill();
+        if (mood === 'smug') { g.save(); oval(g, s * 9, -12, ew, eh); g.clip(); g.fillStyle = skin; g.fillRect(s * 9 - 9, -24, 18, 11); g.restore(); line(g, [s * 9 - ew, -13], [s * 9 + ew, -13]); ink(g, null, 2.8); }
+      }
+      // brows
+      g.lineWidth = 3.6; g.strokeStyle = l.beard === 'none' ? dark(l.hair, .2) : l.hair; g.lineCap = 'round';
+      const lift = { calm: [0, 0], nervous: [-4, 4], scared: [-7, 5], shock: [-9, 1], smug: [1, -4], sad: [-3, 5] }[mood] || [0, 0];
+      for (const s of patch ? [-1] : [-1, 1]) { g.beginPath(); g.moveTo(s * 15, -22 + lift[0] + lift[1] * .5); g.lineTo(s * 5, -22 + lift[0] - lift[1] * .5); g.stroke(); }
+    }
+    if (patch) { line(g, [-27, -21], [26, -10]); ink(g, null, 2.6); oval(g, 9.5, -12, 7.6, 8); ink(g, INK, 1); }
+    if (l.extra === 'glasses') { for (const s of [-1, 1]) { oval(g, s * 10, -12, 9.4, 9.8); ink(g, null, 2.4, '#ffc94d'); } }
+    if (l.extra === 'scar') { line(g, [18, -22], [22, -3]); ink(g, null, 2.2, mix(skin, '#c2324a', .6)); line(g, [16, -14], [24, -11]); ink(g, null, 2, mix(skin, '#c2324a', .6)); }
+    if (l.extra === 'plaster') { g.save(); g.translate(-18, -4); g.rotate(-.5); g.beginPath(); g.roundRect(-7, -3, 14, 6, 3); ink(g, '#ffe9bd', 1.8); g.restore(); }
+
+    // mouth
+    const my = 9 + (l.beard === 'stache' || l.beard === 'full' ? 2 : 0);
+    if (l.beard === 'full' || l.beard === 'braid') {
+      g.beginPath(); g.moveTo(-26, -4); g.quadraticCurveTo(-29, 16, -14, 24); g.quadraticCurveTo(0, 33, 14, 24); g.quadraticCurveTo(29, 16, 26, -4); g.quadraticCurveTo(14, 4, 0, 1); g.quadraticCurveTo(-14, 4, -26, -4); g.closePath();
+      ink(g, l.hair, 3);
+      if (l.beard === 'braid') for (const s of [-1, 1]) { g.beginPath(); g.roundRect(s * 9 - 4, 22, 8, 15, 4); ink(g, l.hair, 2.6); oval(g, s * 9, 33, 4.6, 2.6); ink(g, l.trim, 2); }
+    }
+    if (l.beard === 'stubble') { g.fillStyle = dark(skin, .22); g.beginPath(); g.moveTo(-23, 2); g.quadraticCurveTo(-18, 22, 0, 23); g.quadraticCurveTo(18, 22, 23, 2); g.quadraticCurveTo(0, 8, -23, 2); g.fill(); }
+    if (l.beard === 'goatee') { g.beginPath(); g.moveTo(-6, 18); g.lineTo(0, 32); g.lineTo(6, 18); g.closePath(); ink(g, l.hair, 2.8); }
+    g.lineCap = 'round';
+    if (mood === 'joy') { g.beginPath(); g.moveTo(-11, my - 2); g.quadraticCurveTo(0, my + 1, 11, my - 2); g.quadraticCurveTo(9, my + 14, 0, my + 14); g.quadraticCurveTo(-9, my + 14, -11, my - 2); g.closePath(); ink(g, '#7d1f33', 2.8); g.save(); g.clip(); oval(g, 0, my + 13, 7, 5); g.fillStyle = '#ff8a80'; g.fill(); g.fillStyle = '#fff'; g.fillRect(-9, my - 2, 18, 3.4); g.restore(); }
+    else if (mood === 'scared') { g.beginPath(); g.roundRect(-11, my - 1, 22, 10, 4); ink(g, '#fffdf4', 2.8); g.lineWidth = 1.8; for (const x of [-5.5, 0, 5.5]) { line(g, [x, my], [x, my + 8]); g.stroke(); } line(g, [-10, my + 4], [10, my + 4]); g.stroke(); }
+    else if (mood === 'shock') { oval(g, 0, my + 6, 7.4, 9.6); ink(g, '#7d1f33', 2.8); oval(g, 0, my + 11, 4.4, 3.4); g.fillStyle = '#ff8a80'; g.fill(); }
+    else if (mood === 'nervous') { g.beginPath(); g.moveTo(-10, my + 3); g.quadraticCurveTo(-6, my - 2, -3, my + 3); g.quadraticCurveTo(1, my + 7, 4, my + 2); g.quadraticCurveTo(7, my - 1, 10, my + 3); ink(g, null, 3); }
+    else if (mood === 'smug') { g.beginPath(); g.moveTo(-8, my + 3); g.quadraticCurveTo(4, my + 8, 12, my - 3); ink(g, null, 3.2); }
+    else if (mood === 'sad' || mood === 'dizzy') { g.beginPath(); g.arc(0, my + 9, 8, Math.PI * 1.15, Math.PI * 1.85); ink(g, null, 3); }
+    else { g.beginPath(); g.moveTo(-8, my + 1); g.quadraticCurveTo(0, my + 6, 8, my + 1); ink(g, null, 3); }
+    if (l.beard === 'stache') for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 3); g.quadraticCurveTo(s * 12, 1, s * 21, 9); g.quadraticCurveTo(s * 12, 14, 0, 8); g.closePath(); ink(g, l.hair, 2.6); }
+    // The nose comes last: it is the pride of every sailor.
+    const nose = mix(skin, '#ff6a4a', .3);
+    if (l.nose === 0) oval(g, 0, -2, 8.6, 7.4); else if (l.nose === 1) oval(g, 0, -1, 6.6, 9.6); else { g.beginPath(); g.moveTo(-3, -11); g.quadraticCurveTo(-14, 5, -2, 6); g.quadraticCurveTo(12, 7, 9, -1); g.quadraticCurveTo(6, -4, 3, -11); }
+    ink(g, nose, 2.8);
+    oval(g, -2.6, -4.4, 2.4, 1.7, -.5); g.fillStyle = light(nose, .6); g.fill();
+    if (mood === 'scared' || mood === 'nervous') {
+      const k = (t * .8 + l.beat) % 1;
+      for (const [x, y, s] of mood === 'scared' ? [[-29, -20 + k * 16, 1], [30, -10 + ((k + .5) % 1) * 16, .8]] : [[29, -16 + k * 14, .9]]) { g.beginPath(); g.moveTo(x, y - 7 * s); g.quadraticCurveTo(x + 6 * s, y + 2, x, y + 4 * s); g.quadraticCurveTo(x - 6 * s, y + 2, x, y - 7 * s); ink(g, '#a9ecff', 2); }
+    }
+  }
+  function hat(g, l, t) {
+    const c = l.color, d = l.trim;
+    switch (l.hat) {
+      case 'bandana':
+        g.beginPath(); g.moveTo(24, -24); g.quadraticCurveTo(38, -30, 44, -20); g.lineTo(36, -18); g.quadraticCurveTo(42, -10, 38, -5); g.quadraticCurveTo(30, -12, 24, -20); g.closePath(); ink(g, dark(d, .15), 3);
+        g.beginPath(); g.moveTo(-29, -19); g.quadraticCurveTo(-28, -49, 0, -49); g.quadraticCurveTo(28, -49, 29, -19); g.quadraticCurveTo(0, -31, -29, -19); g.closePath(); ink(g, d);
+        g.fillStyle = light(d, .75); for (const [x, y] of [[-15, -34], [-3, -41], [9, -34], [19, -29], [-24, -26]]) { oval(g, x, y, 2.6, 2.6); g.fill(); }
+        break;
+      case 'cap':
+        g.beginPath(); g.moveTo(-25, -30); g.quadraticCurveTo(-36, -52, -8, -51); g.quadraticCurveTo(34, -56, 27, -30); g.closePath(); ink(g, '#fff7e6');
+        g.beginPath(); g.moveTo(-29, -19); g.quadraticCurveTo(0, -29, 29, -19); g.lineTo(28, -30); g.quadraticCurveTo(0, -39, -28, -30); g.closePath(); ink(g, d);
+        break;
+      case 'beanie':
+        g.beginPath(); g.moveTo(-28, -24); g.quadraticCurveTo(-26, -56, 4, -53); g.quadraticCurveTo(29, -50, 28, -24); g.closePath(); ink(g, d);
+        g.beginPath(); g.moveTo(-9, -30); g.quadraticCurveTo(-8, -46, -2, -53); g.moveTo(9, -30); g.quadraticCurveTo(10, -44, 6, -53); ink(g, null, 2, dark(d, .4));
+        g.beginPath(); g.roundRect(-31, -30, 62, 12, 6); ink(g, light(d, .45));
+        break;
+      case 'straw':
+        g.beginPath(); g.moveTo(-19, -27); g.quadraticCurveTo(-20, -51, 0, -51); g.quadraticCurveTo(20, -51, 19, -27); g.closePath(); ink(g, '#f3cf6e');
+        poly(g, [-19.5, -35], [19.5, -35], [20, -27], [-20, -27]); ink(g, d, 2.6);
+        g.beginPath(); g.ellipse(0, -25, 44, 9, 0, 0, TAU); ink(g, '#f7da86');
+        line(g, [-34, -24], [-20, -21]); ink(g, null, 1.8, '#c79a3a'); line(g, [16, -20], [34, -25]); ink(g, null, 1.8, '#c79a3a');
+        break;
+      case 'paper':
+        poly(g, [-37, -20], [0, -31], [37, -20], [24, -30], [0, -62], [-24, -30]); ink(g, '#f6f0df');
+        line(g, [-24, -30], [0, -34], [24, -30]); ink(g, null, 2.4); line(g, [0, -34], [0, -61]); ink(g, null, 1.8, '#b9ae98');
+        g.fillStyle = '#c9bfae'; for (const [x, y, w] of [[-14, -41, 9], [-16, -36, 11], [5, -41, 9], [5, -36, 12]]) g.fillRect(x, y, w, 2);
+        break;
+      case 'scarf':
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 24, -18); g.quadraticCurveTo(s * 38, 6, s * 29, 24); g.quadraticCurveTo(s * 20, 22, s * 20, 2); g.closePath(); ink(g, l.hair, 3); }
+        g.beginPath(); g.moveTo(-29, -16); g.quadraticCurveTo(-31, -50, 0, -50); g.quadraticCurveTo(31, -50, 29, -16); g.quadraticCurveTo(16, -34, 0, -31); g.quadraticCurveTo(-16, -34, -29, -16); g.closePath(); ink(g, d);
+        g.lineWidth = 2.4; g.strokeStyle = light(d, .7); g.beginPath(); g.moveTo(-23, -31); g.quadraticCurveTo(0, -46, 23, -31); g.stroke();
+        break;
+      case 'cook':
+        g.beginPath(); g.moveTo(-22, -34); g.bezierCurveTo(-46, -46, -30, -68, -14, -60); g.bezierCurveTo(-8, -76, 18, -74, 18, -60); g.bezierCurveTo(38, -66, 42, -42, 22, -34); g.closePath(); ink(g, '#fff9ec');
+        g.beginPath(); g.roundRect(-26, -36, 52, 14, 5); ink(g, '#fff9ec'); g.fillStyle = d; g.fillRect(-24, -30, 48, 4);
+        break;
+      case 'tuft':
+        g.beginPath(); g.moveTo(-29, -8); g.quadraticCurveTo(-36, -30, -20, -38); g.quadraticCurveTo(-18, -54, -2, -47); g.quadraticCurveTo(12, -60, 20, -42); g.quadraticCurveTo(38, -36, 29, -8); g.quadraticCurveTo(24, -26, 8, -27); g.quadraticCurveTo(-18, -26, -29, -8); g.closePath(); ink(g, l.hair);
+        break;
+      case 'feather':
+        g.save(); g.translate(16, -42); g.rotate(.35 + Math.sin(t * 3 + l.beat) * .08); g.beginPath(); g.moveTo(0, 4); g.quadraticCurveTo(-8, -22, 10, -36); g.quadraticCurveTo(18, -14, 0, 4); g.closePath(); ink(g, d, 3); line(g, [1, 0], [8, -27]); ink(g, null, 1.8); g.restore();
+        g.beginPath(); g.moveTo(-40, -30); g.quadraticCurveTo(-20, -56, 0, -49); g.quadraticCurveTo(20, -56, 40, -30); g.quadraticCurveTo(20, -17, 0, -20); g.quadraticCurveTo(-20, -17, -40, -30); g.closePath(); ink(g, dark(c, .45));
+        g.beginPath(); g.moveTo(-37, -29); g.quadraticCurveTo(-20, -20, 0, -23); g.quadraticCurveTo(20, -20, 37, -29); ink(g, null, 2.6, '#ffc94d');
+        break;
+      case 'bucket':
+        g.beginPath(); g.moveTo(-25, -22); g.lineTo(-20, -54); g.lineTo(20, -54); g.lineTo(25, -22); g.closePath(); ink(g, '#93a9ad');
+        poly(g, [-23.4, -34], [23.4, -34], [24.4, -27], [-24.4, -27]); g.fillStyle = '#6d858b'; g.fill(); oval(g, 0, -54, 20, 4.6); ink(g, '#c3d3d4', 3);
+        g.beginPath(); g.moveTo(-24, -24); g.quadraticCurveTo(0, -6, 24, -24); ink(g, null, 2.2);
+        break;
+    }
+  }
+  function ring(g) {
+    g.beginPath(); g.ellipse(0, 0, 31, 13, 0, 0, TAU); g.ellipse(0, -2, 17, 5, 0, 0, TAU, true); ink(g, '#fff4e2', 3);
+    g.save(); g.beginPath(); g.ellipse(0, 0, 31, 13, 0, 0, TAU); g.ellipse(0, -2, 17, 5, 0, 0, TAU, true); g.clip('evenodd');
+    g.fillStyle = '#ff5a48'; for (const x of [-31, -7, 17]) g.fillRect(x, -15, 14, 30); g.restore();
+    g.beginPath(); g.ellipse(0, 0, 31, 13, 0, 0, TAU); g.ellipse(0, -2, 17, 5, 0, 0, TAU, true); ink(g, null, 3);
+  }
+
+  // o: mood, pose (stand|hold|cheer|cower|fly|sit), dir (faces ±1), t, arm {x,y} for a hand target, tube, still
+  function sailor(g, l, o = {}) {
+    const { pose = 'stand', dir = 1, t = 0, still = false, mood = 'calm' } = o, beat = still ? 0 : t;
+    const c = l.color, shy = mood === 'scared', bob = still ? 0 : Math.sin(beat * (shy ? 5 : 2.6) + l.beat);
+    const shake = still ? 0 : shy ? Math.sin(beat * 46 + l.beat) * 1.3 : 0;
+    g.save();
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.scale(l.wide, 1);
+    const cower = pose === 'cower' ? 9 : 0, fly = pose === 'fly', w = beat * 13 + l.beat;
+    const hx = shake + (o.lean || 0) * dir * 12, hy = -72 + bob * 1.5 + cower;
+    // legs
+    const legs = fly ? [[-13 + Math.sin(w) * 9, 6 + Math.cos(w) * 7], [13 + Math.cos(w * 1.1) * 9, 4 + Math.sin(w) * 7]] : pose === 'cheer' ? [[-12, -Math.max(0, bob) * 3], [12, -Math.max(0, bob) * 3]] : [[-11, 0], [11, 0]];
+    for (const [i, [x, y]] of legs.entries()) {
+      limb(g, i ? 7 : -7, -20 + cower, x, y - 6, 0, 8.5, '#4b3a55');
+      g.beginPath(); g.moveTo(x - 7, y - 9); g.lineTo(x + 6, y - 9); g.lineTo(x + 6 + (dir > 0 ? 6 : 0), y + 1); g.lineTo(x - 7 - (dir < 0 ? 6 : 0), y + 1); g.closePath(); ink(g, '#6b3c2a', 3);
+    }
+    // back arm
+    const arm = o.arm, shoulder = -42 + cower;
+    const up = pose === 'cheer', grip = pose === 'hold';
+    const far = o.arm2 ? [o.arm2.x, o.arm2.y] : fly ? [-dir * 30 + Math.sin(w * 1.2) * 8, -58 + Math.cos(w) * 12] : up ? [-dir * 27, -88 - Math.abs(bob) * 7] : pose === 'cower' ? [-dir * 25, hy - 8] : grip ? [-dir * 24, -28 + bob] : [-dir * 23, -24 + bob];
+    if (o.arm2) { g.save(); g.translate(far[0], far[1]); g.rotate(o.swordTurn2); sword(g, c); g.restore(); }
+    limb(g, -dir * 13, shoulder, far[0], far[1], up || fly ? -.12 * dir : .2 * dir, 8.5, c);
+    hand(g, far[0], far[1], l.skin);
+    // body: a striped shirt under a coloured waistcoat
+    const body = () => { g.beginPath(); g.moveTo(-14, -50 + cower); g.quadraticCurveTo(-22, -30 + cower, -17, -15 + cower * .6); g.quadraticCurveTo(0, -9 + cower * .6, 17, -15 + cower * .6); g.quadraticCurveTo(22, -30 + cower, 14, -50 + cower); g.closePath(); };
+    body(); ink(g, '#fff7e6', 0);
+    g.save(); body(); g.clip();
+    g.fillStyle = mix(c, '#24407a', .55); for (let y = -44; y < -8; y += 9) g.fillRect(-24, y + cower, 48, 4.2);
+    g.fillStyle = c; poly(g, [-26, -56], [-8, -56], [-7, -4], [-26, -4]); g.fill(); poly(g, [26, -56], [8, -56], [7, -4], [26, -4]); g.fill();
+    g.fillStyle = dark(c, .22); g.fillRect(dir > 0 ? -26 : 15, -56, 11, 60);
+    g.restore();
+    line(g, [-8, -51 + cower], [-7, -12 + cower]); ink(g, null, 2.4); line(g, [8, -51 + cower], [7, -12 + cower]); ink(g, null, 2.4);
+    body(); ink(g, null, 3.4);
+    g.beginPath(); g.roundRect(-18, -21 + cower * .8, 36, 7.5, 3); ink(g, '#6b3c2a', 2.8); g.beginPath(); g.roundRect(-5, -22.5 + cower * .8, 10, 10, 2.5); ink(g, '#ffc94d', 2.4);
+    if (o.tube) { g.save(); g.translate(0, -23); ring(g); g.restore(); }
+    // head
+    g.save(); g.translate(hx, hy); g.rotate((o.tilt || 0) + bob * .025 + (fly ? Math.sin(w * .7) * .16 : 0));
+    for (const s of [-1, 1]) { oval(g, s * 29, -7, 6, 7.4); ink(g, l.skin, 3); }
+    if (l.extra === 'ring') { oval(g, -31, 4, 4.2, 4.6); ink(g, null, 2.6, '#ffc94d'); }
+    if (!['tuft', 'scarf', 'bandana'].includes(l.hat)) { g.beginPath(); g.moveTo(-30, -12); g.quadraticCurveTo(-34, -34, 0, -36); g.quadraticCurveTo(34, -34, 30, -12); g.closePath(); ink(g, l.hair, 3); }
+    g.beginPath(); g.moveTo(-27, -16); g.quadraticCurveTo(-26, -40, 0, -40); g.quadraticCurveTo(26, -40, 27, -16); g.quadraticCurveTo(31, 6, 20, 17); g.quadraticCurveTo(10, 26, 0, 26); g.quadraticCurveTo(-10, 26, -20, 17); g.quadraticCurveTo(-31, 6, -27, -16); g.closePath();
+    ink(g, l.skin, 3.4);
+    g.save(); g.clip(); g.fillStyle = dark(l.skin, .15); g.beginPath(); g.ellipse(-dir * 34, 2, 14, 36, 0, 0, TAU); g.fill(); g.restore();
+    face(g, l, { ...o, lx: o.lx ?? dir * .6, ly: o.ly ?? .1 });
+    hat(g, l, beat);
+    g.restore();
+    // front arm
+    const near = arm ? [arm.x, arm.y] : fly ? [dir * 30 + Math.cos(w * 1.3) * 8, -60 + Math.sin(w) * 12] : up ? [dir * 27, -88 - Math.abs(Math.cos(beat * 2.6 + l.beat)) * 7] : pose === 'cower' ? [dir * 25, hy - 8] : grip ? [dir * 27, -38] : [dir * 23, -24 - bob];
+    if (o.sword) { g.save(); g.translate(near[0], near[1]); g.rotate(o.swordTurn ?? -.4 * dir); if (dir < 0 && o.swordTurn === undefined) g.scale(-1, 1); sword(g, c); g.restore(); }
+    limb(g, dir * 13, shoulder + 1, near[0], near[1], up || fly ? .12 * dir : -.16 * dir, 9, light(c, .1));
+    hand(g, near[0], near[1], l.skin, 8.2);
+    g.restore();
+  }
+  // Only the head, for lists and close-ups. The chin is at 26.
+  function head(g, l, o = {}) {
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const s of [-1, 1]) { oval(g, s * 29, -7, 6, 7.4); ink(g, l.skin, 3); }
+    if (!['tuft', 'scarf', 'bandana'].includes(l.hat)) { g.beginPath(); g.moveTo(-30, -12); g.quadraticCurveTo(-34, -34, 0, -36); g.quadraticCurveTo(34, -34, 30, -12); g.closePath(); ink(g, l.hair, 3); }
+    g.beginPath(); g.moveTo(-27, -16); g.quadraticCurveTo(-26, -40, 0, -40); g.quadraticCurveTo(26, -40, 27, -16); g.quadraticCurveTo(31, 6, 20, 17); g.quadraticCurveTo(10, 26, 0, 26); g.quadraticCurveTo(-10, 26, -20, 17); g.quadraticCurveTo(-31, 6, -27, -16); g.closePath();
+    ink(g, l.skin, 3.4);
+    face(g, l, o); hat(g, l, o.t || 0);
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------- the octopus
+  const CAPTAIN = { skin: '#f0563f', hat: '#1d3a4d', chief: true };
+  const MATES = ['#f08a3c', '#c95fb0', '#5f8ee0', '#56b06a', '#e3b23a'].map(skin => ({ skin, hat: '#fff4dc', chief: false }));
+  // A tapering arm along a curve through three handles, with suckers on one side.
+  function tentacle(g, x0, y0, x1, y1, x2, y2, x3, y3, w0, w1, color, side = 1) {
+    const L = [], R = [], cups = [], N = 13;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, v = 1 - u, x = v * v * v * x0 + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u * u * u * x3, y = v * v * v * y0 + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u * u * u * y3;
+      const dx = 3 * v * v * (x1 - x0) + 6 * v * u * (x2 - x1) + 3 * u * u * (x3 - x2), dy = 3 * v * v * (y1 - y0) + 6 * v * u * (y2 - y1) + 3 * u * u * (y3 - y2), d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * u) / 2;
+      const nx = -dy / d * w, ny = dx / d * w;
+      L.push([x + nx, y + ny]); R.unshift([x - nx, y - ny]);
+      if (i && i < N && i % 2) cups.push([x + nx * .5 * side, y + ny * .5 * side, w * .38]);
+    }
+    g.beginPath(); [...L, ...R].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+    g.lineJoin = 'round'; ink(g, color, 3.2);
+    oval(g, x3, y3, w1 / 2 + .6, w1 / 2 + .6); g.fillStyle = color; g.fill();
+    for (const [x, y, r] of cups) { oval(g, x, y, r, r); g.fillStyle = light(color, .62); g.fill(); }
+  }
+  // o: mood (sly|glee|alarm|bored|wink), t, lx, ly, arms: rim|fly, still. The origin is the middle of the barrel's rim.
+  function octopus(g, kind, o = {}) {
+    const { mood = 'sly', t = 0, lx = 0, ly = .2, arms = 'rim', still = false } = o, s = kind.skin, b = still ? 0 : Math.sin(t * 2.2), chief = kind.chief;
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    const fly = arms === 'fly', w = t * 14;
+    const tentacles = front => {
+      for (const d of [-1, 1]) {
+        if (fly) {
+          if (!front) { tentacle(g, d * 20, -16, d * 50, 0 + Math.sin(w) * 10, d * 76, 20, d * 92, -10 + Math.cos(w) * 16, 19, 6, dark(s, .12), d); tentacle(g, d * 14, -10, d * 40, 40, d * 56 + Math.sin(w) * 10, 56, d * 74, 62 + Math.cos(w + d) * 14, 19, 6, s, d); }
+          else tentacle(g, d * 8, -8, d * 12, 36, d * 30, 60 + Math.sin(w + 1) * 8, d * 24 + Math.cos(w) * 8, 92, 18, 6, light(s, .08), d);
+        } else if (front) tentacle(g, d * 30, -12, d * 52, -34 + b * 3, d * 82, -20, d * 74, 24 + b * 2, 19, 7, s, -d);
+      }
+    };
+    tentacles(false);
+    // the great bag of a head
+    const headPath = () => { g.beginPath(); g.moveTo(-38, 4); g.bezierCurveTo(-46, -22, -66, -44, -64, -78); g.bezierCurveTo(-62, -116, -34, -134, 0, -134); g.bezierCurveTo(34, -134, 62, -116, 64, -78); g.bezierCurveTo(66, -44, 46, -22, 38, 4); g.closePath(); };
+    headPath(); ink(g, s, 0);
+    g.save(); headPath(); g.clip();
+    g.fillStyle = dark(s, .2); g.beginPath(); g.ellipse(-62, -46, 30, 90, .1, 0, TAU); g.fill();
+    g.fillStyle = light(s, .32); oval(g, 38, -92, 10, 17, .4); g.fill();
+    g.fillStyle = dark(s, .2); for (const [x, y, r] of [[-34, -104, 6], [-20, -114, 4], [46, -58, 5], [50, -46, 3.4], [-44, -42, 4]]) { oval(g, x, y, r, r * .85); g.fill(); }
+    g.restore();
+    headPath(); ink(g, null, 4);
+    // face
+    const wide = mood === 'alarm', ey = -62;
+    for (const d of [-1, 1]) {
+      const shut = mood === 'wink' && d > 0 || mood === 'glee';
+      if (shut) { g.beginPath(); g.arc(d * 23, ey + 5, 12, Math.PI * 1.1, Math.PI * 1.9); ink(g, null, 5); continue; }
+      oval(g, d * 23, ey, wide ? 20 : 17, wide ? 23 : 18); ink(g, '#fffbe8', 3.8);
+      const px = d * 23 + lx * 7, py = ey + ly * 7;
+      g.beginPath(); wide ? g.roundRect(px - 5, py - 3, 10, 6, 3) : g.roundRect(px - 9, py - 5, 18, 10, 5); g.fillStyle = INK; g.fill();
+      oval(g, px + (wide ? 2 : 4), py - 2, 2, 2); g.fillStyle = '#fff'; g.fill();
+      if (mood === 'sly' || mood === 'bored') {
+        g.save(); oval(g, d * 23, ey, 17, 18); g.clip(); g.fillStyle = dark(s, .1);
+        const drop = mood === 'bored' ? 3 : -4; poly(g, [d * 23 - 22, ey - 24], [d * 23 + 22, ey - 24], [d * 23 + 22, ey + (d > 0 ? drop - 7 : drop)], [d * 23 - 22, ey + (d > 0 ? drop : drop - 7)]); g.fill(); g.restore();
+        line(g, [d * 23 - d * 16, ey + (mood === 'bored' ? 3 : -4)], [d * 23 + d * 17, ey + (mood === 'bored' ? -4 : -11)]); ink(g, null, 3.6);
+      }
+    }
+    if (chief) { // a monocle on a chain, and heavy brows
+      oval(g, 23, ey, 21.5, 22.5); ink(g, null, 7); oval(g, 23, ey, 21.5, 22.5); ink(g, null, 3.6, '#ffc94d');
+      g.beginPath(); g.moveTo(43, ey + 9); g.quadraticCurveTo(60, -30, 48, -4); ink(g, null, 2.4, '#ffc94d');
+      const lift = wide ? -9 : 0;
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 8, ey - 20 + lift + (wide ? 0 : 6)); g.quadraticCurveTo(d * 24, ey - 34 + lift, d * 44, ey - 24 + lift + (wide ? 6 : -3)); g.quadraticCurveTo(d * 26, ey - 24 + lift, d * 8, ey - 20 + lift + (wide ? 0 : 6)); g.closePath(); ink(g, INK, 5); }
+    }
+    // mouth
+    if (mood === 'alarm') { oval(g, 0, -21, 10, 12); ink(g, '#5e1230', 3.4); oval(g, 0, -15, 6, 4.4); g.fillStyle = '#ff9d8c'; g.fill(); }
+    else if (mood === 'bored') { g.beginPath(); g.moveTo(-10, -20); g.quadraticCurveTo(0, -25, 11, -19); ink(g, null, 4); }
+    else {
+      const open = mood === 'glee' ? 22 : 13;
+      g.beginPath(); g.moveTo(-24, -31); g.quadraticCurveTo(0, -20, 24, -31); g.quadraticCurveTo(16, -31 + open * 1.45, 0, -30 + open * 1.4); g.quadraticCurveTo(-16, -31 + open * 1.45, -24, -31); g.closePath(); ink(g, '#5e1230', 3.4);
+      g.save(); g.clip(); g.fillStyle = '#fffbe8'; g.beginPath(); g.moveTo(-24, -33); g.quadraticCurveTo(0, -20, 24, -33); g.lineTo(24, -27); g.quadraticCurveTo(0, -14, -24, -27); g.fill(); if (chief) { g.fillStyle = '#ffc94d'; g.fillRect(6, -30, 7, 12); } g.restore();
+    }
+    if (chief) for (const d of [-1, 1]) tentacle(g, d * 3, -36, d * 20, -44, d * 40, -22, d * (46 + b * 1.5), -40 - b, 11, 4.5, dark(s, .34), d);
+    if (chief) {
+      // An admiral's hat with a fish bone on it.
+      g.save(); g.translate(0, -112 + (wide ? -12 : 0)); g.rotate(b * .02 + (o.tip || 0));
+      g.beginPath(); g.moveTo(-78, 6); g.quadraticCurveTo(-72, -22, -42, -26); g.quadraticCurveTo(-30, -58, 0, -56); g.quadraticCurveTo(30, -58, 42, -26); g.quadraticCurveTo(72, -22, 78, 6); g.quadraticCurveTo(40, -14, 0, -10); g.quadraticCurveTo(-40, -14, -78, 6); g.closePath(); ink(g, kind.hat, 4);
+      g.beginPath(); g.moveTo(-71, 0); g.quadraticCurveTo(-38, -18, 0, -15); g.quadraticCurveTo(38, -18, 71, 0); ink(g, null, 4, '#ffc94d');
+      g.lineWidth = 3.4; g.strokeStyle = '#fff4dc'; line(g, [-13, -35], [14, -35]); g.stroke(); for (const x of [-6, 0, 6]) { line(g, [x, -41], [x + 1, -29]); g.stroke(); } poly(g, [14, -35], [22, -42], [22, -28]); g.fillStyle = '#fff4dc'; g.fill(); oval(g, -17, -35, 6, 5); g.fill(); oval(g, -18.5, -36, 1.5, 1.5); g.fillStyle = kind.hat; g.fill();
+      g.beginPath(); g.moveTo(44, -24); g.quadraticCurveTo(66, -66, 88, -52); g.quadraticCurveTo(98, -34, 76, -32); g.quadraticCurveTo(66, -30, 54, -17); g.closePath(); ink(g, '#fff4dc', 3.4);
+      g.restore();
+    } else {
+      g.save(); g.translate(-6, -124); g.rotate(-.12 + b * .03); g.beginPath(); g.moveTo(-24, 0); g.quadraticCurveTo(-34, -24, 0, -24); g.quadraticCurveTo(34, -24, 24, 0); g.closePath(); ink(g, kind.hat, 3.4); g.beginPath(); g.roundRect(-28, -5, 56, 11, 5); ink(g, dark(s, .4), 3.4); g.restore();
+    }
+    tentacles(true);
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------- the barrel
+  const B = { w: 86, top: 70, h: 158 };
+  // Where slot i of n is, relative to the middle of the barrel's foot.
+  function hole(i, n) {
+    if (n < 5) return { x: (i - (n - 1) / 2) * (n > 3 ? 36 : 44), y: -82 };
+    const up = Math.ceil(n / 2), row = i < up ? 0 : 1, m = row ? n - up : up, j = row ? i - up : i, gap = m > 4 ? 30 : 36;
+    return { x: (j - (m - 1) / 2) * gap, y: row ? -54 : -106 };
+  }
+  const WOODS = { tavern: '#c98142', storm: '#a87449', island: '#dd9a4e', cave: '#b5723f', ghost: '#7f8f86', dawn: '#d08a48' };
+  function barrelShape(g) { g.beginPath(); g.moveTo(-B.top, -B.h); g.bezierCurveTo(-B.w - 14, -B.h * .7, -B.w - 14, -B.h * .3, -B.top, 0); g.quadraticCurveTo(0, 20, B.top, 0); g.bezierCurveTo(B.w + 14, -B.h * .3, B.w + 14, -B.h * .7, B.top, -B.h); g.closePath(); }
+  // The back rim is drawn before the octopus, the rest after it.
+  function barrelBack(g) { oval(g, 0, -B.h, B.top, 17); ink(g, '#2b1320', 4); g.save(); oval(g, 0, -B.h, B.top, 17); g.clip(); g.fillStyle = '#4a2430'; oval(g, 0, -B.h - 9, B.top, 14); g.fill(); g.restore(); }
+  function barrel(g, place, o = {}) {
+    const wood = WOODS[place] || WOODS.tavern, r = rng(5);
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    barrelShape(g); ink(g, wood, 0);
+    g.save(); barrelShape(g); g.clip();
+    for (let i = -3; i <= 3; i++) {
+      const x = i * 25, bow = i * 5.4;
+      if (i % 2) { g.fillStyle = mix(wood, '#7a3a20', .13); g.beginPath(); g.moveTo(x * .82 - 10, -B.h - 20); g.quadraticCurveTo(x + bow - 12, -B.h / 2, x * .82 - 10, 30); g.lineTo(x * .82 + 10, 30); g.quadraticCurveTo(x + bow + 14, -B.h / 2, x * .82 + 10, -B.h - 20); g.fill(); }
+      g.beginPath(); g.moveTo(x * .82 + 10, -B.h - 20); g.quadraticCurveTo(x + bow + 14, -B.h / 2, x * .82 + 10, 30); ink(g, null, 2.2, dark(wood, .5));
+    }
+    g.lineWidth = 1.8; g.strokeStyle = dark(wood, .3); for (let i = 0; i < 13; i++) { const x = (r() - .5) * 150, y = -r() * B.h; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 3, y + 8, x, y + 16); g.stroke(); }
+    g.fillStyle = '#2a103055'; g.beginPath(); g.ellipse(-104, -B.h / 2, 46, 120, 0, 0, TAU); g.fill();
+    g.fillStyle = '#ffe9b03c'; g.beginPath(); g.ellipse(52, -B.h / 2, 11, 84, 0, 0, TAU); g.fill();
+    // brass hoops and a rope round the belly
+    const hoop = (y, h, color, bow) => { g.beginPath(); g.moveTo(-110, y - bow); g.quadraticCurveTo(0, y + 17, 110, y - bow); g.lineTo(110, y - bow + h); g.quadraticCurveTo(0, y + 17 + h, -110, y - bow + h); g.closePath(); ink(g, color, 3.4); };
+    hoop(-B.h + 8, 13, '#e0a93b', 4); hoop(-24, 13, '#e0a93b', 4);
+    hoop(-84, 9, '#efdcae', 3);
+    g.lineWidth = 2; g.strokeStyle = '#a88a55'; for (let x = -92; x < 94; x += 9) { const y = -75.5 + (1 - (x / 96) ** 2) * 8 - 3; line(g, [x, y - 3], [x + 5, y + 5]); g.stroke(); }
+    g.fillStyle = '#fff3c4'; for (const x of [-60, -30, 0, 30, 60]) for (const y of [-B.h + 21.5, -10.5]) { oval(g, x, y - (x / 60) ** 2 * 4.5, 2.6, 2.6); g.fill(); }
+    g.restore();
+    barrelShape(g); ink(g, null, 4.4);
+    g.beginPath(); g.ellipse(0, -B.h, B.top, 17, 0, 0, Math.PI); ink(g, null, 4.4);
+    g.restore();
+  }
+  // o.state: free | used | trap | aimed
+  function slot(g, x, y, state, t = 0, k = 1) {
+    g.save(); g.translate(x, y); g.scale(k, k);
+    if (state === 'aimed') { g.beginPath(); g.roundRect(-14 - Math.sin(t * 9) * 1.5, -21, 28 + Math.sin(t * 9) * 3, 42, 13); g.fillStyle = '#fff3a8'; g.fill(); }
+    if (state === 'trap') { star(g, 0, 0, 36 + Math.sin(t * 20) * 4, .55, 10, t); g.fillStyle = '#ffe14d'; g.fill(); }
+    g.beginPath(); g.roundRect(-10, -17, 20, 34, 9); ink(g, state === 'trap' ? '#ff5340' : '#f4bf4a', 3.2);
+    g.beginPath(); g.roundRect(-4.2, -11.5, 8.4, 23, 4); g.fillStyle = state === 'trap' ? '#fff' : INK; g.fill();
+    g.restore();
+  }
+  // A sword that sticks: only the handle and a hand of blade are left outside.
+  function stuck(g, x, y, side, color, k = 1, wobble = 0) {
+    g.save(); g.translate(x, y); g.rotate(-side * .72 - x / 260 + wobble); g.scale(k, k); g.rotate(Math.PI / 2); g.scale(-1, 1); g.translate(-22, 0);
+    g.beginPath(); g.rect(8, -4.6, 14, 9.2); ink(g, '#eef6f4', 2.8); hilt(g, color);
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------- places
+  // A picture of 1600 by 1300; the horizon is where y = 0 on a barrel's floor minus 130.
+  const BACK = { x: -800, y: -800, w: 1600, h: 1300, horizon: -130 };
+  function dots(g, x, y, w, h, color, gap = 13, fade = 1) {
+    g.fillStyle = color;
+    for (let j = 0; j * gap < h; j++) { const r = gap * .34 * (fade > 0 ? 1 - j * gap / h : j * gap / h); if (r > .4) for (let i = 0; i * gap < w + gap; i++) { g.beginPath(); g.arc(x + i * gap + (j % 2) * gap / 2, y + j * gap, r, 0, TAU); g.fill(); } }
+  }
+  function planks(g, wood, seam, H) {
+    // Boards run towards the viewer from one vanishing point.
+    g.fillStyle = wood; g.fillRect(-800, H, 1600, 700);
+    const r = rng(11), vp = H - 190;
+    for (let i = -26; i < 26; i++) {
+      const x0 = i * 62, x1 = x0 + 62, at = (x, y) => x * (y - vp) / 190;
+      g.fillStyle = mix(wood, r() < .5 ? '#ffe2a6' : '#3a1a30', r() * .13);
+      poly(g, [at(x0, H), H], [at(x1, H), H], [at(x1, 500), 500], [at(x0, 500), 500]); g.fill();
+      line(g, [at(x0, H), H], [at(x0, 500), 500]); ink(g, null, 3, seam);
+      for (const y of [H + 20 + r() * 80, H + 150 + r() * 200]) { line(g, [at(x0, y), y], [at(x1, y), y]); ink(g, null, 3, seam); g.fillStyle = seam; oval(g, at(x0, y) + 9, y - 7, 2.6, 2); g.fill(); }
+    }
+    line(g, [-800, H], [800, H]); ink(g, null, 5);
+  }
+  function rows(g, y, color, edge, amp, step, seed) {
+    const r = rng(seed); g.beginPath(); g.moveTo(-820, y);
+    for (let x = -820; x < 820; x += step) { const a = amp * (.7 + r() * .6); g.quadraticCurveTo(x + step * .2, y - a, x + step * .55, y - a * .8); g.quadraticCurveTo(x + step * .5, y - a * .2, x + step, y); }
+    g.lineTo(820, 520); g.lineTo(-820, 520); g.closePath(); ink(g, color, 3.6, edge);
+  }
+  function cloud(g, x, y, s, color, edge = INK, width = 4) {
+    g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(-90, 20); g.bezierCurveTo(-124, 16, -112, -24, -78, -20); g.bezierCurveTo(-70, -58, -20, -62, -8, -36); g.bezierCurveTo(16, -66, 66, -50, 62, -18); g.bezierCurveTo(100, -26, 116, 18, 86, 20); g.closePath(); ink(g, color, width / s, edge); g.restore();
+  }
+  function palm(g, x, y, h, lean, s = 1) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.beginPath(); g.moveTo(-15, 0); g.quadraticCurveTo(-6 + lean * .2, -h * .6, lean - 7, -h); g.lineTo(lean + 8, -h); g.quadraticCurveTo(14 + lean * .3, -h * .5, 17, 0); g.closePath(); ink(g, '#b27a45', 4);
+    for (let i = 1; i < 9; i++) { const u = i / 9, q = lean * u * u; line(g, [q - 11 + u * 3, -h * u], [q + 12 - u * 3, -h * u - 5]); ink(g, null, 2.6, '#7d4c2c'); }
+    g.translate(lean, -h);
+    for (const [a, l, c] of [[-2.9, 125, '#2f8f57'], [-.25, 128, '#2f8f57'], [-2.3, 118, '#45b269'], [-.85, 118, '#45b269'], [2.75, 96, '#2f8f57'], [.35, 100, '#2f8f57'], [-1.6, 92, '#5cc877']]) {
+      const ex = Math.cos(a) * l, ey = Math.sin(a) * l + 34, mx = Math.cos(a) * l * .55, my = Math.sin(a) * l * .8 - 30; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(mx, my - 8, ex, ey); g.quadraticCurveTo(mx * .9, my + 34, 0, 10); g.closePath(); ink(g, c, 3.6);
+      g.beginPath(); g.moveTo(0, 3); g.quadraticCurveTo(mx, my + 8, ex * .92, ey * .92); ink(g, null, 2, '#1c6b46');
+    }
+    for (const [a, b] of [[-9, 8], [8, 11]]) { oval(g, a, b, 11, 11); ink(g, '#7d4c2c', 3.4); }
+    g.restore();
+  }
+  function mast(g, x, y, wood, sail, torn) {
+    g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x - 14, -800); g.lineTo(x + 14, -800); g.lineTo(x + 24, y); g.closePath(); ink(g, wood, 4.4);
+    for (let q = y - 60; q > -780; q -= 130) { g.beginPath(); g.roundRect(x - 23, q, 46, 11, 4); ink(g, '#e0a93b', 3); }
+    g.beginPath(); g.roundRect(x - 330, -470, 660, 20, 9); ink(g, wood, 4.4);
+    if (!torn) { g.beginPath(); g.moveTo(x - 316, -452); for (let i = 0; i < 6; i++) g.quadraticCurveTo(x - 316 + i * 105 + 52, -388, x - 316 + (i + 1) * 105, -452); g.closePath(); ink(g, sail, 4); for (let i = 1; i < 6; i++) { line(g, [x - 316 + i * 105, -474], [x - 316 + i * 105, -442]); ink(g, null, 7, '#a88a55'); } } else {
+      g.beginPath(); g.moveTo(x - 310, -452); g.lineTo(x + 310, -452); let q = x + 310; const r = rng(4); while (q > x - 310) { const w = 26 + r() * 40, d = 60 + r() * 150; g.lineTo(q - w * .4, -452 + d); g.lineTo(q - w, -452 + d * .45); q -= w; } g.closePath(); ink(g, sail, 4);
+      for (const [a, b, c] of [[-180, -396, 17], [90, -404, 22], [-60, -412, 11]]) { oval(g, x + a, b, c, c * 1.3); ink(g, '#16413f', 3.4); }
+    }
+  }
+  function rail(g, y, wood, gap = 74) {
+    for (let x = -800; x < 800; x += gap) { g.beginPath(); g.moveTo(x - 8, y); g.quadraticCurveTo(x - 17, y - 24, x - 6, y - 46); g.lineTo(x + 6, y - 46); g.quadraticCurveTo(x + 17, y - 24, x + 8, y); g.closePath(); ink(g, mix(wood, '#ffe2a6', .18), 3.6); }
+    g.beginPath(); g.rect(-810, y - 62, 1620, 19); ink(g, wood, 4.4); g.beginPath(); g.rect(-810, y - 6, 1620, 14); ink(g, dark(wood, .2), 4);
+  }
+  const VIEWS = {
+    tavern(g, H) {
+      g.fillStyle = '#8c4a2c'; g.fillRect(-800, -800, 1600, 700);
+      const r = rng(3);
+      for (let y = -800; y < H; y += 58) { g.fillStyle = mix('#a25a34', r() < .5 ? '#ffcf87' : '#4a1e30', r() * .14); g.fillRect(-800, y, 1600, 58); line(g, [-800, y], [800, y]); ink(g, null, 3, '#5c2a22'); for (let i = 0; i < 4; i++) { const x = -800 + r() * 1600; line(g, [x, y], [x, y + 58]); ink(g, null, 3, '#5c2a22'); } }
+      dots(g, -800, -800, 1600, 330, '#3f1828aa', 15);
+      // portholes with the moonlit sea outside
+      for (const x of [-420, 420]) { oval(g, x, -345, 92, 92); ink(g, '#e0a93b', 5); g.save(); oval(g, x, -345, 72, 72); g.clip(); g.fillStyle = '#1f6f86'; g.fillRect(x - 80, -430, 160, 170); oval(g, x + 22, -376, 19, 19); g.fillStyle = '#ffeeb0'; g.fill(); g.fillStyle = '#124b62'; g.fillRect(x - 80, -335, 160, 80); g.fillStyle = '#7fd0d2'; for (let i = 0; i < 7; i++) g.fillRect(x - 60 + (i * 47) % 100, -326 + i * 8, 28, 3.4); g.restore(); oval(g, x, -345, 72, 72); ink(g, null, 5); line(g, [x - 72, -345], [x + 72, -345]); ink(g, null, 9, '#5c2a22'); line(g, [x, -417], [x, -273]); ink(g, null, 9, '#5c2a22'); for (let i = 0; i < 8; i++) { oval(g, x + Math.cos(i * .785) * 82, -345 + Math.sin(i * .785) * 82, 4, 4); g.fillStyle = '#7c4c1c'; g.fill(); } }
+      // shelf with bottles
+      g.beginPath(); g.rect(-270, -302, 540, 17); ink(g, '#6d3826', 4); g.beginPath(); g.rect(-270, -424, 540, 15); ink(g, '#6d3826', 4);
+      const glass = ['#4aa883', '#d8573f', '#e8b13b', '#3e8fb4', '#a65a8a'];
+      for (const [y, seed] of [[-302, 1], [-424, 2]]) for (let i = 0; i < 12; i++) { const x = -244 + i * 44 + r() * 8, c = glass[Math.floor(r() * 5)], h = 50 + r() * 26, w = 10 + r() * 5; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - w, y - h * .6); g.quadraticCurveTo(x - w, y - h * .72, x - 4.5, y - h * .78); g.lineTo(x - 4.5, y - h); g.lineTo(x + 4.5, y - h); g.lineTo(x + 4.5, y - h * .78); g.quadraticCurveTo(x + w, y - h * .72, x + w, y - h * .6); g.lineTo(x + w, y); g.closePath(); ink(g, c, 3); g.fillStyle = '#ffffff66'; g.fillRect(x - w + 4, y - h * .55, 3, h * .4); }
+      // the bar with kegs
+      for (const x of [-640, 640]) for (const [q, y] of [[-66, -212], [66, -212], [0, -320]]) { oval(g, x + q, y, 62, 62); ink(g, '#c98142', 4.4); oval(g, x + q, y, 48, 48); ink(g, '#dd9a56', 3); line(g, [x + q - 47, y - 16], [x + q + 47, y - 16]); ink(g, null, 2.6, '#8c4a2c'); line(g, [x + q - 47, y + 16], [x + q + 47, y + 16]); ink(g, null, 2.6, '#8c4a2c'); g.beginPath(); g.roundRect(x + q - 6, y + 20, 12, 22, 4); ink(g, '#e0a93b', 3); }
+      g.beginPath(); g.rect(-800, H - 20, 1600, 22); ink(g, '#6d3826', 4);
+      for (const y of [-560, -700]) { g.beginPath(); g.rect(-810, y, 1620, 38); ink(g, '#6d3826', 5); }
+      planks(g, '#d99a58', '#8f5530', H);
+      // a round rug under the barrel
+      oval(g, 0, 26, 360, 138); ink(g, '#1f7f7a', 5); oval(g, 0, 26, 326, 122); ink(g, '#f3c65c', 4); oval(g, 0, 26, 300, 110); ink(g, '#d8503c', 4); oval(g, 0, 26, 190, 66); ink(g, '#f3c65c', 4); oval(g, 0, 26, 168, 57); ink(g, '#1f7f7a', 3);
+    },
+    storm(g, H) {
+      const s = g.createLinearGradient(0, -800, 0, H); s.addColorStop(0, '#12303f'); s.addColorStop(.55, '#235c68'); s.addColorStop(1, '#5fa09a'); g.fillStyle = s; g.fillRect(-800, -800, 1600, 720);
+      dots(g, -800, -800, 1600, 420, '#0b2230', 17);
+      for (const [x, y, q, c] of [[-560, -640, 2.7, '#1c4350'], [80, -690, 3, '#1c4350'], [620, -620, 2.5, '#1c4350'], [-250, -560, 1.9, '#2c6470'], [430, -520, 1.9, '#2c6470'], [-700, -470, 1.6, '#3b7a80']]) cloud(g, x, y, q, c, '#0d2430', 5);
+    },
+    stormDeck(g, H) { mast(g, 0, H, '#8a5a3a', '#e9dfc4'); rail(g, H + 4, '#8a5a3a'); planks(g, '#a9794f', '#61402f', H + 8); g.fillStyle = '#a9e4e055'; for (const [x, y, w] of [[-330, 90, 110], [270, 30, 90], [90, 210, 130], [-120, 330, 170], [480, 220, 120]]) { oval(g, x, y, w, w * .2); g.fill(); } for (const x of [-560, 560]) { oval(g, x, -40, 54, 17); ink(g, '#cdb27a', 4); oval(g, x, -54, 48, 15); ink(g, '#e2cb96', 4); oval(g, x, -56, 20, 6); ink(g, '#61402f', 3); } },
+    island(g, H) {
+      const s = g.createLinearGradient(0, -800, 0, H); s.addColorStop(0, '#2ba7cf'); s.addColorStop(.7, '#8fe0e2'); s.addColorStop(1, '#fdf3c8'); g.fillStyle = s; g.fillRect(-800, -800, 1600, 720);
+      oval(g, 250, -560, 66, 66); g.fillStyle = '#fff3b0'; g.fill(); oval(g, 250, -560, 48, 48); g.fillStyle = '#fffbe2'; g.fill();
+      dots(g, -800, -800, 1600, 300, '#1c8db8aa', 17);
+      cloud(g, -430, -480, 1.4, '#fffdf2'); cloud(g, 520, -390, 1.1, '#fffdf2'); cloud(g, 30, -650, .9, '#fffdf2');
+      g.fillStyle = '#22a5b5'; g.fillRect(-800, H - 74, 1600, 200); line(g, [-800, H - 74], [800, H - 74]); ink(g, null, 4);
+      g.fillStyle = '#7fe0d8'; const r = rng(8); for (let i = 0; i < 34; i++) g.fillRect(-800 + r() * 1600, H - 66 + r() * 52, 30 + r() * 60, 4);
+      // a rock shaped like a sleeping fish
+      g.beginPath(); g.moveTo(-600, H - 40); g.quadraticCurveTo(-570, -330, -400, -340); g.quadraticCurveTo(-250, -340, -215, H - 40); g.closePath(); ink(g, '#a98c86', 4.6); g.beginPath(); g.moveTo(-600, H - 40); g.quadraticCurveTo(-575, -300, -470, -332); g.quadraticCurveTo(-530, -240, -510, H - 40); g.closePath(); ink(g, '#7f6670', 0);
+      g.beginPath(); g.moveTo(-430, H - 40); g.quadraticCurveTo(-420, -226, -372, -226); g.quadraticCurveTo(-326, -226, -318, H - 40); g.closePath(); ink(g, '#4a2f45', 4); oval(g, -444, -276, 13, 17); ink(g, '#4a2f45', 3); oval(g, -324, -276, 13, 17); ink(g, '#4a2f45', 3);
+      g.beginPath(); g.moveTo(-810, H - 8); g.quadraticCurveTo(-400, H - 40, 0, H - 10); g.quadraticCurveTo(420, H - 38, 810, H - 6); g.lineTo(810, 520); g.lineTo(-810, 520); g.closePath(); ink(g, '#f4d48a', 5);
+      g.beginPath(); g.moveTo(-810, H + 6); g.quadraticCurveTo(-400, H - 24, 0, H + 6); g.quadraticCurveTo(420, H - 22, 810, H + 8); ink(g, null, 7, '#fff6d6');
+      dots(g, -800, 180, 1600, 330, '#dba95c88', 19, -1);
+      for (let i = 0; i < 26; i++) { oval(g, -760 + r() * 1520, -60 + r() * 520, 5 + r() * 6, 2.6); g.fillStyle = '#cf9c54'; g.fill(); }
+      // the cross everybody is looking for
+      g.lineCap = 'round'; line(g, [-560, 130], [-440, 200]); ink(g, null, 22, INK); line(g, [-440, 126], [-556, 206]); ink(g, null, 22, INK); line(g, [-560, 130], [-440, 200]); ink(g, null, 14, '#e8503a'); line(g, [-440, 126], [-556, 206]); ink(g, null, 14, '#e8503a');
+      palm(g, 460, -50, 330, -76, 1.15); palm(g, 610, -20, 250, 56, 1.1); palm(g, -700, -36, 290, 64, 1.1);
+      star(g, 330, 210, 22, .5, 5, .3); ink(g, '#ff8f5a', 3.4); g.beginPath(); g.moveTo(-300, 268); g.quadraticCurveTo(-268, 232, -236, 268); g.closePath(); ink(g, '#ffd9cf', 3.4);
+    },
+    cave(g, H) {
+      const s = g.createLinearGradient(0, -800, 0, H); s.addColorStop(0, '#2a1740'); s.addColorStop(1, '#5d3277'); g.fillStyle = s; g.fillRect(-800, -800, 1600, 720);
+      const r = rng(21);
+      dots(g, -800, -560, 1600, 330, '#24123a88', 17);
+      // the way out, with a strip of evening sea
+      g.beginPath(); g.moveTo(-130, H + 6); g.quadraticCurveTo(-190, -330, -60, -420); g.quadraticCurveTo(70, -480, 150, -390); g.quadraticCurveTo(230, -290, 170, H + 6); g.closePath(); ink(g, '#ffb469', 5); g.save(); g.clip(); g.fillStyle = '#ff8b62'; g.fillRect(-220, -290, 460, 70); oval(g, 40, -262, 44, 44); g.fillStyle = '#fff0b0'; g.fill(); g.fillStyle = '#4b9ba8'; g.fillRect(-220, -236, 460, 130); g.fillStyle = '#ffd38a'; for (let i = 0; i < 8; i++) g.fillRect(-90 + (i * 53) % 210, -226 + i * 11, 34, 4); g.restore();
+      for (const [y, c, d] of [[-800, '#1d0f30', 330], [-800, '#3a2056', 230]]) { g.beginPath(); g.moveTo(-820, y); g.lineTo(-820, y + d); for (let x = -820; x < 820;) { const w = 70 + r() * 90, l = d * (.8 + r() * .9); g.quadraticCurveTo(x + w * .4, y + d * .8, x + w * .5, y + l + 120); g.quadraticCurveTo(x + w * .62, y + d * .8, x + w, y + d * (.7 + r() * .4)); x += w; } g.lineTo(820, y); g.closePath(); ink(g, c, 4.6); }
+      for (const [x, y, k] of [[-560, H + 10, 1.25], [-285, H + 6, .85], [300, H + 6, .95], [590, H + 12, 1.35]]) for (const [a, h, c] of [[-.42, 120, '#3fbfc9'], [.4, 130, '#3fbfc9'], [0, 180, '#8af0ea']]) { g.save(); g.translate(x + a * 50, y); g.scale(k, k); g.rotate(a); poly(g, [-22, 0], [-26, -h * .72], [0, -h], [26, -h * .72], [22, 0]); ink(g, c, 4 / k); poly(g, [-4, 0], [-8, -h * .7], [0, -h], [26, -h * .72], [22, 0]); g.fillStyle = '#ffffff40'; g.fill(); g.restore(); }
+      g.fillStyle = '#8b5a86'; g.fillRect(-800, H, 1600, 700); line(g, [-800, H], [800, H]); ink(g, null, 5);
+      for (let i = 0; i < 60; i++) { const y = H + 14 + r() ** 1.3 * 600, k = .4 + (y - H) / 420, x = -800 + r() * 1600; g.beginPath(); g.ellipse(x, y, 60 * k, 15 * k, 0, 0, TAU); g.fillStyle = mix('#8b5a86', r() < .5 ? '#ffcfa0' : '#3c1f55', .16); g.fill(); if (i % 3 === 0) { g.beginPath(); g.ellipse(x, y, 60 * k, 15 * k, 0, .2, 2.4); ink(g, null, 2.6, '#5a3264'); } }
+      // heaps of gold on both sides
+      for (const [x, y, k] of [[-425, -62, .95], [455, -70, .9]]) { g.save(); g.translate(x, y); g.scale(k, k); g.beginPath(); g.moveTo(-150, 0); g.quadraticCurveTo(-90, -40, -50, -78); g.quadraticCurveTo(0, -124, 44, -76); g.quadraticCurveTo(90, -36, 150, 0); g.quadraticCurveTo(0, 26, -150, 0); g.closePath(); ink(g, '#f5b93a', 4); for (let i = 0; i < 46; i++) { const u = r() * 2 - 1, v = r(); oval(g, u * 128 * (1 - v * .72), 2 - v * 84, 11, 7); ink(g, i % 4 ? '#ffd75a' : '#fff0a4', 2.4); } g.restore(); }
+    },
+    ghost(g, H) {
+      const s = g.createLinearGradient(0, -800, 0, H); s.addColorStop(0, '#0c2a33'); s.addColorStop(.6, '#1d5a58'); s.addColorStop(1, '#79c79c'); g.fillStyle = s; g.fillRect(-800, -800, 1600, 720);
+      oval(g, 300, -540, 118, 118); g.fillStyle = '#b9efbf55'; g.fill(); oval(g, 300, -540, 92, 92); ink(g, '#eaffd8', 4); for (const [x, y, q] of [[270, -566, 16], [330, -520, 22], [286, -506, 9]]) { oval(g, x, y, q, q * .86); g.fillStyle = '#c4e8b4'; g.fill(); }
+      dots(g, -800, -800, 1600, 380, '#071d26', 17);
+      cloud(g, 390, -470, 1.6, '#1b4c50', '#0a252c'); cloud(g, -480, -600, 2.2, '#1b4c50', '#0a252c'); cloud(g, 90, -640, 1.3, '#235c5c', '#0a252c');
+      // wrecks on the horizon
+      for (const [x, q] of [[-560, 1], [600, .8]]) { g.save(); g.translate(x, H - 50); g.scale(q, q); g.rotate(-.16); g.beginPath(); g.moveTo(-120, 30); g.lineTo(-96, -24); g.lineTo(110, -34); g.lineTo(130, 30); g.closePath(); ink(g, '#123c40', 3.4, '#0a252c'); for (const [a, b] of [[-50, 150], [30, 190]]) { line(g, [a, -24], [a - 10, -b]); ink(g, null, 9, '#123c40'); line(g, [a - 50, -b + 50], [a + 30, -b + 38]); ink(g, null, 6, '#123c40'); } g.restore(); }
+    },
+    ghostDeck(g, H) { mast(g, -60, H, '#5a6f68', '#a9c9b0', true); rail(g, H + 4, '#54695f', 88); planks(g, '#7b9184', '#3c5450', H + 8); for (const [x, y, w] of [[-430, 60, 70], [360, 170, 86], [-180, 300, 96]]) { oval(g, x, y, w, w * .26); ink(g, '#123c40', 4); for (let i = 0; i < 5; i++) { line(g, [x - w + i * w * .5, y + (i % 2 ? 4 : -4)], [x - w * .8 + i * w * .45, y + 9]); ink(g, null, 3, '#3c5450'); } } },
+    dawn(g, H) {
+      const s = g.createLinearGradient(0, -800, 0, H); s.addColorStop(0, '#f2705e'); s.addColorStop(.45, '#ffb056'); s.addColorStop(1, '#ffeaa0'); g.fillStyle = s; g.fillRect(-800, -800, 1600, 720);
+      dots(g, -800, -800, 1600, 420, '#d9485c', 17);
+      for (const [x, y, q, c] of [[-520, -520, 1.7, '#ffd0a0'], [540, -470, 1.5, '#ffd0a0'], [-180, -650, 1.1, '#ff9b78']]) cloud(g, x, y, q, c, '#b8404e');
+    },
+    dawnDeck(g, H) { rail(g, H + 4, '#a8623a'); planks(g, '#e0a060', '#9a5c38', H + 8); }
+  };
+  function chest(g, t = 0) {
+    g.save(); g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-96, -62); g.quadraticCurveTo(-96, -124, 0, -124); g.quadraticCurveTo(96, -124, 96, -62); g.closePath(); ink(g, '#8f4a30', 4.4); for (const x of [-62, 62]) { g.beginPath(); g.rect(x - 9, -118, 18, 56); ink(g, '#e0a93b', 3.4); }
+    g.beginPath(); g.moveTo(-94, -56); g.quadraticCurveTo(-60, -92, -20, -78); g.quadraticCurveTo(10, -100, 44, -80); g.quadraticCurveTo(80, -88, 94, -56); g.closePath(); ink(g, '#ffd24d', 4);
+    const r = rng(2); for (let i = 0; i < 22; i++) { oval(g, -80 + r() * 160, -60 - r() * 18, 9, 6); ink(g, i % 3 ? '#ffdd6a' : '#fff0a4', 2.4); }
+    g.beginPath(); g.roundRect(-100, -60, 200, 62, 6); ink(g, '#b0623c', 4.4); for (const x of [-62, 62]) { g.beginPath(); g.rect(x - 9, -60, 18, 62); ink(g, '#e0a93b', 3.4); } g.beginPath(); g.roundRect(-17, -68, 34, 34, 7); ink(g, '#e0a93b', 3.6); oval(g, 0, -53, 5, 5); g.fillStyle = INK; g.fill(); g.fillRect(-2.4, -53, 4.8, 12);
+    for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; star(g, -50 + i * 52, -88 - i % 2 * 14, 10 * Math.sin(k * Math.PI), .3, 4); g.fillStyle = '#fffbe2'; g.fill(); }
+    g.restore();
+  }
+  function ghostie(g, t, s = 1) {
+    g.save(); g.scale(s, s); g.beginPath(); g.moveTo(-26, 30); g.bezierCurveTo(-34, -10, -28, -44, 0, -44); g.bezierCurveTo(28, -44, 34, -10, 26, 30); for (let i = 0; i < 4; i++) g.quadraticCurveTo(26 - i * 13 - 6.5, 30 + (i % 2 ? 12 : -9) + Math.sin(t * 5 + i) * 3, 13 - i * 13, 30); g.closePath(); ink(g, '#dcffe6', 3.4);
+    for (const d of [-1, 1]) { oval(g, d * 9, -18, 4.4, 6.4); g.fillStyle = INK; g.fill(); } oval(g, 0, -4, 4, 5.4); g.fill(); g.restore();
+  }
+  function lantern(g, color, glow) {
+    line(g, [0, -400], [0, -34]); ink(g, null, 3.4); g.beginPath(); g.moveTo(-15, -26); g.lineTo(0, -40); g.lineTo(15, -26); g.closePath(); ink(g, '#e0a93b', 3.4);
+    g.beginPath(); g.roundRect(-14, -27, 28, 36, 7); ink(g, color, 3.4); g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(8, -6, 0, 3); g.quadraticCurveTo(-8, -6, 0, -20); g.fillStyle = glow; g.fill(); g.beginPath(); g.roundRect(-17, 6, 34, 9, 4); ink(g, '#e0a93b', 3.4);
+  }
+  // A view is split where the sea moves between sky and deck.
+  function view(name) {
+    const make = paint => { const c = surface(BACK.w, BACK.h), g = c.getContext('2d'); g.translate(-BACK.x, -BACK.y); g.lineJoin = g.lineCap = 'round'; paint(g, BACK.horizon); return c; };
+    return { sky: make(VIEWS[name]), deck: VIEWS[name + 'Deck'] ? make(VIEWS[name + 'Deck']) : null };
+  }
+  // Scallops with sharp crests, a paler band under the edge and a line of foam.
+  function wave(g, y, t, color, edge, amp, step, drift) {
+    const shift = ((t * drift) % step + step) % step, crest = x => y - amp * (.8 + .32 * Math.sin(t * 1.4 + Math.round((x - shift) / step) * 1.7));
+    const top = low => { let x = -1000 - step + shift; g.moveTo(x, crest(x) + low); for (; x < 1000 + step; x += step) g.quadraticCurveTo(x + step * .42, y + amp * .55 + low, x + step, crest(x + step) + low); };
+    g.beginPath(); top(0); g.lineTo(1000 + step, y + 300); g.lineTo(-1000, y + 300); g.closePath(); ink(g, color, 3.8, edge);
+    g.beginPath(); top(amp * .3); ink(g, null, Math.max(3, amp * .13), light(color, .5));
+  }
+  return { TAU, INK, surface, rng, mix, dark, light, ink, oval, poly, line, star, look, sailor, head, sword, hand, limb, hilt, ring, tentacle, octopus, CAPTAIN, MATES, B, hole, barrelBack, barrel, slot, stuck, BACK, view, wave, cloud, palm, chest, ghostie, lantern, dots };
+})();
+</script>
+<script id="stage">
+'use strict';
+// Reads the match, never changes it. Particles and camera use Math.random freely:
+// nothing in here can influence who wins.
+const Stage = (() => {
+  const { TAU, INK } = Art, CROWD = .74, SWORD = 74;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+  const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, out = k => 1 - (1 - clamp(k)) ** 3;
+  const BIG = '"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif', TEXT = '-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
+  const GLOW = { tavern: '255,190,90', storm: '150,225,230', island: '255,250,210', cave: '255,190,90', ghost: '160,255,190', dawn: '255,214,120' };
+
+  class Stage {
+    constructor(canvas, still) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', { alpha: false });
+      this.still = still;
+      this.quality = 1;
+      this.slowFrames = 0;
+      this.time = 0;
+      this.views = new Map();
+      this.sprites = new Map();
+      this.cam = { x: 0, y: -80, h: 600 };
+      this.reset();
+    }
+    reset() {
+      this.parts = [];
+      this.texts = [];
+      this.thrown = new Map();
+      this.stuckAt = new Map();
+      this.trauma = this.flash = this.panels = this.hop = 0;
+      this.flashColor = '255,255,255';
+      this.cut = true;
+      this.splash = this.toss = null;
+      this.idle = true;
+    }
+    resize() {
+      const box = this.canvas.parentElement.getBoundingClientRect();
+      this.w = Math.max(1, box.width);
+      this.h = Math.max(1, box.height);
+      this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
+      this.canvas.width = Math.round(this.w * this.dpr);
+      this.canvas.height = Math.round(this.h * this.dpr);
+      const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 92, 128, 128, 184);
+      g.addColorStop(0, 'rgba(18,10,30,0)'); g.addColorStop(1, 'rgba(18,10,30,.42)');
+      x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      this.cut = true;
+    }
+    // Drop resolution if the machine cannot keep up, instead of stuttering.
+    pace(dt, work) {
+      this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
+      if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
+        this.quality = this.quality === 1 ? .75 : .55;
+        this.slowFrames = 0;
+        const cut = this.cut;
+        this.resize();
+        this.cut = cut;
+        return true;
+      }
+    }
+    view(name) {
+      let v = this.views.get(name);
+      if (!v) this.views.set(name, v = Art.view(name));
+      return v;
+    }
+    // In a crowd everybody is painted once per pose and then only moved about.
+    sprite(key, state, w, h, paint) {
+      const s = Math.min(2.5, Math.ceil(this.k * this.dpr * CROWD * 4) / 4), id = state + '|' + s;
+      let c = this.sprites.get(key);
+      if (!c || c.state !== id) {
+        c = c || { canvas: document.createElement('canvas') };
+        c.state = id; c.w = w; c.h = h;
+        c.canvas.width = Math.ceil(w * s); c.canvas.height = Math.ceil(h * s);
+        const g = c.canvas.getContext('2d');
+        g.scale(s, s); g.translate(w / 2, h - 26); g.lineJoin = g.lineCap = 'round';
+        paint(g);
+        this.sprites.set(key, c);
+      }
+      return c;
+    }
+    stamp(g, c) { g.drawImage(c.canvas, -c.w / 2, 26 - c.h, c.w, c.h); }
+    warm() { for (const name of PirateRoulette.PLACES) this.view(name); }
+
+    // ---------------------------------------------------------------- where things are
+    // Barrels of a crowd stand in the grid that suits the shape of the screen.
+    grid(m) {
+      const count = m.barrels.length;
+      if (m.kind !== 'volley' || count < 2) return { spots: [[0, 0]], w: m.kind === 'volley' ? 470 : 0, h: 0, rows: 1 };
+      const cw = 420, ch = 318;
+      let best = null;
+      for (let cols = 1; cols <= count; cols++) {
+        const rows = Math.ceil(count / cols), k = Math.min(this.w / (cols * cw), (this.h - 150) / (rows * ch + 60));
+        if (!best || k > best.k + 1e-6) best = { k, cols, rows };
+      }
+      const { cols, rows } = best, spots = [];
+      for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / cols), inRow = Math.min(cols, count - row * cols);
+        spots.push([(i % cols - (inRow - 1) / 2) * cw, row * ch]);
+      }
+      return { spots, w: cols * cw + 20, h: (rows - 1) * ch, rows };
+    }
+    size(m) { return m.kind === 'volley' ? CROWD : 1; }
+    where(m, p) {
+      const [x, y] = this.layout.spots[p.barrel] || [0, 0], a = this.alpha ?? 1;
+      return { x: x + lerp(p.ox ?? p.x, p.x, a), y: y + lerp(p.oy ?? p.y, p.y, a) };
+    }
+    // The captain with his catch: up through the air and out to sea.
+    flight(t, dir) {
+      const u = t / 1.25;
+      return { u, x: dir * (30 + 430 * Math.max(0, u - .12) ** 1.25), y: -190 - 1020 * u + 560 * u * u, s: lerp(1, .34, ease(u - .1)), turn: dir * Math.max(0, u - .1) * 9 };
+    }
+    // A tall screen has room to spare: the captain moves up, right under the counters.
+    shot(m) {
+      const s = this.frame(m);
+      if (this.w / this.h < .85 && m.kind === 'duel' && !this.idle && !(m.phase === 'jump' && m.t < 1.2)) s.y = -322 + (this.h / 2 - 78) / this.h * Math.max(s.h, s.w * this.h / this.w);
+      return s;
+    }
+    frame(m) {
+      const s = this.layout, aspect = this.w / this.h, wide = m.kind === 'duel' ? Math.max(430, 2 * Math.max(...m.ring.map(p => Math.abs(p.tx))) + 170) : 0;
+      let x = 0, y = -88, h = 570, w = wide;
+      if (this.idle) return { x: 0, y: m.kind === 'volley' ? s.h * .178 - 161 : -215, h: (m.kind === 'volley' ? 640 : 860) + s.h * 1.55, w: Math.max(wide, s.w * .94) };
+      if (m.kind === 'dawn') {
+        const n = m.winners;
+        return { x: n === 1 ? 24 : 0, y: -62, h: m.phase === 'crown' ? 500 : 640, w: Math.max(430, n * 128 + 110) };
+      }
+      if (m.kind === 'volley') {
+        x = 0; y = s.h / 2 - 66; h = s.h + 470; w = s.w;
+        if (m.phase === 'open' || m.phase === 'ready') { const k = 1 - ease(m.t / m.length * 1.25); if (m.phase === 'open') { const [bx, by] = s.spots[0]; x = lerp(x, bx, k * .8); y = lerp(y, by - 60, k * .8); h = lerp(h, 420, k * .75); w = lerp(w, 460, k * .75); } }
+        if (m.phase === 'hush') { h *= .95; w *= .95; }
+        return { x, y, h, w };
+      }
+      const p = m.stabber, side = p.side, tight = clamp((m.odds || 0) * 1.6);
+      if (m.phase === 'open' && m.t < m.length * .5) return { x: 0, y: -148, h: 480, w: 400 };
+      if (m.phase === 'twist') {
+        if (m.twist === 'turn') return { x: 0, y: -120, h: 500, w: 420 };
+        if (m.twist === 'double') return { x: side * 40, y: -100, h: 500, w: 440 };
+      }
+      if (m.phase === 'reach' || m.phase === 'hold' || m.phase === 'relief') {
+        const far = m.aim ? m.target : null;
+        h = lerp(485, 420, tight); w = 420; x = side * 34; y = -112;
+        if (m.phase === 'hold') { h *= .93; w *= .95; }
+        if (far) { const reach = Math.max(Math.abs(far.tx) + 70, 190); w = Math.max(w, far.side === side ? reach + 110 : reach + 210); x = far.side === side ? side * (w / 2 - 110) : side * (105 - reach / 2); h = Math.max(h, 470); }
+        if (m.phase === 'relief' && m.scare) { h = 470; w = 440; }
+      }
+      if (m.phase === 'jump') {
+        if (m.t < .3) return { x: m.victim.side * 30, y: -140, h: 380, w: 420 };
+        const f = this.flight(m.t, m.victim.side), back = ease((m.t - .85) / .5);
+        return { x: lerp(f.x * .8, 0, back), y: lerp(clamp(f.y * .8 + 40, -480, -110), -88, back), h: lerp(640, 570, back), w: lerp(520, wide, back) };
+      }
+      return { x, y, h, w };
+    }
+
+    // ---------------------------------------------------------------- effects
+    add(type, x, y, o) {
+      if (this.parts.length > (this.quality < 1 ? 160 : 380)) return;
+      this.parts.push({ type, x, y, vx: 0, vy: 0, g: 0, drag: 0, life: 1, t: 0, size: 6, grow: 0, color: '#fff', rot: Math.random() * 6, spin: 0, a: 1, ...o });
+    }
+    burst(type, x, y, count, speed, o = {}) {
+      for (let i = 0; i < count; i++) {
+        const a = o.up ? -Math.PI / 2 + (Math.random() - .5) * o.up : Math.random() * TAU, v = speed * (.35 + Math.random() * .65);
+        this.add(type, x, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, spin: (Math.random() - .5) * 12, ...o, color: Array.isArray(o.color) ? o.color[i % o.color.length] : o.color || '#fff', life: (o.life || 1) * (.6 + Math.random() * .6), size: (o.size || 6) * (.6 + Math.random() * .7) });
+      }
+    }
+    say(text, x, y, color = '#fff', size = 34, life = .95) {
+      if (this.texts.length > 9) this.texts.shift();
+      this.texts.push({ text, x, y, color, size, life, t: 0, tilt: (Math.random() - .5) * .2 });
+    }
+    shake(v) { if (!this.still) this.trauma = Math.min(1, this.trauma + v); }
+    blink(v, color = '255,255,255') { this.flash = this.still ? v * .2 : v; this.flashColor = color; }
+    handle(e, m) {
+      const p = e.id >= 0 ? m.byId[e.id] : null, size = this.size(m);
+      this.layout = this.grid(m);
+      switch (e.type) {
+        case 'go': this.idle = false; this.blink(.25, '255,240,190'); break;
+        case 'place': this.thrown.clear(); this.stuckAt.clear(); this.parts = []; this.texts = []; this.splash = null; this.hop = 0; break;
+        case 'throw': this.thrown.set(e.id, m.time); break;
+        case 'stab': {
+          const h = Art.hole(e.holes[0], m.slots);
+          this.shake(.16 + .3 * e.odds);
+          this.burst('chip', h.x, h.y, 7, 240, { color: ['#c98142', '#8c4a2c', '#ffe2a6'], g: 700, size: 7, life: .6 });
+          this.say('푹!', h.x + p.side * 70, h.y - 34, '#fff', 40, .45);
+          this.sting = this.time;
+          for (const hole of e.holes) this.stuckAt.set(hole, this.time);
+          break;
+        }
+        case 'safe': this.say('휴~', p.side * 120, -88, '#d9fff0', 28, .7); break;
+        case 'scare': this.shake(.5); this.say('깜짝!!', -p.side * 150, -238, '#ffe14d', 48, .8); this.burst('star', 0, -170, 9, 320, { color: '#ffe14d', size: 9, life: .6, drag: 2 }); break;
+        case 'twisted':
+          if (e.kind === 'pass') this.toss = { from: m.byId[e.from], to: p, t: 0 };
+          this.shake(.2); this.blink(.2, '255,230,150'); if (e.kind === 'swap') for (const q of m.ring) this.burst('puff', q.x, q.y - 10, 4, 120, { color: '#fff4dc', size: 14, grow: 18, life: .5 }); break;
+        case 'jump': {
+          this.shake(1); this.blink(.55, '255,236,150');
+          this.burst('chip', 0, -160, 20, 620, { color: ['#c98142', '#8c4a2c', '#ffe2a6', '#e0a93b'], g: 1100, size: 11, life: 1.1, up: 2.4 });
+          this.burst('star', 0, -200, 14, 560, { color: ['#ffe14d', '#fff'], size: 13, life: .7, drag: 2 });
+          this.add('ring', 0, -180, { size: 30, grow: 900, life: .4, color: '#fff3a8' });
+          this.say('튀어나왔다!!', -p.side * 200, -330, '#ffe14d', 58, 1.1);
+          this.splash = { look: [p.look], names: [p.label], at: 1.12, total: 1, saved: e.saved, place: e.place, side: p.side, t: 0 };
+          break;
+        }
+        case 'burst': {
+          const [x, y] = this.layout.spots[e.barrel], few = m.barrels.length < 5;
+          if (!e.lost.length) { this.say('무사!', x, y - 250, '#b8ffdf', 40, 1); break; }
+          this.shake(few ? .5 : .24); this.blink(few ? .28 : .1, '255,236,150');
+          this.burst('chip', x, y - 120, few ? 12 : 5, 520, { color: ['#c98142', '#8c4a2c', '#ffe2a6'], g: 1000, size: 9, life: .9, up: 2.4 });
+          this.burst('star', x, y - 140, few ? 9 : 4, 460, { color: '#ffe14d', size: 11, life: .6, drag: 2 });
+          this.say('-' + e.lost.length + '명', x, y - 215, '#ffe14d', few ? 56 : 66, 1.2);
+          const s = this.splash ||= { look: [], names: [], at: 1, total: 0, side: 1, t: 0 };
+          for (const id of e.lost) { s.total++; s.names.push(m.byId[id].label); if (s.look.length < 5) s.look.push(m.byId[id].look); }
+          break;
+        }
+        case 'crown':
+          this.blink(.4, '255,240,190');
+          for (const q of m.alive) this.burst('confetti', q.x, q.y - 160, Math.ceil(70 / m.winners), 560, { color: ['#ffcf4a', '#ef5b43', '#2fbfae', '#fff4dc', '#7f6bd0'], g: 420, drag: 1.2, size: 9, life: 2.8 });
+          break;
+      }
+    }
+    // Smooth motion that is only for the eye.
+    advance(m, dt, real) {
+      this.time += dt;
+      this.layout = this.grid(m);
+      if (this.idle && m.time >= -PirateRoulette.READY + .2 && m.phase !== 'ready') this.idle = false;
+      for (const p of this.parts) { p.t += dt; p.vy += p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt; p.size += p.grow * dt; }
+      this.parts = this.parts.filter(p => p.t < p.life);
+      for (const t of this.texts) t.t += dt;
+      this.texts = this.texts.filter(t => t.t < t.life);
+      this.trauma = Math.max(0, this.trauma - real * 1.9);
+      this.flash = Math.max(0, this.flash - real * 3);
+      if (this.splash) this.splash.t += dt;
+      if (this.toss && (this.toss.t += dt / .34) > 1) this.toss = null;
+      const tense = m.kind === 'duel' && ['reach', 'hold'].includes(m.phase) && (m.odds > .32 || m.final) && m.t > .12 + (m.phase === 'hold' ? -1 : 0);
+      this.panels = clamp(this.panels + (tense ? real * 7 : -real * 9));
+      const s = this.shot(m), k = this.cut ? 1 : 1 - Math.exp(-real * (m.phase === 'jump' && m.t < .85 ? 19 : 5.4)), aspect = this.w / this.h;
+      const h = Math.max(s.h, s.w / aspect);
+      this.cam.x += (s.x - this.cam.x) * k; this.cam.y += (s.y - this.cam.y) * k; this.cam.h += (h - this.cam.h) * k;
+      if (m.kind === 'dawn' && this.lastKind !== 'dawn' || m.kind !== this.lastKind || m.round !== this.lastRound) { this.cam.x = s.x; this.cam.y = s.y; this.cam.h = h; }
+      this.lastKind = m.kind; this.lastRound = m.round;
+      this.cut = false;
+      if (m.kind === 'dawn' && m.phase !== 'move' && !this.still && Math.random() < real * 14) this.add('confetti', (Math.random() - .5) * this.cam.h * aspect, this.cam.y - this.cam.h * .55, { vy: 90 + Math.random() * 60, vx: (Math.random() - .5) * 60, spin: 5, size: 7, life: 3.4, color: ['#ffcf4a', '#ef5b43', '#2fbfae', '#fff4dc'][Math.floor(Math.random() * 4)] });
+    }
+
+    // ---------------------------------------------------------------- drawing
+    draw(m, alpha = 1, { tracked = -1 } = {}) {
+      const g = this.ctx, { w: W, h: H, dpr } = this, t = this.time;
+      this.alpha = alpha;
+      this.layout ||= this.grid(m);
+      const k = this.k = H / this.cam.h, amp = this.trauma ** 2, sway = this.still ? 0 : m.place === 'storm' ? Math.sin(t * .9) * .022 : m.place === 'ghost' ? Math.sin(t * .7) * .013 : 0;
+      const jx = Math.sin(t * 71) * amp * 15, jy = Math.cos(t * 83) * amp * 13;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineJoin = g.lineCap = 'round';
+      g.fillStyle = '#12303f'; g.fillRect(0, 0, W, H);
+      const world = () => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(W / 2 + jx, H / 2 + jy); g.rotate(sway); g.scale(k, k); g.translate(-this.cam.x, -this.cam.y); };
+      const vw = W / k, vh = H / k, top = this.cam.y - vh / 2, bottom = this.cam.y + vh / 2;
+      const z = Math.max(1, (Math.abs(this.cam.x) + vw / 2 + 50) / Art.BACK.w * 2, (bottom + 40) / 500, (-top + 40) / 800);
+      world(); g.scale(z, z);
+      this.scenery(g, m.place, t, z);
+      world();
+      const { spots } = this.layout, size = this.size(m), things = [];
+      if (m.kind !== 'dawn') spots.forEach(([x, y], i) => m.barrels[i] && things.push({ y: y - 1, paint: () => this.cask(g, m, i, x, y, size) }));
+      else things.push({ y: 0, paint: () => this.treasure(g, m) });
+      const seen = [];
+      for (const p of m.alive) { if (p === m.victim && m.phase === 'jump') continue; const q = this.where(m, p); seen.push([p, q]); things.push({ y: q.y, paint: () => this.person(g, m, p, q, size) }); }
+      things.sort((a, b) => a.y - b.y);
+      for (const thing of things) thing.paint();
+      this.volleyFlights(g, m, size);
+      if (this.toss) { // a sword handed on
+        const { from, to, t: u } = this.toss, a = this.where(m, from), b = this.where(m, to);
+        g.save(); g.translate(lerp(a.x, b.x, u), lerp(a.y, b.y, u) - 50 - Math.sin(u * Math.PI) * 190); g.rotate(u * 13); g.translate(-28, 0); Art.sword(g, to.look.color); g.restore();
+      }
+      this.effects(g, true);
+      if (m.phase === 'jump') this.jump(g, m);
+      this.effects(g, false);
+      this.labels(g, m, seen, tracked, world, k);
+      this.captions(g, world, k);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.weather(g, m.place, t);
+      g.drawImage(this.vignette, 0, 0, W, H);
+      if (this.panels > .01 && m.kind === 'duel') this.comic(g, m, t);
+      this.porthole(g, m, t);
+      if (m.phase === 'move') this.wipe(g, m.t / m.length, t);
+      if (this.flash > .01) { g.fillStyle = `rgba(${this.flashColor},${this.flash})`; g.fillRect(0, 0, W, H); }
+    }
+    scenery(g, place, t, z) {
+      const v = this.view(place), B = Art.BACK, H = B.horizon, calm = this.still ? 0 : t;
+      g.drawImage(v.sky, B.x, B.y);
+      if (place === 'storm') {
+        const bolt = this.still ? 0 : (t % 5.2) < .16 ? 1 : 0;
+        if (bolt) { g.fillStyle = 'rgba(220,255,250,.35)'; g.fillRect(B.x, B.y, B.w, 700); const x = Math.sin(Math.floor(t / 5.2) * 9) * 260; Art.line(g, [x, -700], [x + 40, -560], [x - 14, -520], [x + 60, -360], [x + 10, -330], [x + 50, -210]); Art.ink(g, null, 13, INK); Art.ink(g, null, 7, '#fff7c0'); }
+        Art.wave(g, H - 66, calm, '#1f6b78', INK, 62, 170, 60); Art.wave(g, H - 22, calm + 9, '#2f8f94', INK, 50, 140, -80);
+      }
+      if (place === 'ghost') { for (const [i, x] of [-330, 120, 380].entries()) { g.save(); g.globalAlpha = .9; g.translate(x + Math.sin(calm * .5 + i * 2) * 60, -250 - i * 38 + Math.sin(calm * 1.4 + i) * 16); Art.ghostie(g, calm + i, 1 + i * .12); g.restore(); } Art.wave(g, H - 30, calm, '#23655f', INK, 24, 170, 26); }
+      if (place === 'dawn') {
+        g.save(); g.translate(0, H - 60); g.rotate(calm * .08);
+        g.fillStyle = 'rgba(255,246,190,.42)'; for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.beginPath(); g.moveTo(0, 0); g.lineTo(-82, -900); g.lineTo(82, -900); g.fill(); }
+        g.restore(); Art.oval(g, 0, H - 50, 150, 150); Art.ink(g, '#fff3b0', 4.6); Art.wave(g, H - 26, calm, '#e8795a', '#8c2f45', 16, 150, 24);
+      }
+      if (v.deck) g.drawImage(v.deck, B.x, B.y);
+      if (place === 'island' && !this.still) for (let i = 0; i < 3; i++) { const x = ((t * 34 + i * 540) % 1800) - 900, y = -470 - i * 50 + Math.sin(t + i) * 14, f = Math.sin(t * 6 + i) * 9; g.beginPath(); g.moveTo(x - 24, y - f); g.quadraticCurveTo(x - 10, y - 14, x, y); g.quadraticCurveTo(x + 10, y - 14, x + 24, y - f); Art.ink(g, null, 5); }
+      if (['tavern', 'cave', 'ghost'].includes(place)) for (const [i, x] of [-560, -210, 210, 560].entries()) {
+        g.save(); g.translate(x, place === 'ghost' ? -400 : -460); g.translate(0, -120); g.rotate(this.still ? 0 : Math.sin(t * 1.3 + i) * .06); g.translate(0, 120);
+        const glow = g.createRadialGradient(0, -8, 4, 0, -8, 130); glow.addColorStop(0, `rgba(${GLOW[place]},.55)`); glow.addColorStop(1, `rgba(${GLOW[place]},0)`); g.fillStyle = glow; g.fillRect(-130, -138, 260, 260);
+        place === 'ghost' ? Art.lantern(g, '#2c6a58', '#c9ffd4') : Art.lantern(g, '#ffb648', '#fff6c8'); g.restore();
+      }
+    }
+    weather(g, place, t) {
+      if (place === 'storm' && !this.still) {
+        g.strokeStyle = 'rgba(214,246,246,.42)'; g.lineWidth = 2; g.beginPath();
+        for (let i = 0; i < 70; i++) { const v = 760 + i % 5 * 90, y = ((t * v + i * 137) % (this.h + 80)) - 40, x = ((i * 211 - t * 190) % (this.w + 80) + this.w + 80) % (this.w + 80) - 40; g.moveTo(x, y); g.lineTo(x - 7, y + 27); }
+        g.stroke();
+      }
+      if (place === 'ghost') for (let i = 0; i < 4; i++) { const x = ((t * 22 + i * this.w * .45) % (this.w * 1.8)) - this.w * .4, y = this.h * (.52 + i * .13), r = this.w * .34, f = g.createRadialGradient(x, y / .3, 0, x, y / .3, r); f.addColorStop(0, 'rgba(178,255,214,.17)'); f.addColorStop(1, 'rgba(178,255,214,0)'); g.save(); g.scale(1, .3); g.fillStyle = f; g.fillRect(x - r, y / .3 - r, r * 2, r * 2); g.restore(); }
+    }
+    shadow(g, x, y, w) { g.fillStyle = 'rgba(30,12,40,.32)'; Art.oval(g, x, y, w, w * .27); g.fill(); }
+
+    // One barrel with whoever sits in it.
+    cask(g, m, i, x, y, size) {
+      const b = m.barrels[i], duel = m.kind === 'duel', t = this.time, kind = duel ? Art.CAPTAIN : Art.MATES[(i + m.round) % Art.MATES.length];
+      const hold = m.phase === 'hold', scare = m.phase === 'relief' && m.scare, squeeze = hold && !this.still ? Math.sin(t * 40) * .012 : 0;
+      const since = t - (this.sting ?? -9), knock = duel && since < .2 ? Math.sin(since / .2 * Math.PI) * .05 : 0;
+      this.shadow(g, x, y + 4, 104 * size);
+      g.save(); g.translate(x, y); g.scale(size * (1 + knock + squeeze), size * (1 - knock - squeeze));
+      const shiver = m.phase === 'hush' && !this.still ? Math.sin(t * 50 + i * 2) * 2 : hold && !this.still ? Math.sin(t * 60) * 1.4 : 0;
+      g.translate(shiver, 0);
+      Art.barrelBack(g);
+      if (!b.popped) {
+        let up = 0, mood = 'sly', lx = 0, ly = .25, tip = 0;
+        if (duel) {
+          const p = m.stabber, who = m.target;
+          lx = who.side * .75;
+          if (m.phase === 'open') { lx = Math.sin(t * 3); mood = m.t < m.length * .55 ? 'glee' : 'sly'; tip = .06; up = Math.max(0, Math.sin(clamp(m.t / .5) * Math.PI)) * 24; }
+          if (m.phase === 'reach') { mood = m.odds > .3 ? 'sly' : 'bored'; ly = .4; }
+          if (hold) { mood = 'alarm'; lx = p.side * .3; ly = .7; up = -9; }
+          if (m.phase === 'relief') { mood = m.scare ? (m.t < m.length * .55 ? 'alarm' : 'glee') : 'bored'; if (scare) up = Math.sin(clamp(m.t / (m.length * .62)) * Math.PI) * 72; }
+          if (m.phase === 'twist') { mood = 'glee'; up = Math.abs(Math.sin(m.t * 7)) * 12; }
+        } else {
+          lx = Math.sin(t * 1.7 + i * 2); mood = ['sly', 'wink', 'glee'][(i + Math.floor(t / 2.3)) % 3];
+          if (m.phase === 'throw') mood = 'alarm';
+          if (m.phase === 'hush') { mood = 'alarm'; up = -10; }
+          if (m.phase === 'burst') mood = m.fired > i ? 'bored' : 'alarm';
+        }
+        g.save(); g.translate(0, -Art.B.h + 12 - up); if (duel && m.aim) g.rotate(m.target.side * .1);
+        const pull = scare ? 1 + up / 260 : 1; g.scale(2 - pull, pull);
+        Art.octopus(g, kind, { mood, t: t + i * 1.7, lx, ly, tip, still: this.still });
+        g.restore();
+      }
+      if (!duel && m.n > 20) this.stamp(g, this.sprite('barrel' + (m.barrels.length > 4 ? '+' : ''), m.place, 200, 206, b => Art.barrel(b, m.place))); else Art.barrel(g, m.place);
+      const n = b.size, late = b.popped;
+      for (let h = 0; h < n; h++) {
+        const q = Art.hole(h, n), trap = late && b.traps.includes(h);
+        Art.slot(g, q.x, q.y, trap ? 'trap' : duel && ['reach', 'hold'].includes(m.phase) && m.chosen.includes(h) ? 'aimed' : 'free', t);
+      }
+      const settle = p => { const a = t - (this.stuckAt.get(p) ?? -9); return a < .5 ? Math.sin(a * 50) * .16 * (1 - a * 2) : 0; };
+      if (duel) {
+        for (const u of m.used) { const q = Art.hole(u.hole, n); Art.stuck(g, q.x, q.y, u.side, m.byId[u.id].look.color, 1.12, settle(u.hole)); }
+      } else for (const p of b.crew) { const at = this.thrown.get(p.id); if (at !== undefined && m.time - at > .2) { const q = Art.hole(p.hole, n); Art.stuck(g, q.x, q.y, p.side, p.look.color, 1); } }
+      g.restore();
+      // A tentacle hovers over the head of the one who would fly.
+      if (duel && m.aim && !b.popped && !['open', 'twist'].includes(m.phase)) { const p = m.target, q = this.where(m, p), hx = q.x - p.side * 30, hy = q.y - 176 + Math.sin(t * 4) * 6; Art.tentacle(g, p.side * 46, -150, p.side * 90, -300, q.x + p.side * 26, hy - 70, hx + p.side * 24, hy + 34, 22, 9, Art.CAPTAIN.skin, -p.side); }
+    }
+    person(g, m, p, q, size) {
+      const t = this.time, active = m.kind === 'duel' && p === m.stabber, duel = m.kind === 'duel';
+      let mood = p.mood, pose = 'stand', o = {};
+      if (this.idle) { mood = ['calm', 'joy', 'smug', 'nervous'][(p.look.id + Math.floor((t + p.look.beat) / 2.2)) % 4]; pose = 'hold'; }
+      if (m.phase === 'jump') { mood = m.t > .95 ? 'joy' : 'shock'; pose = mood === 'joy' ? 'cheer' : 'stand'; }
+      else if (mood === 'joy') pose = 'cheer';
+      else if (mood === 'scared' && !active) pose = 'cower';
+      if (m.kind === 'dawn') { pose = 'cheer'; mood = 'joy'; }
+      const s = size * (m.kind === 'dawn' ? (m.winners === 1 ? 1.45 : 1.22) : active && ['reach', 'hold'].includes(m.phase) ? 1.06 : 1), dir = m.kind === 'dawn' ? p.side : -p.side;
+      if (!duel && m.kind !== 'dawn' && !this.thrown.has(p.id)) { pose = 'hold'; o.sword = true; }
+      if (!duel && this.thrown.has(p.id) && m.phase === 'throw') pose = 'stand';
+      if (active && ['reach', 'hold', 'twist'].includes(m.phase) && m.chosen && m.phase !== 'twist') {
+        const aims = m.chosen.map((h, i) => this.blade(m, p, q, h, i, s));
+        Object.assign(o, { arm: aims[0].hand, sword: m.phase === 'reach', swordTurn: aims[0].turn });
+        if (aims[1]) Object.assign(o, m.phase === 'reach' ? { arm2: aims[1].hand, swordTurn2: aims[1].turn } : {});
+      } else if (active && m.phase === 'twist') { pose = 'hold'; o.sword = m.twist !== 'pass' || (m.fired ? !this.toss : m.t < m.length * .55); }
+      const hop = pose === 'cheer' && !this.still ? Math.abs(Math.sin(t * 6 + p.look.beat)) * 9 : 0;
+      this.shadow(g, q.x, q.y + 2, 24 * s);
+      g.save(); g.translate(q.x, q.y - hop * s); g.scale(s, s);
+      if (m.kind === 'volley' && m.n > 20) {
+        const c = this.sprite(p.id, [p.look.id, mood, pose, !!o.sword, dir].join(), 210, 176, b => Art.sailor(b, p.look, { mood, pose, dir, t: 1, still: true, ...o }));
+        if (!this.still) mood === 'scared' ? g.translate(Math.sin(t * 46 + p.id) * 1.4, 0) : g.scale(1, 1 + Math.sin(t * 3 + p.look.beat) * .014);
+        this.stamp(g, c); g.restore();
+        return;
+      }
+      Art.sailor(g, p.look, { mood, pose, dir, t: t + p.look.beat, tube: p.tube && !this.idle, still: this.still, lean: active ? .5 : 0, ly: duel && m.phase === 'jump' ? -1 : .1, ...o });
+      if (p.stats.dips && p.state === 'in') { // back from the sea
+        g.save(); g.translate(0, -106); g.beginPath(); g.moveTo(-26, 6); g.quadraticCurveTo(-34, 22, -28, 40); g.quadraticCurveTo(-22, 26, -16, 12); g.quadraticCurveTo(-2, 22, 4, 6); g.quadraticCurveTo(-10, -12, -26, 6); g.closePath(); Art.ink(g, '#3f9a5f', 3); g.restore();
+        for (let i = 0; i < 2; i++) { const u = (t * 1.3 + i * .5) % 1; g.fillStyle = '#a9ecff'; Art.oval(g, (i ? 1 : -1) * 24, -60 + u * 56, 2.6, 4.4); g.fill(); }
+      }
+      g.restore();
+    }
+    // Where hand and blade are while a sword comes closer.
+    blade(m, p, q, hole, index, s) {
+      const h = Art.hole(hole, m.slots), sx = q.x - p.side * 13, sy = q.y - 42 * s, d = Math.atan2(h.y - sy, h.x - sx);
+      const u = m.phase === 'reach' ? m.t / m.length : 1, fear = this.still ? 0 : (m.odds + (m.final ? .3 : .1)) * 5;
+      const near = m.phase === 'hold' ? -54 : lerp(46, 11, ease(u * 1.35)) + (u > .82 ? -Math.sin((u - .82) / .18 * Math.PI) * -16 : 0);
+      const wob = m.phase === 'reach' ? Math.sin(this.time * 53 + index) * fear : 0, x = h.x - Math.cos(d) * (SWORD + near) + wob * .7, y = h.y - Math.sin(d) * (SWORD + near) + Math.cos(this.time * 61) * fear * (m.phase === 'reach' ? 1 : 0);
+      return { hand: { x: (x - q.x) / s / p.look.wide, y: (y - q.y) / s }, turn: Math.atan2(h.y - y, h.x - x), x, y };
+    }
+    volleyFlights(g, m, size) {
+      if (m.kind !== 'volley') return;
+      const t = this.time;
+      for (const p of m.byId) { // swords in the air
+        const at = this.thrown.get(p.id), u = at === undefined ? 2 : (m.time - at) / .2;
+        if (u > 1) continue;
+        const [bx, by] = this.layout.spots[p.barrel], h = Art.hole(p.hole, m.barrels[p.barrel].size), x0 = bx + p.x - p.side * 20, y0 = by + p.y - 40, x1 = bx + h.x * size, y1 = by + h.y * size;
+        g.save(); g.translate(lerp(x0, x1, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * 30); g.rotate(Math.atan2(y1 - y0, x1 - x0) + (1 - u) * p.side * -2); g.scale(size, size); Art.sword(g, p.look.color); g.restore();
+      }
+      m.barrels.forEach((b, i) => {
+        if (!b.popped || b.at === undefined) return;
+        const dt = m.time - b.at, u = dt / 1.2;
+        if (u > 1) return;
+        const [bx, by] = this.layout.spots[i], dir = i % 2 ? 1 : -1, x = bx + dir * 300 * Math.max(0, u - .15) ** 1.3, y = by - 140 - 1050 * u + 260 * u * u, s = size * lerp(1.05, .5, ease(u));
+        const lost = b.crew.filter(p => p.trap);
+        const orbit = lost.map((p, j) => { const a = j / lost.length * TAU + u * 5, r = lerp(30, 74 + lost.length * 5, ease(u * 5)); return { p, x: x + Math.cos(a) * r * s * 1.3, y: y + 50 * s + Math.sin(a) * r * s * .7, back: Math.sin(a) < 0 }; });
+        const paint = q => { const k = ease(u * 7), sx = bx + q.p.x, sy = by + q.p.y; g.save(); g.translate(lerp(sx, q.x, k), lerp(sy, q.y + 40 * s, k)); g.scale(s, s); g.rotate(Math.sin(t * 7 + q.p.id) * .4 * k); m.n > 20 ? this.stamp(g, this.sprite(q.p.id, 'fly' + q.p.look.id, 170, 176, b => Art.sailor(b, q.p.look, { mood: 'shock', pose: 'fly', t: q.p.id, dir: q.p.side, still: true }))) : Art.sailor(g, q.p.look, { mood: 'shock', pose: 'fly', t: t + q.p.id, dir: q.p.side, still: this.still }); g.restore(); };
+        for (const q of orbit) if (q.back) paint(q);
+        g.save(); g.translate(x, y); g.scale(s, s); g.rotate(Math.sin(u * 9) * .2); Art.octopus(g, Art.MATES[(i + m.round) % Art.MATES.length], { mood: 'glee', arms: 'fly', t, still: this.still }); g.restore();
+        for (const q of orbit) if (!q.back) paint(q);
+      });
+    }
+    jump(g, m) {
+      const p = m.victim, f = this.flight(m.t, p.side), q = this.where(m, p), t = this.time;
+      if (f.u < 1.05) {
+        const k = ease(m.t / .2), s = f.s, vx = p.side * 92 * s, vy = 66 * s, up = clamp(m.t / .08);
+        const cx = f.x, cy = lerp(-150, f.y, up);
+        const px = lerp(q.x, cx + Math.cos(f.turn * .45) * vx - Math.sin(f.turn * .45) * vy, k), py = lerp(q.y, cy + Math.sin(f.turn * .45) * vx + Math.cos(f.turn * .45) * vy, k);
+        g.save(); g.translate(px, py); g.rotate(f.turn * .8 * k); g.scale(s * 1.06, s * 1.06);
+        Art.sailor(g, p.look, { mood: 'shock', pose: 'fly', t, dir: -p.side, tube: m.spared, still: this.still });
+        g.restore();
+        Art.tentacle(g, cx + p.side * 16 * s, cy - 14 * s, cx + p.side * 62 * s, cy - 78 * s, px - p.side * 34 * s, py + 8 * s, px + p.side * 24 * s, py - 28 * s, 21 * s, 8 * s, Art.light(Art.CAPTAIN.skin, .1), -p.side);
+        g.save(); g.translate(cx, cy); g.rotate(f.turn * .45); g.scale(s, s);
+        Art.octopus(g, Art.CAPTAIN, { mood: 'glee', arms: 'fly', t, still: this.still, tip: Math.sin(t * 9) * .1 });
+        g.restore();
+        if (!this.still && Math.random() < .5) this.add('puff', cx + (Math.random() - .5) * 50 * s, cy + 60 * s, { vx: (Math.random() - .5) * 60, vy: 120, size: 20 * s, grow: 30, life: .6, color: '#fff4dc', a: .8 });
+      } else if (f.u < 1.35) { const e = this.flight(1.25, p.side), u = (f.u - 1.05) / .3; Art.star(g, e.x, e.y, 60 * Math.sin(u * Math.PI) + 2, .25, 4, u * 2); Art.ink(g, '#fffbe2', 3); }
+    }
+    treasure(g, m) {
+      const t = this.time;
+      this.shadow(g, 0, -28, 150);
+      g.save(); g.translate(0, -30); g.scale(1.25, 1.25); Art.chest(g, t); g.restore();
+      const bob = this.still ? 0 : Math.abs(Math.sin(t * 5)) * 8, x = 215 + Math.max(0, m.winners - 2) * 60;
+      g.save(); g.translate(x, -46); g.scale(.86, .86); this.shadow(g, 0, 4, 100); Art.barrelBack(g); g.save(); g.translate(0, -146 - bob); Art.octopus(g, Art.CAPTAIN, { mood: 'glee', t, lx: -.8, still: this.still }); g.restore(); Art.barrel(g, 'dawn'); for (let h = 0; h < 7; h++) { const q = Art.hole(h, 7); Art.slot(g, q.x, q.y, 'free'); } g.restore();
+    }
+
+    effects(g, below) {
+      for (const p of this.parts) {
+        if ((p.type === 'puff') !== below) continue;
+        const u = p.t / p.life;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = p.a * (1 - Math.max(0, u - .55) / .45);
+        if (p.type === 'chip') { g.beginPath(); g.rect(-p.size, -p.size * .36, p.size * 2, p.size * .72); Art.ink(g, p.color, 2.6); }
+        else if (p.type === 'star') { Art.star(g, 0, 0, p.size * (1 - u * .5)); Art.ink(g, p.color, 2.6); }
+        else if (p.type === 'puff') { g.fillStyle = p.color; Art.oval(g, 0, 0, p.size, p.size * .9); g.fill(); Art.oval(g, p.size * .7, p.size * .2, p.size * .6, p.size * .55); g.fill(); }
+        else if (p.type === 'ring') { Art.oval(g, 0, 0, p.size, p.size); g.lineWidth = 16 * (1 - u); g.strokeStyle = p.color; g.stroke(); }
+        else if (p.type === 'confetti') { g.scale(1, Math.cos(p.t * 7 + p.size)); g.fillStyle = p.color; g.fillRect(-p.size * .7, -p.size * .45, p.size * 1.4, p.size * .9); }
+        g.restore();
+      }
+    }
+    captions(g, world, k) {
+      for (const c of this.texts) {
+        const u = c.t / c.life, pop = u < .16 ? 1.35 - u / .16 * .35 : 1, size = Math.max(c.size, 19 / k);
+        g.font = `400 ${size}px ${BIG}`;
+        // Never cut off by the edge of a narrow screen.
+        const room = Math.max(0, this.w / k / 2 - g.measureText(c.text).width / 2 - size * .3);
+        g.save(); g.translate(clamp(c.x, this.cam.x - room, this.cam.x + room), c.y - out(u) * 26); g.rotate(c.tilt); g.scale(pop, pop); g.globalAlpha = 1 - Math.max(0, u - .7) / .3;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = size * .3; g.strokeStyle = INK; g.strokeText(c.text, 0, 0); g.fillStyle = c.color; g.fillText(c.text, 0, 0); g.restore();
+      }
+    }
+    pill(g, text, x, y, px, { fill = 'rgba(28,14,34,.86)', color = '#fff8ea', edge, max = 150 } = {}) {
+      g.font = `800 ${px}px ${TEXT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      let s = text; if (g.measureText(s).width > max) { while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); s += '…'; }
+      const w = g.measureText(s).width + px * .95, h = px * 1.5;
+      g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fillStyle = fill; g.fill(); if (edge) { g.lineWidth = 2; g.strokeStyle = edge; g.stroke(); }
+      g.fillStyle = color; g.fillText(s, x, y + px * .06);
+      return w;
+    }
+    // Names keep their size on the screen however far the camera is away.
+    labels(g, m, seen, tracked, world, k) {
+      if (m.phase === 'move' && m.t / m.length > .3 && m.t / m.length < .7) return;
+      const { dpr } = this, crowd = m.kind === 'volley', phone = this.w < 520, px = crowd ? clamp(13.5 * k, 9.5, 14) : phone ? 12.5 : 14.5;
+      const show = !crowd || k * (phone ? 1.05 : 1) > .62;
+      g.save();
+      const point = (x, y) => { const M = g.getTransform(); return [(M.a * x + M.c * y + M.e) / dpr, (M.b * x + M.d * y + M.f) / dpr]; };
+      const list = seen.map(([p, q]) => [p, point(q.x, q.y + (crowd ? 10 : 13)), point(q.x, q.y - (crowd ? 98 : 134))]);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const [p, [x, y], [hx, hy]] of list) {
+        const active = m.kind === 'duel' && p === m.stabber, mine = p.id === tracked;
+        if ((show || mine) && !(m.kind === 'dawn' && m.winners === 1)) this.pill(g, p.label, x, y + 5, active ? px * 1.14 : px, { fill: active ? '#ffcf4a' : mine ? '#2fbfae' : undefined, color: active || mine ? INK : undefined, edge: m.kind === 'dawn' ? '#ffcf4a' : p.look.color, max: crowd ? 62 * Math.max(k, .8) : phone ? 84 : 130 });
+        if (m.kind === 'duel' && p === m.target && ['reach', 'hold'].includes(m.phase)) {
+          const bob = this.still ? 0 : Math.sin(this.time * 7) * 3, top = Math.max(100, hy - (m.aim ? 40 * k : 0) + bob), s = phone ? .82 : 1;
+          g.save(); g.translate(clamp(hx, 40, this.w - 40), top); g.scale(s, s);
+          g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.lineTo(0, 13); g.closePath(); Art.ink(g, '#f0452f', 3);
+          this.pill(g, '위험 ' + Math.round(m.odds * 100) + '%', 0, -9, 15, { fill: '#f0452f', edge: INK }); g.restore();
+        }
+      }
+      g.restore(); world();
+    }
+
+    // ---------------------------------------------------------------- drawn over the picture
+    panel(g, x, y, w, h, slant, color, k, from, paint) {
+      const e = out(k), dx = (1 - e) * from * (w + 90);
+      g.save(); g.translate(x + dx, y);
+      const path = () => { g.beginPath(); g.moveTo(slant, 0); g.lineTo(w, 0); g.lineTo(w - slant, h); g.lineTo(0, h); g.closePath(); };
+      path(); g.lineWidth = 13; g.strokeStyle = INK; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#fff4dc'; g.stroke();
+      path(); g.fillStyle = color; g.fill();
+      g.save(); path(); g.clip(); g.translate(w / 2, h / 2); paint(w, h); g.restore();
+      path(); g.lineWidth = 2.6; g.strokeStyle = INK; g.stroke();
+      g.restore();
+    }
+    rays(g, w, h, color, t) {
+      g.fillStyle = color; const R = w + h;
+      for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + (this.still ? 0 : Math.floor(t * 14) % 2 * .1), q = h * (.42 + (i * 7 % 5) * .05); g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(a - .07) * R, Math.sin(a - .07) * R); g.lineTo(Math.cos(a + .07) * R, Math.sin(a + .07) * R); g.fill(); }
+    }
+    // Comic panels: the hand that trembles and the face of the one who would fly.
+    comic(g, m, t) {
+      const { w: W, h: H } = this, p = m.stabber, who = m.target, k = this.panels, phone = W < 520, side = -p.side;
+      const w = phone ? W * .43 : clamp(W * .27, 190, 300), h = phone ? clamp(H * .165, 74, 104) : clamp(H * .2, 118, 170), gap = phone ? 10 : 22;
+      const x = side > 0 ? W - w - gap : gap, x2 = phone ? W - w - x : x - side * 14, y1 = phone ? H - h - 78 : H * .27, y2 = H - h - (phone ? 78 : 104), fear = this.still ? 0 : 1;
+      this.panel(g, x, y1, w, h, w * .1, Art.light(who.look.color, .25), k, side, (pw, ph) => {
+        this.rays(g, pw, ph, '#fff4dc', t);
+        const s = ph / 74; g.scale(s, s); g.translate(Math.sin(t * 55) * fear * (m.aim ? .5 : 1), 7);
+        Art.head(g, who.look, { mood: m.phase === 'hold' ? 'shock' : 'scared', t, lx: p === who ? side * .8 : p.side * .4, ly: .5 });
+      });
+      this.panel(g, x2, y2, w, h, phone ? w * .1 : -w * .1, '#a45f34', Math.max(0, k * 1.2 - .2), phone ? -side : side, (pw, ph) => {
+        const s = ph / 92, d = -p.side; g.scale(s, s);
+        g.fillStyle = '#8c4a2c'; for (let i = -5; i < 6; i += 2) g.fillRect(i * 34 - 17, -80, 34, 160);
+        for (let i = -5; i < 6; i++) { Art.line(g, [i * 34 - 17, -80], [i * 34 - 17, 80]); Art.ink(g, null, 3, '#5c2a22'); }
+        const u = m.phase === 'reach' ? ease(m.t / m.length * 1.2) : 1, deep = m.phase === 'hold';
+        g.translate(d * 26, 0); Art.slot(g, 0, 0, 'aimed', t, 1.9);
+        const jx = Math.sin(t * 57) * fear * (deep ? 1 : 3), jy = Math.cos(t * 49) * fear * (deep ? 1 : 3.4), far = deep ? 40 : lerp(118, 96, u);
+        g.translate(-d * far + jx, 26 + jy); g.rotate(d > 0 ? -.24 : Math.PI + .24);
+        if (deep) { g.save(); g.scale(1.5, d > 0 ? 1.5 : -1.5); g.beginPath(); g.rect(6, -5, 16, 10); Art.ink(g, '#eef6f4', 3); Art.hilt(g, p.look.color); g.restore(); } else { g.save(); g.scale(1.45, d > 0 ? 1.45 : -1.45); Art.sword(g, p.look.color, 72); g.restore(); }
+        // a fist round the grip
+        Art.limb(g, -14, 0, -150, 24, 0, 27, p.look.color);
+        Art.oval(g, -12, 2, 20, 18); Art.ink(g, p.look.skin, 3.6);
+        for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(-25 + i * 8, d > 0 ? -15 : -7, 9.5, 21, 4.6); Art.ink(g, p.look.skin, 3); }
+      });
+    }
+    // A porthole shows where the flight ends.
+    porthole(g, m, t) {
+      const s = this.splash;
+      if (!s || s.t < s.at || m.kind === 'dawn') return;
+      const { w: W, h: H } = this, u = s.t - s.at, phone = W < 520, r = phone ? 66 : clamp(Math.min(W, H) * .145, 78, 122), pop = u < .2 ? out(u / .2) * 1.12 : 1;
+      const x = m.kind === 'volley' ? W - r - (phone ? 14 : 34) : s.side > 0 ? W - r - (phone ? 14 : 34) : r + (phone ? 14 : 34), y = phone ? 206 : H * .29;
+      g.save(); g.translate(x, y); g.scale(pop, pop);
+      Art.oval(g, 0, 0, r + 13, r + 13); Art.ink(g, '#e0a93b', 5); for (let i = 0; i < 8; i++) { Art.oval(g, Math.cos(i * .785 + .39) * (r + 6), Math.sin(i * .785 + .39) * (r + 6), 3.4, 3.4); g.fillStyle = '#7c4c1c'; g.fill(); }
+      g.save(); Art.oval(g, 0, 0, r, r); g.clip();
+      g.fillStyle = '#8fe0e2'; g.fillRect(-r, -r, 2 * r, 2 * r); const q = r / 100; g.scale(q, q);
+      Art.cloud(g, -40, -56, .5, '#fffdf2', INK, 3);
+      Art.wave(g, 6, t, '#2f9fb0', INK, 16, 74, 40);
+      // the column of water, then heads bobbing in it
+      const fall = u - .1, n = s.look.length;
+      if (fall > 0) s.look.forEach((l, i) => {
+        const bx = (i - (n - 1) / 2) * (n > 1 ? 150 / n : 0), rise = Math.min(1, fall * 4), by = 104 - 38 * rise + Math.sin(t * 5 + i) * 5;
+        g.save(); g.translate(bx, by); const k = n > 3 ? .62 : n > 1 ? .74 : 1.12; g.scale(k, k); Art.sailor(g, l, { mood: s.saved ? 'nervous' : 'dizzy', pose: 'fly', t, tube: s.saved, still: this.still, lx: 0 }); g.restore();
+      });
+      if (u < .7) {
+        const e = Math.sin(u / .7 * Math.PI), blobs = [];
+        for (let i = 0; i < 9; i++) { const v = i / 8 * 2 - 1; blobs.push([v * 62, 52 - (1 - v * v) * 112 * e, 20 + (1 - Math.abs(v)) * 13]); blobs.push([v * 46, 60 - (1 - v * v) * 58 * e, 24]); }
+        for (const [grow, color] of [[3.6, INK], [0, '#e6fbff']]) { g.fillStyle = color; for (const [x, y, q] of blobs) { Art.oval(g, x, y, q + grow, q + grow); g.fill(); } }
+        for (let i = 0; i < 8; i++) { const v = i / 7 * 2 - 1; Art.oval(g, v * 88, 30 - (1.2 - v * v) * 112 * e, 6.5, 8); Art.ink(g, '#e6fbff', 2.8); }
+      }
+      Art.wave(g, 50, t + 3, '#1f8fa3', INK, 13, 66, -50);
+      g.restore(); Art.oval(g, 0, 0, r, r); Art.ink(g, null, 4);
+      g.save(); g.translate(0, r * .02); g.rotate(-.08); g.font = `400 ${r * .4}px ${BIG}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = r * .13; g.strokeStyle = INK; g.strokeText('풍덩!', 0, -r * .98); g.fillStyle = '#fff'; g.fillText('풍덩!', 0, -r * .98); g.restore();
+      const text = s.total > 1 ? s.total + '명 탈락' : s.names[0];
+      this.pill(g, text, 0, r + 14, phone ? 13 : 16, { max: r * 2.1, edge: '#ffcf4a' });
+      if (s.total === 1 && m.kind === 'duel') this.pill(g, s.saved ? '구명튜브로 복귀!' : s.place + '위 탈락', 0, r + (phone ? 36 : 42), phone ? 12 : 14.5, { fill: s.saved ? '#1f8f7f' : '#c8352a', max: 220 });
+      g.restore();
+    }
+    // A big wave sweeps the old place away and leaves the next one behind.
+    wipe(g, u, t) {
+      const { w: W, h: H } = this;
+      if (this.still) { g.fillStyle = `rgba(18,72,88,${clamp(1.5 - Math.abs(u - .5) * 4)})`; g.fillRect(0, 0, W, H); return; }
+      const reach = W + H * .55, front = W + H * .2 - reach * clamp(u / .44), back = W + H * .4 - (reach + H * .3) * clamp((u - .56) / .44), curl = H * .17;
+      const edge = (x, dir) => { const pts = []; for (let i = 0; i <= 8; i++) { const v = i / 8; pts.push([x - Math.sin(v * Math.PI * .9 + .2) * curl * 1.5 + (1 - v) * curl + (i % 2) * dir * H * .035, v * H]); } return pts; };
+      for (const [shift, color] of [[0, '#fff8ea'], [H * .07, '#4fc3bf'], [H * .2, '#1f8b98'], [H * .38, '#17697c']]) {
+        const a = edge(front + shift, -1), b = u > .5 ? edge(back - shift, 1) : [[W + 300, 0], [W + 300, H]];
+        if (b[0][0] < a[0][0] && u > .5) continue;
+        g.beginPath(); g.moveTo(a[0][0], -20); a.forEach(([x, y], i) => { const p = a[i - 1] || a[0]; g.quadraticCurveTo(p[0] - H * .05, (p[1] + y) / 2, x, y); }); g.lineTo(a.at(-1)[0], H + 20);
+        g.lineTo(b.at(-1)[0], H + 20); for (let i = b.length - 1; i >= 0; i--) g.lineTo(b[i][0], b[i][1]); g.lineTo(b[0][0], -20); g.closePath(); Art.ink(g, color, 5);
+      }
+    }
+  }
+  return Stage;
+})();
+</script>
+<script id="sound-engine">
+'use strict';
+// Synthesised on the spot: a shanty on a squeeze-box, creaking wood, heartbeats and splashes.
+class Sound {
+  constructor(enabled) {
+    this.enabled = enabled;
+    this.last = {};
+  }
+  unlock() {
+    if (!this.enabled || !window.AudioContext) return;
+    if (!this.ctx) {
+      const c = this.ctx = new AudioContext();
+      const squeeze = c.createDynamicsCompressor();
+      squeeze.threshold.value = -15;
+      squeeze.ratio.value = 5;
+      this.master = c.createGain();
+      const limit = c.createDynamicsCompressor(), lift = c.createGain();
+      limit.threshold.value = -4;
+      limit.ratio.value = 20;
+      limit.knee.value = 0;
+      limit.attack.value = .001;
+      limit.release.value = .08;
+      lift.gain.value = 1.35;
+      this.master.connect(squeeze).connect(lift).connect(limit).connect(c.destination);
+      this.fx = c.createGain();
+      this.fx.gain.value = .85;
+      this.fx.connect(this.master);
+      this.tone = c.createBiquadFilter();
+      this.tone.type = 'lowpass';
+      this.tone.frequency.value = 9000;
+      this.music = c.createGain();
+      this.music.gain.value = .5;
+      this.music.connect(this.tone).connect(this.master);
+      this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    this.master.gain.value = .66;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) this.unlock();
+    else if (this.ctx) this.master.gain.value = 0;
+  }
+  get on() { return this.enabled && this.ctx; }
+  // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
+  ready(key, gap) {
+    const now = this.ctx.currentTime;
+    if (now - (this.last[key] ?? -9) < gap) return false;
+    this.last[key] = now;
+    return true;
+  }
+  note(type, from, to, length, level, { delay = 0, attack = .004, bus = this.fx, at, cut } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), osc = c.createOscillator();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + length);
+    if (cut) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 5;
+      osc.connect(f).connect(gain);
+    } else osc.connect(gain);
+    gain.connect(bus);
+    osc.start(start);
+    osc.stop(start + length + .02);
+  }
+  hiss(from, to, length, level, { delay = 0, attack = .004, q = 1, bus = this.fx, at, type = 'bandpass' } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), src = c.createBufferSource(), f = c.createBiquadFilter();
+    src.buffer = this.noise;
+    src.loop = true;
+    f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(from, start);
+    f.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    src.connect(f).connect(gain).connect(bus);
+    src.start(start, Math.random());
+    src.stop(start + length + .02);
+  }
+  crowd(level, length = 1.4) {
+    this.hiss(700, 1250, length, level, { attack: length * .3, q: .8 });
+    this.hiss(1900, 1500, length * .9, level * .4, { attack: length * .25, q: 1.4 });
+  }
+  boom(level = .8) {
+    this.hiss(900, 60, .6, level * .8, { q: .5 });
+    this.note('sine', 130, 28, .7, level);
+  }
+  creak(length = .5, level = .13) {
+    const n = Math.round(length * 22);
+    for (let i = 0; i < n; i++) { const f = 120 + 90 * (i / n) + Math.random() * 25; this.note('sawtooth', f, f * .8, .045, level * (.5 + Math.random() * .5), { delay: i / 22, cut: 1100 }); }
+  }
+  splash(level = .5, delay = 0) {
+    this.hiss(500, 2600, .22, level, { delay, q: .6 });
+    this.hiss(3600, 500, .9, level * .8, { delay: delay + .12, q: .5 });
+    for (let i = 0; i < 6; i++) { const f = 500 + Math.random() * 700; this.note('sine', f, f * 1.7, .09, level * .16, { delay: delay + .35 + i * .08 }); }
+  }
+  gulls() { for (let i = 0; i < 3; i++) this.note('sawtooth', 1500, 950, .2, .045, { delay: i * .24, attack: .03, cut: 4200 }); }
+  // A squeeze-box: two reeds that are never quite in tune.
+  reed(hz, length, level, at) {
+    for (const d of [.996, 1.005]) this.note('sawtooth', hz * d, hz * d, length, level * .6, { at, bus: this.music, attack: .025, cut: Math.min(4200, hz * 4) });
+    this.note('square', hz / 2, hz / 2, length, level * .22, { at, bus: this.music, attack: .025, cut: 1500 });
+  }
+  // A shanty in six-eight time that holds its breath with every sword. Looks 0.14 s ahead.
+  score(m) {
+    if (!this.on) return;
+    const c = this.ctx, playing = m && !['ready', 'done'].includes(m.phase), tense = m && ['reach', 'hold', 'hush'].includes(m.phase), last = m?.final, feast = m?.kind === 'dawn';
+    this.tone.frequency.setTargetAtTime(m && m.slow < .9 ? 380 : tense ? 1100 : 8500, c.currentTime, .06);
+    this.music.gain.setTargetAtTime(m?.phase === 'jump' ? .12 : tense ? .36 : .5, c.currentTime, .07);
+    if (tense && this.ready('heart', m.phase === 'hold' || m.phase === 'hush' ? .34 : last ? .5 : .64)) { this.note('sine', 78, 42, .16, .75); this.note('sine', 66, 38, .16, .5, { delay: .14 }); }
+    if (!playing) { this.beat = 0; this.next = 0; return; }
+    if (!this.next || this.next < c.currentTime - .2) this.next = c.currentTime + .05;
+    const len = 60 / (last ? 168 : m.late > 24 ? 156 : 144) / 2 * 1.02, hz = n => 440 * 2 ** ((n - 69) / 12);
+    const roots = feast ? [50, 55, 57, 50] : last ? [50, 50, 46, 45] : [50, 50, 48, 45, 50, 46, 48, 50];
+    const tunes = [[62, 0, 65, 69, 0, 69, 69, 0, 67, 65, 0, 64], [62, 0, 65, 69, 0, 74, 72, 0, 69, 67, 0, 0], [65, 0, 67, 69, 0, 70, 69, 0, 67, 65, 0, 62], [64, 0, 65, 67, 0, 64, 61, 0, 64, 62, 0, 0]];
+    const major = [[62, 0, 66, 69, 0, 69, 71, 0, 69, 66, 0, 64], [67, 0, 71, 74, 0, 74, 76, 0, 74, 71, 0, 69]];
+    while (this.next < c.currentTime + .14) {
+      const i = this.beat % 6, bar = Math.floor(this.beat / 6), at = this.next, root = roots[bar % roots.length], bus = this.music;
+      if (i === 0) { this.note('sine', 120, 44, .16, .8, { at, bus }); this.note('triangle', hz(root - 12), hz(root - 12), .3, .55, { at, bus, attack: .005 }); }
+      if (i === 3) { this.hiss(1700, 900, .07, .34, { at, bus }); this.note('triangle', hz(root - 5), hz(root - 5), .22, .4, { at, bus, attack: .005 }); }
+      if (i % 3 === 2) this.hiss(5200, 4200, .03, .1, { at, bus });
+      if (!tense) {
+        if (i === 2 || i === 5) for (const k of feast ? [0, 4, 7] : [0, root === 50 || root === 45 ? 3 : 4, 7]) this.reed(hz(root + 12 + k), .12, .07, at);
+        const line = feast ? major[(bar >> 1) % 2] : tunes[(bar >> 1) % 4], n = line[(bar % 2) * 6 + i];
+        if (n) this.reed(hz(n + 12), len * 1.7, .15, at);
+      } else if (last && i % 2 === 0) this.note('triangle', hz(root + 12 + [0, 1, 0][i / 2]), hz(root + 12), .14, .2, { at, bus });
+      this.next += len;
+      this.beat++;
+    }
+  }
+  handle(e, m) {
+    if (!this.on) return;
+    const up = (list, gap, level, type = 'triangle', delay = 0) => list.forEach((hz, i) => this.note(type, hz, hz, .3, level, { delay: delay + i * gap }));
+    switch (e.type) {
+      case 'go': up([587, 784, 988, 1175], .07, .18); this.crowd(.2, 1.2); this.gulls(); break;
+      case 'place':
+        if (e.place === 'storm') { this.boom(.9); this.hiss(260, 90, 1.8, .6, { delay: .2, q: .4 }); }
+        if (e.place === 'island') this.gulls();
+        if (e.place === 'cave') for (let i = 0; i < 4; i++) this.note('sine', 1300 + i % 2 * 420, 900, .16, .1, { delay: .2 + i * .27 });
+        if (e.place === 'ghost') for (const f of [330, 349, 494]) this.note('sine', f, f * .94, 1.8, .1, { attack: .5 });
+        if (e.kind === 'dawn') up([587, 740, 880, 1175], .1, .2);
+        break;
+      case 'aim': this.creak(.4, .1); break;
+      case 'throw': if (this.ready('throw', .035)) { this.hiss(900, 3200, .09, .22); this.note('triangle', 210, 90, .07, .4, { delay: .16 }); } break;
+      case 'hush': this.creak(.5); for (let i = 0; i < 12; i++) this.hiss(1900, 1500, .04, .06 + i * .02, { delay: i * .045 }); break;
+      case 'burst': if (e.lost.length) { if (this.ready('burst', .1)) { this.boom(.75); this.note('triangle', 320, 1500, .3, .2); } if (this.ready('splash', .5)) this.splash(.5, 1); if (this.ready('cry', .3)) this.crowd(.3, 1.2); } else up([659, 880], .07, .16); break;
+      case 'twist': up(e.kind === 'double' ? [392, 415, 392, 415] : [659, 622, 659, 988], .08, .15, 'square'); break;
+      case 'twisted': this.hiss(500, 2600, .3, .4); this.crowd(.18, .9); break;
+      case 'reach': this.creak(m.length * .8, .06 + .09 * e.odds); break;
+      case 'stab': this.note('triangle', 260, 80, .11, .7); this.hiss(2600, 500, .08, .55); this.note('sine', 2100, 1900, .22, .08); break;
+      case 'safe': up([784, 1047], .06, .13); break;
+      case 'scare': this.boom(.7); this.note('triangle', 260, 1400, .22, .3); this.note('triangle', 1400, 260, .4, .22, { delay: .28 }); this.crowd(.3, 1); break;
+      case 'jump': this.boom(1); this.note('triangle', 240, 2200, .5, .32); this.note('square', 120, 700, .3, .1, { cut: 1800 }); this.crowd(.45, 1.8); this.note('sine', 1900, 320, .85, .16, { delay: .45 }); this.splash(.7, 1.22); break;
+      case 'washed': this.splash(.5); break;
+      case 'crown': up([587, 740, 880, 1175, 1480], .09, .22); up([1175, 1480, 1760], .02, .14, 'triangle', .6); this.crowd(.45, 3.2); break;
+    }
+  }
+  beep(last) { this.note('triangle', last ? 1175 : 587, last ? 1175 : 587, last ? .5 : .16, .22); this.note('sine', 90, 45, .18, .6); }
+}
+</script>
+<script id="controller">
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const MAX = 100, { DT, READY } = PirateRoulette, PREFIX = 'playpick-pirate-roulette-';
+  const qa = new URLSearchParams(location.search).has('qa');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = new SeededDraw('pirate-roulette-1.0');
+  const stage = new Stage($('canvas'), still);
+  const inputs = [$('participants'), $('winners'), $('pace'), $('twists')];
+  const read = key => { try { return localStorage.getItem(PREFIX + key); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(PREFIX + key, value); } catch { /* Settings still work for this visit. */ } };
+  const sound = new Sound(read('sound') !== 'false');
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  let match, running = false, paused = false, replaying = false, tracked = -1;
+  let last = 0, carry = 0, tempo = 1, frameNo = 0, hudAt = 0, resume = false;
+  const looks = [];
+  let rows = [], line = { until: 0, level: 0 }, toastTimer, bannerTimer, partyFrame = 0;
+
+  // ---------------------------------------------------------------- text
+  // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'), ch = [...word.trim()].at(-1) || '', code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+    if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+    if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+    return word + closed + '(' + open + ')';
+  }
+  const percent = v => Math.round(v * 100) + '%';
+  function toast(text) {
+    clearTimeout(toastTimer);
+    const el = $('toast');
+    ($('result').open ? $('result') : document.fullscreenElement || document.body).append(el);
+    el.textContent = text;
+    toastTimer = setTimeout(() => el.textContent = '', 2200);
+  }
+  // Higher levels interrupt; equal ones wait until the line has been readable.
+  function caster(text, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < line.until && level <= line.level) return;
+    line = { until: now + (level > 2 ? 1300 : 750), level };
+    const el = $('callout');
+    el.textContent = text;
+    el.className = tone;
+    if (!still) el.animate([{ transform: 'translate(-50%,8px) scale(.96)', opacity: .2 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 170, easing: 'ease-out' });
+  }
+  function banner(text, sub = '', tone = '', hold = 1300) {
+    clearTimeout(bannerTimer);
+    const el = $('banner');
+    el.hidden = !text;
+    el.className = tone;
+    el.firstElementChild.textContent = text;
+    el.lastElementChild.textContent = sub;
+    if (!text) return;
+    if (!still) el.animate([{ transform: 'translateY(-50%) scale(1.5) rotate(-3deg)', opacity: 0 }, { transform: 'translateY(-50%) scale(.96)', opacity: 1, offset: .65 }, { transform: 'translateY(-50%)' }], { duration: 240, easing: 'ease-out' });
+    bannerTimer = setTimeout(() => el.hidden = true, hold);
+  }
+
+  // ---------------------------------------------------------------- caster
+  const PLACE = { tavern: '문어 주점', storm: '폭풍 속 갑판', island: '보물섬', cave: '보물 동굴', ghost: '유령선', dawn: '새벽 바다' };
+  const some = ids => { const names = ids.map(id => match.byId[id].label), room = innerWidth < 600 ? 18 : 34; let limit = 0; for (let n = 0; limit < names.length && (n += names[limit].length + 2) <= room || !limit; limit++); return names.slice(0, limit).join(', ') + (names.length > limit ? ' 외 ' + (names.length - limit) + '명' : ''); };
+  function announce(m, first) {
+    const lead = PLACE[m.place];
+    $('callout').textContent = ''; line.until = 0;
+    if (m.kind === 'volley') banner(first ? '일제히 던져라!' : lead, `칼구멍 ${m.slots}개 중 함정 ${m.traps}개`, m.place, 1650);
+    else if (m.last) { banner(first ? '한판 승부!' : lead, `마지막 통 · 구멍 ${m.slots}개 중 함정 하나`, 'hot', 1650); caster('이 통에서 날아가는 한 사람만 탈락합니다!', 4, 'hot'); }
+    else banner(first ? '찔러라!' : lead, `남은 ${m.crew}명 · 구멍 ${m.slots}개 중 함정 하나`, m.place, 1300);
+  }
+  let sunk = [];
+  function react(e) {
+    const m = match, p = e.id >= 0 ? m.byId[e.id] : null, name = p?.label, mine = e.id === tracked ? 1 : 0;
+    stage.handle(e, m);
+    sound.handle(e, m);
+    switch (e.type) {
+      case 'go': announce(m, true); break;
+      case 'place':
+        sunk = [];
+        if (m.kind === 'dawn') { banner(''); caster('끝까지 통 앞을 지킨 사람은…', 5, 'gold'); hud(); break; }
+        announce(m); hud(); break;
+      case 'washed': caster('파도가 구명튜브를 모두 쓸어 갔습니다! 이제부터 날아가면 탈락!', 5, 'hot'); break;
+      case 'aim': caster('모두 칼을 들었습니다! 함정을 피해라!', 2); break;
+      case 'hush': caster('통 속이 조용합니다…', 3, 'cool'); break;
+      case 'burst': sunk.push(...e.lost); if (sunk.length) caster(some(sunk) + ' 풍덩!', 4, 'hot'); line.until = 0; break;
+      case 'left': caster(`${e.crew}명이 살아남았습니다!`, 4, 'gold'); break;
+      case 'twist': {
+        const next = m.byId[e.next].label, back = m.aim;
+        if (e.kind === 'pass') banner('차례 넘기기!', `${josa(name, '이/가')} ${next}에게 칼을 떠넘깁니다`, 'cool', 1700);
+        if (e.kind === 'swap') banner('자리 바꾸기!', '선장의 명령입니다. 전원 자리 이동!', 'cool', 1700);
+        if (e.kind === 'double') banner('쌍칼!', `${josa(name, '은/는')} 칼 두 자루를 한꺼번에 찌릅니다`, 'hot', 1700);
+        if (e.kind === 'turn') banner(back ? '선장이 다시 돌아앉았다!' : '선장이 돌아앉았다!', back ? '이제 찌른 사람이 날아갑니다' : '이제 찌른 사람이 아니라 다음 사람이 날아갑니다', 'gas', 1900);
+        if (e.doom) caster('남은 구멍은 하나! 그런데…', 5, 'gold');
+        break;
+      }
+      case 'twisted': {
+        const from = m.byId[e.from].label, target = m.byId[e.target].label;
+        line.until = 0;
+        if (e.kind === 'pass') caster(`${from}, 위기를 넘겼습니다! 이제 위험한 사람은 ${target}!`, 4, 'cool');
+        if (e.kind === 'swap') caster(`새 차례는 ${name}!`, 4, 'cool');
+        if (e.kind === 'double') caster(`위험이 두 배! ${name}, 괜찮을까요?`, 4, 'hot');
+        if (e.kind === 'turn') caster(`이제 위험한 사람은 ${target}!`, 4, 'gas');
+        hud(); break;
+      }
+      case 'reach': {
+        const target = m.byId[e.target].label;
+        banner(''); line.until = 0;
+        if (e.odds === 1) caster(e.id === e.target ? `남은 구멍은 하나… ${name}, 도망갈 곳이 없습니다!` : `남은 구멍은 하나… ${josa(target, '은/는')} 꼼짝없이 날아갑니다!`, 4, 'hot');
+        else if (e.id !== e.target) caster(`찌르는 사람은 ${name}, 날아갈 사람은 ${target}!`, 2 + mine, 'gas');
+        else if (e.odds >= .5) caster(`${name}, 둘 중 하나입니다! 손이 덜덜 떨립니다`, 3, 'hot');
+        else if (e.odds > .3) caster(pick([`${name}, 칼끝이 흔들립니다…`, `${name}, 침을 꿀꺽 삼킵니다`]), 2 + mine, 'hot');
+        else caster(pick([`${name} 차례! 어느 구멍을 고를까요?`, `${josa(name, '이/가')} 칼을 들었습니다`, `${name}, 조심조심…`]), 1 + mine);
+        hud(); break;
+      }
+      case 'stab': break;
+      case 'safe': line.until = 0; caster(pick([`${name}, 무사합니다!`, '아무 일도 없습니다!', `휴, ${name} 살았습니다!`]) + ` 남은 구멍 ${e.left}개`, 2, 'gold'); break;
+      case 'scare': line.until = 0; caster('튀어나올 뻔! 선장이 장난을 쳤습니다', 4, 'gold'); break;
+      case 'jump':
+        line.until = 0;
+        if (e.saved) caster(`${name}, 바다로 날아갔지만 구명튜브 덕에 살아납니다!`, 6, 'cool');
+        else if (e.by !== e.id) caster(`찌른 건 ${m.byId[e.by].label}, 날아간 건 ${name}! 최종 ${e.place}위`, 6, 'hot');
+        else caster(`선장이 ${josa(name, '을/를')} 안고 날아갑니다! 최종 ${e.place}위`, 6, 'hot');
+        hud(); break;
+      case 'crown': {
+        const names = m.alive.map(q => q.label);
+        banner(names.length > 1 ? '최후의 생존자들!' : names[0] + ' 우승!', names.length > 1 ? names.join(', ') : '문어 선장도 인정한 강심장', 'win', 3300);
+        line.until = 0; caster('보물은 끝까지 살아남은 사람의 것!', 9, 'gold'); hud(); break;
+      }
+      case 'done': finish(); break;
+    }
+  }
+
+  // ---------------------------------------------------------------- panel
+  function portrait(p, mood = 'calm') {
+    const c = Art.surface(96, 96), x = c.getContext('2d');
+    c.setAttribute('aria-hidden', 'true');
+    x.translate(48, 64);
+    x.scale(1.02, 1.02);
+    Art.head(x, p.look, { t: 1, mood, lx: 0 });
+    return c;
+  }
+  function buildRanking() {
+    const list = $('ranking');
+    list.replaceChildren();
+    rows = match.byId.map(p => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<i></i><span></span><em></em><b></b>';
+      b.insertBefore(portrait(p), b.children[1]);
+      b.children[2].textContent = p.label;
+      b.title = p.label + ' 응원하기';
+      b.onclick = () => { tracked = tracked === p.id ? -1 : p.id; ranking(); };
+      li.append(b);
+      list.append(li);
+      return { li, b, rank: b.children[0], ring: b.children[3], info: b.children[4], old: {} };
+    });
+    list.style.height = rows.length * 43 + 'px';
+    ranking();
+  }
+  const nerve = p => Math.round(p.stats.nerve * 100);
+  function ranking() {
+    const m = match, order = m.result || (m.phase === 'ready' ? m.byId : m.rank());
+    order.forEach((p, i) => {
+      const row = rows[p.id], out = m.gone.includes(p), won = m.result && i < m.winners, up = running && !out && p === m.stabber;
+      const next = {
+        place: i, y: `translateY(${i * 43}px)`,
+        cls: [out ? 'out' : '', won ? 'gold' : '', up ? 'turn' : '', p.id === tracked ? 'mine' : ''].join(' '),
+        ring: p.tube && !out ? '튜브' : '',
+        info: out ? '탈락' : won ? '생존' : up ? '차례' : m.phase === 'ready' ? '' : '담력 ' + nerve(p)
+      }, old = row.old;
+      if (old.y !== next.y) row.li.style.transform = next.y;
+      if (old.place !== i) row.rank.textContent = i + 1;
+      if (old.cls !== next.cls) { row.li.className = next.cls; row.b.setAttribute('aria-pressed', p.id === tracked); }
+      if (old.ring !== next.ring) row.ring.textContent = next.ring;
+      if (old.info !== next.info) row.info.textContent = next.info;
+      row.old = next;
+    });
+  }
+  function hud() {
+    const m = match, duel = m.kind === 'duel', over = m.kind === 'dawn';
+    $('alive').textContent = m.crew;
+    $('total').textContent = '/' + m.n;
+    const boom = m.phase === 'jump', busy = ['reach', 'hold'].includes(m.phase), left = duel ? m.free.length + (busy ? m.chosen.length : 0) : 0;
+    const risk = boom ? 1 : duel ? (busy ? m.odds : m.danger) : over ? 0 : m.danger;
+    $('clockLabel').textContent = over ? '바다에 빠진 횟수' : boom ? '함정 발견' : duel ? `남은 구멍 ${left}개 · 함정 1개` : `구멍 ${m.slots}개 · 함정 ${m.traps}개`;
+    $('clock').textContent = over ? m.byId.reduce((n, p) => n + p.stats.dips, 0) + '번' : boom ? '펑!' : '위험 ' + percent(risk);
+    $('clockBar').style.transform = `scaleX(${risk})`;
+    $('clockBox').classList.toggle('final', !over && (risk > .45 || boom) && duel);
+    ranking();
+  }
+  function status(text, live) {
+    $('pill').textContent = text;
+    document.body.classList.toggle('live', !!live);
+  }
+
+  // ---------------------------------------------------------------- match
+  const LABEL = '칼 뽑기';
+  function lobby(fresh = false) {
+    running = paused = false;
+    if ($('result').open) $('result').close();
+    document.body.classList.remove('playing', 'paused', 'over');
+    inputs.forEach(el => el.disabled = false);
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX);
+    const options = settings();
+    draw.prepare([labels, options], fresh);
+    // The waiting crew is only a picture; the real match is dealt on start.
+    prepare(new PirateRoulette.Match(labels.length > 1 ? labels : [...labels, '?', '?'].slice(0, 2), options, Art.rng(7)));
+    $('count').textContent = total + ' / ' + MAX + '명';
+    $('count').classList.toggle('bad', total < 2 || overflow);
+    $('proof').textContent = 'HASH ' + draw.hash;
+    $('start').textContent = $('stageStart').textContent = LABEL;
+    $('copy').disabled = true;
+    $('callout').textContent = '';
+    status('대기 중');
+    hud();
+  }
+  function settings() {
+    return { winners: Number($('winners').value), pace: $('pace').value, twists: $('twists').value };
+  }
+  function prepare(next) {
+    match = next;
+    for (const p of match.players) p.look = looks[p.id] ??= Art.look(p.id);
+    stage.reset();
+    stage.warm();
+    carry = 0; tempo = 1; sunk = []; line = { until: 0, level: 0 };
+    banner('');
+    if (tracked >= match.n) tracked = -1;
+    buildRanking();
+  }
+  function start(replay = false) {
+    if (running) return false;
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX), options = settings();
+    if (total < 2 || overflow) {
+      toast(total < 2 ? '참가자를 2명 이상 입력해 주세요.' : `최대 ${MAX}명까지 참가할 수 있어요. (현재 ${total}명)`);
+      $('participants').focus();
+      return false;
+    }
+    if (options.winners >= labels.length) {
+      toast(`당첨 인원(${options.winners}명)은 참가자(${labels.length}명)보다 적어야 해요.`);
+      $('winners').focus();
+      return false;
+    }
+    if ($('result').open) $('result').close();
+    $('toast').textContent = '';
+    const random = draw.start([labels, options], replay);
+    prepare(new PirateRoulette.Match(labels, options, random));
+    stage.idle = false;
+    $('callout').textContent = '';
+    $('proof').textContent = 'HASH ' + draw.hash;
+    running = true; replaying = replay; paused = false;
+    inputs.forEach(el => el.disabled = true);
+    document.body.classList.remove('over', 'paused');
+    document.body.classList.add('playing');
+    $('copy').disabled = true;
+    $('start').textContent = '일시정지';
+    status(replay ? '다시 보기' : '진행 중', true);
+    sound.unlock();
+    if (matchMedia('(max-width: 860px)').matches) $('game').scrollIntoView({ block: 'start' });
+    last = performance.now();
+    return true;
+  }
+  function pause() {
+    if (!running) return;
+    paused = !paused;
+    document.body.classList.toggle('paused', paused);
+    $('start').textContent = paused ? '계속하기' : '일시정지';
+    status(paused ? '일시정지' : replaying ? '다시 보기' : '진행 중', !paused);
+    if (sound.ctx) paused ? sound.ctx.suspend() : sound.enabled && sound.ctx.resume();
+    last = performance.now();
+  }
+  function step() {
+    const m = match, before = m.time;
+    for (const p of m.alive) { p.ox = p.x; p.oy = p.y; }
+    m.step();
+    // Whoever is dealt a new place must not glide there.
+    for (const p of m.alive) if (Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy) > 60) { p.ox = p.x; p.oy = p.y; }
+    if (before < 0) {
+      const tick = Math.ceil(-m.time / .8), old = Math.ceil(-before / .8);
+      if (tick !== old && tick > 0 && tick < 4 || before === -READY) { banner(String(Math.min(3, tick)), '', 'count', 760); sound.beep(false); }
+      if (m.time >= 0) sound.beep(true);
+    }
+    const events = m.events;
+    m.events = [];
+    for (const e of events) react(e);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const real = Math.max(0, Math.min(.1, (now - last) / 1000));
+    if (running && !paused) {
+      last = now;
+      tempo += (match.slow - tempo) * (1 - Math.exp(-real * 16));
+      const sim = real * tempo;
+      carry += sim;
+      while (carry >= DT && running) { carry -= DT; step(); }
+      stage.advance(match, sim, real);
+      sound.score(match);
+      const began = performance.now(), alpha = running ? carry / DT : 1;
+      stage.draw(match, alpha, { tracked });
+      if (stage.pace(real, performance.now() - began)) stage.draw(match, alpha, { tracked });
+      if (now - hudAt > 110) { hudAt = now; hud(); }
+    } else if (!paused && ++frameNo % 2 === 0) {
+      // The waiting room and the aftermath idle at half rate.
+      last = now;
+      stage.advance(match, real, real);
+      stage.draw(match, 1, { tracked });
+      sound.score(null);
+    }
+  }
+  const SHOW = { nerve: ['담력왕', v => Math.round(v * 100) + '점'], stabs: ['칼잡이', v => v + '번 찌름'], scares: ['깜짝왕', v => v + '번 놀람'], escapes: ['구사일생', v => v + '번 피함'] };
+  function feats(p) {
+    const s = p.stats;
+    return [nerve(p) && '담력 ' + nerve(p), s.stabs && '칼 ' + s.stabs + '번', s.scares && '깜짝 ' + s.scares + '번', s.escapes && '위기 모면 ' + s.escapes + '번'].filter(Boolean).join(' · ');
+  }
+  function finish() {
+    const m = match, winners = m.result.slice(0, m.winners);
+    running = false;
+    inputs.forEach(el => el.disabled = false);
+    document.body.classList.remove('playing');
+    document.body.classList.add('over');
+    status('종료');
+    $('start').textContent = $('stageStart').textContent = '새 경기 시작';
+    $('copy').disabled = false;
+    hud();
+    $('resultTitle').textContent = winners.map(p => p.label).join(', ');
+    $('resultTitle').classList.toggle('many', winners.length > 1);
+    $('resultSub').textContent = winners.length > 1 ? `${m.n}명 중 ${winners.length}명이 끝까지 살아남았습니다` : `${m.n}명 중 끝까지 살아남은 단 한 명`;
+    $('resultFeats').textContent = winners.length > 1 ? '' : feats(winners[0]);
+    $('podium').replaceChildren(...m.result.slice(0, Math.max(5, m.winners)).map((p, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span></span><em></em>';
+      li.className = i < m.winners ? 'gold' : '';
+      li.children[0].textContent = i + 1;
+      li.insertBefore(portrait(p, i < m.winners ? 'joy' : 'sad'), li.children[1]);
+      li.querySelector('span').textContent = p.label;
+      li.querySelector('em').textContent = i < m.winners ? '당첨' : feats(p) || '탈락';
+      return li;
+    }));
+    $('awards').replaceChildren(...Object.entries(SHOW).map(([key, [title, show]]) => {
+      const best = m.result.reduce((a, b) => b.stats[key] > a.stats[key] ? b : a);
+      if (!best.stats[key]) return null;
+      const div = document.createElement('div');
+      div.innerHTML = '<small></small><strong></strong><span></span>';
+      div.children[0].textContent = title;
+      div.children[1].textContent = best.label;
+      div.children[2].textContent = show(best.stats[key]);
+      return div;
+    }).filter(Boolean).slice(0, 3));
+    $('resultProof').textContent = `경기 시간 ${m.finishTime.toFixed(3)}초 · HASH ${draw.hash}`;
+    if ($('help').open) $('help').close();
+    $('result').showModal();
+    party(winners);
+  }
+  function party(winners) {
+    cancelAnimationFrame(partyFrame);
+    const canvas = $('celebration'), ctx = canvas.getContext('2d'), pr = Math.min(2, devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * pr; canvas.height = h * pr;
+    const bits = Array.from({ length: still ? 0 : 90 }, (_, i) => ({ x: Math.random() * w, y: -Math.random() * h * 1.2, v: 90 + Math.random() * 170, r: Math.random() * 7, s: 6 + Math.random() * 4, coin: i % 3 === 0, c: ['#ffcf4a', '#ef5b43', '#2fbfae', '#fff4dc'][i % 4] }));
+    const crew = winners.slice(0, 5), from = performance.now(), size = crew.length > 3 ? .82 : crew.length > 1 ? 1.05 : 1.36;
+    (function frame(now) {
+      if (!$('result').open) return;
+      const t = Math.max(0, now - from) / 1000;
+      ctx.setTransform(pr, 0, 0, pr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.save(); ctx.translate(w / 2, 128); ctx.rotate(still ? 0 : t * .2); ctx.fillStyle = 'rgba(255,207,74,.2)';
+      for (let i = 0; i < 14; i++) { ctx.rotate(Art.TAU / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-30, -260); ctx.lineTo(30, -260); ctx.fill(); }
+      ctx.restore();
+      crew.forEach((p, i) => {
+        const hop = still ? 0 : Math.abs(Math.sin(t * 4.6 + i * .8)) * 13;
+        ctx.save(); ctx.translate(w / 2 + (i - (crew.length - 1) / 2) * 92 * size, 194 - hop); ctx.scale(size, size);
+        Art.sailor(ctx, p.look, { mood: 'joy', pose: 'cheer', t: t + i, dir: i % 2 ? -1 : 1, still });
+        ctx.restore();
+      });
+      for (const b of bits) {
+        const y = b.y + t * b.v;
+        if (y > h + 10) continue;
+        ctx.save(); ctx.translate(b.x + Math.sin(t * 2 + b.r) * 16, y); ctx.rotate(b.r + t * 3); ctx.scale(1, Math.cos(t * 5 + b.r));
+        if (b.coin) { Art.oval(ctx, 0, 0, b.s, b.s); Art.ink(ctx, '#ffcf4a', 2); } else { ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); }
+        ctx.restore();
+      }
+      partyFrame = requestAnimationFrame(frame);
+    })(from);
+  }
+  function resultText() {
+    const m = match;
+    return ['🏴‍☠️ 해적 룰렛 · 문어 선장의 통', '🏆 끝까지 살아남은 사람: ' + m.result.slice(0, m.winners).map(p => p.label).join(', '), '',
+      ...m.result.map((p, i) => `${i + 1}. ${p.label}${i < m.winners ? ' (당첨)' : ''}${feats(p) ? ' · ' + feats(p) : ''}`), '',
+      `경기 시간 ${m.finishTime.toFixed(3)}초 · HASH ${draw.hash}`].join('\n');
+  }
+  async function copy() {
+    if (match.phase !== 'done') return toast('경기가 끝난 뒤 복사할 수 있어요.');
+    toast(await Play.copy(resultText()) ? '전체 결과를 복사했어요.' : '클립보드 권한을 확인해 주세요.');
+  }
+  function soundIcon() {
+    $('sound').classList.toggle('off', !sound.enabled);
+    $('sound').setAttribute('aria-label', sound.enabled ? '소리 끄기' : '소리 켜기');
+    $('sound').dataset.tooltip = sound.enabled ? '소리 끄기' : '소리 켜기';
+  }
+
+  // ---------------------------------------------------------------- wiring
+  // Redrawing a long list on every key made typing lag. Starting reads the list itself.
+  let typing;
+  for (const el of inputs) {
+    const value = read(el.id);
+    if (value !== null && (!el.options || [...el.options].some(o => o.value === value))) el.value = value;
+    el.addEventListener('input', () => {
+      save(el.id, el.value);
+      clearTimeout(typing);
+      typing = setTimeout(() => running || lobby(), 120);
+    });
+  }
+  $('start').onclick = () => running ? pause() : start();
+  $('stageStart').onclick = () => start();
+  $('resumeButton').onclick = pause;
+  $('reset').onclick = () => { lobby(true); toast('새 경기를 준비했어요.'); };
+  $('replay').onclick = () => start(true);
+  $('again').onclick = () => start();
+  $('resultClose').onclick = () => $('result').close();
+  $('copy').onclick = $('resultCopy').onclick = copy;
+  $('sound').onclick = () => {
+    sound.toggle();
+    if (paused) sound.ctx?.suspend();
+    save('sound', sound.enabled);
+    soundIcon();
+  };
+  // Frames stop in a hidden tab, so the music has to stop with them.
+  document.addEventListener('visibilitychange', () => {
+    if (!sound.ctx) return;
+    if (document.hidden) sound.ctx.suspend();
+    else if (sound.enabled && !paused) sound.ctx.resume();
+  });
+  $('helpButton').onclick = () => { resume = running && !paused; if (resume) pause(); $('help').showModal(); $('help').scrollTop = 0; };
+  $('helpClose').onclick = () => $('help').close();
+  $('help').addEventListener('close', () => { if (resume && paused) pause(); resume = false; });
+  for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  $('full').onclick = async () => {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await $('game').requestFullscreen(); }
+    catch { toast('이 브라우저에서는 전체 화면을 쓸 수 없어요.'); }
+  };
+  if (!document.fullscreenEnabled) $('full').hidden = true;
+  // Captions are drawn on the canvas, so fetch their glyphs before the first one appears.
+  document.fonts?.load('24px "Black Han Sans"', '푹휴깜짝튀어나왔다무사명풍덩0123456789-~!').catch(() => {});
+  soundIcon();
+  stage.resize();
+  lobby();
+  new ResizeObserver(() => { stage.resize(); stage.advance(match, 0, 0); stage.draw(match, 1, { tracked }); }).observe($('game'));
+  requestAnimationFrame(now => { last = now; loop(now); });
+
+  if (qa) window.__PIRATE_ROULETTE_QA__ = {
+    start, pause, stage, reset: () => lobby(true), track: id => tracked = id, josa, resultText,
+    // Play ahead without waiting for the wall clock.
+    skip(seconds, until) {
+      for (let i = 0; i < seconds * 60 && running && !(until && until(match)); i++) { step(); stage.advance(match, DT, DT); }
+      hud();
+      stage.draw(match, 1, { tracked });
+      return match.phase;
+    },
+    match: () => match,
+    snapshot: () => ({ phase: match.phase, time: match.time, running, paused, hash: draw.hash, winners: match.result?.slice(0, match.winners).map(p => p.label),
+      ranking: match.result?.map(p => ({ id: p.id, label: p.label, stats: p.stats })), overflowX: document.documentElement.scrollWidth - innerWidth, resultOpen: $('result').open })
+  };
+})();
+</script>
+  <!-- about:start (scripts/build_about.cjs) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/pirate-roulette/#game","name":"해적 룰렛","url":"https://playpick.euiyun.com/pirate-roulette/","description":"문어 선장이 숨은 통에 번갈아 칼을 꽂으세요. 숨은 함정 하나를 찌르면 선장이 튀어나와 함께 바다로 풍덩! 끝까지 버틴 사람이 당첨되는 추첨 게임","image":"https://playpick.euiyun.com/assets/og/pirate-roulette.jpg","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":100},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"해적 룰렛","item":"https://playpick.euiyun.com/pirate-roulette/"}]}]}</script>
+  <section class="about" lang="ko" aria-labelledby="aboutTitle">
+    <div class="about-copy">
+      <h2 id="aboutTitle">해적 룰렛: 통에 칼 꽂기로 당첨자를 뽑는 해적 룰렛 추첨</h2>
+      <p>문어 선장이 숨은 통에 차례로 칼을 꽂습니다. 함정 구멍을 찌르면 선장이 튀어나와 한 사람을 안고 바다로 날아가고, 끝까지 남은 사람이 당첨됩니다. 사람이 많으면 여러 통에 한꺼번에 칼을 던지고, 몇 명만 남으면 통 하나에 한 자루씩 찌릅니다. 함정 위치는 통마다 첫 칼을 들기 전에 무작위로 정해지고, 남은 구멍 수와 위험 확률이 화면에 표시됩니다.</p>
+      <p>당첨 인원은 1명, 2명, 3명, 5명 중에서 고르고 돌발 상황의 빈도와 진행 속도도 바꿀 수 있습니다. 돌발 상황이 나오면 차례를 넘기거나 자리를 바꾸고, 칼 두 자루를 한꺼번에 찌르기도 합니다. 회식 자리의 벌칙 면제자나 모임의 경품 당첨자를 뽑을 때 잘 어울립니다.</p>
+      <dl>
+        <div><dt>참가 인원</dt><dd>2~100명</dd></div>
+        <div><dt>당첨 인원</dt><dd>1~5명</dd></div>
+        <div><dt>이용 방법</dt><dd>무료, 설치와 가입 없음</dd></div>
+      </dl>
+    </div>
+    <nav class="about-more" aria-labelledby="aboutMore">
+      <h2 id="aboutMore">비슷한 추첨 게임</h2>
+      <ul>
+        <li><a href="../roulette/"><img src="../assets/icons/roulette.svg" width="52" height="52" alt="" loading="lazy"><span><strong>룰렛 추첨</strong><span>마지막 핀, 넘어갈까 되돌아올까?</span></span></a></li>
+        <li><a href="../balloon-survival/"><img src="../assets/icons/balloon-survival.svg" width="52" height="52" alt="" loading="lazy"><span><strong>풍선 서바이벌</strong><span>지붕에 가장 늦게 닿으면 승리!</span></span></a></li>
+        <li><a href="../ufo-abduction/"><img src="../assets/icons/ufo-abduction.svg" width="52" height="52" alt="" loading="lazy"><span><strong>UFO 납치</strong><span>모선의 빔에서 떨어져야 승리!</span></span></a></li>
+        <li><a href="../ladder-game/"><img src="../assets/icons/ladder-game.svg" width="52" height="52" alt="" loading="lazy"><span><strong>사다리 타기</strong><span>탈출이냐 샐러드냐, 마지막 한 칸</span></span></a></li>
+      </ul>
+      <a class="about-all" href="../">추첨 게임 36가지 모두 보기</a>
+    </nav>
+    <p class="about-site">
+      <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>
+      <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer">커피 한 잔 후원하기</a>
+      <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
+    </p>
+  </section>
+  <!-- about:end -->
+</body>
+</html>

@@ -141,12 +141,14 @@ const Arena = (() => {
       this.master = makeBoard();
       this.dart = document.getElementById('dartSprite');
       this.sprites = new Map();
+      this.warm = 0;
       this.reset();
     }
     reset() {
       People.restore();
       this.cam = {x:0, y:0, z:1};
       this.rowsAt = new Map(); this.moods = new Map(); this.pops = []; this.sparks = []; this.confetti = [];
+      this.place = this.before = 'arena'; this.moved = 1; this.shown = new Map(); this.slash = this.duo = this.fall = null;
       this.hype = 0; this.dim = 0; this.kick = 0; this.flash = null; this.last = null; this.verdict = null;
     }
 
@@ -206,12 +208,17 @@ const Arena = (() => {
       const side = Math.min(width,area);
       this.box = {x:width/2, y:area/2, u:side/1000, strip, top:area, side:(width-side)/2};
       const size = Math.round(side*dpr);
-      if (size && this.board?.width !== size) {
-        const scaled = surface(size,size);
+      if (size && this.size !== size) { this.size = size; this.boards = {}; }
+    }
+    // The board of a place at screen size.
+    face(name) {
+      if (!this.boards[name]) {
+        const scaled = surface(this.size,this.size);
         scaled.imageSmoothingQuality = 'high';
-        scaled.drawImage(this.master,0,0,size,size);
-        this.board = scaled.canvas;
+        scaled.drawImage(Venues.board(name,this.master,Darts,R),0,0,this.size,this.size);
+        this.boards[name] = scaled.canvas;
       }
+      return this.boards[name];
     }
 
     // ---------------------------------------------------------------- reactions
@@ -223,7 +230,13 @@ const Arena = (() => {
         case 'final': People.kit([e.a,e.b]); this.pops = []; this.verdict = null; break;
         case 'round': this.pops = []; this.verdict = null; break;
         case 'leg': this.pops = []; this.verdict = null; break;
-        case 'turn': this.verdict = null; this.last = null; if (e.heckler >= 0) this.feel(e.heckler,'cough',.9*m.pace,'cough'); break;
+        case 'turn': {
+          this.verdict = null; this.last = null; this.duo = null;
+          // The thrower's face cuts in, once a round and again whenever it is all or nothing.
+          const t = m.turn, key = m.duel ? 'final' : m.round;
+          if (t.heat > 2 || t.heat && this.shown.get(e.id) !== key) { this.slash = {id:e.id, at:m.time, dur:.62*m.pace, side:t.from}; this.shown.set(e.id,key); }
+        }
+          if (e.heckler >= 0) this.feel(e.heckler,'cough',.9*m.pace,'cough'); break;
         case 'land': {
           const good = e.score >= 40 || e.band < 2 || e.victim >= 0;
           this.last = {x:e.x, y:e.y, index:e.index, band:e.band, at:m.time, good, solo:!e.quiet, bounced:e.bounced};
@@ -235,9 +248,11 @@ const Arena = (() => {
           break;
         }
         case 'wobble': this.feel(e.id,'shock',3); if (e.rival >= 0) this.feel(e.rival,'shock',3); break;
-        case 'verdict': this.verdict = {id:e.id, safe:e.safe, at:m.time}; this.feel(e.id,e.safe ? 'joy' : 'sad',2.5,e.safe ? 'cheer' : 'slump'); if (e.pushed >= 0) this.feel(e.pushed,'shock',1.8); this.hype = e.safe ? 1 : .5; break;
+        case 'verdict': this.verdict = {id:e.id, safe:e.safe, at:m.time}; this.feel(e.id,e.safe ? 'joy' : 'sad',2.5,e.safe ? 'cheer' : 'slump'); if (e.pushed >= 0) this.feel(e.pushed,'shock',1.8); this.hype = e.safe ? 1 : .5;
+          if (e.safe && e.pushed >= 0) this.duo = {a:e.id, b:e.pushed, at:m.time, dur:.9*m.pace};
+          break;
         case 'reach': this.feel(e.id,e.out ? 'sad' : 'joy',3,e.out ? 'slump' : 'cheer'); this.hype = e.nth > 1 ? 1 : .6; break;
-        case 'cut': this.hype = .8; break;
+        case 'cut': this.hype = .8; this.duo = null; this.fall = {ids:e.ids.slice(0,6), more:Math.max(0,e.ids.length-6), at:m.time, dur:1.2*m.pace, step:m.pace}; break;
         case 'tie': for (const p of m.duel.pair) this.feel(p.id,'shock',1); this.hype = .8; break;
         case 'point': this.feel(e.id,'joy',1.6,'cheer'); this.feel(e.loser,e.over ? 'sad' : 'shock',1.6,e.over ? 'slump' : 'bite'); this.hype = 1; break;
         case 'win': {
@@ -282,7 +297,7 @@ const Arena = (() => {
 
     draw(m, clock, dt=1/60) {
       const {ctx,canvas} = this;
-      if (!canvas.width || !canvas.height || !this.board) return;
+      if (!canvas.width || !canvas.height || !this.size) return;
       const now = this.now = m.time, b = this.box, target = this.focus(m);
       const quick = m.turn?.stage === 'fly' ? 7 : m.turn?.stage === 'wobble' ? 9 : 5, k = 1-Math.exp(-dt*quick);
       for (const key of ['x','y','z']) this.cam[key] = mix(this.cam[key],target[key],k);
@@ -291,6 +306,20 @@ const Arena = (() => {
       ctx.setTransform(1,0,0,1,0,0);
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+      const place = Venues.of(m);
+      if (place !== this.place) { this.before = this.place; this.place = place; this.moved = reduce.matches ? 1 : 0; }
+      this.moved = Math.min(1,this.moved+dt/.7);
+      this.prepare(dt);
+      // The new hall slides in behind a slanted edge of light.
+      const edge = mix(-this.H*.3,this.W+this.H*.3,ease(this.moved)), half = this.H*.16;
+      const hall = name => { if (name !== 'arena') { ctx.drawImage(Venues.hall(name,this.W,this.H),0,0,this.W,this.H); if (!reduce.matches) Venues.live(ctx,name,this.W,this.H,clock); } };
+      const behind = () => { ctx.beginPath(); ctx.moveTo(-9,-9); ctx.lineTo(edge+half,-9); ctx.lineTo(edge-half,this.H+9); ctx.lineTo(-9,this.H+9); ctx.closePath(); };
+      if (this.moved < 1) {
+        hall(this.before);
+        ctx.save(); behind(); ctx.clip();
+        if (this.place === 'arena') ctx.clearRect(0,0,this.W,this.H); else hall(this.place);
+        ctx.restore();
+      } else hall(this.place);
       if (this.dim > .02) { ctx.fillStyle = `rgba(2,5,14,${this.dim*.75})`; ctx.fillRect(0,0,this.W,this.H); }
       this.flashes(clock);
       ctx.save();
@@ -298,7 +327,12 @@ const Arena = (() => {
       ctx.translate(b.x,b.y);
       ctx.scale(b.u*this.cam.z,b.u*this.cam.z);
       ctx.translate(-this.cam.x-shake*Math.cos(clock*115),-this.cam.y+shake*Math.sin(clock*147));
-      ctx.drawImage(this.cam.z > 1.35 ? this.master : this.board,-500,-500,1000,1000);
+      const board = name => { if (!reduce.matches || name !== 'ship') Venues.rim(ctx,name,clock); ctx.drawImage(this.cam.z > 1.35 ? Venues.board(name,this.master,Darts,R) : this.face(name),-500,-500,1000,1000); };
+      if (this.moved < 1) {
+        // One board turns away, the next one turns towards the hall.
+        const turn = Math.cos(this.moved*Math.PI);
+        ctx.save(); ctx.scale(Math.max(.02,Math.abs(turn)),1); board(turn > 0 ? this.before : this.place); ctx.restore();
+      } else board(this.place);
       this.sectors(m,clock);
       this.rings(m,clock);
       this.darts(m,clock);
@@ -310,7 +344,86 @@ const Arena = (() => {
         ctx.fillStyle = g; ctx.fillRect(0,0,this.W,this.H);
       }
       this.people(m,clock);
+      if (this.moved < 1) {
+        ctx.beginPath(); ctx.moveTo(edge+half,-9); ctx.lineTo(edge+half+34,-9); ctx.lineTo(edge-half+34,this.H+9); ctx.lineTo(edge-half,this.H+9); ctx.closePath();
+        ctx.fillStyle = '#ffe9a8'; ctx.globalAlpha = 1-this.moved*.6; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      this.trapdoors(m,clock);
+      this.slashes(m,clock);
+      this.faces(m,clock);
       if (m.phase === 'win') this.party(m);
+    }
+    // Halls and boards are painted one at a time while there is time to spare.
+    prepare(dt) {
+      if (this.warm > 11 || (this.wait = (this.wait || 0)+dt) < .25) return;
+      this.wait = 0;
+      const name = Venues.names[this.warm>>1];
+      if (name) { if (this.warm%2) Venues.hall(name,this.W,this.H); else this.face(name); }
+      this.warm++;
+    }
+    // A slanted strip with moving lines, clipped for whatever is drawn into it.
+    strip(x, y, w, h, color, clock, draw) {
+      const ctx = this.ctx, s = h*.22;
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(x+s,y); ctx.lineTo(x+w+s,y); ctx.lineTo(x+w-s,y+h); ctx.lineTo(x-s,y+h); ctx.closePath();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = gradient(ctx,[People.shade(color,-.62),People.shade(color,-.1),People.shade(color,-.62)],x,y,x+w,y+h); ctx.fillRect(x-s,y,w+2*s,h);
+      ctx.fillStyle = '#ffffff30';
+      for (let i=0;i<16;i++) { const l = w*(.2+(i*37%50)/100), xx = x-s+((i*271+clock*2600*(.6+i%3*.3))%(w+l+2*s))-l; ctx.fillRect(xx,y+h*((i*.618)%1),l,2+i%3*2); }
+      draw();
+      ctx.restore();
+      ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.stroke();
+      ctx.restore();
+    }
+    slashes(m, clock) {
+      const c = this.slash;
+      if (!c || reduce.matches) return;
+      const t = (m.time-c.at)/c.dur;
+      if (t >= 1 || t < 0) { this.slash = null; return; }
+      const top = this.wide ? this.H : this.box.top, h = Math.min(top*.4,this.W*.5), y = top*.27, slide = t < .22 ? (1-ease(t/.22))*this.W*1.4 : t > .8 ? -ease((t-.8)/.2)*this.W*1.4 : 0;
+      const side = c.side < 0 ? -1 : 1, p = m.byId[c.id], look = People.look(c.id), turn = m.turn;
+      this.strip(slide*side-20,y,this.W+40,h,look.color,clock,() => {
+        this.person(p,this.W*(side > 0 ? .7 : .3)+slide*side*.25,y+h*1.62,h*1.86,side,{pose:'aim', mood:{shaky:'nervous',steady:'focus',calm:'calm'}[turn?.nerve] || 'focus', k:.5, shake:turn?.nerve === 'shaky' ? 3 : 0, time:clock});
+        this.fit(p.label,this.W*(side > 0 ? .25 : .75),y+h*.4,Math.min(h*.26,64),this.W*.36,'#fff','center');
+        const word = !turn ? '' : turn.kind === 'cut' ? '넘지 못하면 탈락' : turn.kind === 'answer' ? '갚아 줄 차례' : turn.kind === 'chase' ? '우승까지 한 발' : '결승 무대';
+        this.fit(word,this.W*(side > 0 ? .25 : .75),y+h*.68,Math.min(h*.13,28),this.W*.36,'#ffe08a','center');
+      });
+    }
+    // Whoever has just escaped, next to whoever has to pay for it.
+    faces(m, clock) {
+      const d = this.duo;
+      if (!d || reduce.matches) return;
+      const t = (m.time-d.at)/d.dur;
+      if (t >= 1 || t < 0) { this.duo = null; return; }
+      const top = this.wide ? this.H : this.box.top, h = Math.min(top*.34,this.W*.42), y = top*.4, w = Math.min(this.W*.62,760), k = t < .2 ? 1-ease(t/.2) : t > .82 ? ease((t-.82)/.18) : 0, mid = this.W/2;
+      for (const [i,id,mood,pose,word] of [[0,d.a,'joy','cheer','살았다!'],[1,d.b,'shock','bite','어?!']]) {
+        const x = mid+(i ? 8 : -w/2-8)+(i ? 1 : -1)*k*this.W, color = People.look(id).color;
+        this.strip(x,y,w/2,h,color,clock,() => {
+          this.person(m.byId[id],x+w*.25+(i ? w*.03 : 0),y+h*1.2,h*1.18,i ? 1 : -1,{pose, mood, time:clock, shake:i ? 4 : 0});
+          this.label(word,x+w*(i ? .37 : .12),y+h*.2,h*.15,i ? '#ff9aa8' : '#8dffb8','center',null,TEXT);
+        });
+      }
+    }
+    // Out means out: the floor opens under them.
+    trapdoors(m, clock) {
+      const f = this.fall;
+      if (!f || reduce.matches) return;
+      const t = m.time-f.at;
+      if (t > f.dur || t < 0 || m.phase !== 'cut') { this.fall = null; return; }
+      const ctx = this.ctx, n = f.ids.length, floor = this.wide ? this.H-30 : this.box.top-14, room = Math.min(this.W*(this.wide ? .62 : .94),n*220), size = Math.min(room/n*1.02,floor*.42), open = ease(t/(.22*f.step));
+      const y0 = floor-size*.16;
+      ctx.fillStyle = gradient(ctx,['#03061100','#030611cc'],0,floor-size*1.4,0,floor); ctx.fillRect(0,floor-size*1.4,this.W,this.H);
+      f.ids.forEach((id,i) => {
+        const x = this.W/2+(i-(n-1)/2)*room/n, at = (.42+i*.07)*f.step, d = Math.max(0,t-at), fall = d*d*size*(14/f.step/f.step), rx = size*.46*open;
+        ctx.beginPath(); ctx.ellipse(x,y0,rx,rx*.3,0,0,TAU); ctx.fillStyle = '#02030a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#ff344d'; ctx.stroke();
+        // Everything below the rim of the hole is hidden.
+        ctx.save(); ctx.beginPath(); ctx.rect(x-size,0,size*2,y0); ctx.ellipse(x,y0,rx,rx*.3,0,0,Math.PI); ctx.clip();
+        this.person(m.byId[id],x,y0-size*.02+fall,size,i%2 ? 1 : -1,{pose:'cheer', mood:'shock', time:clock+i});
+        ctx.restore();
+        if (d === 0) { this.glass(x-room/n*.42,y0+rx*.34,room/n*.84,24,'#ff344d99','#1a0711ee',8); this.fit(m.byId[id].label,x,y0+rx*.34+12.5,14,room/n*.76,'#ffd0d6','center'); }
+        else this.label('으악!',x,Math.min(y0-14,y0-size*.3-d*60),size*.15,'#ff9aa8','center',null,TEXT);
+      });
+      if (f.more) this.label('외 '+f.more+'명',this.W/2,floor-size*1.32,20,'#ff9aa8','center',null,TEXT);
     }
     // Camera flashes in the stands follow the mood of the hall.
     flashes(clock) {

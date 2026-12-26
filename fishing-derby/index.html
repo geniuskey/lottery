@@ -1,0 +1,2641 @@
+<!--
+@game-meta
+{
+  "id": "fishing-derby",
+  "title": "낚시 대회",
+  "emoji": "🎣",
+  "category": "액션",
+  "description": "호수에서 폭풍 바다까지 배를 타고 겨루는 낚시 대회! 갈매기와 바다 괴물에게 고기를 빼앗겨도, 마지막 저울이 멈출 때까지 당첨자를 알 수 없는 추첨 게임",
+  "features": ["🐟 멸치를 삼킨 문어를 삼킨 상어", "⚖️ 소수점까지 떨리는 마지막 저울"],
+  "color": "cyan",
+  "badge": "NEW",
+  "version": "1.0.0",
+  "updated": "2026-12-26",
+  "author": {
+    "name": "Euiyun Edwin Kim",
+    "email": "geniuskey@gmail.com",
+    "github": "geniuskey"
+  },
+  "urls": {
+    "service": "https://playpick.euiyun.com/fishing-derby/",
+    "repository": "https://github.com/geniuskey/lottery"
+  },
+  "license": "MIT",
+  "copyright": "© 2025 Euiyun Edwin Kim. Licensed under the MIT License."
+}
+@end-game-meta
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script defer src="../assets/analytics.js"></script>
+
+    <title>낚시 대회 – 월척으로 뽑는 당첨자 추첨 게임 | PLAYPICK</title>
+
+    <!-- SEO 기본 -->
+    <meta name="description" content="호수에서 폭풍 바다까지 배를 타고 겨루는 낚시 대회! 갈매기와 바다 괴물에게 고기를 빼앗겨도, 마지막 저울이 멈출 때까지 당첨자를 알 수 없는 추첨 게임">
+    <meta name="author" content="Euiyun Edwin Kim">
+    <meta name="keywords" content="낚시 대회, 추첨, 게임, lottery, 액션, 낚시 게임, 월척, 물고기, 랜덤 뽑기, 당첨자 추첨, 내기, 제비뽑기">
+
+    <!-- Open Graph (카카오톡, 페이스북, 슬랙 등) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PLAYPICK">
+    <meta property="og:title" content="낚시 대회 – 월척으로 뽑는 당첨자 추첨 게임">
+    <meta property="og:description" content="호수에서 폭풍 바다까지 배를 타고 겨루는 낚시 대회! 갈매기와 바다 괴물에게 고기를 빼앗겨도, 마지막 저울이 멈출 때까지 당첨자를 알 수 없는 추첨 게임">
+    <meta property="og:url" content="https://playpick.euiyun.com/fishing-derby/">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/fishing-derby.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="낚시 대회 — PLAYPICK 추첨 게임">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/fishing-derby.jpg">
+    <meta name="twitter:title" content="낚시 대회 – 월척으로 뽑는 당첨자 추첨 게임">
+    <meta name="twitter:description" content="호수에서 폭풍 바다까지 배를 타고 겨루는 낚시 대회! 갈매기와 바다 괴물에게 고기를 빼앗겨도, 마지막 저울이 멈출 때까지 당첨자를 알 수 없는 추첨 게임">
+
+    <!-- 추가 SEO -->
+    <link rel="canonical" href="https://playpick.euiyun.com/fishing-derby/">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/fishing-derby.svg">
+    <link rel="apple-touch-icon" href="../assets/icons/fishing-derby.png">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0b2b3f">
+
+    <!-- 기타 리소스 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+:root{
+  color-scheme:dark;
+  --ink:#14203b;--coral:#ff6a55;--sun:#ffd23e;--foam:#fff6e2;--sea:#3fd0c0;--soft:#a9c8d3;--line:#ffffff21;
+  --big:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --start-bar-color:#0a2536eb;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  background:#092435;color:#f6fbfb;
+}
+*{box-sizing:border-box}
+body,h1,h2,ol,ul,p{margin:0}
+ol,ul{padding:0;list-style:none}
+button,textarea,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+body{height:100dvh;min-height:560px;overflow:hidden;display:grid;grid-template-columns:clamp(306px,24vw,350px) minmax(0,1fr)}
+
+/* Side bar: the harbour office */
+.panel{
+  position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;border-right:3px solid var(--ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='24' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='3'%3E%3Cpath d='M0 18c12 0 12-12 24-12s12 12 24 12 12-12 24-12'/%3E%3C/svg%3E"),
+    linear-gradient(175deg,#12506af2,#0c3249f5 46%,#0a2233);
+  backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
+.brand img{flex:none;width:42px;height:42px}
+.brand-name{flex:1;min-width:0;--home:#8fe9de}
+.brand h1{margin-top:2px;font:400 1.45rem/1.1 var(--big);white-space:nowrap}
+.icon-btn{position:relative;display:grid;place-items:center;height:38px;min-width:38px;padding:0;color:#e2f1f3;background:#ffffff12;border:1px solid #ffffff2b;border-radius:12px;font-weight:800;transition:background .15s,transform .1s}
+.icon-btn:hover{background:#ffffff28;color:#fff}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:9;padding:4px 9px;background:var(--ink);border:1px solid #ffffff33;border-radius:8px;font-size:.72rem;font-weight:650;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.brand .icon-btn::after{bottom:auto;top:calc(100% + 8px);left:auto;right:0;transform:none}
+.icon-btn:hover::after,.icon-btn:focus-visible::after{opacity:1}
+#sound .off,#sound.off .on{display:none}
+#sound.off .off{display:inline}
+.row{display:flex;align-items:center;justify-content:space-between}
+label,.row h2{font-size:.86rem;font-weight:750}
+#count{font-size:.78rem;font-weight:700;color:#8ff0c8;font-variant-numeric:tabular-nums}
+#count.bad{color:#ffb0a0}
+textarea,select{background:#061a28b8;border:1px solid #ffffff2b;border-radius:12px}
+textarea{display:block;width:100%;height:clamp(64px,11vh,112px);min-height:58px;max-height:26vh;resize:vertical;margin-top:7px;padding:10px 12px;font-size:.88rem;line-height:1.65}
+textarea::placeholder{color:#7f9dab}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.settings label{font-size:.78rem;color:#cfe4e9}
+select{display:block;width:100%;height:40px;margin-top:5px;padding:0 26px 0 12px;font-size:.88rem;font-weight:700;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23a9c8d3' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:16px}
+option{background:#0c3249}
+:disabled{opacity:.55;cursor:default}
+.controls{display:flex;gap:9px}
+.primary{flex:1;height:50px;border:2.5px solid var(--ink);border-radius:15px;color:#fff;font:400 1.18rem/1 var(--big);background:var(--coral);box-shadow:0 4px 0 var(--ink),inset 0 3px #ffffff4d;text-shadow:0 1.5px 0 #a72f24;transition:transform .08s,box-shadow .08s,filter .15s}
+.primary:hover{filter:brightness(1.07)}
+.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink),inset 0 3px #ffffff4d}
+#reset{width:50px;height:50px;border-radius:15px}
+.ranking{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:17px;border-top:1px solid var(--line)}
+.ranking .row{padding:11px 0 8px}
+#pill{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:800;color:var(--soft)}
+#pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.live #pill{color:var(--sun)}
+.live #pill::before{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3d7288 transparent;margin-right:-8px;padding-right:8px}
+#ranking{position:relative}
+#ranking li{position:absolute;inset:0 0 auto;transition:transform .34s cubic-bezier(.2,.9,.3,1.12)}
+#ranking button{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;height:39px;padding:0 11px 0 5px;text-align:left;background:#ffffff0e;border:1px solid #ffffff12;border-radius:11px;font-size:.88rem;font-weight:700}
+#ranking button:hover{background:#ffffff1f}
+#ranking canvas{width:32px;height:32px}
+#ranking i{font:800 .8rem system-ui;color:var(--soft);text-align:center}
+#ranking span,#podium span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ranking b{font-size:.82rem;font-variant-numeric:tabular-nums;color:#e3f3f5;white-space:nowrap}
+#ranking b small{font-size:.7rem;font-weight:650;color:var(--soft);margin-right:5px}
+#ranking .none b{color:#7f9dab;font-weight:600}
+#ranking .prize button{background:linear-gradient(90deg,#ffd23e47,#ffd23e17);border-color:#ffd23e8c}
+#ranking .prize i,#ranking .prize b{color:var(--sun)}
+#ranking .hooked button{box-shadow:inset 0 0 0 2px var(--coral)}
+#ranking .mine button{box-shadow:inset 4px 0 var(--sea)}
+
+/* The water */
+#game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#2a8f93;isolation:isolate}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:14px 16px;pointer-events:none}
+.sign{color:var(--ink);background:var(--foam);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+.wordmark{justify-self:start;font:400 clamp(1.15rem,2vw,1.7rem)/1 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;padding:5px 4px}
+#recordBox{min-width:172px;padding:5px 18px 7px;text-align:center}
+#recordName{display:block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:800;color:#5a6482}
+#record{display:block;font:400 1.65rem/1.05 var(--big);font-variant-numeric:tabular-nums;color:#d63a28}
+#recordBox.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.13) rotate(-1.5deg)}}
+.tools{display:flex;justify-content:flex-end;gap:8px;pointer-events:auto}
+#placeBox{display:flex;align-items:center;gap:8px;height:42px;padding:0 13px;font:400 1rem/1 var(--big);white-space:nowrap}
+#dots{display:flex;gap:4px}
+#dots i{width:9px;height:9px;border:2px solid var(--ink);border-radius:50%}
+#dots i.done{background:var(--ink)}
+#dots i.now{background:var(--coral)}
+#full{height:42px;width:42px;color:var(--ink);background:var(--foam);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+#full::after{display:none}
+#banner{position:absolute;left:50%;top:max(150px,21%);translate:-50% -50%;width:max-content;max-width:94%;padding:9px 30px 11px;text-align:center;pointer-events:none;color:#fff;background:var(--coral);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink)}
+#banner strong,#banner span{display:block}
+#banner strong{font:400 clamp(1.5rem,3.5vw,2.75rem)/1.12 var(--big);text-shadow:0 3px 0 #14203b66}
+#banner span{margin-top:2px;font-size:clamp(.82rem,1.25vw,1.02rem);font-weight:750}
+#banner span:empty{display:none}
+#banner.place{background:#1b93a5}
+#banner.mid{top:50%}
+#banner.low{top:60%}
+#banner.cool{background:#3d4fb8}
+#banner.gold{color:var(--ink);background:var(--sun)}
+#banner.gold strong{text-shadow:none}
+#banner.win{top:auto;bottom:74px;translate:-50% 0;color:var(--ink);background:var(--sun)}
+#banner.win strong{font-size:clamp(1.8rem,4.6vw,3.7rem);text-shadow:none}
+#banner.count{top:19%;padding:0;background:none;border:0;box-shadow:none}
+#banner.count strong{font-size:clamp(5rem,13vw,9rem);line-height:1;-webkit-text-stroke:18px var(--ink);paint-order:stroke fill;text-shadow:none}
+#callout{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(720px,92%);padding:8px 20px;border:2.5px solid var(--ink);border-radius:14px;text-align:center;font-size:clamp(.88rem,1.35vw,1.06rem);font-weight:800;word-break:keep-all;color:var(--ink);background:#fff6e2f2;box-shadow:0 3px 0 var(--ink);pointer-events:none}
+#callout:empty{display:none}
+#callout.hot{background:#ffd9cf}
+#callout.gold{background:#ffe88f}
+.copyright{position:absolute;bottom:4px;right:12px;font-size:.62rem;color:#ffffff73;pointer-events:none;user-select:none}
+#proof{position:absolute;left:12px;bottom:4px;font:600 .62rem ui-monospace,Menlo,monospace;color:#ffffff73;pointer-events:none}
+#lobby{position:absolute;inset:0 0 auto;display:grid;justify-items:center;gap:10px;padding:clamp(66px,11vh,110px) 20px 0;text-align:center}
+body:not(.playing):not(.over) :is(.wordmark,#recordBox,#placeBox){visibility:hidden}
+.playing #lobby,.over #lobby h2,.over #lobby p{display:none}
+.over #lobby{inset:auto 0 58px;padding:0}
+#lobby h2{font:400 clamp(3rem,8vw,6.2rem)/1 var(--big);color:var(--foam);-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--coral))}
+#lobby p{margin-top:4px;padding:3px 14px;border-radius:99px;font-size:clamp(.92rem,1.6vw,1.15rem);font-weight:800;color:#fff;background:#14203bbf;word-break:keep-all}
+#stageStart{flex:none;width:min(270px,74vw);height:62px;font-size:1.5rem;border-radius:20px;animation:bob 1.9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1deg)}}
+#pauseVeil{position:absolute;inset:0;display:none;place-items:center;background:#0a2233a3;backdrop-filter:blur(5px)}
+.paused #pauseVeil{display:grid}
+#resumeButton{flex:none;width:230px;height:62px;font-size:1.4rem}
+
+/* Dialogs */
+dialog{width:min(480px,94vw);max-height:94dvh;padding:24px;color:inherit;border:3px solid var(--ink);outline:1px solid #ffffff40;border-radius:26px;overflow:auto;background:linear-gradient(170deg,#165a75f5,#0b2c40fa 62%);box-shadow:0 30px 90px #0009;scrollbar-width:thin}
+dialog::backdrop{background:#04141fa6;backdrop-filter:blur(7px)}
+dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(26px) scale(.95);opacity:0}}
+#help h2{font:400 1.7rem/1.2 var(--big);margin-bottom:10px}
+#help p,#help li{font-size:.9rem;line-height:1.66;color:#e6f3f5;word-break:keep-all}
+#help ul{display:grid;gap:8px;margin:12px 0}
+#help li{padding:9px 13px;background:#ffffff12;border-radius:13px}
+#help b{color:var(--sun)}
+#help .primary{width:100%;margin-top:16px}
+#result{text-align:center;padding:0 24px 22px}
+#celebration{position:absolute;inset:0 0 auto;width:100%;height:330px;pointer-events:none}
+.hero-gap{height:214px}
+#result small.crew{position:relative;display:block;font-size:.82rem;font-weight:850;color:#8fe9de}
+#resultTitle{position:relative;font:400 clamp(1.9rem,8vw,2.9rem)/1.15 var(--big);color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;overflow-wrap:anywhere}
+#resultTitle:focus{outline:0}
+#resultTitle.many{font-size:1.5rem}
+#resultSub{font-size:.95rem;font-weight:750}
+#awards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:12px 0 10px}
+#awards div{padding:8px 6px;background:#ffffff14;border:1px solid #ffffff21;border-radius:13px}
+#awards small,#awards strong,#awards span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#awards small{font-size:.7rem;font-weight:800;color:#ffc2b5}
+#awards strong{font-size:.92rem}
+#awards span{font-size:.72rem;color:var(--soft)}
+#podium{display:grid;gap:4px;max-height:208px;overflow-y:auto;text-align:left;scrollbar-width:thin}
+#podium li{display:grid;grid-template-columns:20px 30px minmax(60px,1fr) auto;align-items:center;gap:8px;height:38px;padding:0 12px 0 8px;background:#ffffff10;border-radius:11px;font-size:.88rem;font-weight:750}
+#podium canvas{width:32px;height:32px}
+#podium b{text-align:center;color:var(--soft)}
+#podium em{font-style:normal;font-size:.78rem;color:#cfe4e9;font-variant-numeric:tabular-nums}
+#podium .gold{background:#ffd23e33}
+#podium .gold b,#podium .gold em{color:var(--sun)}
+#resultProof{margin:11px 0;font:600 .7rem ui-monospace,Menlo,monospace;color:#a9c8d3}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.ghost{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff33;font-size:.9rem;font-weight:800}
+.ghost svg{width:17px;height:17px}
+.ghost:hover{background:#ffffff2b}
+#result .primary{width:100%}
+.close{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px}
+.close::after{display:none}
+#toast{position:fixed;left:50%;bottom:calc(30px + var(--start-bar,0px));transform:translateX(-50%);z-index:20;width:max-content;max-width:92vw;padding:12px 19px;border-radius:14px;background:var(--ink);border:1px solid #ffffff4d;font-size:.88rem;font-weight:700;box-shadow:0 12px 40px #0008}
+#toast:empty{display:none}
+
+@media (max-height:760px) and (min-width:861px){
+  .brand{height:58px}.settings{margin:9px 0}.ranking{margin-top:12px}
+  textarea{height:62px}
+}
+@media (max-width:1080px) and (min-width:861px){
+  #placeBox #dots{display:none}
+}
+@media (max-width:860px){
+  /* The water first, then names and settings, then the standings. */
+  body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:auto;background:linear-gradient(#12506a,#0c3249 420px,#0a2233)}
+  .panel{display:contents}
+  .panel>*{order:2;margin-inline:16px}
+  .panel>.brand{order:0;height:62px}
+  #game{order:1;flex:none;height:min(70dvh,680px);min-height:430px;margin-bottom:16px;border-block:3px solid var(--ink)}
+  .ranking{order:3;flex:none;margin-top:0;border-top:0}
+  textarea{width:auto;height:92px;font-size:1rem}
+  select{font-size:1rem}
+  .top{padding:9px;gap:6px;grid-template-columns:auto 1fr}
+  .wordmark{display:none}
+  #recordBox{justify-self:start;min-width:112px;padding:3px 11px 4px}
+  #recordName{max-width:118px;font-size:.7rem}
+  #record{font-size:1.22rem}
+  #placeBox{height:38px;padding:0 10px;font-size:.86rem;gap:6px}
+  #dots i{width:7px;height:7px;border-width:1.5px}
+  #full{height:38px;width:38px;min-width:38px}
+  #banner{top:max(118px,20%);padding:7px 18px 9px}
+  #banner.win{bottom:64px}
+  #callout{bottom:22px;max-width:94%;padding:6px 13px;font-size:.84rem}
+  #lobby{padding-top:62px}
+  .scroll{flex:none;max-height:344px}
+}
+@media (max-width:860px) and (max-height:479px){
+  /* A phone on its side: the whole screen is water. */
+  #game{height:100dvh;min-height:280px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+}
+    </style>
+<link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 860px) and (min-height: 480px)">
+<script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
+</head>
+<body>
+<aside class="panel" aria-label="게임 설정과 순위">
+  <header class="brand">
+    <img src="../assets/icons/fishing-derby.svg" width="42" height="42" alt="">
+    <div class="brand-name"><a class="home-link" href="../" aria-label="PLAYPICK 홈"><span>PLAYPICK</span></a><h1>낚시 대회</h1></div>
+    <button type="button" class="icon-btn" id="sound" aria-label="소리 끄기" data-tooltip="소리 끄기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" class="icon-btn" id="helpButton" aria-label="게임 방법" data-tooltip="게임 방법">?</button>
+  </header>
+  <div class="row"><label for="participants">참가자 명단</label><span id="count"></span></div>
+  <textarea id="participants" maxlength="6000" spellcheck="false" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)&#10;예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+  <div class="settings">
+    <label>당첨 인원
+      <select id="winners">
+        <option value="1" selected>1명</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="5">5명</option>
+        <option value="10">10명</option>
+      </select>
+    </label>
+    <label>대회 길이
+      <select id="length">
+        <option value="short">짧게 (3곳)</option>
+        <option value="normal" selected>보통 (4곳)</option>
+        <option value="long">길게 (5곳)</option>
+      </select>
+    </label>
+  </div>
+  <div class="controls start-bar">
+    <button type="button" class="primary play-mark" id="start">낚시 시작</button>
+    <button type="button" class="icon-btn" id="reset" aria-label="초기화" data-tooltip="초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
+  </div>
+  <section class="ranking draw-board" aria-label="실시간 순위">
+    <div class="row"><h2>실시간 순위</h2><span id="pill">대기 중</span></div>
+    <div class="scroll"><ol id="ranking"></ol></div>
+    <button type="button" class="copy-result" id="copy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
+  </section>
+</aside>
+<main id="game" class="game-area" aria-label="낚시 대회 경기 화면">
+  <canvas id="canvas" role="img" aria-label="작은 배를 타고 누가 가장 무거운 물고기를 낚는지 겨루는 참가자들"></canvas>
+  <header class="top">
+    <div class="wordmark">낚시 대회</div>
+    <div class="sign" id="recordBox"><span id="recordName">1위 기록</span><strong id="record">0.00kg</strong></div>
+    <div class="tools">
+      <div class="sign" id="placeBox"><span id="placeName"></span><span id="dots" aria-hidden="true"></span></div>
+      <button type="button" class="icon-btn" id="full" aria-label="전체 화면" title="전체 화면">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="banner" hidden><strong></strong><span></span></div>
+  <div id="callout" role="status" aria-live="polite"></div>
+  <div id="proof"></div>
+  <div class="copyright">© 2025 Euiyun Edwin Kim. Licensed under the MIT License.</div>
+  <div id="lobby">
+    <h2>낚시 대회</h2>
+    <p>가장 무거운 한 마리를 낚으면 당첨!</p>
+    <button type="button" class="primary play-mark" id="stageStart">낚시 시작</button>
+  </div>
+  <div id="pauseVeil"><button type="button" class="primary play-mark" id="resumeButton">계속하기</button></div>
+</main>
+
+<dialog id="result" aria-labelledby="resultTitle">
+  <canvas id="celebration" aria-hidden="true"></canvas>
+  <button type="button" class="icon-btn close" id="resultClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div class="hero-gap"></div>
+  <small class="crew">오늘의 월척</small>
+  <h2 id="resultTitle" tabindex="-1" autofocus></h2>
+  <p id="resultSub"></p>
+  <div id="awards"></div>
+  <ol id="podium" aria-label="최종 순위"></ol>
+  <div id="resultProof"></div>
+  <div class="pair">
+    <button type="button" class="ghost" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0-1 7"/></svg>다시 보기</button>
+    <button type="button" class="ghost" id="resultCopy">전체 결과 복사</button>
+  </div>
+  <button type="button" class="primary play-mark" id="again">새 대회 시작</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">게임 방법</h2>
+  <p>모두가 배를 타고 여러 낚시터를 돌며 자동으로 낚시합니다. 대회가 끝났을 때 <b>가장 무거운 한 마리</b>를 가진 사람부터 정한 인원만큼 당첨됩니다.</p>
+  <ul>
+    <li><b>참가</b> 2~100명. 쉼표나 줄바꿈으로 구분하고, 같은 이름은 ‘영희*3’처럼 입력하세요.</li>
+    <li><b>기록</b> 한 사람이 가장 무거운 고기 한 마리만 배에 남깁니다. 여러 마리의 무게를 더하지 않습니다.</li>
+    <li><b>꿀꺽</b> 작은 고기가 걸린 줄에 큰 고기가 덤비기도 합니다. 통째로 삼키면 무게가 단숨에 늘어납니다.</li>
+    <li><b>엉킨 줄</b> 두 사람의 낚싯줄이 엉키면 고기가 상대 배로 넘어갈 수 있습니다.</li>
+    <li><b>훼방꾼</b> 갈매기와 바다 괴물이 선두권의 고기를 노립니다. 빼앗기면 빈손이 되고, 갈매기가 놓친 고기는 다른 배에 떨어지기도 합니다.</li>
+    <li><b>마지막 저울</b> 폭풍 바다에서 종료 종이 울리면, 아직 줄에 고기가 걸린 두 사람만 무게를 잽니다. 여기서 마지막 당첨자가 정해집니다.</li>
+  </ul>
+  <p>자리는 시작할 때마다 무작위로 섞으므로 입력 순서는 유불리에 영향이 없습니다. 끝까지 빈손이면 지금까지 낚은 고기가 많은 순서로 순위를 정합니다. 순위표의 이름을 누르면 그 사람을 응원하며 볼 수 있고, ‘다시 보기’는 같은 대회를 그대로 보여 줍니다.</p>
+  <button type="button" class="primary" id="helpClose">확인</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="../assets/roster.js"></script>
+<script src="../assets/seeded-draw.js"></script>
+<script id="simulation">
+'use strict';
+// Rendering-free, fixed 60 Hz contest. Weights are whole units of 10 g, and no two fish
+// weigh the same. After the opening shuffle everything goes by seat, state and the seeded
+// stream: nothing in here looks at a name or at the typing order.
+const FishingDerby = (() => {
+  const DT = 1 / 60, READY = 2.4, CAP = 42000;
+  // Heaviest and lightest of each kind, in kilograms.
+  const KINDS = {
+    can: { name: '빈 깡통', min: .05, max: .4, junk: true },
+    boot: { name: '헌 장화', min: .6, max: 2.4, junk: true },
+    tire: { name: '폐타이어', min: 5, max: 11, junk: true },
+    minnow: { name: '피라미', min: 0, max: .4 },
+    crucian: { name: '붕어', min: .25, max: 4 },
+    catfish: { name: '메기', min: 3, max: 130 },
+    anchovy: { name: '멸치', min: 0, max: .3 },
+    striped: { name: '줄돔', min: .3, max: 6 },
+    puffer: { name: '복어', min: 1.5, max: 16 },
+    octopus: { name: '문어', min: 8, max: 70 },
+    marlin: { name: '청새치', min: 45, max: 420 },
+    smelt: { name: '빙어', min: 0, max: .4 },
+    cod: { name: '대구', min: .3, max: 25 },
+    penguin: { name: '펭귄', min: 6, max: 30 },
+    halibut: { name: '왕광어', min: 14, max: 260 },
+    jelly: { name: '해파리', min: 0, max: 7 },
+    lantern: { name: '아귀', min: 3, max: 80 },
+    squid: { name: '대왕오징어', min: 40, max: 600 },
+    tuna: { name: '참치', min: 12, max: 420 },
+    sunfish: { name: '개복치', min: 60, max: 1000 },
+    shark: { name: '상어', min: 50, max: 1000 },
+    carp: { name: '황금 잉어', min: 60, max: 1000 },
+    monster: { name: '바다 괴물', min: 200, max: 1000 }
+  };
+  // mid: typical weight of an ordinary catch, big: what the place is famous for.
+  const PLACES = {
+    lake: { name: '새벽 호수', mid: .9, big: [18, 55], fish: ['minnow', 'crucian', 'catfish'], bait: ['minnow', 'crucian', 'catfish'] },
+    reef: { name: '산호 바다', mid: 3.4, big: [45, 120], fish: ['anchovy', 'striped', 'puffer', 'octopus', 'marlin'], bait: ['anchovy', 'puffer', 'marlin'] },
+    ice: { name: '얼음 바다', mid: 4, big: [45, 130], fish: ['smelt', 'cod', 'penguin', 'halibut'], bait: ['smelt', 'cod', 'halibut'] },
+    night: { name: '한밤의 심해', mid: 5, big: [50, 140], fish: ['jelly', 'lantern', 'squid'], bait: ['jelly', 'lantern', 'squid'] },
+    storm: { name: '폭풍 바다', mid: 15, big: [48, 150], fish: ['tuna', 'shark', 'sunfish', 'squid'], bait: ['anchovy', 'tuna', 'shark'] }
+  };
+  const kg = w => (w / 100).toFixed(2);
+
+  class Match {
+    constructor(labels, options, random) {
+      this.random = random;
+      this.n = labels.length;
+      this.winners = Math.max(1, Math.min(options.winners || 1, this.n - 1));
+      this.length = options.length || 'normal';
+      const seats = labels.map((label, id) => ({ id, label }));
+      // The only place where the list order matters: everybody gets a random seat.
+      for (let i = seats.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [seats[i], seats[j]] = [seats[j], seats[i]];
+      }
+      this.players = seats.map(({ id, label }, slot) => ({
+        id, label, slot, best: 0, kind: null, total: 0, state: 'idle', since: 0, dur: 1, delay: 0,
+        rest: .3 + random() * .7, depth: 0, surge: 0, sway: 0, fish: null, hunt: null, lost: 0, rank: 0,
+        stats: { fish: 0, junk: 0, lost: 0, gift: 0 }
+      }));
+      this.byId = [...this.players].sort((a, b) => a.id - b.id);
+      this.time = -READY;
+      this.phase = 'ready';
+      this.slow = 1;
+      this.queue = [];
+      this.events = [];
+      this.used = new Set();
+      this.scales = [];
+      this.target = null;
+      this.changes = 0;
+      this.top = null;
+      this.round = -1;
+      this.duel = null;
+      this.gull = null;
+      this.result = null;
+      this.plan = this.schedule();
+      this.place = this.plan[0].place;
+      this.shot = { name: 'wide', since: this.time, dur: READY, ids: [] };
+      this.T = 0;
+    }
+    // Between the lake and the storm lie one to three other waters, in any order.
+    schedule() {
+      const pick = list => list.splice(Math.floor(this.random() * list.length), 1)[0];
+      const waters = ['reef', 'ice', 'night'], acts = ['swallow', 'tangle'], plan = [];
+      plan.push({ place: 'lake', act: this.random() < .5 ? 'junk' : 'big', gull: false });
+      const count = { short: 1, normal: 2, long: 3 }[this.length] || 2;
+      const thief = Math.floor(this.random() * Math.min(2, count));
+      for (let i = 0; i < count; i++) plan.push({ place: pick(waters), act: acts.length ? pick(acts) : 'big', gull: i === thief });
+      plan.push({ place: 'storm', act: 'storm', gull: false });
+      return plan;
+    }
+
+    // ------------------------------------------------------------ helpers
+    say(type, data = {}) { this.events.push({ type, ...data }); }
+    at(delay, run) {
+      const item = { at: this.time + delay, run };
+      let i = this.queue.length;
+      while (i > 0 && this.queue[i - 1].at > item.at + 1e-9) i--;
+      this.queue.splice(i, 0, item);
+    }
+    view(name, dur, ids = [], data = {}) { this.shot = { name, since: this.time, dur, ids, ...data }; }
+    between(a, b) { return a + (b - a) * this.random(); }
+    gauss() { return Math.sqrt(-2 * Math.log(1 - this.random())) * Math.cos(2 * Math.PI * this.random()); }
+    one(list) { return list[Math.floor(this.random() * list.length)]; }
+    // A weight in kilograms becomes one nobody else has, in whole units.
+    unique(value) {
+      let w = Math.max(1, Math.min(99999, Math.round(value * 100)));
+      while (this.used.has(w)) w += w < 99990 ? 1 : -97;
+      this.used.add(w);
+      return w;
+    }
+    kindFor(place, w) {
+      const v = w / 100, fits = PLACES[place].fish.filter(k => v >= KINDS[k].min && v <= KINDS[k].max);
+      if (fits.length) return this.one(fits);
+      return PLACES[place].fish[v < 5 ? 0 : PLACES[place].fish.length - 1];
+    }
+    set(p, state, dur = 1, delay = 0) { p.state = state; p.since = this.time + delay; p.dur = dur; }
+    rank() { return [...this.players].sort((a, b) => b.best - a.best || b.total - a.total || a.slot - b.slot); }
+    // Everybody keeps only the heaviest fish.
+    keep(p, fish, how = 'catch') {
+      p.fish = fish;
+      if (!fish) return false;
+      p.total += how === 'catch' ? fish.w : 0;
+      if (how === 'catch') p.stats[KINDS[fish.kind].junk ? 'junk' : 'fish']++;
+      if (fish.w <= p.best) return false;
+      p.best = fish.w;
+      p.kind = fish.kind;
+      this.standing();
+      return true;
+    }
+    standing() {
+      const order = this.rank();
+      order.forEach((p, i) => p.rank = i + 1);
+      const top = order[0].best ? order[0].id : null;
+      if (top !== null && top !== this.top) {
+        if (this.top !== null) this.changes++;
+        this.top = top;
+      }
+    }
+    lose(p, how) {
+      p.lost = p.best;
+      p.stats.lost += p.best;
+      const fish = { kind: p.kind, w: p.best };
+      p.best = 0; p.kind = null; p.fish = null;
+      this.set(p, 'robbed');
+      this.standing();
+      this.say('lost', { id: p.id, how, w: fish.w, kind: fish.kind });
+      return fish;
+    }
+    // Who the camera follows: mostly people from the lower half, so that a big fish matters.
+    hero(except = []) {
+      const order = this.rank().filter(p => !except.includes(p));
+      const from = this.round && this.random() < .75 ? Math.floor(order.length / 2) : 0;
+      return order[from + Math.floor(this.random() * (order.length - from))];
+    }
+
+    // ------------------------------------------------------------ one round
+    next() {
+      const { place, act, gull } = this.plan[++this.round];
+      this.place = place;
+      this.scales = [];
+      this.target = null;
+      for (const p of this.players) { p.fish = p.hunt = null; p.surge = p.sway = p.depth = 0; this.set(p, 'idle'); }
+      this.view('arrive', .9);
+      this.say('place', { place, round: this.round, last: act === 'storm' });
+      this.at(.9, () => this.cast());
+      if (act === 'storm') return this.storm();
+
+      const stars = [this.hero()];
+      if (act === 'tangle') stars.push(this.hero(stars));
+      const [a, b] = stars, ids = stars.map(p => p.id), under = 1.65;
+      for (const p of stars) p.rest = Math.min(p.rest, .64);
+      const show = under + { junk: 1.5, big: 1.5, swallow: 2.7, tangle: 1.9 }[act], fight = act === 'junk' ? 1.5 : 1.2;
+      const leap = show + fight, weigh = leap + .62, review = weigh + 1.42, end = review + 1.2;
+      this.crowd(stars, under, review);
+      this.at(under, () => this.view('under', show - under, ids, { act }));
+
+      // How heavy: around the record, so the scale can go either way.
+      const record = this.rank()[0].best / 100, [low, high] = PLACES[place].big;
+      let w = Math.max(this.between(low, high), record * this.between(.72, 1.5));
+      let kind = null, other = null;
+      if (act === 'junk') { kind = this.one(['boot', 'boot', 'tire', 'can']); w = this.between(KINDS[kind].min, KINDS[kind].max); }
+      w = this.unique(Math.min(w, CAP / 100));
+      kind ||= act === 'swallow' ? PLACES[place].bait[2] : this.kindFor(place, w);
+      if (act === 'big' || act === 'junk') {
+        this.at(under + .1, () => this.lurk(a, null, act === 'junk' ? 9000 : w, show - under - .65));
+        this.at(show - .55, () => this.bite(a, { kind, w, dark: act === 'junk' ? 9000 : w }, leap - show + .55));
+        this.at(show - .55, () => this.slowly(.5, .3));
+      }
+      if (act === 'swallow') {
+        // A small fish is on the hook. Something bigger comes, and something bigger still.
+        const [first, second] = PLACES[place].bait, w1 = this.unique(this.between(.04, .28));
+        const w2 = w1 + this.unique(this.between(Math.max(3, KINDS[second].min), KINDS[second].max * .6));
+        this.at(under + .15, () => this.bite(a, { kind: first, w: w1 }, 9));
+        this.at(under + .45, () => { this.lurk(a, second, w2, .9); this.say('shadow', { id: a.id }); });
+        this.at(under + 1.35, () => { a.fish = { kind: second, w: w2, chain: [first] }; this.say('gulp', { id: a.id, kind: second, w: w2, step: 1 }); this.lurk(a, kind, w, show - under - 1.8); });
+        this.at(show - .45, () => { a.fish = { kind, w, chain: [first, second] }; a.hunt = null; this.say('gulp', { id: a.id, kind, w, step: 2 }); this.slowly(.5, .3); });
+      }
+      if (act === 'tangle') {
+        // Two lines, one big fish and one worthless one. Whose boat gets which is open.
+        kind = this.kindFor(place, w);
+        const junk = this.one(['boot', 'tire', 'can']), wj = this.unique(this.between(KINDS[junk].min, KINDS[junk].max));
+        const swap = this.random() < .6;
+        other = { kind: junk, w: wj, dark: w };
+        this.at(under, () => { this.lurk(a, null, w, .3); this.lurk(b, null, w, .55); });
+        this.at(under + .3, () => this.bite(a, { kind, w, dark: w }, leap - under - .3));
+        this.at(under + .55, () => this.bite(b, other, leap - under - .55));
+        this.at(under + 1, () => this.say('tangle', { id: a.id, by: b.id }));
+        this.at(leap + .3, () => {
+          if (swap) { [a.fish, b.fish] = [b.fish, a.fish]; }
+          this.say('sorted', { id: swap ? b.id : a.id, from: a.id, swap });
+        });
+      }
+      this.at(show, () => {
+        this.view('fight', fight, ids, { act });
+        this.say('fight', { id: a.id, by: b ? b.id : -1, act });
+        for (const p of stars) { p.since = this.time; p.dur = fight; p.state = 'fight'; }
+      });
+      this.at(leap, () => {
+        this.view('leap', .62, ids, { act });
+        this.slowly(.62, .4);
+        for (const p of stars) this.set(p, 'leap', .62);
+        this.say('leap', { id: a.id, kind: a.fish.kind, w: a.fish.w });
+      });
+      this.at(weigh, () => {
+        const p = b && b.fish.w > a.fish.w ? b : a, best = this.rank()[0];
+        this.view('weigh', 1.42, [p.id], { act });
+        for (const q of stars) this.set(q, 'show');
+        this.target = best.best ? { id: best.id, w: best.best } : null;
+        this.scales = [{ id: p.id, ...p.fish, shown: 0, since: this.time, run: KINDS[p.fish.kind].junk ? .5 : 1, stopped: false }];
+        this.say('weigh', { id: p.id });
+      });
+      this.at(review, () => {
+        for (const p of stars) this.keep(p, p.fish);
+        this.view('review', 1.2, [this.rank()[0].id]);
+        this.scales = []; this.target = null;
+      });
+      this.at(end - .65, () => this.say('leader', { id: this.top ?? -1, w: this.rank()[0].best }));
+      if (gull) this.at(end, () => this.thief());
+      this.at(end + (gull ? 3.1 : 0), () => this.next());
+    }
+    slowly(speed, seconds) { this.slow = speed; this.at(seconds, () => this.slow = 1); }
+    cast() {
+      this.view('cast', .8);
+      this.say('cast');
+      for (const p of this.players) this.set(p, 'cast', .55, this.random() * .3);
+    }
+    // Something swims up to the lure; without a kind it is only a shadow.
+    lurk(p, kind, w, dur) { p.hunt = { kind, w, from: this.time, to: this.time + dur }; }
+    // `dark` is how heavy a fish looks while nobody can tell what it is.
+    bite(p, fish, dur) {
+      p.fish = fish;
+      p.hunt = null;
+      this.set(p, 'fight', dur);
+      this.say('bite', { id: p.id, kind: fish.kind });
+    }
+    // Everybody the camera does not follow fishes at the same time.
+    crowd(stars, from, land, floor) {
+      const place = this.place, { mid } = PLACES[place];
+      for (const p of this.players) {
+        if (stars.includes(p)) continue;
+        const luck = this.random(), size = this.gauss(), when = from + this.random() * 1.6, up = land + this.random() * .5;
+        let fish = null;
+        const least = floor?.get(p);
+        if (least) fish = { w: this.unique(least) };
+        else if (luck > .22) fish = { w: this.unique(Math.min(CAP / 100, mid * Math.exp(size * 1.05))) };
+        else if (luck > .1) { const kind = this.one(['can', 'boot', 'boot', 'tire']); fish = { kind, w: this.unique(this.between(KINDS[kind].min, KINDS[kind].max)) }; }
+        if (fish && !fish.kind) fish.kind = this.kindFor(place, fish.w);
+        this.at(when, () => fish ? this.bite(p, fish, up - when) : this.set(p, 'wait'));
+        this.at(up, () => {
+          this.set(p, fish ? 'show' : 'miss');
+          const record = this.keep(p, fish);
+          this.say('land', { id: p.id, kind: fish?.kind, w: fish?.w ?? 0, record });
+        });
+      }
+    }
+
+    // A gull takes the fish of one of the leaders, unless it is beaten off,
+    // and may let it fall into somebody else's boat.
+    thief() {
+      const order = this.rank().filter(p => p.best), victim = order[this.random() < .72 ? 0 : Math.min(order.length - 1, 1 + Math.floor(this.random() * 2))];
+      const luck = this.random(), rest = this.players.filter(p => p !== victim), low = this.rank().filter(p => p !== victim).slice(Math.floor(rest.length / 2));
+      const lucky = luck > .42 ? this.one(low) : null, missed = luck < .2;
+      this.gull = { id: victim.id, to: lucky ? lucky.id : -1, missed, since: this.time, state: 'warn', kind: victim.kind, w: victim.best };
+      victim.fish = { kind: victim.kind, w: victim.best };
+      this.set(victim, 'proud');
+      this.view('gull', 3.1, [victim.id]);
+      this.say('gull', { id: victim.id, w: victim.best });
+      this.at(1.15, () => {
+        this.gull.state = missed ? 'missed' : 'carry';
+        this.gull.since = this.time;
+        this.slowly(.6, .25);
+        if (missed) { this.set(victim, 'guard'); this.say('guarded', { id: victim.id }); }
+        else this.lose(victim, 'gull');
+      });
+      if (!missed) this.at(2.15, () => {
+        const fish = { kind: this.gull.kind, w: this.gull.w };
+        this.gull.state = lucky ? 'drop' : 'eat';
+        this.gull.since = this.time;
+        if (!lucky) return this.say('eaten', { id: victim.id, ...fish });
+        this.view('gift', .95, [lucky.id]);
+        this.set(lucky, 'gift');
+        lucky.stats.gift++;
+        this.keep(lucky, fish, 'gift');
+        this.say('gift', { id: lucky.id, ...fish });
+      });
+      this.at(3.09, () => this.gull = null);
+    }
+
+    // ------------------------------------------------------------ the storm
+    storm() {
+      const k = this.winners;
+      // The storm brings big fish: whoever is in reach of a prize gets something worth defending.
+      const floor = new Map(this.rank().slice(0, k + 2).filter(p => p.best < 4000).map(p => [p, this.between(42, 125)]));
+      this.at(1.1, () => this.crowd([], .3, 1.35, floor));
+      this.at(1.8, () => this.view('review', 1.6, [], { rough: true }));
+      this.at(3.4, () => this.monster());
+      this.at(5.8, () => this.bell());
+    }
+    monster() {
+      const order = this.rank(), victim = order[this.random() < .75 ? 0 : Math.min(this.n - 1, 1)];
+      this.victim = victim;
+      victim.fish = { kind: victim.kind, w: victim.best };
+      this.set(victim, 'proud');
+      this.view('monster', 2.45, [victim.id]);
+      this.say('monster', { id: victim.id, w: victim.best });
+      this.at(1.2, () => { this.slowly(.6, .25); this.lose(victim, 'monster'); });
+    }
+    // The bell ends the contest. Only the two fish still on a line can change anything.
+    bell() {
+      const k = this.winners, order = this.rank(), out = order.slice(k);
+      let a, b, hold = null;
+      if (out.length > 1) {
+        hold = order[k - 1];
+        a = out.includes(this.victim) && this.random() < .65 ? this.victim : this.one(out);
+        const rest = out.filter(p => p !== a);
+        b = this.random() < .55 ? rest.at(-1) : this.one(rest);
+      } else [a, b] = [order[k], order[k - 1]];
+      const others = order.filter(p => p !== a && p !== b);
+      const line = hold ? hold.best / 100 : 0, best = others.length ? others[0].best / 100 : 0, cut = k > 1 ? others[k - 2].best / 100 : 0;
+      let less, more;
+      if (hold && this.random() < .26) { more = line * this.between(.93, .996); less = more * this.between(.68, .97); }
+      else if (k > 1) {
+        less = (this.random() < .5 && hold ? line : cut) * this.between(.7, .985);
+        more = this.random() < .6 ? best * this.between(1.02, 1.35) : Math.max(line, less) * this.between(1.02, 1.3);
+      } else if (!hold) { less = this.between(140, 620); more = less * this.between(1.01, 1.3); }
+      else if (this.random() < .5) { less = line * this.between(1.01, 1.45); more = less * this.between(1.01, 1.28); }
+      else { less = line * this.between(.72, .99); more = line * (this.random() < .4 ? this.between(2.2, 6) : this.between(1.02, 1.5)); }
+      const first = this.random() < .5, fish = [less, more].map((v, i) => {
+        const w = this.unique(v), rare = this.random();
+        let kind = this.kindFor('storm', w);
+        if (i && w > 15000 && rare < .7) kind = rare < .45 || w < 25000 ? 'carp' : 'monster';
+        return { kind, w };
+      });
+      if (fish[0].kind === fish[1].kind) fish[0].kind = ['shark', 'sunfish', 'tuna'].find(q => q !== fish[1].kind && fish[0].w / 100 >= KINDS[q].min && fish[0].w / 100 <= KINDS[q].max) || fish[0].kind;
+      const mine = first ? [fish[0], fish[1]] : [fish[1], fish[0]];
+      this.duel = { ids: [a.id, b.id], hold: hold ? hold.id : -1, line: hold ? hold.best : 0 };
+      const ids = this.duel.ids;
+      [a, b].forEach((p, i) => { p.fish = { ...mine[i], dark: fish[1].w }; p.rest = .7; p.depth = .68; this.set(p, 'fight', 3.75); });
+      this.view('bell', 1.05, ids);
+      this.say('bell', { hold: this.duel.hold, line: this.duel.line });
+      this.at(1.05, () => {
+        this.view('duel', 2.7, ids);
+        this.say('duel', { id: a.id, by: b.id, hold: this.duel.hold, line: this.duel.line });
+      });
+      this.at(3.75, () => {
+        this.view('duelLeap', .75, ids);
+        this.slowly(.5, .6);
+        for (const p of [a, b]) this.set(p, 'leap', .75);
+        this.say('duelLeap', { id: a.id, by: b.id });
+      });
+      this.at(4.5, () => {
+        this.view('duelWeigh', 4, ids);
+        for (const p of [a, b]) this.set(p, 'show');
+        this.target = hold ? { id: hold.id, w: hold.best } : null;
+        const marks = [fish[0].w, fish[1].w, hold && hold.best < fish[1].w ? hold.best : 0].sort((x, y) => x - y);
+        this.scales = [a, b].map(p => ({ id: p.id, ...p.fish, shown: 0, since: this.time, final: true, stopped: false }));
+        this.climb = { since: this.time, marks: marks.filter(Boolean), end: fish[1].w };
+        this.say('duelWeigh', { id: a.id, by: b.id });
+      });
+    }
+    // One needle speed for both scales: fast at first, slow around every weight that decides something.
+    readClimb(t) {
+      const { end, marks } = this.climb, soft = Math.max(60, end * .035), first = Math.max(0, marks[0] - soft);
+      if (t < 1.1) return first * (1 - (1 - t / 1.1) ** 1.7);
+      const u = Math.min(1, (t - 1.1) / 2.1);
+      return first + (end - first) * (u + (Math.sin(u * Math.PI * 2) * -.06) + (1 - (1 - u) ** 3 - u) * .55);
+    }
+    finish() {
+      const { ids } = this.duel;
+      for (const id of ids) this.keep(this.byId[id], this.byId[id].fish);
+      this.phase = 'win';
+      this.finishTime = this.time;
+      this.result = this.rank();
+      this.result.forEach((p, i) => p.rank = i + 1);
+      const won = this.result.slice(0, this.winners);
+      won.forEach(p => { p.won = true; p.fish = { kind: p.kind, w: p.best }; });
+      for (const p of this.players) this.set(p, p.won ? 'win' : 'cheer');
+      const last = won.find(p => ids.includes(p.id)) || this.byId[this.duel.hold];
+      this.view('win', 2.6, this.winners > 1 ? won.map(p => p.id) : [last.id]);
+      this.say('win', { id: last.id, w: last.best, held: last.id === this.duel.hold, best: this.result[0].id });
+      this.at(2.6, () => { this.phase = 'done'; this.say('done'); });
+    }
+
+    // ------------------------------------------------------------ clock
+    step() {
+      if (this.phase === 'done') return;
+      this.time += DT;
+      if (this.phase === 'ready') {
+        if (this.time < 0) return;
+        this.phase = 'play';
+        this.say('go');
+        this.next();
+      }
+      while (this.queue.length && this.queue[0].at <= this.time + 1e-9) this.queue.shift().run();
+      for (const p of this.players) this.angler(p);
+      for (const s of this.scales) if (!s.final) {
+        const u = Math.min(1, (this.time - s.since) / s.run);
+        const before = s.shown;
+        s.shown = Math.round(s.w * (1 - (1 - u) ** 2.6));
+        if (this.target && before < this.target.w && s.shown >= this.target.w) this.say('beat', { id: s.id, on: this.target.id });
+        if (u >= 1 && !s.stopped) { s.stopped = true; this.say('weighed', { id: s.id, kind: s.kind, w: s.w, record: this.target ? s.w > this.target.w : true }); }
+      }
+      if (this.climb && !this.result) {
+        const t = this.time - this.climb.since, needle = this.readClimb(t);
+        for (const s of this.scales) {
+          if (s.stopped) continue;
+          const before = s.shown;
+          s.shown = Math.max(s.shown, Math.min(s.w, Math.floor(needle)));
+          if (this.target && before < this.target.w && s.shown >= this.target.w) this.say('beat', { id: s.id, on: this.target.id, final: true });
+          if (t > 3.2) s.shown = s.w;
+          if (s.shown >= s.w) { s.stopped = true; this.say('stopped', { id: s.id, w: s.w, kind: s.kind, last: this.scales.every(q => q.stopped) }); }
+        }
+        if (this.scales.every(s => s.stopped)) { this.climb.done ??= this.time; if (this.time - this.climb.done > .55) this.finish(); }
+      }
+    }
+    angler(p) {
+      const t = this.time - p.since;
+      if (p.state === 'cast') {
+        p.depth = 0;
+        if (t >= p.dur) this.set(p, 'wait');
+      } else if (p.state === 'wait') p.depth += (p.rest - p.depth) * .07;
+      else if (p.state === 'fight') {
+        // The fish runs, the angler winds: a random tug of war around a steady climb.
+        const u = Math.min(1, Math.max(0, t / p.dur));
+        p.surge = p.surge * .95 + (this.random() - .5) * .16;
+        p.sway = p.sway * .97 + (this.random() - .5) * .14;
+        const goal = p.rest * (1 - .78 * u * u) + p.surge * .22;
+        p.depth += (Math.max(.08, Math.min(1.1, goal)) - p.depth) * .1;
+      }
+    }
+  }
+  return { Match, KINDS, PLACES, DT, READY, kg };
+})();
+</script>
+<script id="art">
+'use strict';
+// Every picture is drawn here at run time: the anglers and their boats, everything that
+// swims, and the waters they visit. One rule: navy ink around whatever matters, flat
+// colours with one hard shadow, no ink in the far background.
+const Art = (() => {
+  const TAU = Math.PI * 2, INK = '#14203b';
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const hex = h => h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : h.match(/\d+/g).slice(0, 3).map(Number);
+  const tone = (h, t) => css(mix(hex(h), t < 0 ? [24, 22, 70] : [255, 255, 255], Math.abs(t)));
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const smooth = u => { u = clamp(u); return u * u * (3 - 2 * u); };
+  function rng(seed) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let n = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
+      return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function surface(w, h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(w));
+    canvas.height = Math.max(1, Math.ceil(h));
+    return canvas;
+  }
+  const P = d => new Path2D(d);
+  const oval = (x, y, a, b = a, turn = 0) => { const p = new Path2D(); p.ellipse(x, y, a, b, turn, 0, TAU); return p; };
+  const box = (x, y, w, h, r) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
+  // Fill, one hard shadow from the lower left, ink.
+  function cel(x, path, base, { shade = -.24, dx = 3, dy = -4, line = 2.6, ink = INK } = {}) {
+    x.fillStyle = base;
+    x.fill(path);
+    if (shade) {
+      x.save();
+      x.clip(path);
+      const rest = new Path2D();
+      rest.rect(-900, -900, 1800, 1800);
+      rest.addPath(path, new DOMMatrix().translate(dx, dy));
+      x.fillStyle = tone(base, shade);
+      x.fill(rest, 'evenodd');
+      x.restore();
+    }
+    if (line) { x.strokeStyle = ink; x.lineWidth = line; x.stroke(path); }
+  }
+  const stroke = (x, path, color, width) => { x.strokeStyle = color; x.lineWidth = width; x.stroke(path); };
+  const dot = (x, a, b, r, color, ry = r) => { x.fillStyle = color; x.beginPath(); x.ellipse(a, b, r, ry, 0, 0, TAU); x.fill(); };
+  const glows = new Map();
+  function glow(x, a, b, r, color, alpha = 1) {
+    let c = glows.get(color);
+    if (!c) {
+      glows.set(color, c = surface(128, 128));
+      const y = c.getContext('2d'), g = y.createRadialGradient(64, 64, 0, 64, 64, 64), rgb = hex(color);
+      g.addColorStop(0, css(rgb, 1)); g.addColorStop(.25, css(rgb, .5)); g.addColorStop(.6, css(rgb, .12)); g.addColorStop(1, css(rgb, 0));
+      y.fillStyle = g; y.fillRect(0, 0, 128, 128);
+    }
+    x.save();
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha *= alpha;
+    x.drawImage(c, a - r, b - r, r * 2, r * 2);
+    x.restore();
+  }
+
+  // ---------------------------------------------------------------- anglers
+  const COATS = ['#ff5a4d', '#1fa3a8', '#ffb92e', '#5b7cfa', '#7ccb4a', '#ff8ab0', '#8a5bd8', '#f07b2c', '#38b6e8', '#d9405f', '#4f9d6b', '#f2e3c4'];
+  const HULLS = ['#f6efdc', '#e2574a', '#2d8fa6', '#f3b53c', '#6aa84f', '#c96f3a', '#7d6bd0', '#f08aa0'];
+  const SKIN = ['#ffd9b8', '#f7c69b', '#e8a878', '#c98457'], HAIR = ['#2f2a3a', '#7a4a2c', '#c8c6cf', '#e8a13c', '#a5402e'];
+  const HATS = 10;
+  function look(slot) {
+    const turn = Math.floor(slot / COATS.length), r = rng(slot * 77 + 5);
+    let coat = COATS[slot % COATS.length];
+    if (turn) coat = tone(coat, turn % 2 ? .22 + .06 * (turn % 3) : -.16 - .05 * (turn % 3)).replace(/rgba\((\d+),(\d+),(\d+),1\)/, (_, a, b, c) => '#' + [a, b, c].map(v => (+v).toString(16).padStart(2, '0')).join(''));
+    const hull = HULLS[(slot * 3 + turn) % HULLS.length];
+    return { coat, hull, band: hull === '#f6efdc' ? coat : '#fff6e2', vest: ['#ffd23e', '#ff7a3c', '#f7f3e6', '#3fd0c0'][(slot + turn * 2) % 4], hat: (slot * 7 + turn * 3) % HATS,
+      skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], face: (slot * 5 + turn) % 6, flag: (slot + turn) % 4, phase: r() * TAU, cache: new Map() };
+  }
+
+  function hat(x, l) {
+    const c = l.coat;
+    switch (l.hat) {
+      case 0: // bucket hat with a lure on it
+        cel(x, P('M-20-14C-19-34 19-34 20-14Z'), '#e9dcb4'); cel(x, P('M-31-6C-26-18 26-18 32-7C22-1-20 0-31-6Z'), '#d9c78f');
+        dot(x, 10, -20, 3.4, '#ff5a4d'); stroke(x, P('M10-17v5'), INK, 1.6); break;
+      case 1: // sou'wester
+        cel(x, P('M-21-10C-22-36 20-38 22-12Z'), '#ffcf33'); cel(x, P('M-40-2C-30-18 16-20 30-9C20-4-22 0-40-2Z'), '#ffc21a'); stroke(x, P('M-2-31C-3-24-3-18-2-13'), '#c98a10', 2); break;
+      case 2: // straw hat
+        cel(x, P('M-17-14C-16-34 16-34 17-14Z'), '#f3cf74'); stroke(x, P('M-16-17H16'), '#d9405f', 5);
+        cel(x, P('M-42-7C-24-19 24-19 42-8C26 0-26 1-42-7Z'), '#f6d988'); stroke(x, P('M-30-8C-14-13 14-13 30-9M-20-5C-8-8 8-8 20-5'), '#cf9d3f', 1.6); break;
+      case 3: // bobble hat
+        cel(x, P('M-25-7C-27-38 25-38 25-8C10-13-12-13-25-7Z'), c); cel(x, box(-27, -14, 54, 11, 5), tone(c, .55)); cel(x, oval(0, -34, 8), '#fff'); break;
+      case 4: // captain
+        cel(x, P('M-28-22C-18-36 22-37 30-24L23-12H-22Z'), '#ffffff'); cel(x, P('M-22-15H23L24-8H-22Z'), '#25345f'); cel(x, P('M4-9C16-13 28-8 32-2C22-3 12-4 4-4Z'), '#1b2646');
+        dot(x, 6, -21, 4.6, '#ffc531'); break;
+      case 5: // perm and sun visor
+        for (const [a, b, r] of [[-22, -4, 9], [-20, -16, 10], [-9, -25, 11], [6, -27, 11], [18, -19, 10]]) cel(x, oval(a, b, r), l.hair, { line: 2.2 });
+        cel(x, P('M-24-9C-10-19 16-19 25-9L43-3C30 4 12-4-24-3Z'), '#ff77ab'); break;
+      case 6: // towel headband, hair on top
+        cel(x, P('M-19-16C-26-34-10-30-9-37C-4-30 2-40 8-33C14-36 24-28 19-15Z'), l.hair); cel(x, P('M-26-7C-10-18 14-18 26-9L25-2C12-9-10-9-25 0Z'), '#ffffff'); cel(x, P('M-24-6L-38-12L-36-2ZM-24-4L-37 6L-28 6Z'), '#ffffff', { shade: 0 }); break;
+      case 7: // cap with a lamp
+        cel(x, P('M-25-8C-26-34 22-36 25-10Z'), tone(c, -.3)); cel(x, P('M10-13C24-18 40-12 44-5C32-7 20-7 10-6Z'), tone(c, -.45)); cel(x, oval(13, -20, 7), '#fff6a8'); break;
+      case 8: // fur hat with ear flaps
+        cel(x, P('M-24-12C-22-34 22-34 24-12Z'), '#a5673a'); cel(x, P('M-29-6C-31-20-20-22 0-21C20-22 31-20 28-7C16-13-16-13-29-6Z'), '#f1ddbb'); cel(x, P('M-28-9C-36 2-33 16-25 18C-18 14-19 2-20-8Z'), '#f1ddbb'); break;
+      case 9: // a fish for a hat
+        cel(x, P('M-36-26L-24-20C-14-34 18-36 33-15C20-8-12-6-24-14L-37-9L-33-18Z'), '#6fc4e8'); dot(x, 18, -21, 4.6, '#fff'); dot(x, 19.5, -21, 2.3, INK); stroke(x, P('M-2-28C2-22 2-17-1-12M8-29C12-23 12-17 9-12'), '#3a87b5', 1.8); break;
+    }
+  }
+  // The head looks to the right. Everything a face can say in this game.
+  function head(x, l, mood, t = 0, won = false) {
+    x.lineCap = x.lineJoin = 'round';
+    if (l.hat !== 5 && l.hat !== 8) cel(x, P('M-20-10C-28 2-25 14-18 17L-10 8Z'), l.hair, { line: 2.2 });
+    const jaw = mood === 'shock' ? 5 : mood === 'wow' ? 3 : 0;
+    const skull = P(`M-24-6C-25-26 24-27 26-5C28 ${8 + jaw} 17 ${21 + jaw} 2 ${21 + jaw}C-14 ${21 + jaw}-23 10-24-6Z`);
+    cel(x, skull, l.skin, { shade: -.12 });
+    cel(x, oval(-23, 1, 5.5, 7), l.skin, { shade: 0, line: 2.2 });
+    if (l.face === 2 || l.face === 5) { // beard
+      cel(x, P(`M-22 0C-24 ${22 + jaw}-8 ${32 + jaw} 4 ${31 + jaw}C20 ${30 + jaw} 27 16 25 2C20 8 14 6 4 8C-6 6-16 10-22 0Z`), l.hair, { line: 2.2 });
+    }
+    const red = mood === 'strain' ? .75 : mood === 'happy' || mood === 'wow' ? .5 : .28;
+    dot(x, -12, 7, 5, `rgba(255,86,86,${red})`, 3.6); dot(x, 24, 6, 3.4, `rgba(255,86,86,${red})`, 3.2);
+    // Mouth
+    const mouth = (d, fill) => { const p = P(d); if (fill) { x.fillStyle = fill; x.fill(p); } stroke(x, p, INK, 2.2); };
+    switch (mood) {
+      case 'happy': mouth('M-3 9C4 12 14 12 21 8C20 20 0 23-3 9Z', '#8d2036'); dot(x, 9, 16.5, 5, '#ff7d86', 2.6); break;
+      case 'wow': mouth('M3 14C3 5 17 5 17 14C17 25 3 25 3 14Z', '#8d2036'); break;
+      case 'shock': mouth('M0 14C0 7 20 7 20 14L18 26C16 31 4 31 2 26Z', '#8d2036'); x.fillStyle = '#fff'; x.fill(box(4, 9.6, 12, 4, 1.6)); break;
+      case 'strain': mouth('M-3 9H21V18H-3Z', '#fff'); stroke(x, P('M3 9v9M9 9v9M15 9v9M-3 13.5H21'), INK, 1.4); break;
+      case 'cry': mouth('M-1 19C1 8 18 8 20 18C14 14 6 14-1 19Z', '#8d2036'); break;
+      case 'fear': mouth('M-2 14l5-4 5 4 5-4 5 4 4-3'); break;
+      case 'smug': mouth('M0 13C8 17 17 14 21 7'); break;
+      case 'flat': mouth('M0 14H18'); break;
+      case 'focus': mouth('M4 14C9 12 14 12 18 14'); break;
+      default: mouth('M0 11C6 17 14 16 19 10');
+    }
+    // Eyes
+    for (const s of [-1, 1]) {
+      const a = 3 + s * 9.5, b = -7, big = mood === 'shock' || mood === 'wow' || mood === 'fear' ? 1.25 : 1;
+      if (mood === 'happy') { stroke(x, P(`M${a - 6} ${b + 3}Q${a} ${b - 8} ${a + 6} ${b + 3}`), INK, 3); continue; }
+      if (mood === 'strain') { stroke(x, s < 0 ? P(`M${a - 5} ${b - 5}L${a + 5} ${b}L${a - 5} ${b + 5}`) : P(`M${a + 5} ${b - 5}L${a - 5} ${b}L${a + 5} ${b + 5}`), INK, 3); continue; }
+      if (mood === 'cry') { stroke(x, P(`M${a - 6} ${b}Q${a} ${b + 6} ${a + 6} ${b}`), INK, 3); x.fillStyle = '#7fdcff'; const q = (t * 2.2) % 1; x.fill(P(`M${a - 4} ${b + 4}C${a - 8} ${b + 18} ${a - 7} ${b + 30} ${a - 3} ${b + 30}C${a + 3} ${b + 30} ${a + 5} ${b + 18} ${a + 4} ${b + 4}Z`)); dot(x, a - 2, b + 10 + q * 16, 1.8, '#fff'); continue; }
+      const w = oval(a, b, 6.6 * big, 8.2 * big);
+      x.fillStyle = '#fff'; x.fill(w);
+      const tiny = mood === 'shock' || mood === 'fear', px = mood === 'smug' ? 2.4 : mood === 'fear' ? Math.sin(t * 22) * 1.4 : 2;
+      dot(x, a + px, b + (mood === 'focus' ? 2 : 0), tiny ? 1.9 : 3.5, INK); if (!tiny) dot(x, a + px + 1.2, b - 1.6, 1.2, '#fff');
+      if (mood === 'smug' || mood === 'flat') { x.save(); x.clip(w); x.fillStyle = tone(l.skin, -.12); x.fillRect(a - 9, b - 11, 18, mood === 'flat' ? 11 : 9); x.restore(); stroke(x, P(`M${a - 6} ${b + (mood === 'flat' ? 0 : -2)}H${a + 6}`), INK, 2); }
+      stroke(x, w, INK, 2);
+      if (l.face === 3 && mood !== 'shock') stroke(x, P(`M${a + s * 5} ${b - 5}l${s * 4}-3M${a + s * 6} ${b - 1}l${s * 4}-1`), INK, 1.8);
+    }
+    // Brows
+    if (mood === 'focus') stroke(x, P('M-13-19L0-13M24-19L12-13'), l.hair, 4);
+    else if (mood === 'cry' || mood === 'fear') stroke(x, P('M-14-15L-2-20M23-15L11-20'), l.hair, 3.4);
+    if (l.face === 4 && !['happy', 'strain', 'cry', 'shock'].includes(mood)) { // sunglasses
+      cel(x, P('M-15-14H3L1-2C-4 3-11 3-14-3Z'), '#23264a', { shade: 0 }); cel(x, P('M6-14H24L22-3C18 3 10 3 8-2Z'), '#23264a', { shade: 0 }); stroke(x, P('M3-12H7'), INK, 3); stroke(x, P('M-11-11l5 6M11-11l5 6'), '#7fb4e8', 2);
+    }
+    // The nose is the pride of every angler.
+    cel(x, oval(15, 3, 9, 8), mix(hex(l.skin), [255, 90, 80], .42).reduce((s, v) => s + Math.round(v).toString(16).padStart(2, '0'), '#'), { shade: -.12, line: 2.4 });
+    dot(x, 17.5, 0, 2.4, 'rgba(255,255,255,.75)', 1.8);
+    if (l.face === 1 || l.face === 5) cel(x, P('M13 9C6 5-6 8-10 15C-2 15 6 15 13 12C18 15 25 14 31 13C28 7 20 6 13 9Z'), l.hair, { shade: 0, line: 2.2 }); // moustache
+    if (mood === 'shock') { x.save(); x.globalAlpha = .45; x.clip(skull); const g = x.createLinearGradient(0, -24, 0, 2); g.addColorStop(0, '#3c62c8'); g.addColorStop(1, '#3c62c800'); x.fillStyle = g; x.fillRect(-30, -30, 60, 40); x.restore(); }
+    hat(x, l);
+    if (won) { x.save(); x.translate(-2, [-27, -30, -28, -36, -30, -32, -34, -27, -28, -29][l.hat]); x.rotate(-.1); crown(x, 1); x.restore(); }
+    if (mood === 'strain') for (const [a, b, d] of [[-34, -10, 0], [36, -18, .5]]) { const q = (t * 2 + d) % 1; x.globalAlpha *= 1 - q; x.fillStyle = '#bdf1ff'; x.strokeStyle = INK; x.lineWidth = 1.6; const p = P(`M${a} ${b - q * 14}q-6 9 0 11q6-2 0-11Z`); x.fill(p); x.stroke(p); x.globalAlpha /= 1 - q || 1; }
+  }
+  function crown(x, s = 1) { x.save(); x.scale(s, s); cel(x, P('M-19 0L-23-20L-11-11L0-27L11-11L23-20L19 0Z'), '#ffd23e', { shade: -.12 }); dot(x, 0, -6, 3.2, '#ff5a4d'); dot(x, -11, -5, 2.2, '#38b6e8'); dot(x, 11, -5, 2.2, '#38b6e8'); x.restore(); }
+
+  function hull(x, l) {
+    const body = P('M-68-30C-40-16 30-14 70-36C70-14 58 8 44 14C16 20-20 20-42 14C-58 8-68-10-68-30Z');
+    cel(x, body, l.hull, { dy: -7, dx: 2 });
+    x.save(); x.clip(body);
+    stroke(x, P('M-72-16C-40-3 34-1 74-22'), l.band, 7);
+    stroke(x, P('M-72-2C-30 10 30 11 70-6'), tone(l.hull, -.3), 2);
+    x.restore();
+    stroke(x, body, INK, 2.8);
+    dot(x, 50, -13, 5.4, INK); dot(x, 50, -13, 2.6, '#fff'); // a painted eye, so the boat finds the fish
+  }
+  // The place in the boat is (0, 0) at the waterline. Returns nothing; tip() says where the rod ends.
+  function pose(o) {
+    const { state = 'idle', u = 0, t = 0, pull = 0 } = o, breath = Math.sin(t * 2.4 + (o.phase || 0));
+    let lean = breath * .02, angle = 1.02, bend = .06, hands = [[36, -46], [24, -39]], rod = true, hop = 0;
+    if (state === 'cast') {
+      const back = smooth(u / .45), out = smooth((u - .45) / .3);
+      angle = 1.05 + back * 1.35 - out * 1.95; lean = -.22 * back + .46 * out - .16 * smooth((u - .8) / .2); bend = -.35 * Math.sin(Math.PI * clamp((u - .35) / .5));
+      hands = [[36 + 4 * out - 6 * back, -56 - 14 * back + 14 * out], [24 + 4 * out - 4 * back, -46 - 12 * back + 10 * out]];
+    } else if (state === 'wait') { angle = .56 + breath * .03; hands = [[38, -42], [25, -37]]; bend = .12; }
+    else if (state === 'fight') { angle = 1.12 + pull * .12; lean = -.16 - pull * .2; bend = .45 + pull * .5; hands = [[40, -46], [26, -38]]; }
+    else if (state === 'leap') { angle = 1.35; lean = -.3; bend = .1; hands = [[44, -72], [32, -60]]; }
+    else if (state === 'show') { rod = false; lean = breath * .03; hands = [[42, -128 + breath], [-36, -127 + breath]]; }
+    else if (state === 'robbed') { rod = false; lean = .06; const w = Math.sin(t * 16) * 5; hands = [[46 + w, -106], [-42 + w, -104]]; }
+    else if (state === 'win' || state === 'cheer') { rod = false; hop = Math.abs(Math.sin(t * (state === 'win' ? 7 : 5) + (o.phase || 0))) * (state === 'win' ? 12 : 4); const w = Math.sin(t * 9 + (o.phase || 0)) * 6; hands = state === 'win' ? [[46, -112 - w], [-42, -112 + w]] : [[36 + w * .5, -52], [22 - w * .5, -52]]; }
+    else if (state === 'guard') { angle = 1.5 + Math.sin(t * 20) * .5; hands = [[44, -80], [32, -68]]; }
+    else if (state === 'miss') { angle = .3; hands = [[26, -38], [14, -36]]; lean = .1; }
+    return { lean, angle, bend, hands, rod, hop };
+  }
+  function tip(o) {
+    const q = pose(o), [hx, hy] = q.hands[0], L = 92;
+    return { hx, hy, cx: hx + Math.cos(q.angle) * L * .62, cy: hy - Math.sin(q.angle) * L * .62, x: hx + Math.cos(q.angle) * L * (1 - .25 * Math.abs(q.bend)) + 24 * q.bend, y: hy - Math.sin(q.angle) * L * (1 - .3 * Math.abs(q.bend)) + 58 * q.bend, rod: q.rod };
+  }
+  function person(x, l, o) {
+    const q = pose(o), mood = o.mood || 'calm';
+    const arm = (from, to) => {
+      const mx = (from[0] + to[0]) / 2 + (to[0] < 0 ? -9 : 5), my = (from[1] + to[1]) / 2 + 9, p = P(`M${from}Q${mx} ${my} ${to}`);
+      stroke(x, p, INK, 15); stroke(x, p, l.coat, 10); cel(x, oval(to[0], to[1], 7), l.skin, { shade: 0, line: 2.3 });
+    };
+    x.save();
+    x.translate(0, -q.hop);
+    const up = q.hands[1][0] < 0;
+    x.translate(-8, -20); x.rotate(q.lean); x.translate(8, 20);
+    if (up) arm([-16, -56], q.hands[1]);
+    cel(x, P('M-26-14C-30-52-18-64 2-64C22-64 30-50 26-14Z'), l.coat);
+    cel(x, P('M-22-20C-25-50-15-61-6-61L0-40L8-61C18-60 26-48 23-20Z'), l.vest, { dy: -3 }); // life vest
+    stroke(x, P('M-22-36H22'), INK, 4.4); stroke(x, P('M-22-36H22'), '#fff', 1.6); cel(x, box(-4, -40, 9, 8, 2), '#ff7a3c', { shade: 0, line: 2 });
+    x.save();
+    const nod = mood === 'strain' ? -.12 + Math.sin(o.t * 30) * .03 : mood === 'wow' ? -.1 : mood === 'cry' ? -.18 : mood === 'smug' ? -.08 : Math.sin((o.t || 0) * 1.7 + l.phase) * .03;
+    x.translate(2, -83); x.rotate(nod); x.scale(1.24, 1.24);
+    head(x, l, mood, o.t, o.won);
+    x.restore();
+    if (q.rod) {
+      const r = tip(o), a = Math.atan2(r.cy - r.hy, r.cx - r.hx);
+      const base = P(`M${r.hx - Math.cos(a) * 20} ${r.hy - Math.sin(a) * 20}L${r.hx} ${r.hy}Q${r.cx} ${r.cy} ${r.x} ${r.y}`);
+      stroke(x, base, INK, 6.4); stroke(x, base, '#d98b3a', 3); cel(x, oval(r.hx - Math.cos(a) * 2, r.hy - Math.sin(a) * 2 + 8, 6), '#cfd8e6', { shade: 0, line: 2.2 });
+      arm([-6, -52], q.hands[1]);
+      arm([10, -54], q.hands[0]);
+    } else arm(up ? [14, -56] : [10, -54], q.hands[0]);
+    if (!q.rod && !up) arm([-6, -52], q.hands[1]);
+    x.restore();
+  }
+  function flag(x, l, t) {
+    stroke(x, P('M-56-24V-86'), INK, 5); stroke(x, P('M-56-24V-86'), '#e8c27a', 2);
+    const w = Math.sin(t * 5 + l.phase) * 4, p = P(`M-56-86C-68 ${-90 + w}-78 ${-80 - w}-92 ${-84 + w}L-90 ${-60 + w}C-78 ${-56 - w}-68 ${-66 + w}-56-62Z`);
+    cel(x, p, l.coat, { line: 2.4 });
+    x.save(); x.clip(p);
+    if (l.flag === 0) dot(x, -74, -74 + w * .3, 6.5, '#fff');
+    else if (l.flag === 1) stroke(x, P(`M-96 ${-74 + w * .6}C-80-68-70-80-54-74`), '#fff', 6);
+    else if (l.flag === 2) { stroke(x, P('M-68-92V-54M-82-92V-54'), '#fff', 4.5); }
+    else { x.fillStyle = '#fff'; x.fill(P('M-56-88L-56-60L-76-74Z')); }
+    x.restore();
+    stroke(x, p, INK, 2.4);
+  }
+  function angler(x, l, o = {}) {
+    x.lineCap = x.lineJoin = 'round';
+    flag(x, l, o.t || 0);
+    person(x, l, o);
+    hull(x, l);
+  }
+  // Far boats are little pictures: one per angler, posture and mood.
+  function small(l, o) {
+    const state = o.state === 'cast' ? (o.u > .5 ? 'wait' : 'cast') : o.state, key = state + o.mood + (o.won ? 1 : 0);
+    let c = l.cache.get(key);
+    if (!c) {
+      l.cache.set(key, c = surface(240, 220));
+      const x = c.getContext('2d');
+      x.scale(1.2, 1.2); x.translate(100, 160);
+      angler(x, l, { ...o, state, t: .4, u: .3 });
+    }
+    return c;
+  }
+  function portrait(l, size = 72, mood = 'calm', won = false) {
+    const c = surface(size, size), x = c.getContext('2d');
+    x.scale(size / 84, size / 84); x.translate(40, 54); head(x, l, mood, 0, won);
+    return c;
+  }
+
+  // ---------------------------------------------------------------- everything on a hook
+  // 100 units long, mouth at (50, 0), looking right. `line` keeps the ink even at any size.
+  const scales = (x, path, color, step, w) => { x.save(); x.clip(path); x.strokeStyle = color; x.lineWidth = w; x.beginPath(); for (let a = -34; a < 26; a += step) for (let b = -34, i = 0; b < 34; b += step * .8, i++) { const q = a + (i % 2) * step / 2; x.moveTo(q, b - step * .5); x.quadraticCurveTo(q - step * .55, b, q, b + step * .5); } x.stroke(); x.restore(); };
+  function eye(x, a, b, r, mood, line, white = '#fff') {
+    if (mood === 'out') { stroke(x, P(`M${a - r * .7} ${b - r * .7}l${r * 1.4} ${r * 1.4}m0 ${-r * 1.4}l${-r * 1.4} ${r * 1.4}`), INK, line * 1.2); return; }
+    const e = oval(a, b, r); x.fillStyle = white; x.fill(e); stroke(x, e, INK, line);
+    const s = mood === 'shock' ? .32 : .52; dot(x, a + r * .22, b, r * s, INK); if (mood !== 'shock') dot(x, a + r * .42, b - r * .25, r * .17, '#fff');
+    if (mood === 'angry') stroke(x, P(`M${a - r * 1.1} ${b - r * 1.5}L${a + r * 1.2} ${b - r * .7}`), INK, line * 1.7);
+  }
+  const FISH = {};
+  // Round, slender, striped or scaled: most fish share this body.
+  function common({ h, top, belly, fin, tail = 1, er = 6, ex = 31, ey = -.28, mouth = 'o', paint, dorsal = 1 }) {
+    return (x, t, mood, w) => {
+      const wag = Math.sin(t * 9) * .22, body = P(`M50 1C44 ${-h * .62} 20 ${-h}-2 ${-h}C-20 ${-h}-28 ${-h * .3}-36 0C-28 ${h * .34}-18 ${h * .95} 2 ${h * .95}C24 ${h * .95} 44 ${h * .6} 50 1Z`);
+      x.save(); x.translate(-31, 0); x.scale(1 - Math.abs(wag) * .7, 1); x.rotate(wag * .5);
+      cel(x, P(`M4 0C-6 ${-6 * tail}-12 ${-19 * tail}-20 ${-20 * tail}C-16 ${-7 * tail}-16 ${7 * tail}-20 ${20 * tail}C-12 ${19 * tail}-6 ${6 * tail} 4 0Z`), fin, { line: w });
+      x.restore();
+      if (dorsal) { cel(x, P(`M18 ${-h * .85}C8 ${-h - 13 * dorsal}-10 ${-h - 13 * dorsal}-20 ${-h * .6}Z`), fin, { line: w }); cel(x, P(`M-4 ${h * .8}C-8 ${h + 9 * dorsal}-16 ${h + 9 * dorsal}-20 ${h * .5}Z`), fin, { line: w }); }
+      cel(x, body, top, { shade: 0, line: 0 });
+      x.save(); x.clip(body); x.fillStyle = belly; x.beginPath(); x.ellipse(6, h * .95, 52, h * .92, 0, 0, TAU); x.fill(); paint?.(x, body, w); x.restore();
+      stroke(x, body, INK, w);
+      cel(x, P(`M10 ${h * .15}C2 ${h * .1 + 4}-4 ${h * .4 + 8 + wag * 14} 0 ${h * .5 + 9 + wag * 14}C8 ${h * .5 + 7} 14 ${h * .4} 15 ${h * .25}Z`), fin, { line: w, shade: 0 });
+      eye(x, ex, h * ey, er, mood, w);
+      if (mood === 'shock' || mouth === 'o') { const m = oval(47, h * .16, mood === 'shock' ? 4.5 : 2.6, mood === 'shock' ? 5.5 : 3); x.fillStyle = '#8d2036'; x.fill(m); stroke(x, m, INK, w); }
+      else if (mouth === 'sad') stroke(x, P(`M47 ${h * .4}Q38 ${h * .1} 31 ${h * .46}`), INK, w * 1.1);
+      else stroke(x, P(`M48 ${h * .1}Q38 ${h * .55} 28 ${h * .3}`), INK, w * 1.1);
+    };
+  }
+  const tiny = (top, belly) => common({ h: 12, top, belly, fin: tone(top, .35), er: 7, ex: 32, ey: -.2, dorsal: .6, tail: .8 });
+  FISH.minnow = tiny('#7fa45a', '#f2efc9');
+  FISH.anchovy = tiny('#3f7fc4', '#eaf7ff');
+  FISH.smelt = tiny('#b8dcf2', '#ffffff');
+  FISH.crucian = common({ h: 24, top: '#c79a3c', belly: '#f6e3a4', fin: '#e07a3a', er: 7, mouth: 'smile', paint: (x, b, w) => scales(x, b, '#8f6a1f', 9, w * .7) });
+  FISH.striped = common({ h: 31, top: '#fdfdf4', belly: '#ffffff', fin: '#ffc531', er: 7.5, ey: -.2, tail: .9, dorsal: 1.2, paint: (x, b, w) => { x.fillStyle = '#2a2f55'; for (const a of [-24, -9, 7, 22]) x.fill(P(`M${a}-40C${a + 5}-14 ${a + 5} 14 ${a} 40L${a + 7} 40C${a + 12} 14 ${a + 12}-14 ${a + 7}-40Z`)); } });
+  FISH.cod = (x, t, mood, w) => { common({ h: 19, top: '#a58a5c', belly: '#f4ead0', fin: '#8a6f45', er: 8, ex: 30, ey: -.4, mouth: 'sad', paint: x => { for (const [a, b] of [[-20, -8], [-8, -13], [4, -8], [14, -14], [-14, 0], [-2, -2], [12, -3]]) dot(x, a, b, 2.4, '#6d5430'); } })(x, t, mood, w); stroke(x, P('M42 10q2 7-2 11'), INK, w * 1.1); };
+  FISH.tuna = common({ h: 21, top: '#24508f', belly: '#e6f0fa', fin: '#ffc531', er: 6.5, ey: -.3, tail: 1.25, dorsal: 1.1, mouth: 'smile', paint: (x, b, w) => { stroke(x, P('M44-3C20 4-16 2-36 0'), '#6fa3dd', w * 1.3); } });
+  FISH.catfish = (x, t, mood, w) => {
+    const wag = Math.sin(t * 7) * 6;
+    cel(x, P(`M-20-8C-34-14-40 ${-16 + wag}-50 ${-14 + wag}C-46 ${-2 + wag}-46 ${6 + wag}-50 ${14 + wag}C-38 ${15 + wag}-32 8-18 10Z`), '#4a5570', { line: w });
+    cel(x, P('M10-17C6-30-6-30-8-16Z'), '#5b6786', { line: w });
+    const b = P('M50 4C50-14 36-20 16-20C-6-20-22-12-34 0C-22 12-4 18 14 19C38 20 50 16 50 4Z');
+    cel(x, b, '#5f6d8f', { shade: 0, line: 0 }); x.save(); x.clip(b); dot(x, 18, 22, 44, '#d9d3c4', 13); for (const [a, c] of [[-10, -9], [2, -14], [-2, -4], [14, -12]]) dot(x, a, c, 2.6, '#46526f'); x.restore(); stroke(x, b, INK, w);
+    stroke(x, P('M49 4C40 14 24 12 14 5'), INK, w * 1.2); // a very wide smile
+    const s = Math.sin(t * 5) * 5; stroke(x, P(`M44 0C54 ${-6 + s} 60 ${4 + s} 66 ${-2 + s}M42 8C52 ${14 - s} 56 ${24 - s} 62 ${26 - s}M34 11C36 22 32 ${28 + s} 36 ${34 + s}`), INK, w * 1.1);
+    eye(x, 36, -9, 6, mood, w); eye(x, 24, -12, 5.4, mood, w);
+  };
+  FISH.puffer = (x, t, mood, w) => {
+    const puff = 1 + Math.sin(t * 4) * .03;
+    cel(x, P('M-30-4L-48-14L-44 2L-48 16L-30 6Z'), '#ffb14a', { line: w });
+    x.save(); x.scale(puff, puff);
+    x.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; x.moveTo(6 + Math.cos(a - .1) * 34, Math.sin(a - .1) * 32); x.lineTo(6 + Math.cos(a) * 44, Math.sin(a) * 41); x.lineTo(6 + Math.cos(a + .1) * 34, Math.sin(a + .1) * 32); } x.fillStyle = '#fff1c9'; x.fill(); x.strokeStyle = INK; x.lineWidth = w; x.stroke();
+    const b = oval(6, 0, 36, 34); cel(x, b, '#ffc04d', { shade: 0, line: 0 }); x.save(); x.clip(b); dot(x, 8, 26, 40, '#fff7e0', 24); for (const [a, c, r] of [[-14, -18, 4], [0, -26, 3.4], [-20, -4, 3], [-6, -11, 3]]) dot(x, a, c, r, '#c27a1f'); x.restore(); stroke(x, b, INK, w); x.restore();
+    cel(x, P(`M-6 4C-16 ${2 + Math.sin(t * 14) * 5}-18 14-6 13Z`), '#ffb14a', { line: w, shade: 0 });
+    eye(x, 30, -10, 8.5, mood, w); eye(x, 13, -12, 8.5, mood, w);
+    cel(x, oval(40, 8, 6, 4.4), '#ff8a8a', { line: w, shade: 0 }); stroke(x, P('M35 8H45'), INK, w); dot(x, 22, 6, 4, '#ff8a8a88', 2.6);
+  };
+  FISH.octopus = (x, t, mood, w) => {
+    for (let i = 0; i < 6; i++) { const y = -20 + i * 8, s = Math.sin(t * 5 + i) * 8, p = P(`M6 ${y * .7}C-12 ${y * 1.2}-24 ${y * 1.5 + s}-46 ${y * 1.6 - s}`); stroke(x, p, INK, 9 + w * 2); stroke(x, p, i % 2 ? '#e24d63' : '#f2637a', 9); }
+    cel(x, P('M4-18C10-34 46-32 50 0C46 32 10 34 4 18C-3 8-3-8 4-18Z'), '#f2637a', { line: w }); dot(x, 38, -16, 4, '#ffb0ba', 3); dot(x, 44, -8, 2, '#ffb0ba');
+    eye(x, 18, -10, 7.5, mood, w); eye(x, 18, 9, 7.5, mood, w); cel(x, oval(5, 0, 4.4, 5.4), '#ffb0ba', { line: w, shade: 0 }); dot(x, 5, 0, 1.8, INK);
+  };
+  FISH.squid = (x, t, mood, w) => {
+    const c = '#d95a8c';
+    for (let i = 0; i < 6; i++) { const y = -9 + i * 3.6, s = Math.sin(t * 6 + i * 1.3) * 5, p = P(`M10 ${y}C24 ${y * 1.8 + s} 36 ${y * 1.6 - s} ${i % 5 ? 42 : 52} ${y * (i % 5 ? 2.2 : 1) + s * .5}`); stroke(x, p, INK, 5 + w * 2); stroke(x, p, i % 2 ? c : '#f07ba6', 5); }
+    cel(x, P(`M-34-6L-50 ${-22 + Math.sin(t * 6) * 3}L-54 0L-50 ${22 - Math.sin(t * 6) * 3}L-34 6Z`), '#f07ba6', { line: w });
+    const b = P('M14-13C0-19-28-15-52 0C-28 15 0 19 14 13C18 5 18-5 14-13Z'); cel(x, b, c, { line: w }); x.save(); x.clip(b); for (const [a, q, r] of [[-30, -5, 3], [-18, 4, 2.4], [-10, -8, 3.2], [-26, 6, 2]]) dot(x, a, q, r, '#ff9fc2'); x.restore();
+    eye(x, 8, -8, 7, mood === 'shock' ? mood : 'angry', w, '#fff4b8'); eye(x, 8, 8, 7, mood, w, '#fff4b8');
+  };
+  FISH.marlin = (x, t, mood, w) => {
+    const g = Math.sin(t * 9) * .2;
+    x.save(); x.translate(-34, 0); x.scale(1 - Math.abs(g), 1); cel(x, P('M4 0C-6-4-10-20-18-26C-13-8-13 8-18 26C-10 20-6 4 4 0Z'), '#1f3f8e', { line: w }); x.restore();
+    cel(x, P('M18-8C14-26 4-34-6-30C-8-24-16-28-20-20C-22-14-26-12-30-5Z'), '#3f6fe0', { line: w }); stroke(x, P('M8-10L2-28M-2-10L-8-26M-12-9L-18-20'), '#1f3f8e', w * .8);
+    const b = P('M54-1L24-7C6-13-20-9-36 0C-20 9 4 12 22 7L30 3Z'); cel(x, b, '#2b57b8', { shade: 0, line: 0 }); x.save(); x.clip(b); dot(x, 0, 11, 46, '#e3ecff', 9); x.fillStyle = '#7fb0ff'; for (const a of [-22, -14, -6, 2, 10]) x.fillRect(a, -12, 2, 14); x.restore(); stroke(x, b, INK, w);
+    cel(x, P('M8 6C2 10-2 20 2 21C8 18 12 12 13 6Z'), '#1f3f8e', { line: w, shade: 0 }); eye(x, 18, -2, 4.6, mood === 'shock' ? mood : 'angry', w); stroke(x, P('M30 3Q22 6 17 4'), INK, w);
+  };
+  FISH.halibut = (x, t, mood, w) => {
+    const s = Math.sin(t * 6) * 2; cel(x, P(`M-30 0L-50 ${-13 + s}L-47 0L-50 ${13 + s}Z`), '#8a7048', { line: w });
+    const f = P('M44-4C30-34-14-36-34 0C-14 36 30 32 44 6Z'); cel(x, f, '#c9ad74', { line: w }); x.save(); x.clip(f); x.strokeStyle = '#8a7048'; x.lineWidth = w * .8; x.beginPath(); for (let a = -30; a < 44; a += 5) { x.moveTo(a, -36); x.lineTo(a - 3, -20); x.moveTo(a, 36); x.lineTo(a - 3, 20); } x.stroke(); x.restore();
+    const b = P('M50 2C40-22-8-25-32 0C-8 25 40 22 50 2Z'); cel(x, b, '#a5895a', { line: w }); for (const [a, c, r] of [[-12, -7, 4], [2, 9, 5], [-4, 3, 2.6], [12, -14, 3], [-20, 3, 3], [16, 12, 2.6]]) { dot(x, a, c, r, '#7e6539'); dot(x, a, c, r * .45, '#d9c08c'); }
+    eye(x, 34, -9, 6.5, mood, w); eye(x, 21, -12, 7.5, mood, w); stroke(x, P('M49 3C42 2 38 8 30 7C34 11 30 14 26 13'), INK, w * 1.2);
+  };
+  FISH.penguin = (x, t, mood, w) => {
+    const s = Math.sin(t * 12) * 9; cel(x, P('M-34-8L-50-14L-46-3ZM-34 8L-50 14L-46 3Z'), '#ffa12e', { line: w });
+    cel(x, P(`M4-12C-6 ${-28 - s}-16 ${-30 - s}-22 ${-24 - s}C-18-18-12-14-8-10Z`), '#1f2b4e', { line: w });
+    const b = P('M40 0C40-14 30-17 20-15C4-22-28-20-38 0C-28 20 4 22 20 15C30 17 40 14 40 0Z'); cel(x, b, '#2b3a66', { shade: 0, line: 0 }); x.save(); x.clip(b); dot(x, -6, 9, 26, '#ffffff', 13); dot(x, 27, 6, 9, '#ffffff', 8); x.restore(); stroke(x, b, INK, w);
+    cel(x, P('M37-4L52 1L37 6Z'), '#ffa12e', { line: w, shade: 0 }); eye(x, 28, -4, 5.6, mood === 'shock' ? mood : 'angry', w); cel(x, P(`M2 10C-8 ${22 + s}-18 ${24 + s}-24 ${20 + s}C-18 14-12 10-6 8Z`), '#1f2b4e', { line: w, shade: 0 });
+  };
+  FISH.jelly = (x, t, mood, w) => {
+    const s = Math.sin(t * 5); glow(x, 14, 0, 62, '#59e8ff', .5);
+    for (let i = 0; i < 5; i++) { const y = -16 + i * 8; stroke(x, P(`M2 ${y}C-12 ${y + 8 * Math.sin(t * 5 + i)}-26 ${y - 8 * Math.sin(t * 5 + i)}-46 ${y + 5 * Math.sin(t * 4 + i)}`), i % 2 ? '#8ff3ff' : '#d3a8ff', 3.4); }
+    x.save(); x.scale(1 + s * .05, 1 - s * .05); x.globalAlpha *= .92; cel(x, P('M4-26C40-34 50-14 50 0C50 14 40 34 4 26C10 20 0 14 6 8C-2 2-2-2 6-8C0-14 10-20 4-26Z'), '#7fe3ff', { line: w, ink: '#1a6f9c' }); x.restore();
+    dot(x, 36, -14, 5, '#ffffffcc', 3); eye(x, 24, -8, 5.4, mood, w); eye(x, 24, 8, 5.4, mood, w); stroke(x, P('M15-3Q11 0 15 3'), INK, w);
+  };
+  FISH.lantern = (x, t, mood, w) => {
+    const s = Math.sin(t * 3) * 4; cel(x, P('M-28-6L-50-18L-43 0L-50 18L-28 8Z'), '#4a3f7a', { line: w });
+    const rod = P(`M10-26C18-52 48-50 54 ${-28 + s}`); stroke(x, rod, INK, 3 + w * 1.6); stroke(x, rod, '#8a78c8', 3); glow(x, 54, -24 + s, 44, '#fff28a', .95); cel(x, oval(54, -23 + s, 6.5), '#fff9b8', { shade: 0, line: w });
+    const b = P('M44-8C36-32-10-38-30 0C-14 34 30 38 47 14Z'); cel(x, b, '#5f51a0', { line: w }); for (const [a, c] of [[-12, -14], [-18, 2], [-4, -22], [-6, 16]]) dot(x, a, c, 2.8, '#8a78c8');
+    const m = P('M46-7C28-2 14 0 4 4C14 20 32 22 48 14Z'); x.fillStyle = '#3a0f2c'; x.fill(m); stroke(x, m, INK, w);
+    x.fillStyle = '#fff'; for (const [a, c, d] of [[40, -5, 9], [31, -2, 10], [22, 0, 8], [13, 2, 6]]) { const p = P(`M${a - 3.6} ${c}h7.2l-3 ${d}Z`); x.fill(p); stroke(x, p, INK, w * .7); } for (const [a, c, d] of [[43, 16, 9], [34, 19, 9], [25, 17, 7]]) { const p = P(`M${a - 3.4} ${c}h6.8l-3 ${-d}Z`); x.fill(p); stroke(x, p, INK, w * .7); }
+    eye(x, 24, -17, 7, mood === 'shock' ? mood : 'angry', w, '#fff28a');
+  };
+  FISH.sunfish = (x, t, mood, w) => {
+    const s = Math.sin(t * 4) * 5; cel(x, P(`M-14-20C-20-40-22 ${-54 + s}-28 ${-56 + s}C-38 ${-44 + s}-34-28-28-14Z`), '#7f93ab', { line: w }); cel(x, P(`M-14 20C-20 40-22 ${54 - s}-28 ${56 - s}C-38 ${44 - s}-34 28-28 14Z`), '#7f93ab', { line: w });
+    cel(x, P('M-26-24C-44-20-46-10-40-6C-48-2-48 4-40 7C-46 12-42 22-26 24Z'), '#93a7bd', { line: w });
+    const b = P('M50 1C44-26 12-36-28-26C-34-10-34 10-28 26C12 36 44 26 50 1Z'); cel(x, b, '#b9c9d8', { line: w }); for (const [a, c, r] of [[-16, -14, 4], [-6, 14, 5], [-20, 6, 3], [4, -20, 3]]) dot(x, a, c, r, '#dfe9f1');
+    eye(x, 27, -8, 9, mood, w); const m = oval(47, 5, 4, 5.4); x.fillStyle = '#8d2036'; x.fill(m); stroke(x, m, INK, w); dot(x, 30, 9, 5, '#ff8a8a77', 3); cel(x, P(`M2-2C-10 ${-8 + s}-12 ${8 + s} 1 8Z`), '#7f93ab', { line: w, shade: 0 });
+  };
+  FISH.shark = (x, t, mood, w) => {
+    const g = Math.sin(t * 8) * .2; x.save(); x.translate(-32, 0); x.scale(1 - Math.abs(g), 1); cel(x, P('M4 0C-4-8-10-26-20-28C-14-10-14 4-16 16C-8 14-2 6 4 0Z'), '#6b7f9b', { line: w }); x.restore();
+    cel(x, P('M10-14C4-34-6-38-12-34C-8-26-10-18-12-12Z'), '#6b7f9b', { line: w });
+    const b = P('M52-5C38-19 8-21-10-15C-22-11-30-5-36 0C-26 8-8 15 10 15C24 15 34 13 38 9L52-5Z'); cel(x, b, '#8298b5', { shade: 0, line: 0 }); x.save(); x.clip(b); dot(x, 4, 16, 46, '#f3f7fb', 12); x.restore(); stroke(x, b, INK, w);
+    const m = P('M44 3C34 1 26 5 21 10C30 14 36 12 39 8Z'); x.fillStyle = '#8d2036'; x.fill(m); stroke(x, m, INK, w); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 4; i++) { const a = 25 + i * 4.6, c = 6.6 - i * 1.3; x.moveTo(a, c); x.lineTo(a + 4.4, c - 1.2); x.lineTo(a + 2.4, c + 4.4); } x.fill();
+    cel(x, P('M4 11C-4 14-12 28-8 30C2 28 12 20 14 12Z'), '#6b7f9b', { line: w, shade: 0 }); eye(x, 27, -7, 5.4, mood === 'shock' ? mood : 'angry', w); stroke(x, P('M12-6v8M7-6v8'), INK, w);
+  };
+  FISH.carp = (x, t, mood, w) => {
+    const s = Math.sin(t * 5) * 6; glow(x, 0, 0, 84, '#ffd23e', .5);
+    cel(x, P(`M-28-4C-40-14-50 ${-30 + s}-60 ${-28 + s}C-54-10-52-4-46 0C-54 8-56 ${16 - s}-60 ${28 - s}C-46 ${28 - s}-36 10-28 5Z`), '#ff7a3c', { line: w });
+    cel(x, P(`M22-19C12 ${-38 + s * .4}-12-40-26 ${-28 + s * .5}C-20-20-18-14-14-10Z`), '#ff7a3c', { line: w });
+    const b = P('M50 2C44-16 22-23 0-22C-20-20-28-8-34 0C-26 10-14 20 4 21C26 21 44 14 50 2Z'); cel(x, b, '#ffc928', { shade: 0, line: 0 }); scales(x, b, '#d98a12', 10, w * .8); x.save(); x.clip(b); dot(x, 6, 23, 44, '#fff3b8', 11); x.restore(); stroke(x, b, INK, w);
+    cel(x, P(`M12 8C2 10-8 ${24 + s}-4 ${28 + s}C8 24 18 16 18 9Z`), '#ff9a3c', { line: w, shade: 0 });
+    stroke(x, P(`M44 6C54 ${10 + s} 58 ${18 + s} 64 ${16 + s}M40 10C46 ${20 - s} 48 ${26 - s} 54 ${28 - s}`), '#ff7a3c', w * 1.6); eye(x, 32, -6, 7, mood === 'shock' ? mood : 'calm', w); if (mood !== 'shock') stroke(x, P('M24-14Q32-20 41-13'), INK, w * 1.3);
+    stroke(x, P('M48 5Q42 12 34 9'), INK, w * 1.2); x.save(); x.translate(26, -17); x.rotate(.25); crown(x, .5); x.restore();
+  };
+  FISH.monster = (x, t, mood, w) => {
+    const s = Math.sin(t * 4) * 4;
+    cel(x, P(`M-26-8C-38-12-44 ${-26 + s}-54 ${-22 + s}C-50-10-48 6-54 ${20 - s}C-42 ${22 - s}-34 12-24 10Z`), '#2c8c86', { line: w });
+    cel(x, P('M22-22L14-38L6-25L-4-38L-10-22L-20-30L-24-12Z'), '#ff8a4d', { line: w });
+    const b = P('M46-6C42-24 20-28-2-25C-20-22-28-10-32 0C-24 12-8 22 12 24C34 26 50 18 50 8Z'); cel(x, b, '#43b8a6', { line: w }); for (const [a, c, r] of [[-14, -8, 4.4], [-4, 6, 3.4], [-18, 5, 2.6], [2, -16, 3]]) dot(x, a, c, r, '#2c8c86');
+    const m = P('M49 4C36-1 20 2 10 8C20 20 42 22 50 10Z'); x.fillStyle = '#5a1238'; x.fill(m); stroke(x, m, INK, w); x.fillStyle = '#fff'; for (const p of [P('M16 13l3-11 5 12Z'), P('M36 16l4-13 5 11Z')]) { x.fill(p); stroke(x, p, INK, w * .8); }
+    eye(x, 34, -14, 7, mood, w, '#fff7a0'); eye(x, 19, -16, 6, mood, w, '#fff7a0'); eye(x, 27, -26, 5, mood, w, '#fff7a0');
+  };
+  FISH.can = (x, t, mood, w) => { cel(x, P('M-44-22L40-22C48-10 48 10 40 22L-44 22C-50 10-50-10-44-22Z'), '#d9dfe8', { line: w }); x.fillStyle = '#e2574a'; x.fillRect(-28, -21, 48, 42); stroke(x, P('M-28-21V21M20-21V21'), INK, w); cel(x, P('M-22 0C-14-12 2-12 8 0L14-7V7L8 0C2 12-14 12-22 0Z'), '#fff', { line: w * .8, shade: 0 }); dot(x, -13, -2, 2, INK); stroke(x, oval(43, 0, 7, 20), INK, w); stroke(x, P('M46-10L56-24'), '#9aa7ba', w * 2); };
+  FISH.boot = (x, t, mood, w) => { cel(x, P('M50-24L46 18L4 18C-4 18-8 26-20 28L-46 28C-52 14-44 2-30 0C-12-2-4-8-4-24Z'), '#6f8a4d', { line: w }); cel(x, P('M-52 26L-6 26L2 17L46 17V24L6 26L-4 36H-50Z'), '#3b4a2c', { line: w, shade: 0 }); cel(x, box(-8, -31, 61, 11, 4), '#92b065', { line: w, shade: 0 }); stroke(x, P('M8-14L12-6M18-12L16-2M-30 6C-24 8-22 14-22 20'), '#3b4a2c', w * 1.3); cel(x, P('M20 4L34 2L33 12L22 13Z'), '#e0b04a', { line: w * .9, shade: 0 }); for (const s of [[53, -10], [47, 2]]) stroke(x, P(`M${s}q6 5 2 12`), '#7fdcff', w * 1.4); };
+  FISH.tire = (x, t, mood, w) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; x.moveTo(Math.cos(a) * 44, Math.sin(a) * 44); x.lineTo(Math.cos(a) * 50, Math.sin(a) * 50); } x.strokeStyle = INK; x.lineWidth = 9; x.stroke(); const p = oval(0, 0, 45); p.addPath(oval(0, 0, 21)); x.fillStyle = '#434a60'; x.fill(p, 'evenodd'); stroke(x, p, INK, w * 1.2); stroke(x, oval(0, 0, 33), '#7d87a3', w * 1.2); cel(x, P('M-20 8C-8-2 8 0 12 14L20 10V24L12 18C4 30-14 26-20 8Z'), '#ffb14a', { line: w * .9, shade: 0 }); dot(x, -9, 10, 2.4, INK); };
+
+  const ROUND = { puffer: .82, sunfish: .86, halibut: .92, octopus: .95, jelly: 1.1, lantern: .95, penguin: 1.15, squid: 1.2, marlin: 1.2, can: .9 };
+  const FIXED = { can: 34, boot: 60, tire: 84 };
+  // How long something that heavy looks, in world units.
+  const size = (kind, w) => FIXED[kind] || Math.max(24, 45 * Math.cbrt(w / 100) * (ROUND[kind] || 1));
+  function fish(x, kind, len, t = 0, mood = 'calm') {
+    x.save();
+    x.scale(len / 100, len / 100);
+    x.lineCap = x.lineJoin = 'round';
+    FISH[kind](x, t, mood, Math.min(5.2, Math.max(1.1, 2.5 * 100 / len)));
+    x.restore();
+  }
+  // Something large and unknown, for as long as it is under water.
+  const SHADE = P('M50 2C40-20 12-28-12-20C-22-34-30-32-32-30C-28-24-28-16-28-12L-36-4C-44-14-50-20-58-20C-52-8-52 8-58 20C-48 20-42 12-34 6C-14 24 34 24 50 2Z');
+  function shadow(x, len, t, color = '#07142e') {
+    x.save(); x.scale(len / 100, len / 100 * (1 + Math.sin(t * 5) * .04));
+    x.fillStyle = color; x.globalAlpha *= .9; x.fill(SHADE);
+    x.globalAlpha /= .9; const b = Math.sin(t * 1.9) > .96 ? .15 : 1;
+    x.fillStyle = '#fffbd0'; x.fill(P(`M22 ${-7 * b}L38 ${-2 * b}C36 ${5 * b} 26 ${5 * b} 22 ${-7 * b}Z`));
+    x.fillStyle = INK; x.beginPath(); x.arc(31, -.4, 2.2 * b, 0, TAU); x.fill();
+    x.restore();
+  }
+  function gull(x, t, { flap = 1, mood = 'calm', full = 0 } = {}) {
+    x.lineCap = x.lineJoin = 'round';
+    const f = Math.sin(t * 11) * flap, wing = (s, c) => { x.save(); x.translate(-4, -8); cel(x, P(`M-10 0C-22 ${-40 * f - 12}-50 ${-62 * f - 18}-${s ? 84 : 70} ${-50 * f - 4}C-58 ${-34 * f + 8}-30 ${-8 * f + 12} 14 6Z`), c); cel(x, P(`M-${s ? 84 : 70} ${-50 * f - 4}C-70 ${-56 * f - 10}-64 ${-58 * f - 13}-58 ${-59 * f - 15}L-54 ${-34 * f + 5}Z`), '#39405c', { shade: 0 }); x.restore(); };
+    wing(0, '#c3cede');
+    cel(x, P('M-34-4L-60-10L-52 0L-60 8L-32 6Z'), '#e7edf5');
+    cel(x, P(`M36-10C30-22 14-20 6-14C-14-18-36-8-40 2C-30 ${18 + full * 22} 10 ${18 + full * 22} 24 6C32 4 36-2 36-10Z`), '#ffffff', { dy: -5 });
+    cel(x, P('M33-14L60-7C58 0 50 4 32 0Z'), '#ffb42e', { shade: 0 }); stroke(x, P('M34-6L58-5'), INK, 2);
+    eye(x, 24, -12, 6, mood, 2.2); if (mood !== 'out') stroke(x, P('M15-20L31-16'), INK, 3.4);
+    stroke(x, P('M-6 16l-4 12M4 16l2 12'), '#ffb42e', 4);
+    wing(1, '#e7edf5');
+  }
+  // The beast of the last water comes up behind the boats. Its mouth is at (0, 0).
+  function beast(x, open, t) {
+    x.lineCap = x.lineJoin = 'round';
+    for (const s of [-1, 1]) { const p = P(`M${s * 120} 210C${s * 190} 120 ${s * 200} ${20 + Math.sin(t * 3) * 14} ${s * 172} ${-60 + Math.sin(t * 3) * 20}C${s * 160} ${-90} ${s * 138} -76 ${s * 146} -54`); stroke(x, p, INK, 44); stroke(x, p, '#43b8a6', 37); for (let i = 0; i < 4; i++) dot(x, s * (184 - i * 6), 90 - i * 34, 7 - i, '#a8f0d8'); }
+    cel(x, P('M-96-90L-120-150L-70-120L-46-176L-10-128L26-180L52-122L100-156L98-88Z'), '#ff8a4d', { line: 5 });
+    cel(x, P('M-140 220C-160 20-130-120 0-122C130-120 160 20 140 220Z'), '#43b8a6', { line: 6, dx: 10, dy: -12 });
+    for (const [a, b, r] of [[-104, 60, 13], [-88, 98, 9], [106, 40, 11], [92, 84, 14], [-70, -88, 9], [74, -82, 8]]) dot(x, a, b, r, '#2c8c86');
+    const h = 12 + open * 62, m = P(`M-96-6C-60 ${-34 - open * 10} 60 ${-34 - open * 10} 96-6C84 ${h * 1.5}-84 ${h * 1.5}-96-6Z`);
+    x.fillStyle = '#5a1238'; x.fill(m); x.save(); x.clip(m); dot(x, 0, h * 1.25, 56, '#ff6f91', 30); x.restore(); stroke(x, m, INK, 6);
+    x.fillStyle = '#fff'; for (const a of [-70, -38, 38, 70]) { const p = P(`M${a - 13}-20L${a} ${Math.abs(a) > 50 ? 16 : 6}L${a + 13}-20Z`); x.fill(p); stroke(x, p, INK, 4); }
+    for (const [a, b, r] of [[-52, -66, 25], [52, -66, 25], [0, -90, 20]]) { const e = oval(a, b, r); x.fillStyle = '#fff7a0'; x.fill(e); stroke(x, e, INK, 5); dot(x, a + Math.sin(t * 2) * 3, b + 6, r * .42, INK); dot(x, a + 4, b, r * .15, '#fff'); }
+    stroke(x, P('M-84-98L-34-84M84-98L34-84'), INK, 9);
+  }
+  function lure(x, t) { x.save(); x.rotate(Math.sin(t * 3) * .25); cel(x, P('M0-9C7-4 7 6 0 13C-7 6-7-4 0-9Z'), '#ff5a4d', { shade: 0, line: 2.2 }); x.fillStyle = '#fff'; x.fill(P('M-4.6 2H4.6C4 7 2 10 0 12C-2 10-4 7-4.6 2Z')); stroke(x, P('M0 13v5c0 6-8 5-7 0'), '#dfe7f2', 2.4); x.restore(); }
+  function bell(x, t) {
+    x.save(); x.rotate(Math.sin(t * 17) * .42 * Math.max(.3, 1 - t * .5)); x.lineJoin = x.lineCap = 'round';
+    cel(x, oval(0, 74, 13), '#c98a10', { line: 4 }); cel(x, P('M-14-6C-46 2-44 44-62 66H62C44 44 46 2 14-6Z'), '#ffc531', { line: 5, dx: 6 }); cel(x, box(-70, 58, 140, 15, 7), '#ffb01a', { line: 5 }); cel(x, oval(0, -10, 13), '#c98a10', { line: 4 }); dot(x, -26, 32, 6, '#fff3b8', 16);
+    x.restore();
+  }
+
+  // ---------------------------------------------------------------- the scale
+  const digits = w => (w / 100).toFixed(2).padStart(6, '0');
+  // Hangs from the top; the hook is at (0, 0). Drawn 170 wide.
+  function balance(x, { shown, limit, hot, done, record, chain = true, t = 0 }) {
+    x.lineCap = x.lineJoin = 'round';
+    if (chain) {
+      stroke(x, P('M0-132V-900'), INK, 9); x.setLineDash([9, 7]); stroke(x, P('M0-132V-900'), '#cfd8e6', 4); x.setLineDash([]);
+      stroke(x, P('M0-14V2C0 12-14 12-13 0'), INK, 9); stroke(x, P('M0-14V2C0 12-14 12-13 0'), '#cfd8e6', 4.4);
+    }
+    cel(x, box(-86, -136, 172, 122, 24), record ? '#ffd23e' : '#ff6a55', { line: 4.4, dy: -6 });
+    cel(x, box(-75, -80, 150, 54, 10), '#0d1a33', { shade: 0, line: 3.4 });
+    // A little dial on top, its needle never quite still.
+    x.save(); x.beginPath(); x.rect(-80, -132, 160, 50); x.clip(); cel(x, oval(0, -84, 60, 42), '#fff8e6', { shade: 0, line: 3 });
+    for (let i = 0; i <= 8; i++) { const a = Math.PI + i / 8 * Math.PI; stroke(x, P(`M${Math.cos(a) * 54} ${-84 + Math.sin(a) * 37}L${Math.cos(a) * 46} ${-84 + Math.sin(a) * 31}`), INK, 2.2); }
+    const part = clamp(shown / (limit || 1)), a = Math.PI + part * Math.PI * .94 + .06 + (done ? 0 : Math.sin(t * 40) * .02); stroke(x, P(`M0-84L${Math.cos(a) * 48} ${-84 + Math.sin(a) * 34}`), '#e2352f', 4); dot(x, 0, -84, 6, INK); x.restore();
+    const text = digits(shown), lead = text.match(/^0{0,2}/)[0].length;
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '800 37px ui-monospace, Menlo, Consolas, monospace';
+    [...text].forEach((c, i) => { x.fillStyle = i < lead ? '#31456f' : done ? '#fff2a0' : hot ? '#ff9a7a' : '#7dffd0'; x.fillText(c, -70 + i * 18.6 + (i > 3 ? -6 : 0), -40); });
+    x.fillStyle = '#9fb4dd'; x.font = '800 17px system-ui'; x.fillText('kg', 44, -40);
+  }
+
+  return { TAU, INK, HATS, KINDS: Object.keys(FISH), rng, surface, css, mix, hex, tone, clamp, smooth, glow, cel, stroke, dot, P, oval, box, look, head, crown, angler, small, tip, portrait, fish, size, shadow, gull, beast, lure, bell, balance, digits };
+})();
+</script>
+<script id="waters">
+'use strict';
+// The five waters and the morning after the storm. Backgrounds are painted once, without
+// ink, and slide more slowly than the boats. World units: the front edge of the sea is
+// y = 0, the horizon v.hz above it, and everything below 0 is seen through the cut.
+const Waters = (() => {
+  const { TAU, surface, rng, tone, glow, clamp } = Art;
+  const DEEP = 520, W = 2800, SKY = 640, BED = 560, TOP = 330;
+  const LOOK = {
+    lake: { sky: ['#f58f7c', '#ffc18f', '#ffeec2'], sea: ['#fbd3a4', '#59b3a8', '#2a8f93'], deep: ['#2f9a97', '#17606f', '#0b3346'], foam: '#fff3d8', shade: '#0c3a4c', amp: 3 },
+    reef: { sky: ['#1f9cf0', '#6fd0ff', '#d9f8ff'], sea: ['#b8fbe9', '#35dccf', '#10aecb'], deep: ['#1fc6d6', '#1184b8', '#0b4a8c'], foam: '#ffffff', shade: '#0d3f7d', amp: 5 },
+    ice: { sky: ['#6fa9e6', '#b7dcf7', '#f8fdff'], sea: ['#eaf8ff', '#9fd3ee', '#5fa9da'], deep: ['#5cb0e0', '#2c6fb0', '#143a75'], foam: '#ffffff', shade: '#143a75', amp: 4 },
+    night: { sky: ['#090d33', '#1f2468', '#5a4aa8'], sea: ['#6c5cc0', '#2b3490', '#1a2068'], deep: ['#1d2575', '#0c1146', '#04061f'], foam: '#a9b8ff', shade: '#3a47b0', amp: 4 },
+    storm: { sky: ['#1b1d36', '#3c4263', '#8c8f8a'], sea: ['#7c8c92', '#3f6474', '#24495c'], deep: ['#2b5f70', '#123848', '#061722'], foam: '#e4f3f5', shade: '#04131c', amp: 15 },
+    clear: { sky: ['#5a7fe0', '#ffb489', '#fff2b0'], sea: ['#ffe7a8', '#6cc4c8', '#2b8fa8'], deep: ['#2b9fb0', '#176a86', '#0c3a58'], foam: '#fff8dc', shade: '#0c3a58', amp: 5 }
+  };
+  const band = (x, colors, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)); return g; };
+  // A row of hills or bergs: points from left to right, closed at the bottom.
+  function ridge(x, color, base, high, step, r, sharp = false) {
+    x.fillStyle = color; x.beginPath(); x.moveTo(0, base); let py = base - r() * high;
+    x.lineTo(0, py);
+    for (let a = 0; a < W + step; a += step) { const y = base - (.15 + r() * .85) * high; if (sharp) x.lineTo(a + step * (.3 + r() * .5), y); else x.quadraticCurveTo(a, py, a + step / 2, (py + y) / 2); py = y; }
+    x.lineTo(W, base); x.fill();
+  }
+  const cloud = (x, a, b, s, color, under) => { for (const [c, d] of [[under, 6 * s], [color, 0]]) { x.fillStyle = c; x.beginPath(); for (const [p, q, r] of [[-52, 0, 22], [-26, -16, 30], [8, -24, 36], [40, -10, 28], [66, 2, 18]]) { x.moveTo(a + p * s + r * s, b + q * s + d); x.arc(a + p * s, b + q * s + d, r * s, 0, TAU); } x.rect(a - 60 * s, b - 4 * s + d, 130 * s, 22 * s); x.fill(); } };
+  const pine = (x, a, b, h, color) => { x.fillStyle = color; x.beginPath(); for (let i = 0; i < 3; i++) { const y = b - h * (.28 + i * .24), w = h * (.26 - i * .06); x.moveTo(a - w, y + h * .2); x.lineTo(a, y - h * .2); x.lineTo(a + w, y + h * .2); } x.rect(a - h * .03, b - h * .2, h * .06, h * .2); x.fill(); };
+
+  const PAINT = {
+    lake(x, r, h) {
+      const g = x.createRadialGradient(W * .56, h - 40, 10, W * .56, h - 40, 420); g.addColorStop(0, '#fffbe0'); g.addColorStop(.12, '#fff0b8'); g.addColorStop(1, '#ffe0a000'); x.fillStyle = g; x.fillRect(0, 0, W, h);
+      x.fillStyle = '#fffbe6'; x.beginPath(); x.arc(W * .56, h - 62, 48, 0, TAU); x.fill();
+      ridge(x, '#e8a08f', h, 210, 190, r); ridge(x, '#c98490', h, 130, 150, r); ridge(x, '#8a6a86', h, 66, 110, r);
+      for (let i = 0; i < 90; i++) { const a = r() * W; if (Math.abs(a - W * .56) > 170) pine(x, a, h, 40 + r() * 62, i % 2 ? '#51607a' : '#435273'); }
+      x.fillStyle = '#fff3d84d'; for (let i = 0; i < 8; i++) { x.beginPath(); x.ellipse(r() * W, h - 20 - r() * 70, 220 + r() * 200, 9 + r() * 8, 0, 0, TAU); x.fill(); }
+    },
+    reef(x, r, h) {
+      x.fillStyle = '#fff7c0'; x.beginPath(); x.arc(W * .4, 150, 46, 0, TAU); x.fill(); glow(x, W * .4, 150, 190, '#fff3a0', .8);
+      for (let i = 0; i < 11; i++) cloud(x, i * W / 10 + r() * 90, 180 + r() * 330, .7 + r() * 1.1, '#ffffff', '#cdeefa');
+      for (const [a, s] of [[W * .28, 1.2], [W * .68, 1.6], [W * .92, .9], [W * .06, 1]]) {
+        x.fillStyle = '#3fae74'; x.beginPath(); x.ellipse(a, h, 150 * s, 44 * s, 0, Math.PI, TAU); x.fill(); x.fillStyle = '#ffe8a8'; x.beginPath(); x.ellipse(a, h + 4, 180 * s, 15 * s, 0, Math.PI, TAU); x.fill();
+        for (const [d, k] of [[-40, 1], [14, 1.3], [56, .9]]) { const px = a + d * s, py = h - 34 * s, q = 80 * s * k; x.strokeStyle = '#a8703f'; x.lineWidth = 9 * s; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 10 * s, py - q * .6, px + 26 * s, py - q); x.stroke(); x.strokeStyle = '#1f8f66'; x.lineWidth = 11 * s; x.lineCap = 'round'; for (let i = 0; i < 6; i++) { const an = Math.PI + i * .62; x.beginPath(); x.moveTo(px + 26 * s, py - q); x.quadraticCurveTo(px + 26 * s + Math.cos(an) * 28 * s, py - q - 26 * s, px + 26 * s + Math.cos(an) * 52 * s, py - q + 14 * s); x.stroke(); } }
+      }
+    },
+    ice(x, r, h) {
+      for (const [c, y] of [['#7dffd0', 120], ['#8fd6ff', 200], ['#c6a8ff', 90]]) { x.strokeStyle = c; x.globalAlpha = .2; for (let k = 0; k < 9; k++) { x.lineWidth = 16; x.beginPath(); for (let a = 0; a <= W; a += 60) x.lineTo(a, y + k * 11 + Math.sin(a * .004 + y) * 52); x.stroke(); } x.globalAlpha = 1; }
+      ridge(x, '#cfe6f6', h, 240, 170, r, true); ridge(x, '#a9cfe9', h, 150, 130, r, true);
+      for (let i = 0; i < 9; i++) { const a = i * W / 9 + r() * 120, s = .8 + r() * .9; x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(a - 110 * s, h); x.lineTo(a - 70 * s, h - 80 * s); x.lineTo(a - 20 * s, h - 130 * s); x.lineTo(a + 20 * s, h - 90 * s); x.lineTo(a + 60 * s, h - 100 * s); x.lineTo(a + 110 * s, h); x.fill(); x.fillStyle = '#8fc3e6'; x.beginPath(); x.moveTo(a + 110 * s, h); x.lineTo(a + 60 * s, h - 100 * s); x.lineTo(a + 20 * s, h - 90 * s); x.lineTo(a + 34 * s, h - 40 * s); x.lineTo(a + 6 * s, h); x.fill(); }
+    },
+    night(x, r, h) {
+      for (let i = 0; i < 260; i++) { x.fillStyle = i % 5 ? '#ffffffb0' : '#ffe9a8'; x.beginPath(); x.arc(r() * W, r() * (h - 60), .8 + r() * 2.2, 0, TAU); x.fill(); }
+      const mx = W * .6, my = h - 250; glow(x, mx, my, 420, '#8f8cff', .9); x.fillStyle = '#fff6d0'; x.beginPath(); x.arc(mx, my, 118, 0, TAU); x.fill(); x.fillStyle = '#ecdca8'; for (const [a, b, c] of [[-40, -30, 22], [30, 20, 30], [-20, 50, 14], [52, -46, 12], [-66, 22, 11]]) { x.beginPath(); x.arc(mx + a, my + b, c, 0, TAU); x.fill(); }
+      ridge(x, '#2a2a72', h, 70, 240, r); ridge(x, '#1b1c58', h, 34, 150, r);
+      const lx = W * .3; x.fillStyle = '#151a4c'; x.fillRect(lx - 60, h - 40, 120, 40); x.fillStyle = '#e8ecff'; x.beginPath(); x.moveTo(lx - 18, h - 36); x.lineTo(lx - 12, h - 170); x.lineTo(lx + 12, h - 170); x.lineTo(lx + 18, h - 36); x.fill(); x.fillStyle = '#e2574a'; x.fillRect(lx - 15, h - 128, 30, 24); x.fillRect(lx - 17, h - 76, 34, 24); x.fillRect(lx - 14, h - 196, 28, 9); x.fillStyle = '#fff2a0'; x.fillRect(lx - 10, h - 188, 20, 18); glow(x, lx, h - 178, 120, '#ffe89a', 1);
+    },
+    storm(x, r, h) {
+      for (let i = 0; i < 26; i++) cloud(x, r() * W, 60 + i * 17 + r() * 60, 1.6 + r() * 1.8, i % 2 ? '#2b2f4d' : '#363b5a', '#1a1c33');
+      x.fillStyle = '#c9cba84d'; x.fillRect(0, h - 90, W, 90); ridge(x, '#4b5868', h, 80, 130, r); ridge(x, '#384656', h, 46, 90, r);
+    },
+    clear(x, r, h) {
+      const g = x.createRadialGradient(W * .5, h - 10, 20, W * .5, h - 10, 560); g.addColorStop(0, '#fffdf0'); g.addColorStop(.2, '#fff0a8'); g.addColorStop(1, '#ffd98000'); x.fillStyle = g; x.fillRect(0, 0, W, h);
+      ['#ff6f6f', '#ffb04a', '#ffe65c', '#77dd8a', '#6fc6ff', '#b58bff'].forEach((c, i) => { x.strokeStyle = c; x.globalAlpha = .5; x.lineWidth = 17; x.beginPath(); x.arc(W * .5, h + 60, 560 - i * 17, Math.PI, TAU); x.stroke(); }); x.globalAlpha = 1;
+      x.fillStyle = '#fffbe6'; x.beginPath(); x.arc(W * .5, h, 86, Math.PI, TAU); x.fill(); for (let i = 0; i < 9; i++) cloud(x, i * W / 8 + r() * 90, 120 + r() * 300, .8 + r(), '#ffffff', '#ffd2b0');
+    }
+  };
+  const BEDS = {
+    lake(x, r) { ridge(x, '#1d5660', BED, 150, 220, r); ridge(x, '#123f4b', BED, 80, 160, r); for (let i = 0; i < 120; i++) { const a = r() * W, h = 70 + r() * 210; x.strokeStyle = i % 2 ? '#3a8f62' : '#2a7358'; x.lineWidth = 5 + r() * 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, BED); x.bezierCurveTo(a - 26, BED - h * .3, a + 28, BED - h * .6, a - 6, BED - h); x.stroke(); }
+      x.fillStyle = '#6d5a48'; for (const a of [W * .36, W * .7]) { x.beginPath(); x.moveTo(a - 120, BED - 60); x.quadraticCurveTo(a, BED - 10, a + 120, BED - 80); x.lineTo(a + 90, BED); x.lineTo(a - 90, BED); x.fill(); } },
+    reef(x, r) { ridge(x, '#0f5d9c', BED, 170, 260, r); ridge(x, '#f0d79a', BED, 50, 200, r); const C = ['#ff7d8c', '#ffb14a', '#c77dff', '#ff9fd0', '#ffe066']; for (let i = 0; i < 64; i++) { const a = r() * W, s = .6 + r() * 1.1, c = C[i % 5]; x.strokeStyle = x.fillStyle = c; x.lineCap = 'round'; if (i % 3 === 0) { x.lineWidth = 15 * s; for (const d of [-1, 0, 1]) { x.beginPath(); x.moveTo(a, BED); x.quadraticCurveTo(a + d * 12 * s, BED - 50 * s, a + d * 44 * s, BED - (100 - Math.abs(d) * 22) * s); x.stroke(); } } else if (i % 3 === 1) { x.beginPath(); x.ellipse(a, BED, 52 * s, 60 * s, 0, Math.PI, TAU); x.fill(); x.strokeStyle = tone(c, -.2); x.lineWidth = 4; for (let k = 1; k < 4; k++) { x.beginPath(); x.ellipse(a, BED, 13 * k * s, 60 * s, 0, Math.PI, TAU); x.stroke(); } } else { x.lineWidth = 9 * s; for (let k = -3; k < 4; k++) { x.beginPath(); x.moveTo(a, BED); x.quadraticCurveTo(a + k * 10 * s, BED - 60 * s, a + k * 21 * s, BED - (130 - k * k * 6) * s); x.stroke(); } } } },
+    ice(x, r) { ridge(x, '#1f5a9c', BED, 260, 150, r, true); ridge(x, '#18447f', BED, 130, 120, r, true); for (let i = 0; i < 16; i++) { const a = r() * W, s = .6 + r(); x.fillStyle = '#bfe9ff99'; for (const [d, h] of [[-26, 90], [0, 150], [28, 80]]) { x.beginPath(); x.moveTo(a + (d - 13) * s, BED); x.lineTo(a + (d * 1.6 - 6) * s, BED - h * s); x.lineTo(a + (d * 1.6 + 8) * s, BED - h * s * .94); x.lineTo(a + (d + 15) * s, BED); x.fill(); } } },
+    night(x, r) { ridge(x, '#0a0e3c', BED, 200, 180, r); ridge(x, '#060928', BED, 110, 120, r); for (let i = 0; i < 46; i++) { const a = r() * W, b = BED - r() * 120, c = ['#4dffd2', '#ff7de0', '#7db4ff', '#fff28a'][i % 4]; glow(x, a, b, 46, c, .6); x.strokeStyle = c; x.globalAlpha = .75; x.lineWidth = 4; x.beginPath(); x.moveTo(a, BED); x.quadraticCurveTo(a + 14, (b + BED) / 2, a, b); x.stroke(); x.globalAlpha = 1; x.fillStyle = c; x.beginPath(); x.arc(a, b, 5, 0, TAU); x.fill(); } },
+    storm(x, r) { ridge(x, '#0e3442', BED, 180, 200, r); x.fillStyle = '#1f2a33'; x.strokeStyle = '#33424c'; x.lineWidth = 13; x.save(); x.translate(W * .52, BED - 60); x.rotate(-.16); x.beginPath(); x.moveTo(-260, -90); x.quadraticCurveTo(0, -20, 250, -110); x.lineTo(200, 90); x.lineTo(-200, 90); x.fill(); x.beginPath(); x.moveTo(-60, -50); x.lineTo(-90, -290); x.moveTo(90, -60); x.lineTo(96, -240); x.moveTo(-140, -200); x.lineTo(-20, -220); x.stroke(); x.restore(); ridge(x, '#08222e', BED, 80, 140, r); }
+  };
+  BEDS.clear = BEDS.reef;
+
+  const cache = new Map();
+  function layer(kind, place) {
+    const key = kind + place;
+    if (cache.has(key)) return cache.get(key);
+    const h = kind === 'sky' ? SKY : BED, c = surface(W, h), x = c.getContext('2d');
+    (kind === 'sky' ? PAINT : BEDS)[place](x, rng(place.length * 97 + place.charCodeAt(0)), h);
+    cache.set(key, c);
+    return c;
+  }
+  const waveAt = (x, t, amp) => amp * (Math.sin(x * .011 + t * 1.5) + .5 * Math.sin(x * .026 - t * 2.2));
+
+  // v: what the camera sees, in world units: l, r, top, bottom and its middle cx.
+  function above(x, place, v, t, bolt = 0) {
+    const L = LOOK[place], w = v.r - v.l, HZ = v.hz, k = Math.max(.62, w / 2300);
+    x.fillStyle = band(x, L.sky, -HZ - 330, -HZ); x.fillRect(v.l, v.top, w, Math.max(0, -HZ - v.top + 2));
+    if (v.top < -HZ) {
+      x.drawImage(layer('sky', place), v.cx * .8 - W * k / 2, -HZ - SKY * k + 2, W * k, SKY * k);
+      if (bolt > 0) { x.fillStyle = `rgba(225,232,255,${bolt * .6})`; x.fillRect(v.l, v.top, w, -HZ - v.top); }
+    }
+    x.fillStyle = band(x, L.sea, -HZ, 0); x.fillRect(v.l, -HZ, w, HZ);
+    // Light on the water: short strokes that grow towards the viewer.
+    x.strokeStyle = L.foam; x.lineCap = 'round';
+    for (let i = 0; i < 90; i++) {
+      const q = ((i * .618) % 1), near = q * q, y = -HZ + 8 + near * (HZ - 20), s = .25 + near, a = ((i * 379.7 + t * (6 + 26 * near)) % 2200) - 1100 + v.cx * (1 - s) * .5;
+      if (a < v.l - 40 || a > v.r + 40) continue;
+      x.globalAlpha = (.24 + .3 * Math.sin(t * 2 + i)) * (place === 'storm' ? .7 : 1); if (x.globalAlpha <= .02) continue;
+      x.lineWidth = 1 + 3 * near; x.beginPath(); x.moveTo(a - 24 * s, y); x.quadraticCurveTo(a, y - 6 * s, a + 24 * s, y); x.stroke();
+    }
+    x.globalAlpha = 1;
+    if (place === 'lake' || place === 'ice') for (let i = 0; i < 16; i++) { // pads or floes between the boats
+      const q = ((i * .7548) % 1), near = q * q * .8, s = .25 + near * .9, y = -HZ + 16 + near * (HZ - 20), a = ((i * 541) % 2000) - 1000 + v.cx * (1 - s) * .4;
+      if (place === 'lake') { x.fillStyle = '#4f9d62'; x.beginPath(); x.ellipse(a, y, 30 * s, 8 * s, 0, .25, TAU - .1); x.lineTo(a, y); x.fill(); if (i % 3 === 0) { x.fillStyle = '#ff9fc0'; x.beginPath(); x.ellipse(a - 6 * s, y - 6 * s, 9 * s, 7 * s, 0, 0, TAU); x.fill(); } }
+      else { x.fillStyle = '#7fb8de'; x.beginPath(); x.ellipse(a, y + 7 * s, 62 * s, 14 * s, 0, 0, TAU); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(a, y, 62 * s, 13 * s, 0, 0, TAU); x.fill(); }
+    }
+  }
+  function below(x, place, v, t) {
+    if (v.bottom < 0) return;
+    const L = LOOK[place], w = v.r - v.l;
+    x.fillStyle = band(x, L.deep, 0, TOP + BED); x.fillRect(v.l, 0, w, v.bottom + 2);
+    x.save(); x.beginPath(); x.rect(v.l, 0, w, v.bottom + 2); x.clip();
+    if (v.bottom > TOP) { x.drawImage(layer('bed', place), v.cx * .35 - W / 2, TOP); x.fillStyle = L.deep[2]; if (v.bottom > TOP + BED - 1) x.fillRect(v.l, TOP + BED - 1, w, v.bottom - TOP - BED + 3); }
+    // Shafts of light
+    if (place !== 'night') for (let i = 0; i < 9; i++) {
+      const a = (i - 4) * 210 + v.cx * .3 + Math.sin(t * .4 + i) * 40, g = x.createLinearGradient(0, 0, 0, 480), k = place === 'storm' ? .07 : .17;
+      g.addColorStop(0, `rgba(255,255,230,${k})`); g.addColorStop(1, 'rgba(255,255,230,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(a, -10); x.lineTo(a + 60 + i % 3 * 20, -10); x.lineTo(a - 60 + i % 3 * 30, 480); x.lineTo(a - 190, 480); x.fill();
+    }
+    // Bubbles or plankton
+    for (let i = 0; i < 46; i++) {
+      const a = ((i * 197.3) % 1700) - 850 + v.cx * .8 + Math.sin(t + i) * 12, b = 720 - ((i * 83.7 + t * (20 + i % 5 * 9)) % 720);
+      if (place === 'night') { x.fillStyle = ['#4dffd2', '#ff7de0', '#7db4ff', '#fff28a'][i % 4]; x.globalAlpha = .35 + .4 * Math.sin(t * 2 + i); if (x.globalAlpha > .02 && x.globalAlpha < .9) { x.beginPath(); x.arc(a, b, 1.6 + i % 3, 0, TAU); x.fill(); } }
+      else { x.strokeStyle = '#ffffff'; x.globalAlpha = .3; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, 2 + i % 4 * 1.4, 0, TAU); x.stroke(); }
+    }
+    x.globalAlpha = 1;
+    x.restore();
+  }
+  // A strip of water in front of one row of boats, so that they sit in it.
+  function swell(x, place, y, s, v, t, front) {
+    const L = LOOK[place], amp = L.amp * s, step = 26 * s;
+    const path = new Path2D(); path.moveTo(v.l - 5, y + waveAt((v.l - 5) / s, t, amp));
+    for (let a = v.l - 5; a < v.r + step; a += step) path.lineTo(a, y + waveAt(a / s, t, amp));
+    const fill = new Path2D(path); fill.lineTo(v.r + step, y + (front ? 44 : 30 * s)); fill.lineTo(v.l - 5, y + (front ? 44 : 30 * s)); fill.closePath();
+    const g = x.createLinearGradient(0, y - amp, 0, y + (front ? 44 : 30 * s)), c = front ? L.deep[0] : Art.css(Art.mix(Art.hex(L.sea[1]), Art.hex(L.sea[2]), clamp(1 + y / v.hz))).replace('rgba', 'rgb').replace(',1)', ')');
+    if (front) { g.addColorStop(0, c + 'd0'); g.addColorStop(1, c + '00'); }
+    else { g.addColorStop(0, c); g.addColorStop(1, c.replace('rgb', 'rgba').replace(')', ',0)')); }
+    x.fillStyle = g; x.fill(fill);
+    x.strokeStyle = L.foam; x.globalAlpha = front ? .95 : .5; x.lineWidth = front ? 4 : 2.4 * s; x.lineJoin = 'round'; x.stroke(path); x.globalAlpha = 1;
+  }
+  return { DEEP, LOOK, above, below, swell, waveAt, layer };
+})();
+</script>
+<script id="stage">
+'use strict';
+// Reads the contest, never changes it. Camera, splashes and faces may use Math.random:
+// nothing in here can influence who catches what.
+const FACE = '"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+class Stage {
+  constructor(canvas, still) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.still = still;
+    this.quality = 1;
+    this.slowFrames = 0;
+    this.time = 0;
+    this.w = this.h = 100;
+    this.reset();
+  }
+  reset(m) {
+    this.parts = [];
+    this.words = [];
+    this.cams = [];
+    this.place = m?.place || 'lake';
+    this.wipe = this.trauma = this.flash = this.bolt = this.gold = 0;
+    this.nextBolt = 2;
+    this.spread = this.haze = 0;
+    this.deep = Waters.DEEP;
+    this.crossed = this.knot = false;
+    this.prey = null;
+    this.gulped = -9;
+    this.seen = null;
+    this.live = false;
+    if (m) this.seats(m);
+  }
+  resize() {
+    const r = this.canvas.parentElement.getBoundingClientRect();
+    this.w = Math.max(1, r.width);
+    this.h = Math.max(1, r.height);
+    this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 118, 90, 128, 128, 184);
+    g.addColorStop(0, 'rgba(6,16,44,0)'); g.addColorStop(1, 'rgba(6,16,44,.36)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    this.cams = [];
+    if (this.m) this.seats(this.m, true);
+  }
+  // Drop resolution if the machine cannot keep up, instead of stuttering.
+  pace(dt, work) {
+    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
+    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
+      this.quality = this.quality === 1 ? .75 : .55;
+      this.slowFrames = 0;
+      const cams = this.cams;
+      this.resize();
+      this.cams = cams;
+      return true;
+    }
+  }
+
+  // ---------------------------------------------------------------- the fleet
+  // Rows of boats on a sea in perspective, as many and as wide as the screen allows.
+  seats(m, keep) {
+    const old = keep && this.m === m ? this.order : null, aspect = this.w / this.h, n = m.n;
+    this.m = m;
+    let c = 2, rows, per;
+    for (;; c++) {
+      rows = Math.max(1, Math.round(c / (aspect * (n > 8 ? .85 : 1.2))));
+      per = Array.from({ length: rows }, (_, r) => c + Math.floor(r * .5));
+      if (per.reduce((a, b) => a + b, 0) >= n) break;
+    }
+    // Leave out what the last row does not need, one boat per row from the back.
+    // The front row keeps two: tangles and the last duel need both people there.
+    const least = r => r ? 1 : 2;
+    for (let spare = per.reduce((a, b) => a + b, 0) - n, r = rows - 1; spare > 0; spare--) {
+      if (per.every((q, i) => q <= least(i))) { per.pop(); rows--; r = rows - 1; continue; }
+      while (per[r] <= least(r)) r = (r + rows - 1) % rows;
+      per[r]--; r = (r + rows - 1) % rows;
+    }
+    const far = rows <= 3 ? .36 : rows <= 5 ? .24 : rows <= 7 ? .15 : .115, gap = 176;
+    this.spots = [];
+    per.forEach((count, r) => {
+      const s = 1 / (1 + far * r), y = -430 * (1 - s) * (rows > 3 ? 1.35 : 1), shift = r % 2 && count === per[0] ? .25 : 0;
+      for (let i = 0; i < count; i++) this.spots.push({ row: r, s, y, x: ((i - (count - 1) / 2) + (r % 2 ? shift : -shift * (rows > 1 && per[1] === per[0] ? 1 : 0))) * gap * s });
+    });
+    this.rows = rows;
+    this.span = Math.max(...this.spots.map(q => Math.abs(q.x) + 96 * q.s));
+    this.high = this.spots.at(-1);
+    this.horizon = (rows > 1 ? 62 : 96) - this.high.y;
+    this.order = old || m.players.map((_, i) => i);
+    this.front = per[0];
+  }
+  spot(slot) { return this.spots[this.order.indexOf(slot)]; }
+  // The people in the picture take the seats in the middle of the front row. Called only
+  // while nobody can see the fleet: under water or on a cut.
+  bring(slots) {
+    const start = Math.max(0, Math.floor((this.front - slots.length) / 2));
+    slots.slice(0, this.front).forEach((slot, i) => {
+      const from = this.order.indexOf(slot), to = Math.min(this.front - 1, start + i);
+      [this.order[from], this.order[to]] = [this.order[to], this.order[from]];
+    });
+  }
+  // Everything about one boat right now, in world units.
+  boat(m, p) {
+    const q = this.spot(p.slot), L = Waters.LOOK[this.place], t = this.time;
+    const lift = Waters.waveAt(q.x, t, L.amp) * q.s, tilt = (Waters.waveAt(q.x + 40, t, L.amp) - Waters.waveAt(q.x - 40, t, L.amp)) / 80;
+    const u = Art.clamp((m.time - p.since) / p.dur), drive = m.shot.name === 'arrive' ? 1 - Art.smooth((m.time - m.shot.since - .3) / .6) : 0;
+    const pull = p.state === 'fight' ? Art.clamp(.55 + p.surge * 1.4 + Math.sin(t * 9 + p.slot) * .12) : 0;
+    return { ...q, x: q.x - drive * 260 * q.s, y: q.y + lift, tilt: tilt * .7 + (p.state === 'fight' ? .05 + pull * .07 : 0) - drive * .12, u, pull, drive };
+  }
+  tipOf(b, o) {
+    const q = Art.tip(o), c = Math.cos(b.tilt), s = Math.sin(b.tilt);
+    return { x: b.x + (q.x * c - q.y * s) * b.s, y: b.y + (q.x * s + q.y * c) * b.s };
+  }
+  lureAt(b, p) { return { x: b.x + (84 + p.sway * 34) * b.s, y: b.row ? b.y + 16 * b.s : 26 + p.depth * this.deep }; }
+
+  // ---------------------------------------------------------------- effects
+  add(type, x, y, o) {
+    if (this.parts.length > (this.quality < 1 ? 160 : 380)) return;
+    this.parts.push({ type, x, y, vx: 0, vy: 0, g: 0, life: 1, t: 0, size: 6, grow: 0, color: '#fff', rot: 0, spin: 0, ...o });
+  }
+  splash(x, y, size, count = 18) {
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 1.5, v = size * (2.2 + Math.random() * 3.4);
+      this.add('drop', x + (Math.random() - .5) * size * .6, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 620, life: .7 + Math.random() * .5, size: Math.min(11, size * (.03 + Math.random() * .07)) + 2 });
+    }
+    this.add('crown', x, y, { size, life: .55 });
+    this.add('ripple', x, y, { size: size * .4, grow: size * 2.4, life: .8 });
+  }
+  bubbles(x, y, count, size) { for (let i = 0; i < count; i++) this.add('bubble', x + (Math.random() - .5) * size, y + (Math.random() - .5) * size * .6, { vx: (Math.random() - .5) * 40, vy: -50 - Math.random() * 110, life: .7 + Math.random() * .8, size: 3 + Math.random() * size * .09 }); }
+  say(text, x, y, color, size = 40, life = 1) {
+    if (this.words.some(q => q.text === text && q.t < .25)) return;
+    if (this.words.length > 6) this.words.shift();
+    this.words.push({ text, x, y, color, size, life, t: 0, tilt: (Math.random() - .5) * .16 });
+  }
+  shake(v) { if (!this.still) this.trauma = Math.min(1, this.trauma + v); }
+  blink(v) { this.flash = this.still ? v * .2 : v; }
+  handle(e, m, tracked) {
+    const p = e.id >= 0 ? m.byId[e.id] : null, few = m.n <= 14, wide = ['wide', 'cast', 'review', 'arrive', 'bell'].includes(m.shot.name);
+    const b = p && this.boat(m, p), l = b && this.lureAt(b, p);
+    switch (e.type) {
+      case 'place': this.wipe = 1e-6; this.nextPlace = e.place; this.crossed = this.knot = false; this.prey = null; break;
+      case 'sorted': this.crossed = e.swap; this.knot = false; break;
+      case 'bite':
+        if (b.row) this.add('ripple', l.x, l.y, { size: 4, grow: 60 * b.s, life: .6 });
+        else { this.bubbles(l.x, l.y, 7, 50); if (m.shot.name === 'under' && m.shot.ids.includes(p.id)) { this.say('덥석!', l.x, l.y - 60, '#ffe45c', 46); this.add('burst', l.x, l.y, { size: 60, life: .3 }); this.shake(.25); } }
+        break;
+      case 'gulp': this.gulped = m.time; this.bubbles(l.x, l.y - 30, 14, 110); this.say('꿀꺽!', l.x + 10, l.y - 84 - e.step * 24, '#ffe45c', 46 + e.step * 12, 1.1); this.add('burst', l.x, l.y, { size: 60 + e.step * 24, life: .34 }); this.shake(.25 + e.step * .15); break;
+      case 'tangle': this.knot = true; this.shake(.3); break;
+      case 'fight': this.splash(l.x, 4, 40, 10); break;
+      case 'leap': case 'duelLeap':
+        for (const id of [e.id, e.by].filter(id => id >= 0).concat(m.shot.ids.filter(id => id !== e.id && id !== e.by))) { const q = m.byId[id], w = this.boat(m, q), size = Math.min(170, 40 + Art.size(q.fish.kind, q.fish.w) * .45) * (this.stacked ? .62 : 1); this.splash(w.x + 84, 6, size, 30); }
+        this.shake(e.type === 'leap' ? .4 : .8); this.blink(.35); break;
+      case 'weighed': this.shake(.18); if (!FishingDerby.KINDS[e.kind].junk && e.record) this.add('burst', b.x + 150, -120, { size: 150, life: .35 }); break;
+      case 'land':
+        if (few && !b.row && wide) this.splash(b.x + 76, 4, 26, 6);
+        else if (wide) this.add('ripple', b.x + 60 * b.s, b.y + 8 * b.s, { size: 6, grow: 50 * b.s, life: .5 });
+        break;
+      case 'lost': this.prey = { kind: e.kind, w: e.w }; this.shake(.55); this.blink(.25); this.say(e.how === 'gull' ? '낚아챘다!' : '와구!', b.x - (e.how === 'gull' ? 0 : 128), b.y - (e.how === 'gull' ? 205 : 150) * b.s, '#ffb0a0', 46, 1.1); if (e.how === 'gull') for (let i = 0; i < 9; i++) this.add('feather', b.x, -150, { vx: (Math.random() - .5) * 220, vy: -60 - Math.random() * 90, g: 120, life: 1.5, size: 9, spin: 4, rot: Math.random() * 6 }); else { this.splash(b.x - 130, 8, 70, 12); this.splash(b.x + 190, 8, 70, 12); } break;
+      case 'guarded': this.shake(.5); this.say('딱!', b.x + 60, -200, '#ffe45c', 62, 1); this.add('burst', b.x + 60, -176, { size: 90, life: .35 }); for (let i = 0; i < 12; i++) this.add('feather', b.x + 60, -180, { vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 90, g: 120, life: 1.5, size: 9, spin: 4, rot: Math.random() * 6 }); break;
+      case 'eaten': this.say('꺼억~', 90, -420, '#fff', 40, 1.1); break;
+      case 'monster': this.shake(.5); break;
+      case 'beat': this.shake(e.final ? .45 : .2); break;
+      case 'stopped': this.shake(.25); break;
+      case 'win': this.nextPlace = 'clear'; this.gold = 1e-6; this.blink(.7); this.shake(.5); break;
+    }
+  }
+  advance(m, sim, real) {
+    const t = this.time += sim;
+    if (this.wipe) {
+      const before = this.wipe;
+      this.wipe += real / 1.05;
+      if (before < .47 && this.wipe >= .47) { this.place = this.nextPlace; this.parts = []; this.words = []; }
+      if (this.wipe >= 1) this.wipe = 0;
+    }
+    if (this.gold) { this.gold = Math.min(1, this.gold + real / .8); if (this.gold > .3) this.place = 'clear'; }
+    for (const q of this.parts) { q.t += sim / q.life; q.vy += q.g * sim; q.x += q.vx * sim; q.y += q.vy * sim; q.rot += q.spin * sim; q.size += q.grow * sim; }
+    this.parts = this.parts.filter(q => q.t < 1 && !(q.type === 'drop' && q.y > 24 && q.vy > 0));
+    for (const q of this.words) q.t += real / q.life;
+    this.words = this.words.filter(q => q.t < 1);
+    this.trauma = Math.max(0, this.trauma - real * 1.5);
+    this.flash = Math.max(0, this.flash - real * 2.6);
+    this.bolt = Math.max(0, this.bolt - real * 3);
+    if (this.place === 'storm' && t > this.nextBolt) { this.nextBolt = t + 1.6 + Math.random() * 2.6; this.bolt = this.still ? .15 : 1; }
+    this.direct(m, real);
+  }
+
+  // ---------------------------------------------------------------- camera
+  // One wanted picture per shot: middle, width and height in world units.
+  frame(m, id, w, h) {
+    const { name, since, dur, ids } = m.shot, a = w / h, u = Art.clamp((m.time - since) / dur), p = m.byId[id ?? ids[0]], b = p && this.spot(p.slot);
+    const wide = (tight = 1) => {
+      const top = this.high.y - 175 * this.high.s, width = (this.span * 2 + 30) * tight, height = Math.max(330, (110 - top) * 1.24 * tight), need = Math.max(height, width / a);
+      return { x: 0, y: (top + 96) / 2 + (need - height) * -.02 - (h > w ? 0 : need * .03), h: need };
+    };
+    const line = () => {
+      const l = this.lureAt(b, p), size = p.fish ? Art.size(p.fish.kind, p.fish.dark || p.fish.w) : 60, top = this.stacked ? -178 : -212, bottom = Math.max(120, l.y + size * (this.stacked ? .4 : .62) + 26), need = Math.max(bottom - top, 330 / a);
+      return { x: b.x + 28, y: (top + bottom) / 2, h: need };
+    };
+    const hang = () => {
+      const s = this.gear(m, p, a, h, id === m.shot.ids[0]);
+      return { x: b.x + s.dx * .5 - 4, y: s.mid, h: s.h };
+    };
+    switch (name) {
+      case 'under': {
+        const l = this.lureAt(b, p), two = ids[1] !== undefined ? this.spot(m.byId[ids[1]].slot).x - b.x : 0, need = Math.max(m.shot.act === 'swallow' ? 500 - 60 * u : 430 - 70 * u, (two + 280) / a);
+        return { x: l.x - 20 + two / 2, y: Math.max(l.y, need * .5 + 20) - 10, h: need, fast: 5 };
+      }
+      case 'fight': {
+        const f = line();
+        if (ids[1] !== undefined && id === undefined) { const o = this.spot(m.byId[ids[1]].slot); f.x = (b.x + o.x) / 2 + 20; f.h = Math.max(f.h, (o.x - b.x + 270) / a); }
+        return { ...f, fast: 6 };
+      }
+      case 'duel': return line();
+      case 'leap': if (ids[1] !== undefined) { const o = this.spot(m.byId[ids[1]].slot), need = Math.max(620, (o.x - b.x + 300) / a); return { x: (b.x + o.x) / 2 + 20, y: -need / 2 + 110, h: need, fast: 7 }; }
+      // falls through
+      case 'weigh': case 'duelLeap': case 'duelWeigh': return { ...hang(), fast: 6 };
+      case 'review': { const f = wide(), z = this.spot(m.byId[ids[0] ?? m.byId[0].id].slot), k = ids.length ? Art.smooth((u - .35) / .5) * .3 : 0; return { x: f.x + (z.x - f.x) * k, y: f.y + (z.y - 90 * z.s - f.y) * k * .7, h: f.h * (1 - k * .55) }; }
+      case 'gull': { const up = m.gull?.state === 'carry' || m.gull?.state === 'eat' ? 1 : 0; const need = Math.max(470 + up * 60, 330 / a); return { x: b.x + 6, y: 104 - need / 2, h: need, fast: 5 }; }
+      case 'gift': { const need = Math.max(440, 320 / a); return { x: b.x + 6, y: 104 - need / 2, h: need }; }
+      case 'monster': return { x: b.x, y: -138, h: Math.max(600, 440 / a), fast: 5 };
+      case 'bell': return wide(.94);
+      case 'win': {
+        if (ids.length === 1) { const need = Math.max(500, 340 / a); return { x: b.x + 4, y: need * -.14, h: need, fast: 3 }; }
+        if (ids.length <= this.front) { const xs = ids.map(i => this.spot(m.byId[i].slot).x), lo = Math.min(...xs), hi = Math.max(...xs), need = Math.max(500, (hi - lo + 250) / a); return { x: (lo + hi) / 2, y: need * -.14, h: need, fast: 3 }; }
+        return wide();
+      }
+      default: {
+        const f = wide(name === 'cast' ? .97 : 1);
+        return this.live ? f : { ...f, h: f.h * 1.12, y: -f.h * (a < 1 ? .2 : .32) }; // room for the title
+      }
+    }
+  }
+  // Where the scale hangs next to a boat, and how large, for this shape of picture.
+  gear(m, p, a, px = this.h, first = true) {
+    const size = p.fish ? Art.size(p.fish.kind, p.fish.w) : 80, hook = -(Math.max(size, 70) + 22), dx = a < .8 ? 112 : 158;
+    if (this.stacked) { // the board above the angler, the fish next to it
+      const over = first ? 58 : 26, below = 50, h = Math.max(290, (62 - hook) / (1 - (over + below) / px)), k = h / 400;
+      return { dx: 128, hook, k, h, mid: 62 + h * below / px - h / 2, size, aside: true };
+    }
+    // Free of the signs at the top and the reporter at the bottom.
+    const free = 1 - Math.min(.3, 150 / px), h = Math.max((56 - hook) / (free - .33), 430, (dx + 215) / a), k = Math.min(h / 520, h * a / 330);
+    const top = hook - 172 * k - Math.min(.19, 92 / px) * h;
+    return { dx: dx + Math.max(0, k - 1) * 60, hook, k, h, mid: Math.max(top + h / 2, 66 - h / 2 + h * Math.min(.1, 60 / px)), size };
+  }
+  direct(m, real) {
+    const name = m.shot.name, fresh = this.seen !== m.shot;
+    if (fresh) {
+      this.seen = m.shot;
+      const slots = m.shot.ids.map(id => m.byId[id].slot);
+      // Close pictures bring their people to the front; review and bell keep the seats.
+      if (['under', 'gull', 'gift', 'monster', 'duel'].includes(name)) { this.bring(slots); if (name !== 'under' || this.still) this.cams = []; }
+      if (name === 'win') { this.bring(slots); this.cams = []; }
+      if (name === 'bell') this.cams = [];
+    }
+    const split = name.startsWith('duel') ? 2 : 1, side = this.w >= this.h;
+    if (this.cams.length !== split) this.cams = [];
+    // Two low pictures on top of each other have no room for deep water.
+    this.stacked = split > 1 && !side;
+    this.deep = Waters.DEEP * (this.stacked ? .5 : split > 1 ? .82 : 1);
+    const still = !this.cams.length, spread = ['fight', 'leap', 'weigh'].includes(name) ? 1 : 0;
+    // Close pictures push the rest of the fleet into the mist.
+    this.haze += ((['fight', 'leap', 'weigh', 'gull', 'gift', 'monster', 'duel', 'duelLeap', 'duelWeigh', 'win'].includes(name) ? 1 : 0) - this.haze) * (still ? 1 : 1 - Math.exp(-real * 5));
+    this.spread += (spread - this.spread) * (still ? 1 : 1 - Math.exp(-real * 7));
+    for (let i = 0; i < split; i++) {
+      const w = split > 1 && side ? this.w / 2 : this.w, h = split > 1 && !side ? this.h / 2 : this.h;
+      const f = this.frame(m, split > 1 ? m.shot.ids[i] : undefined, w, h), c = this.cams[i] ||= { x: f.x, y: f.y, vh: f.h }, k = 1 - Math.exp(-real * (f.fast || 4.5));
+      c.x += (f.x - c.x) * k; c.y += (f.y - c.y) * k; c.vh += (f.h - c.vh) * k;
+      Object.assign(c, { w, h, left: split > 1 && side ? i * w : 0, top: split > 1 && !side ? i * h : 0, id: split > 1 ? m.shot.ids[i] : -1 });
+    }
+  }
+
+  // ---------------------------------------------------------------- drawing
+  mood(m, p, b) {
+    const { name, ids } = m.shot, t = m.time - p.since, starred = ids.includes(p.id);
+    const junk = p.fish && FishingDerby.KINDS[p.fish.kind].junk;
+    if (starred && (name === 'weigh' || name === 'duelWeigh')) {
+      const s = m.scales.find(s => s.id === p.id), rival = m.scales.find(s => s.id !== p.id), line = m.target?.w || 0;
+      if (!s) return 'wow';
+      if (!s.stopped) return s.final && line && s.shown > line * .8 ? 'fear' : 'wow';
+      if (junk) return 'flat';
+      if (s.final) return s.shown < Math.max(line, rival.shown) ? 'cry' : rival.stopped ? 'happy' : 'fear';
+      return s.w > line ? 'happy' : 'cry';
+    }
+    switch (p.state) {
+      case 'cast': return 'focus';
+      case 'fight': return 'strain';
+      case 'leap': return 'wow';
+      case 'show': return junk ? 'flat' : p.fish.w === p.best ? 'happy' : 'calm';
+      case 'miss': return 'flat';
+      case 'robbed': return t < .75 ? 'shock' : 'cry';
+      case 'proud': return t < .55 ? 'smug' : 'fear';
+      case 'guard': return t < .9 ? 'focus' : 'happy';
+      case 'gift': return t < .34 ? 'calm' : t < .7 ? 'shock' : 'happy';
+      case 'win': return 'happy';
+      case 'cheer': return m.duel.ids.includes(p.id) || p.id === m.duel.hold ? 'cry' : (p.slot % 3 ? 'wow' : 'flat');
+    }
+    if (name === 'monster' || name === 'gull') return 'fear';
+    return 'calm';
+  }
+  tag(x, y, z, text, { sub = '', color = '#fff', size = 15, hot = false, face = 1 } = {}) {
+    const c = this.ctx, k = size / z;
+    c.save(); c.translate(x, y); c.scale(k / 15, k / 15);
+    c.font = '15px ' + FACE; c.textAlign = 'left'; c.textBaseline = 'middle';
+    let name = text; if ([...name].length > 9) name = [...name].slice(0, 8).join('') + '…';
+    const w1 = c.measureText(name).width, w2 = sub ? c.measureText(sub).width + 9 : 0, w = w1 + w2 + 28;
+    c.fillStyle = hot ? '#ffd23e' : '#14203be8'; c.beginPath(); c.roundRect(-w / 2, -12, w, 24, 12); c.fill();
+    c.lineWidth = 1.8; c.strokeStyle = hot ? Art.INK : '#ffffff55'; c.stroke();
+    c.fillStyle = color; c.beginPath(); c.arc(-w / 2 + 12, 0, 5, 0, Art.TAU); c.fill(); if (hot) { c.strokeStyle = Art.INK; c.stroke(); }
+    c.fillStyle = hot ? Art.INK : '#fff'; c.fillText(name, -w / 2 + 20, 1);
+    if (sub) { c.fillStyle = hot ? '#9a2f1c' : '#ffe07a'; c.fillText(sub, -w / 2 + 29 + w1, 1); }
+    c.restore();
+  }
+  word(text, x, y, size, color, tilt = 0, line = .26) {
+    const c = this.ctx; c.save(); c.translate(x, y); c.rotate(tilt); c.font = size + 'px ' + FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = Art.INK; c.lineWidth = size * line; c.strokeText(text, 0, 0); c.fillStyle = color; c.fillText(text, 0, 0); c.restore();
+  }
+  // Someone's boat, themself, what they hold and their name.
+  person(m, p, cam, view) {
+    const c = this.ctx, b = this.boat(m, p), z = cam.z, { name, ids } = m.shot, star = ids.includes(p.id), hung = star && ['weigh', 'duelWeigh'].includes(name);
+    if (!b.row && this.spread > .01 && !star && ids.length) { const at = this.order.indexOf(m.byId[ids.at(-1)].slot), i = this.order.indexOf(p.slot); if (i > at) b.x += this.spread * 230; else b.x -= this.spread * 24; }
+    if (b.x + 130 * b.s < cam.l || b.x - 130 * b.s > cam.r) return;
+    const mood = this.mood(m, p, b), won = m.result ? p.won : m.top === p.id;
+    const o = { state: hung ? 'cheer' : p.state === 'idle' || p.state === 'gift' ? 'idle' : p.state, u: b.u, t: this.time, pull: b.pull, mood, won, phase: p.look.phase };
+    if (p.state === 'gift' && m.time - p.since > .34) o.state = 'show';
+    if (p.state === 'proud') o.state = 'show';
+    c.save(); c.translate(b.x, b.y); c.rotate(b.tilt); c.scale(b.s, b.s);
+    if (b.drive > .02) { c.fillStyle = '#ffffffcc'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-74 - i * 15, 2 + Math.sin(this.time * 20 + i) * 3, 11 - i * 2, 0, Art.TAU); c.fill(); } }
+    if (b.s * z * this.dpr < 1.05) c.drawImage(Art.small(p.look, o), -100, -160, 200, 183.3);
+    else Art.angler(c, p.look, o);
+    // Held up for everybody to see.
+    if (p.fish && !hung && ['show', 'proud', 'gift', 'win'].includes(p.state)) {
+      const close = ['gull', 'gift', 'monster', 'win'].includes(name) && star, len = Math.min(p.fish.shownAs || Art.size(p.fish.kind, p.fish.w), close ? (ids.length > 1 ? 150 : 215) : 128), t = m.time - p.since;
+      const fall = p.state === 'gift' ? Math.max(0, 1 - t / .34) : 0, hop = p.state === 'win' ? Math.abs(Math.sin(this.time * 7 + p.look.phase)) * 12 : 0;
+      const up = Math.min(1, p.state === 'show' ? t / .18 : 1);
+      const taken = p.state === 'proud' && name === 'monster' && t > 1.02;
+      if (!taken) { c.save(); c.translate(3, -134 - len * .13 - hop - fall * fall * 420 + (1 - up) * 90); c.rotate(Math.sin(this.time * 13 + p.slot) * .07 + fall * 5); Art.fish(c, p.fish.kind, len, this.time * 1.4, fall || p.state === 'proud' ? 'shock' : 'calm'); c.restore(); }
+    }
+    c.restore();
+    if (!b.row) this.tackle(m, p, b, o, cam);
+    else if (['wait', 'fight'].includes(p.state)) { const a = this.tipOf(b, o), l = this.lureAt(b, p); c.strokeStyle = '#ffffffb0'; c.lineWidth = 1.4 * b.s; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(l.x, l.y); c.stroke(); if (p.state === 'fight' && b.s * z > .35) { c.strokeStyle = '#fff'; c.lineWidth = 2 * b.s; c.beginPath(); c.ellipse(l.x, l.y, (9 + Math.sin(this.time * 14 + p.slot) * 4) * b.s, 4 * b.s, 0, 0, Art.TAU); c.stroke(); } }
+    this.label(m, p, b, cam, star, view);
+  }
+  label(m, p, b, cam, star, view) {
+    const { name } = m.shot, z = cam.z, px = b.s * z, lead = m.top === p.id, mine = view.tracked === p.id, few = m.n <= 14;
+    const review = ['review', 'bell', 'wide'].includes(name) || m.phase === 'done';
+    if (!(few || star || mine || lead || !b.row && px * 176 > 74 || review && this.best3?.includes(p.id))) return;
+    let sub = '';
+    if (name === 'review' && (p.state === 'show' || p.state === 'miss') && (px > .55 || this.best3?.includes(p.id))) sub = p.fish ? FishingDerby.kg(p.fish.w) : '꽝';
+    else if (['gull', 'monster', 'win', 'bell'].includes(name) && p.best && (star || few)) sub = FishingDerby.kg(p.best);
+    const size = (star && name !== 'review' ? 19 : lead || mine ? 15.5 : Math.max(11, Math.min(15, 13 * px + 3))) * (cam.w < 420 ? .86 : 1);
+    this.tag(b.x - 2, b.y + (b.row ? 24 * b.s : 33), z, p.label, { sub, color: p.look.coat, size, hot: mine || (m.result ? p.won : star && name !== 'review') });
+  }
+  // Line, lure and whatever hangs on it, under the front row.
+  tackle(m, p, b, o, cam) {
+    const c = this.ctx, { name, ids } = m.shot, star = ids.includes(p.id), a = this.tipOf(b, o), l = this.lureAt(b, p);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 2.2; c.lineCap = 'round';
+    if (p.state === 'cast') {
+      const u = Art.clamp((b.u - .58) / .42), x = a.x + (l.x + 26 - a.x) * u, y = a.y + (20 - a.y) * u - Math.sin(u * Math.PI) * 80;
+      c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo((a.x + x) / 2, Math.min(a.y, y) - 26 * u, x, y); c.stroke(); c.save(); c.translate(x, y); Art.lure(c, this.time); c.restore();
+    } else if (p.state === 'wait' || p.state === 'fight') {
+      const slack = p.state === 'wait' ? 16 : 0;
+      if (this.knot && star && ids.length > 1) {
+        // Both lines run through one hopeless knot.
+        const q = ids.map(id => this.spot(m.byId[id].slot).x), kx = (q[0] + q[1]) / 2 + 84 + Math.sin(this.time * 9) * 7, ky = Math.max(70, l.y * .5), t = this.time * 3;
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(kx, ky); c.lineTo(l.x, l.y); c.stroke();
+        c.beginPath(); for (let i = 0; i <= 40; i++) c.lineTo(kx + Math.sin(i * 1.7 + t) * 17, ky + Math.cos(i * 2.3 + t * .7) * 14); c.lineWidth = 2.6; c.stroke();
+      } else { c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(l.x + slack, (a.y + l.y) / 2, l.x, l.y - (p.fish ? 0 : 9)); c.stroke(); }
+      if (!p.fish || p.hunt) { c.save(); c.translate(l.x, l.y); if (!p.fish) Art.lure(c, this.time + p.slot); c.restore(); }
+      if (p.fish) {
+        const dark = p.fish.dark || (star ? 0 : p.fish.w), len = Art.size(p.fish.dark ? 'tuna' : p.fish.kind, dark || p.fish.w), wild = Math.sin(this.time * 11 + p.slot) * .16 + p.surge * .5, since = m.time - p.since;
+        const pop = name === 'under' && star ? 1 + Math.max(0, .35 - (m.time - (this.gulped || -9))) * .8 : 1;
+        if (star && ['night', 'storm'].includes(this.place)) Art.glow(c, l.x - len * .3, l.y + len * .25, len * .95 + 40, '#5f8cff', .5);
+        c.save(); c.translate(l.x, l.y); c.rotate((name === 'under' && star ? -.35 : -.95) + wild); c.scale(pop, pop); c.translate(-len * .5, 0);
+        if (dark) Art.shadow(c, len, this.time, Waters.LOOK[this.place].shade); else Art.fish(c, p.fish.kind, len, this.time, 'shock');
+        c.restore();
+      }
+      if (p.hunt) this.hunter(m, p, l);
+    } else if (p.state === 'leap' && star) {
+      const u = Art.clamp((m.time - p.since) / p.dur), len = Art.size(p.fish.kind, p.fish.w);
+      if (ids.length > 1 && name === 'leap') {
+        // Both lines come up in one knot; who gets which fish shows at the top.
+        const q = m.byId[ids[0] === p.id ? ids[1] : ids[0]], from = this.crossed && u > .45 ? q : p, s = this.lureAt(this.boat(m, from), from), mid = (this.spot(p.slot).x + this.spot(q.slot).x) / 2 + 30;
+        const high = len > 100 ? -400 : -260, up = Art.clamp(u / .48), down = Art.smooth((u - .48) / .52);
+        const x = u < .48 ? s.x + (mid - s.x) * up : mid + (b.x - mid) * down, y = u < .48 ? 40 + (high - 40) * (1 - (1 - up) ** 2) : high + (-150 - high) * down * down;
+        c.save(); c.translate(x, y); c.rotate(-Math.PI / 2 + u * Math.PI * 2.5); Art.fish(c, p.fish.kind, Math.min(len, 230), this.time * 2, 'shock'); c.restore();
+      } else {
+        const g = this.gear(m, p, cam.w / cam.h, cam.h, !cam.top), e = 1 - (1 - u) ** 2, x = l.x + (b.x + g.dx - l.x) * e, y = 60 + (g.hook + g.size * .5 - 60) * e - Math.sin(u * Math.PI) * (this.stacked ? 24 : 70);
+        c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(x, y - g.size * .4); c.stroke();
+        c.save(); c.translate(x, y); c.rotate(-Math.PI / 2 + Art.smooth(u) * Math.PI * 2); Art.fish(c, p.fish.kind, g.size, this.time * 2.4, 'shock'); c.restore();
+      }
+    }
+  }
+  // What comes for the bait: out of the dark, a little hesitant, then fast.
+  hunter(m, p, l) {
+    const c = this.ctx, h = p.hunt, u = Art.clamp((m.time - h.from) / (h.to - h.from)), len = Art.size(h.kind || 'tuna', h.w), near = .5 * Art.smooth(u / .55) + .5 * Art.clamp((u - .62) / .38) ** 2;
+    const from = 330 + len, x = l.x - 6 - (1 - near) * from, y = l.y + (1 - near) * 90 + Math.sin(this.time * 3) * 8 * (1 - near);
+    c.save(); c.translate(x, y); c.rotate(-.2 * (1 - near)); c.translate(-len * .5, 0); c.globalAlpha = Art.clamp(u * 5);
+    if (h.kind) Art.fish(c, h.kind, len, this.time * 1.3, u > .6 ? 'angry' : 'calm'); else Art.shadow(c, len, this.time, Waters.LOOK[this.place].shade);
+    c.restore();
+  }
+  // Little locals, too clever to bite.
+  shoal(cam) {
+    const c = this.ctx, kinds = { lake: ['minnow', 'crucian'], reef: ['anchovy', 'striped', 'puffer'], ice: ['smelt', 'cod'], night: ['jelly', 'jelly', 'lantern'], storm: ['anchovy', 'cod'], clear: ['striped', 'anchovy'] }[this.place], t = this.time;
+    for (let i = 0; i < 11; i++) {
+      const dir = i % 2 ? 1 : -1, speed = 26 + i * 7 % 40, span = 1500, x = ((i * 331 + t * speed) % span) - span / 2, y = 90 + (i * 137) % 480 + Math.sin(t + i) * 12, len = 24 + (i * 17) % 30, at = cam.x * .4 + x * dir;
+      if (at < cam.l - 50 || at > cam.r + 50 || y > cam.b + 40) continue;
+      c.save(); c.globalAlpha = .8; c.translate(at, y); c.scale(dir, 1); Art.fish(c, kinds[i % kinds.length], len, t * .8 + i, 'calm'); c.restore();
+    }
+  }
+  scales(m, cam) {
+    if (m.phase !== 'play') return;
+    const c = this.ctx, t = this.time;
+    for (const s of m.scales) {
+      if (cam.id >= 0 && cam.id !== s.id) continue;
+      const p = m.byId[s.id], b = this.boat(m, p), g = this.gear(m, p, cam.w / cam.h, cam.h, !cam.top), age = m.time - s.since, line = m.target?.w || 0, limit = Math.max(line * 1.25, s.shown * 1.12, 1500);
+      const swing = Math.sin(age * 9) * .3 * Math.exp(-age * 2.2), sag = Math.min(1, age * 5) * 7, x = b.x + g.dx * (g.flip || 1), y = g.hook;
+      c.save(); c.translate(x, y + sag); c.rotate(swing * .3);
+      c.save(); if (m.shot.ids.length === 1 && m.shot.act === 'tangle' && age < .25) c.translate((b.x - x) * (1 - age / .25), 0);
+      c.rotate(-Math.PI / 2 + swing); c.translate(-g.size * .5 + 3, 0); Art.fish(c, s.kind, g.size, s.stopped ? t * .4 : t * 2, age < .5 ? 'shock' : 'calm'); c.restore();
+      if (g.aside) { Art.stroke(c, Art.P('M0 2V-900'), Art.INK, 7); Art.stroke(c, Art.P('M0 2V-900'), '#cfd8e6', 3); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.translate(cam.left + 16 + 86 * g.k * cam.z, cam.top + (cam.top ? 22 : 56) + 136 * g.k * cam.z); c.scale(cam.z, cam.z); }
+      c.scale(g.k, g.k);
+      Art.balance(c, { shown: s.shown, limit, t, done: s.stopped, hot: line && s.shown > line, record: s.stopped && s.shown > line, chain: !g.aside });
+      if (line) { const q = Math.PI + Math.min(1, line / limit) * Math.PI * .94 + .06; c.strokeStyle = '#1f7ae0'; c.lineWidth = 6; c.beginPath(); c.moveTo(Math.cos(q) * 60, -84 + Math.sin(q) * 42); c.lineTo(Math.cos(q) * 38, -84 + Math.sin(q) * 27); c.stroke(); }
+      if (!s.final) {
+        const { name, junk } = FishingDerby.KINDS[s.kind], beat = s.shown > line, told = s.stopped && cam.w / cam.h < .8;
+        if (told) this.plate(0, -152, (beat && !junk ? '새로운 1위! ' : '') + name, beat && !junk ? '#ffd23e' : '#fff6e2');
+        else if (line) this.plate(0, -152, '1위 기록 ' + FishingDerby.kg(line), beat ? '#ffd23e' : '#fff6e2');
+      }
+      c.restore();
+      if (s.stopped && !g.aside) {
+        const { name, junk } = FishingDerby.KINDS[s.kind], won = !junk && !s.final && s.w > line, pop = .5 + .5 * Math.min(1, (m.time - (s.end ??= m.time)) / .14);
+        if (cam.w / cam.h >= .8) { // a tall picture has it on the plate of the scale
+          this.word(name + (junk ? '…' : '!'), b.x - 6 * g.k, -176 - 16 * g.k, Math.min(34, 250 / (name.length + 1)) * g.k * pop, junk ? '#d5e3f0' : '#fff6e2', -.05);
+          if (won) this.word('새로운 1위!', b.x - 6 * g.k, -176 - 58 * g.k, 40 * g.k * pop, '#ffe45c', -.05);
+        }
+      }
+    }
+  }
+  plate(x, y, text, color) { const c = this.ctx; c.font = '19px ' + FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 26; c.fillStyle = color; c.strokeStyle = Art.INK; c.lineWidth = 3.4; c.beginPath(); c.roundRect(x - w / 2, y - 15, w, 30, 9); c.fill(); c.stroke(); c.fillStyle = Art.INK; c.fillText(text, x, y + 1); }
+  thief(m, cam) {
+    const g = m.gull, c = this.ctx; if (!g || m.shot.name !== 'gull') return;
+    const b = this.boat(m, m.byId[g.id]), t = m.time - g.since, fx = b.x, fy = b.y - 165, len = Math.min(215, Art.size(g.kind, g.w));
+    let x, y, dir = -1, turn = 0, o = {};
+    if (g.state === 'warn') { const u = Art.smooth(t / .6), d = Art.clamp((t - .72) / .43) ** 2; x = b.x + 430 - 250 * u; y = -390 + 70 * u + Math.sin(this.time * 4) * 10; x += (fx + 40 - x) * d; y += (fy - 34 - y) * d; turn = d ? -.5 : 0; }
+    else if (g.state === 'missed') { const u = Art.clamp(t / 1.4); x = fx + 60 + 300 * u; y = fy - 60 - Math.sin(u * 2.6) * 210 + u * 260; turn = t * 9; dir = 1; o = { mood: 'out', flap: .3 }; }
+    else { const u = Art.smooth((g.state === 'carry' ? t : 1) / 1); x = fx + 40 - 60 * u; y = fy - 34 - 150 * u + Math.sin(this.time * 7) * 8; o = { mood: 'calm', flap: 1.2, full: g.state === 'eat' ? Math.min(1, t * 3) : 0 }; }
+    c.save(); c.translate(x, y); c.rotate(turn); c.scale(dir * 1.25, 1.25);
+    if (g.state === 'carry' || g.state === 'eat' && t < .3) { c.save(); c.translate(0, 26); c.scale(.8, .8); const k = g.state === 'eat' ? 1 - t / .3 : 1; if (g.state === 'eat') c.translate(56 * (1 - k), -42 * (1 - k)); c.rotate(.1 + Math.sin(this.time * 9) * .12); c.translate(0, len * .12); Art.fish(c, g.kind, len * Math.max(.05, k), this.time * 2, 'shock'); c.restore(); }
+    Art.gull(c, this.time, o); c.restore();
+  }
+  // The beast rises behind the boat, in front of the rest of the fleet.
+  terror(m) {
+    if (m.shot.name !== 'monster') return;
+    const c = this.ctx, b = this.boat(m, m.byId[m.shot.ids[0]]), t = m.time - m.shot.since, up = Art.smooth(t / .8) - Art.smooth((t - 1.95) / .5) * .9;
+    const x = b.x + 60, y = 250 - 455 * up, open = t < .8 ? .15 : t < 1.42 ? Art.smooth((t - .8) / .25) : .1 + .25 * Math.abs(Math.sin(t * 12));
+    c.save(); c.translate(x, y); Art.beast(c, open, this.time);
+    if (t > .9 && t < 1.5) {
+      const out = t < 1.12 ? Art.smooth((t - .9) / .22) : 1 - Art.smooth((t - 1.14) / .3), fx = (b.x - x) * out, fy = (b.y - 160 - y - 40) * out + 40, p = Art.P(`M0 36Q${fx * .3 + 40} ${fy * .5} ${fx} ${fy}`);
+      Art.stroke(c, p, Art.INK, 32); Art.stroke(c, p, '#ff6f91', 24);
+      const f = this.prey || m.byId[m.shot.ids[0]].fish; if (f && (t > 1.02)) { c.save(); c.translate(fx, fy); c.rotate(out * .4 - .2); const s = Math.min(215, Art.size(f.kind, f.w)) * (.35 + .65 * out); Art.fish(c, f.kind, s, this.time * 3, 'shock'); c.restore(); }
+    }
+    c.restore();
+  }
+  particles() {
+    const c = this.ctx, L = Waters.LOOK[this.place];
+    for (const q of this.parts) {
+      const a = 1 - q.t; c.save(); c.translate(q.x, q.y); c.globalAlpha = Math.min(1, a * 1.6);
+      switch (q.type) {
+        case 'drop': c.rotate(Math.atan2(q.vy, q.vx) + Math.PI / 2); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, q.size * .72, 0, Math.PI); c.quadraticCurveTo(-q.size * .6, -q.size * .8, 0, -q.size * 1.9); c.quadraticCurveTo(q.size * .6, -q.size * .8, q.size * .72, 0); c.fill(); c.strokeStyle = L.sea[2]; c.lineWidth = 1.4; c.stroke(); break;
+        case 'crown': { // a fan of jets
+          const u = Math.sin(Math.min(1, q.t * 1.2) * Math.PI);
+          for (const [w, col] of [[1, L.sea[1]], [.68, '#ffffff']]) { c.fillStyle = col; for (let i = -3; i <= 3; i++) { const an = i * .3, len = q.size * (1.75 - Math.abs(i) * .3) * u * (.8 + .2 * w), wide = q.size * .24 * w, x = i * q.size * .15, tx = x + Math.sin(an) * len, ty = -Math.cos(an) * len; c.beginPath(); c.moveTo(x - wide, 6); c.quadraticCurveTo(x - wide * .8 + (tx - x) * .4, ty * .5, tx, ty); c.quadraticCurveTo(x + wide * .8 + (tx - x) * .5, ty * .4, x + wide, 6); c.fill(); if (i % 2) { c.beginPath(); c.arc(tx * 1.08, ty * 1.1, wide * .4, 0, Art.TAU); c.fill(); } } }
+          break; }
+        case 'ripple': c.strokeStyle = '#ffffff'; c.lineWidth = 3 * a; c.beginPath(); c.ellipse(0, 0, q.size, q.size * .26, 0, 0, Art.TAU); c.stroke(); break;
+        case 'bubble': c.strokeStyle = '#fff'; c.lineWidth = 2; c.fillStyle = '#ffffff40'; c.beginPath(); c.arc(0, 0, q.size, 0, Art.TAU); c.fill(); c.stroke(); break;
+        case 'burst': c.rotate(q.size); c.fillStyle = '#ffffff'; c.beginPath(); for (let i = 0; i < 24; i++) { const r = q.size * (.5 + q.t) * (i % 2 ? .62 : 1), t = i / 24 * Art.TAU; c.lineTo(Math.cos(t) * r, Math.sin(t) * r); } c.closePath(); c.strokeStyle = '#ffe45c'; c.lineWidth = q.size * .16 * a; c.stroke(); break;
+        case 'feather': c.rotate(q.rot); c.fillStyle = '#fff'; c.strokeStyle = Art.INK; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, q.size, q.size * .36, 0, 0, Art.TAU); c.fill(); c.stroke(); break;
+        case 'paper': c.rotate(q.rot); c.scale(1, Math.cos(q.rot * 2)); c.fillStyle = q.color; c.fillRect(-q.size, -q.size * .6, q.size * 2, q.size * 1.2); break;
+      }
+      c.restore();
+    }
+  }
+  scene(m, cam, view) {
+    const { name } = m.shot;
+    const c = this.ctx, d = this.dpr, z = cam.z = cam.h / cam.vh, k = this.trauma * this.trauma * 15;
+    c.save();
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.beginPath(); c.rect(cam.left, cam.top, cam.w, cam.h); c.clip();
+    c.translate(cam.left + cam.w / 2 + Math.sin(this.time * 71) * k, cam.top + cam.h / 2 + Math.cos(this.time * 83) * k);
+    c.scale(z, z); c.translate(-cam.x, -cam.y);
+    const v = { l: cam.x - cam.w / 2 / z - 14, r: cam.x + cam.w / 2 / z + 14, top: cam.y - cam.vh / 2 - 14, bottom: cam.y + cam.vh / 2 + 14, cx: cam.x, hz: this.horizon };
+    cam.l = v.l; cam.r = v.r; cam.b = v.bottom;
+    const under = v.top > 20, t = this.time;
+    if (!under) {
+      Waters.above(c, this.place, v, t, this.bolt);
+      for (let r = this.rows - 1; r > 0; r--) {
+        this.order.forEach((slot, i) => { if (this.spots[i].row === r) this.person(m, m.players[slot], cam, view); });
+        const q = this.spots.find(q => q.row === r); Waters.swell(c, this.place, q.y + 6 * q.s, q.s, v, t);
+      }
+    }
+    if (!under && this.haze > .01) { c.globalAlpha = this.haze * (m.n > 14 ? .42 : .2) * (name === 'win' ? .45 : 1); c.fillStyle = Waters.LOOK[this.place].sea[1]; c.fillRect(v.l, v.top, v.r - v.l, -v.top); c.globalAlpha = 1; }
+    this.terror(m);
+    Waters.below(c, this.place, v, t);
+    if (v.bottom > 80) this.shoal(cam);
+    const lone = cam.id >= 0;
+    // The star last, so that nothing covers what it does.
+    const row = this.order.slice(0, this.front).map(slot => m.players[slot]).filter(p => !lone || p.id === cam.id);
+    row.sort((a, b) => m.shot.ids.includes(a.id) - m.shot.ids.includes(b.id));
+    for (const p of row) this.person(m, p, cam, view);
+    if (!under) Waters.swell(c, this.place, 4, 1, v, t, true);
+    this.scales(m, cam);
+    this.thief(m, cam);
+    this.particles();
+    for (const q of this.words) { const u = Math.min(1, q.t * q.life / .13), s = q.size / Math.max(.8, z * .8) * (u < 1 ? .4 + .8 * u : 1.2 - Math.min(.2, (q.t * q.life - .13) * 2)); c.globalAlpha = Art.clamp((1 - q.t) * 4); this.word(q.text, q.x, q.y - q.t * 22, s, q.color, q.tilt); }
+    c.globalAlpha = 1;
+    c.restore();
+  }
+  draw(m, view = {}) {
+    const c = this.ctx, d = this.dpr, { w, h } = this, t = this.time;
+    if (!this.cams.length) this.direct(m, 0);
+    this.best3 = m.shot.name === 'review' || m.phase === 'done' ? [...m.players].filter(p => p.fish && p.state === 'show').sort((a, b) => b.fish.w - a.fish.w).slice(0, 3).map(p => p.id) : null;
+    for (const cam of this.cams) this.scene(m, cam, view);
+    c.setTransform(d, 0, 0, d, 0, 0);
+    const place = this.place;
+    for (const cam of this.cams) this.weather(cam);
+    if (place === 'night') { c.fillStyle = 'rgba(14,14,86,.07)'; c.fillRect(0, 0, w, h); }
+    c.drawImage(this.vignette, 0, 0, w, h);
+    if (this.cams.length > 1) this.divider(m, w, h);
+    if (m.shot.name === 'bell') { const u = m.time - m.shot.since, s = Math.min(1.5, w / 420), drop = Art.smooth(u / .16); c.save(); c.translate(w / 2, h * .2 - (1 - drop) * 260); c.scale(s, s); Art.bell(c, u); c.restore(); }
+    if (m.phase === 'win' && !this.still) { const c5 = ['#ffd23e', '#ff6a55', '#3fd0c0', '#ffffff', '#8a5bd8'], u = m.time - m.shot.since; for (let i = 0; i < 110; i++) { const y = -30 + ((i * 53) % 240) * -1 + u * (190 + i * 7 % 150); if (y < -10 || y > h + 10) continue; c.save(); c.translate((i * 97.3) % w + Math.sin(t * 2 + i) * 18, y); c.rotate(i + t * 3); c.scale(1, Math.cos(t * 6 + i)); c.fillStyle = c5[i % 5]; c.fillRect(-6, -4, 12, 8); c.restore(); } }
+    if (this.wipe) this.surge(w, h);
+    if (this.flash > .01) { c.fillStyle = `rgba(255,255,255,${this.flash * .8})`; c.fillRect(0, 0, w, h); }
+  }
+  // Rain and snow end at the surface.
+  weather(cam) {
+    const c = this.ctx, t = this.time, { w, h } = cam, water = h / 2 - cam.y * cam.z;
+    if (water < 5 || !['storm', 'ice'].includes(this.place)) return;
+    c.save(); c.beginPath(); c.rect(cam.left, cam.top, w, Math.min(h, water)); c.clip(); c.translate(cam.left, cam.top);
+    if (this.place === 'storm') {
+      c.strokeStyle = '#dcecff'; c.globalAlpha = .36; c.lineWidth = 1.6; c.beginPath();
+      for (let i = 0; i < 80; i++) { const x = ((i * 137.5 + t * 260) % (w + 200)) - 100, y = ((i * 91.7 + t * (900 + i % 5 * 120)) % (h + 80)) - 40, l = 16 + i % 4 * 7; c.moveTo(w - x, y); c.lineTo(w - x - l * .34, y + l); }
+      c.stroke();
+    } else { c.fillStyle = '#fff'; c.globalAlpha = .85; for (let i = 0; i < 46; i++) { c.beginPath(); c.arc((i * 157 + Math.sin(t + i) * 30 + t * 14) % (w + 20), (i * 83 + t * (40 + i % 4 * 16)) % (h + 8), 1.4 + i % 3, 0, Art.TAU); c.fill(); } }
+    c.restore();
+  }
+  // Two pictures side by side (or stacked on a phone) with the race of the two scales between them.
+  divider(m, w, h) {
+    const c = this.ctx, side = w >= h, gap = 7;
+    c.fillStyle = Art.INK; side ? c.fillRect(w / 2 - gap / 2, 0, gap, h) : c.fillRect(0, h / 2 - gap / 2, w, gap);
+    if (m.shot.name !== 'duelWeigh') { if (m.shot.name !== 'duel' || m.time - m.shot.since > 1.6) this.word('VS', w / 2, h / 2, Math.min(74, w * .14), '#ffe45c', -.1, .3); return; }
+    const line = m.target?.w || 0, [a, b] = m.scales, top = Math.max(line * 1.2, a.shown * 1.1, b.shown * 1.1, 3000), len = side ? h * .56 : w * .72, from = side ? h * .2 : w * .14, thick = side ? 23 : 15;
+    c.save();
+    c.fillStyle = Art.INK; c.strokeStyle = '#fff6e2'; c.lineWidth = 3; c.beginPath();
+    side ? c.roundRect(w / 2 - thick - 5, from - 5, thick * 2 + 10, len + 10, 12) : c.roundRect(from - 5, h / 2 - thick - 5, len + 10, thick * 2 + 10, 12); c.fill(); c.stroke();
+    [a, b].forEach((s, i) => { const v = len * s.shown / top, ahead = s.shown >= Math.max(line, [a, b][1 - i].shown); c.fillStyle = m.byId[s.id].look.coat; c.beginPath(); side ? c.roundRect(w / 2 + (i ? 2 : -thick), from + len - v, thick - 2, v, 5) : c.roundRect(from, h / 2 + (i ? 2 : -thick), v, thick - 2, 5); c.fill(); if (ahead) { c.strokeStyle = '#ffe45c'; c.lineWidth = 2.4; c.stroke(); } });
+    if (line) {
+      const v = len * line / top; c.strokeStyle = '#ffe45c'; c.lineWidth = 4; c.beginPath(); side ? (c.moveTo(w / 2 - thick - 12, from + len - v), c.lineTo(w / 2 + thick + 12, from + len - v)) : (c.moveTo(from + v, h / 2 - thick - 9), c.lineTo(from + v, h / 2 + thick + 9)); c.stroke();
+      const name = [...m.byId[m.target.id].label].slice(0, 7).join(''), text = name + ' ' + FishingDerby.kg(line);
+      c.translate(side ? w / 2 : Math.min(w - 74, Math.max(74, from + v)), side ? from + len - v - 24 : h / 2 - thick - 26); c.scale(.86, .86); this.plate(0, 0, text, '#ffd23e');
+    }
+    c.restore();
+  }
+  // One big wave carries the contest to the next water.
+  surge(w, h) {
+    const c = this.ctx, u = this.wipe, x = w * 1.35 - u * w * 2.75, k = Math.max(w, h * .7);
+    for (const [off, color] of [[-46, '#ffffff'], [-14, '#8fe3e6'], [18, '#2fa8bd'], [70, '#17708f']]) {
+      c.fillStyle = color; c.beginPath(); c.moveTo(x + off, h + 10);
+      c.bezierCurveTo(x + off - k * .05, h * .7, x + off + k * .2, h * .45, x + off - k * .02, h * .14); c.bezierCurveTo(x + off - k * .05, h * .02, x + off + k * .05, -30, x + off + k * .2, -30);
+      c.lineTo(x + w * 1.4 - off, -30); c.bezierCurveTo(x + w * 1.5 - off, h * .3, x + w * 1.36 - off, h * .7, x + w * 1.5 - off, h + 10); c.fill();
+    }
+    c.strokeStyle = '#ffffff66'; c.lineWidth = 9; c.lineCap = 'round';
+    for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(x + k * (.3 + i * .16), h * (.2 + i * .13)); c.quadraticCurveTo(x + k * (.42 + i * .16), h * (.14 + i * .13), x + k * (.54 + i * .16), h * (.22 + i * .13)); c.stroke(); }
+    c.fillStyle = '#fff'; for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(x - 40 - (i * 37) % 90 + Math.sin(this.time * 9 + i) * 8, h * ((i * .083) % 1), 6 + i % 4 * 5, 0, Art.TAU); c.fill(); }
+  }
+}
+</script>
+<script id="sound-engine">
+'use strict';
+// Synthesised on the spot: a squeezebox shanty that hurries in the storm, water, and every plop.
+class Sound {
+  constructor(enabled) {
+    this.enabled = enabled;
+    this.last = {};
+  }
+  unlock() {
+    if (!this.enabled || !window.AudioContext) return;
+    if (!this.ctx) {
+      const c = this.ctx = new AudioContext(), squeeze = c.createDynamicsCompressor();
+      squeeze.threshold.value = -14; squeeze.ratio.value = 6;
+      this.master = c.createGain();
+      this.master.connect(squeeze).connect(c.destination);
+      this.fx = c.createGain(); this.fx.gain.value = .9; this.fx.connect(this.master);
+      // Under water the band is heard through the water.
+      this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 8000;
+      this.music = c.createGain(); this.music.gain.value = .46; this.music.connect(this.tone).connect(this.master);
+      this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    this.master.gain.value = .7;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) this.unlock();
+    else if (this.ctx) this.master.gain.value = 0;
+  }
+  get on() { return this.enabled && this.ctx; }
+  ready(key, gap) {
+    const now = this.ctx.currentTime;
+    if (now - (this.last[key] ?? -9) < gap) return false;
+    this.last[key] = now;
+    return true;
+  }
+  note(type, from, to, length, level, { delay = 0, attack = .004, bus = this.fx, at, cut } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), osc = c.createOscillator();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + length);
+    if (cut) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; osc.connect(f).connect(gain); } else osc.connect(gain);
+    gain.connect(bus);
+    osc.start(start); osc.stop(start + length + .02);
+  }
+  hiss(from, to, length, level, { delay = 0, attack = .004, q = 1, bus = this.fx, at, type = 'bandpass' } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), src = c.createBufferSource(), f = c.createBiquadFilter();
+    src.buffer = this.noise; src.loop = true;
+    f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(from, start);
+    f.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    src.connect(f).connect(gain).connect(bus);
+    src.start(start, Math.random()); src.stop(start + length + .02);
+  }
+  crowd(level, length = 1.6) { this.hiss(700, 1250, length, level, { attack: length * .3, q: .8 }); this.hiss(1900, 1500, length * .9, level * .4, { attack: length * .25, q: 1.4 }); }
+  splash(level) { this.hiss(2600, 420, .5, level * .8, { q: .6 }); this.note('sine', 210, 60, .22, level * .7); }
+  plop(level = .2) { const f = 260 + Math.random() * 120; this.note('sine', f, f * 2.6, .1, level); }
+  // Waves, louder in the storm.
+  sea(on) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    if (on && !this.waves) {
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), out = c.createGain(), lfo = c.createOscillator(), depth = c.createGain(), beat = c.createGain();
+      src.buffer = this.noise; src.loop = true; f.type = 'lowpass'; f.frequency.value = 520; lfo.frequency.value = .28; depth.gain.value = .4; beat.gain.value = .6;
+      lfo.connect(depth).connect(beat.gain); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.1, t + .8);
+      src.connect(f).connect(beat).connect(out).connect(this.fx); src.start(); lfo.start();
+      this.waves = { src, lfo, out, f };
+    } else if (!on && this.waves) {
+      const { src, lfo, out } = this.waves; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + .6); src.stop(t + .7); lfo.stop(t + .7); this.waves = null;
+    }
+  }
+  reed(hz, length, level, at, bus) { this.note('sawtooth', hz, hz, length, level, { at, bus, attack: .02, cut: 1900 }); this.note('sawtooth', hz * 1.006, hz * 1.006, length, level * .8, { at, bus, attack: .02, cut: 1900 }); }
+  // Six-eight shanty, called every frame, looks 0.14 s ahead.
+  score(m) {
+    if (!this.on) return;
+    const c = this.ctx, name = m?.shot.name, playing = m && m.phase === 'play', storm = m?.place === 'storm', scale = name === 'duelWeigh', under = name === 'under';
+    this.tone.frequency.setTargetAtTime(under ? 520 : scale ? 700 : m?.slow < .9 ? 900 : 8000, c.currentTime, .06);
+    if (this.waves) this.waves.out.gain.setTargetAtTime(storm ? .5 : under ? .05 : .16, c.currentTime, .2);
+    if (!playing) { this.step = 0; this.next = 0; return; }
+    if (!this.next || this.next < c.currentTime - .2) this.next = c.currentTime + .05;
+    const len = (storm ? .125 : .148) * (scale ? 1.35 : 1), hz = n => 440 * 2 ** ((n - 69) / 12);
+    const low = storm ? [45, 43, 41, 40] : [48, 43, 45, 43], third = storm ? [3, 4, 4, 4] : [4, 4, 3, 4];
+    const tune = storm ? [69, 0, 72, 76, 0, 74, 72, 0, 71, 67, 0, 71, 69, 0, 65, 69, 0, 72, 71, 0, 68, 64, 0, 0]
+      : [67, 0, 72, 72, 0, 74, 76, 0, 74, 71, 0, 67, 69, 0, 72, 76, 0, 72, 74, 0, 71, 67, 0, 0];
+    while (this.next < c.currentTime + .14) {
+      const i = this.step % 6, bar = Math.floor(this.step / 6) % 4, at = this.next, bus = this.music, root = low[bar];
+      if (!scale) {
+        if (i === 0) { this.note('triangle', hz(root - 12), hz(root - 12), .24, .7, { at, bus }); this.note('sine', 120, 46, .14, .7, { at, bus }); }
+        if (i === 3) { this.note('triangle', hz(root - 5), hz(root - 5), .2, .5, { at, bus }); this.hiss(1900, 1300, .09, .34, { at, bus }); }
+        if (i === 2 || i === 5) for (const k of [0, third[bar], 7]) this.reed(hz(root + 12 + k), len * 1.1, .05, at, bus);
+        const n = tune[bar * 6 + i]; if (n && this.step > 23) this.reed(hz(n), len * (i === 0 || i === 3 ? 2 : 1), .1, at, bus);
+        if (i % 3 === 2) this.hiss(5200, 5000, .03, .1, { at, bus });
+      } else if (i % 3 === 0) { this.note('sine', 70, 40, .2, .9, { at }); this.note('sine', 60, 36, .18, .6, { at: at + .14 }); }
+      this.next += len;
+      this.step++;
+    }
+    // The needle ticks as it climbs.
+    const run = m.scales.find(s => !s.stopped);
+    if (run && this.ready('tick', .06)) { const f = 500 + 900 * Math.min(1, run.shown / (run.final ? 30000 : 12000)); this.note('square', f, f, .03, .05); }
+  }
+  handle(e, m) {
+    if (!this.on) return;
+    const up = (list, gap, level, type = 'triangle', delay = 0) => list.forEach((hz, i) => this.note(type, hz, hz, .3, level, { delay: delay + i * gap })), star = m.shot.ids.includes(e.id);
+    switch (e.type) {
+      case 'go': up([523, 659, 784, 1047], .08, .2); break;
+      case 'place': this.hiss(300, 1900, .5, .6, { attack: .35, q: .5 }); this.hiss(1900, 300, .7, .5, { delay: .45, q: .5 }); break;
+      case 'cast': for (let i = 0; i < 3; i++) this.hiss(900, 3400, .22, .22, { delay: .25 + i * .08 }); for (let i = 0; i < 4; i++) this.note('sine', 300 + i * 40, 760 + i * 60, .1, .16, { delay: .66 + i * .06 }); break;
+      case 'bite': if (star || this.ready('bite', .14)) this.plop(star ? .4 : .12); break;
+      case 'shadow': this.note('sawtooth', 62, 46, 1.2, .3, { cut: 300, attack: .2 }); this.note('sawtooth', 65, 49, 1.2, .3, { cut: 300, attack: .2 }); break;
+      case 'gulp': this.note('sine', 420 - e.step * 90, 70, .28, .7); this.hiss(500, 160, .3, .5); this.note('square', 160, 60, .12, .14, { delay: .2 }); break;
+      case 'tangle': for (let i = 0; i < 5; i++) this.note('triangle', 700 - i * 70, 320, .1, .2, { delay: i * .07 }); break;
+      case 'fight': case 'duel': for (let i = 0; i < (e.type === 'duel' ? 22 : 11); i++) this.hiss(3000 + i * 60, 2600, .035, .22, { delay: i * .115, q: 5 }); break;
+      case 'leap': this.splash(.7); this.crowd(.2, 1.1); break;
+      case 'duelLeap': this.splash(1); this.splash(.7); this.crowd(.42, 2); break;
+      case 'weigh': this.note('triangle', 500, 380, .25, .2); break;
+      case 'weighed': if (FishingDerby.KINDS[e.kind].junk) [392, 370, 349, 262].forEach((f, i) => this.note('sawtooth', f, f * (i === 3 ? .82 : 1), i === 3 ? .7 : .2, .15, { delay: i * .19, cut: 1100 })); else { up(e.record ? [784, 988, 1175, 1568] : [659, 587], .08, .2); if (e.record) this.crowd(.34, 1.4); } break;
+      case 'land': if (this.ready('land', .07)) this.plop(.14); break;
+      case 'gull': case 'guarded': for (let i = 0; i < 3; i++) this.note('sawtooth', 1250, 860, .2, .09, { delay: i * .24, cut: 3000, attack: .02 }); if (e.type === 'guarded') { this.note('square', 220, 80, .12, .4); this.crowd(.3, 1.2); } break;
+      case 'lost': this.hiss(2600, 500, .3, .5); this.note('triangle', 760, 180, .6, .24, { delay: .1 }); if (e.how === 'monster') { this.note('sawtooth', 130, 44, .6, .5, { cut: 500 }); this.splash(.8); } break;
+      case 'eaten': this.note('sawtooth', 150, 82, .5, .4, { delay: .45, cut: 420, attack: .05 }); break;
+      case 'gift': this.hiss(1800, 600, .3, .3); this.note('sine', 170, 60, .16, .6, { delay: .32 }); up([784, 1047, 1319], .07, .2, 'triangle', .4); this.crowd(.28, 1.2); break;
+      case 'monster': this.note('sawtooth', 58, 92, 1, .55, { cut: 420, attack: .3 }); this.note('sawtooth', 61, 97, 1, .5, { cut: 420, attack: .3 }); this.splash(.6); break;
+      case 'bell': for (let i = 0; i < 5; i++) for (const [f, v] of [[1180, .22], [2370, .12], [3140, .07]]) this.note('sine', f, f, .7, v, { delay: i * .17 }); break;
+      case 'beat': up([880, 1319], .06, .2); if (e.final) this.crowd(.36, 1.6); break;
+      case 'stopped': this.note('square', 330, 320, .16, .14); this.note('sine', 110, 60, .2, .6); break;
+      case 'win': this.crowd(.55, 4); [[0, 523], [.14, 659], [.28, 784], [.42, 1047], [.7, 784], [.84, 1047], [1, 1319]].forEach(([d, f]) => { this.note('sawtooth', f, f, .4, .13, { delay: d, cut: 2600 }); this.note('triangle', f / 2, f / 2, .4, .22, { delay: d }); }); break;
+      case 'done': this.sea(false); break;
+    }
+  }
+  beep(last) { this.note('triangle', last ? 1047 : 523, last ? 1047 : 523, last ? .5 : .18, .24); this.plop(.3); }
+}
+</script>
+<script id="controller">
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const { KINDS, PLACES, DT, kg } = FishingDerby;
+  const MAX = 100, PREFIX = 'playpick-fishing-derby-', ROW = 44;
+  const qa = new URLSearchParams(location.search).has('qa');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = new SeededDraw('fishing-derby-1.0');
+  const stage = new Stage($('canvas'), still);
+  const inputs = [$('participants'), $('winners'), $('length')];
+  const read = key => { try { return localStorage.getItem(PREFIX + key); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(PREFIX + key, value); } catch { /* Settings still work for this visit. */ } };
+  const sound = new Sound(read('sound') !== 'false');
+  const looks = [];
+  let match, running = false, paused = false, replaying = false, tracked = -1, resume = false;
+  let last = 0, carry = 0, tempo = 1, frameNo = 0, hudAt = 0;
+  let rows = [], line = { until: 0, level: 0 }, toastTimer, bannerTimer, partyFrame = 0;
+
+  // ---------------------------------------------------------------- text
+  // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'), ch = [...word.trim()].at(-1) || '', code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+    if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+    if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+    return word + closed + '(' + open + ')';
+  }
+  function toast(text) {
+    clearTimeout(toastTimer);
+    const el = $('toast');
+    ($('result').open ? $('result') : document.fullscreenElement || document.body).append(el);
+    el.textContent = text;
+    toastTimer = setTimeout(() => el.textContent = '', 2200);
+  }
+  // Higher levels interrupt; equal ones wait until the line has been readable.
+  function caster(text, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < line.until && level <= line.level) return;
+    line = { until: now + (level > 2 ? 1500 : 1100), level };
+    const el = $('callout');
+    el.textContent = text;
+    el.className = tone;
+    if (!still) el.animate([{ transform: 'translate(-50%,8px) scale(.96)' }, { transform: 'translate(-50%,0)' }], { duration: 160, easing: 'ease-out' });
+  }
+  function banner(text, sub = '', tone = '', hold = 1500) {
+    clearTimeout(bannerTimer);
+    const el = $('banner');
+    el.hidden = !text;
+    el.className = tone;
+    el.firstElementChild.textContent = text;
+    el.lastElementChild.textContent = sub;
+    if (!text) return;
+    if (!still) el.animate([{ transform: 'scale(.4) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    bannerTimer = setTimeout(() => el.hidden = true, hold);
+  }
+
+  // ---------------------------------------------------------------- the reporter
+  const ORDER = ['첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째'];
+  const prize = () => match.winners > 1 ? '당첨' : '우승';
+  function react(e) {
+    const m = match, p = e.id >= 0 ? m.byId[e.id] : null, name = p?.label, kind = e.kind && KINDS[e.kind].name;
+    stage.handle(e, m, tracked);
+    sound.handle(e, m);
+    switch (e.type) {
+      case 'place': banner(PLACES[e.place].name, e.last ? '마지막 낚시터! 여기서 끝납니다' : ORDER[e.round] + ' 낚시터', e.last ? '' : 'place', 1250); line.until = 0; caster(e.last ? '폭풍 속에서 마지막으로 낚싯대를 던집니다!' : e.round ? '배를 몰고 ' + josa(PLACES[e.place].name, '으로/로') + ' 옮깁니다' : '가장 무거운 한 마리를 낚는 사람이 이깁니다!', 2); break;
+      case 'cast': caster('모두 낚싯대를 던집니다!', 1); break;
+      case 'shadow': banner('수상한 그림자!', '작은 고기를 노리고 무언가 다가옵니다', 'cool', 1200); caster(josa(name, '이/가') + ' 작은 고기를 걸었는데, 뒤에 뭔가 있습니다!', 3); break;
+      case 'gulp': caster(e.step === 1 ? josa(kind, '이/가') + ' 삼켰습니다! 그런데 더 큰 것이 또 옵니다!' : josa(kind, '이/가') + ' 통째로 꿀꺽! ' + name + '의 줄이 끊어질 듯합니다!', 4, 'hot'); break;
+      case 'tangle': banner('낚싯줄이 엉켰다!', '큰 고기는 누구의 배로 갈까요?', '', 1500); caster(josa(name, '과/와') + ' ' + m.byId[e.by].label + '의 줄이 뒤엉켰습니다!', 4, 'hot'); break;
+      case 'fight':
+        if (e.act === 'tangle') caster(josa(name, '과/와') + ' ' + josa(m.byId[e.by].label, '이/가') + ' 서로 당깁니다!', 4, 'hot');
+        else caster(e.act === 'swallow' ? name + ', 있는 힘껏 버팁니다!' : name + ', 대물을 걸었습니다! 과연 무엇일까요?', 4, 'hot');
+        break;
+      case 'sorted': if (e.swap) caster('앗! 큰 고기가 ' + name + '의 배로 넘어갑니다!', 5, 'gold'); else caster(josa(name, '이/가') + ' 고기를 지켜 냈습니다!', 5, 'gold'); break;
+      case 'weigh': if (m.shot.act !== 'tangle') caster('얼마나 나갈까요?', 3); break;
+      case 'weighed':
+        if (KINDS[e.kind].junk) caster(name + ', 온 힘을 다해 ' + josa(kind, '을/를') + ' 낚았습니다. ' + kg(e.w) + 'kg', 5);
+        else if (e.record) caster(name + ', ' + josa(kind, '으로/로') + ' 선두에 올라섭니다!', 5, 'gold');
+        else caster('아깝다! 1위 기록에 ' + kg(m.target.w - e.w) + 'kg 모자랍니다', 5);
+        break;
+      case 'leader': if (p) caster('지금 1위는 ' + name + ', ' + kg(e.w) + 'kg', 2, 'gold'); break;
+      case 'gull': banner('갈매기 경보!', name + '의 고기를 노립니다', '', 1150); caster(name + ', 고기를 꼭 붙잡으세요!', 5, 'hot'); break;
+      case 'guarded': caster(josa(name, '이/가') + ' 낚싯대를 휘둘러 갈매기를 쫓아냅니다!', 6, 'gold'); break;
+      case 'lost': caster(e.how === 'gull' ? '갈매기가 ' + name + '의 ' + kg(e.w) + 'kg을 채 갑니다!' : '괴물이 ' + name + '의 ' + kg(e.w) + 'kg을 한입에 삼켰습니다!', 6, 'hot'); break;
+      case 'eaten': caster('갈매기가 꿀꺽 삼켜 버렸습니다. ' + name + ', 빈손입니다!', 7, 'hot'); break;
+      case 'gift': caster('하늘에서 고기가 뚝! ' + name + ', ' + kg(e.w) + 'kg 횡재!', 7, 'gold'); break;
+      case 'monster': banner('바다 괴물이 나타났다!', name + '의 고기를 노립니다', '', 1250); caster('물 밑에서 거대한 무언가가 솟아오릅니다!', 5, 'hot'); break;
+      case 'bell': banner('종료 종이 울렸다!', '줄에 걸린 고기까지만 인정합니다', 'gold low', 1050); line.until = 0; caster('그런데 아직 두 사람의 줄이 팽팽합니다!', 6, 'hot'); break;
+      case 'duel': {
+        const other = m.byId[e.by].label, hold = e.hold >= 0 && m.byId[e.hold].label;
+        banner('마지막 두 마리!', hold ? hold + '의 ' + kg(e.line) + 'kg을 넘어야 ' + prize() : '더 무거운 쪽이 ' + prize(), 'mid', 1600);
+        caster(josa(name, '과/와') + ' ' + other + ', 남은 ' + (m.winners > 1 ? '당첨 자리는 하나' : '기회는 한 번') + '!', 7, 'hot'); break;
+      }
+      case 'duelLeap': line.until = 0; caster('올라옵니다!!', 7, 'hot'); break;
+      case 'duelWeigh': caster('저울이 올라갑니다…', 8); break;
+      case 'beat': if (e.final) caster(name + ', ' + m.byId[e.on].label + '의 기록을 넘었습니다!', 9, 'gold'); break;
+      case 'stopped': if (!e.last) caster(name + ', ' + kg(e.w) + 'kg에서 멈췄습니다!', 9, 'hot'); break;
+      case 'win': {
+        const k = m.winners;
+        banner(k > 1 ? '당첨자 ' + k + '명 확정!' : name + ' 우승!', k > 1 ? '마지막 자리의 주인공은 ' + name : KINDS[p.kind].name + ' ' + kg(p.best) + 'kg', 'win', 3200);
+        line.until = 0;
+        caster(e.held ? '두 저울 모두 모자랐습니다! ' + josa(name, '이/가') + ' 자리를 지켰습니다!' : josa(name, '이/가') + ' 마지막 한 마리로 뒤집었습니다!', 10, 'gold'); break;
+      }
+      case 'done': finish(); break;
+    }
+  }
+
+  // ---------------------------------------------------------------- panel
+  function portrait(p) {
+    const c = Art.portrait(p.look, 72);
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  }
+  function buildRanking() {
+    const list = $('ranking');
+    list.replaceChildren();
+    rows = match.byId.map(p => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<i></i><span></span><b></b>';
+      b.insertBefore(portrait(p), b.children[1]);
+      b.children[2].textContent = p.label;
+      b.title = p.label + ' 응원하기';
+      b.onclick = () => { tracked = tracked === p.id ? -1 : p.id; ranking(); };
+      li.append(b);
+      list.append(li);
+      return { li, b, rank: b.children[0], info: b.children[3], old: {} };
+    });
+    list.style.height = rows.length * ROW + 'px';
+    ranking();
+  }
+  function ranking() {
+    const waiting = match.phase === 'ready', order = match.result || (waiting ? match.byId : match.rank());
+    order.forEach((p, i) => {
+      const row = rows[p.id], old = row.old, hooked = !match.result && match.shot.name.startsWith('duel') && match.shot.ids.includes(p.id);
+      const next = { place: i, cls: [p.best ? '' : 'none', p.best && i < match.winners ? 'prize' : '', hooked ? 'hooked' : '', p.id === tracked ? 'mine' : ''].join(' '), info: p.best + (p.kind || '') + waiting };
+      if (old.place !== i) { row.li.style.transform = `translateY(${i * ROW}px)`; row.rank.textContent = i + 1; }
+      if (old.cls !== next.cls) { row.li.className = next.cls; row.b.setAttribute('aria-pressed', p.id === tracked); }
+      if (old.info !== next.info) {
+        row.info.textContent = p.best ? kg(p.best) + 'kg' : waiting ? '' : '빈손';
+        if (p.best) { const small = document.createElement('small'); small.textContent = KINDS[p.kind].name; row.info.prepend(small); }
+      }
+      row.old = next;
+    });
+  }
+  function hud() {
+    const m = match, top = m.rank()[0], value = kg(top.best) + 'kg';
+    $('recordName').textContent = top.best ? '1위 ' + top.label : '1위 기록';
+    if ($('record').textContent !== value) {
+      $('record').textContent = value;
+      $('recordBox').classList.remove('bump');
+      void $('recordBox').offsetWidth;
+      $('recordBox').classList.add('bump');
+    }
+    $('placeName').textContent = PLACES[m.place].name;
+    const at = Math.max(0, m.round);
+    if ($('dots').dataset.at !== m.plan.length + ':' + at) {
+      $('dots').dataset.at = m.plan.length + ':' + at;
+      $('dots').replaceChildren(...m.plan.map((_, i) => { const dot = document.createElement('i'); dot.className = i < at ? 'done' : i === at ? 'now' : ''; return dot; }));
+    }
+    ranking();
+  }
+  function status(text, live) {
+    $('pill').textContent = text;
+    document.body.classList.toggle('live', !!live);
+  }
+
+  // ---------------------------------------------------------------- contest
+  const settings = () => ({ winners: Number($('winners').value), length: $('length').value });
+  function counted(total, overflow) {
+    $('count').textContent = total + ' / ' + MAX + '명';
+    $('count').classList.toggle('bad', total < 2 || overflow);
+  }
+  function lobby(fresh = false) {
+    running = paused = false;
+    sound.sea(false);
+    if ($('result').open) $('result').close();
+    document.body.classList.remove('playing', 'paused', 'over');
+    inputs.forEach(el => el.disabled = false);
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX), options = settings();
+    draw.prepare([labels, options], fresh);
+    // The waiting fleet is only a picture; the real contest is dealt on start.
+    prepare(new FishingDerby.Match(labels.length > 1 ? labels : [...labels, '?', '?'].slice(0, 2), options, Art.rng(7)));
+    counted(total, overflow);
+    $('proof').textContent = 'HASH ' + draw.hash;
+    $('start').textContent = $('stageStart').textContent = '낚시 시작';
+    $('copy').disabled = true;
+    $('callout').textContent = '';
+    status('대기 중');
+    hud();
+  }
+  function prepare(next) {
+    match = next;
+    for (const p of match.players) p.look = looks[p.id] ??= Art.look(p.id);
+    stage.reset(match);
+    carry = 0; tempo = 1; line = { until: 0, level: 0 };
+    banner('');
+    if (tracked >= match.n) tracked = -1;
+    buildRanking();
+  }
+  function start(replay = false) {
+    if (running) return false;
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX), options = settings();
+    counted(total, overflow);
+    if (total < 2 || overflow) {
+      toast(total < 2 ? '참가자를 2명 이상 입력해 주세요.' : `최대 ${MAX}명까지 참가할 수 있어요. (현재 ${total}명)`);
+      $('participants').focus();
+      return false;
+    }
+    if (options.winners >= labels.length) {
+      toast(`당첨 인원(${options.winners}명)은 참가자(${labels.length}명)보다 적어야 해요.`);
+      $('winners').focus();
+      return false;
+    }
+    if ($('result').open) $('result').close();
+    const random = draw.start([labels, options], replay);
+    prepare(new FishingDerby.Match(labels, options, random));
+    $('proof').textContent = 'HASH ' + draw.hash;
+    running = stage.live = true; replaying = replay; paused = false;
+    inputs.forEach(el => el.disabled = true);
+    document.body.classList.remove('over', 'paused');
+    document.body.classList.add('playing');
+    $('start').textContent = '일시정지';
+    $('copy').disabled = true;
+    $('callout').textContent = '';
+    status(replay ? '다시 보기' : '진행 중', true);
+    sound.unlock();
+    sound.sea(true);
+    if (matchMedia('(max-width: 860px)').matches) $('game').scrollIntoView({ block: 'start' });
+    hud();
+    last = performance.now();
+    return true;
+  }
+  function pause() {
+    if (!running) return;
+    paused = !paused;
+    document.body.classList.toggle('paused', paused);
+    $('start').textContent = paused ? '계속하기' : '일시정지';
+    status(paused ? '일시정지' : replaying ? '다시 보기' : '진행 중', !paused);
+    if (sound.ctx) paused ? sound.ctx.suspend() : sound.enabled && sound.ctx.resume();
+    last = performance.now();
+  }
+  function step() {
+    const m = match, before = m.time;
+    m.step();
+    if (before < 0) {
+      const tick = Math.ceil(-m.time / .8), old = Math.ceil(-before / .8);
+      if (m.time < 0 && (tick !== old || before === -FishingDerby.READY)) { banner(String(tick), '', 'count', 760); sound.beep(false); }
+      if (m.time >= 0) { banner(''); sound.beep(true); }
+    }
+    const events = m.events;
+    m.events = [];
+    for (const e of events) react(e);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const real = Math.max(0, Math.min(.1, (now - last) / 1000));
+    if (running && !paused) {
+      last = now;
+      tempo += (match.slow - tempo) * (1 - Math.exp(-real * 16));
+      const sim = real * tempo;
+      carry += sim;
+      while (carry >= DT && running) { carry -= DT; step(); }
+      stage.advance(match, sim, real);
+      sound.score(match);
+      const began = performance.now();
+      stage.draw(match, { tracked });
+      if (stage.pace(real, performance.now() - began)) stage.draw(match, { tracked });
+      if (now - hudAt > 110) { hudAt = now; hud(); }
+    } else if (!paused && ++frameNo % 2 === 0) {
+      // The waiting fleet and the evening after idle at half rate.
+      last = now;
+      stage.advance(match, still ? 0 : real, real);
+      stage.draw(match, { tracked });
+      sound.score(null);
+    }
+  }
+  function finish() {
+    const m = match, winners = m.result.slice(0, m.winners), first = winners[0];
+    running = false;
+    inputs.forEach(el => el.disabled = false);
+    document.body.classList.remove('playing');
+    document.body.classList.add('over');
+    status('종료');
+    $('start').textContent = $('stageStart').textContent = '새 대회 시작';
+    $('copy').disabled = false;
+    $('callout').textContent = '';
+    banner('');
+    hud();
+    $('resultTitle').textContent = winners.map(p => p.label).join(', ');
+    $('resultTitle').classList.toggle('many', winners.length > 1);
+    $('resultSub').textContent = winners.length > 1 ? `${m.n}명 중 가장 무거운 고기를 낚은 ${winners.length}명` : `${KINDS[first.kind].name} ${kg(first.best)}kg, ${m.n}명 중 가장 무거운 한 마리`;
+    $('podium').replaceChildren(...m.result.slice(0, Math.max(5, m.winners)).map((p, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span></span><em></em>';
+      li.className = i < m.winners ? 'gold' : '';
+      li.children[0].textContent = i + 1;
+      li.insertBefore(portrait(p), li.children[1]);
+      li.querySelector('span').textContent = p.label;
+      li.querySelector('em').textContent = p.best ? KINDS[p.kind].name + ' ' + kg(p.best) + 'kg' : '빈손';
+      return li;
+    }));
+    const awards = [['도둑맞은 고기', p => p.stats.lost, v => kg(v) + 'kg'], ['쓰레기 수거왕', p => p.stats.junk, v => v + '개'], ['손맛왕', p => p.stats.fish, v => v + '마리']];
+    $('awards').replaceChildren(...awards.map(([title, value, show]) => {
+      const best = m.result.reduce((a, b) => value(b) > value(a) ? b : a);
+      if (!value(best)) return null;
+      const div = document.createElement('div');
+      div.innerHTML = '<small></small><strong></strong><span></span>';
+      div.children[0].textContent = title;
+      div.children[1].textContent = best.label;
+      div.children[2].textContent = show(value(best));
+      return div;
+    }).filter(Boolean));
+    $('resultProof').textContent = `대회 시간 ${m.finishTime.toFixed(2)}초 · 1위 교체 ${m.changes}회 · HASH ${draw.hash}`;
+    if ($('help').open) $('help').close();
+    $('result').showModal();
+    party(winners);
+  }
+  function party(winners) {
+    cancelAnimationFrame(partyFrame);
+    const canvas = $('celebration'), x = canvas.getContext('2d'), pr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * pr; canvas.height = h * pr;
+    const bits = Array.from({ length: still ? 0 : 110 }, (_, i) => ({ x: Math.random() * w, y: -Math.random() * h * 1.2, v: 80 + Math.random() * 150, r: Math.random() * 7, s: 4 + Math.random() * 5, c: ['#ffd23e', '#ff6a55', '#3fd0c0', '#fff', '#8a5bd8'][i % 5] }));
+    const crew = winners.slice(0, 5), begun = performance.now(), size = [.94, .84, .74, .62, .54][crew.length - 1];
+    (function frame(now) {
+      if (!$('result').open) return;
+      const t = Math.max(0, now - begun) / 1000, y = 200;
+      x.setTransform(pr, 0, 0, pr, 0, 0);
+      x.clearRect(0, 0, w, h);
+      x.save(); x.translate(w / 2, y); x.rotate(still ? 0 : t * .1);
+      for (let i = 0; i < 14; i++) { x.rotate(Art.TAU / 14); x.fillStyle = i % 2 ? '#ffd23e2e' : '#ffffff14'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-44, -280); x.lineTo(44, -280); x.fill(); }
+      x.restore();
+      crew.forEach((p, i) => {
+        const len = Math.min(170, Art.size(p.kind, p.best));
+        x.save(); x.translate(w / 2 + (i - (crew.length - 1) / 2) * 172 * size, y + Math.sin(t * 2 + i) * 3); x.scale(size, size); x.rotate(Math.sin(t * 1.7 + i) * .03);
+        Art.angler(x, p.look, { state: still ? 'show' : 'win', mood: 'happy', t: t + i * .3, phase: p.look.phase, won: true });
+        x.translate(3, -140 - len * .1 - (still ? 0 : Math.abs(Math.sin((t + i * .3) * 7 + p.look.phase)) * 12)); x.rotate(Math.sin(t * 12) * .06); Art.fish(x, p.kind, len, t, 'calm');
+        x.restore();
+      });
+      const g = x.createLinearGradient(0, y - 4, 0, y + 40); g.addColorStop(0, '#2fa8bd'); g.addColorStop(1, '#2fa8bd00');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, y + 44); for (let a = 0; a <= w + 10; a += 10) x.lineTo(a, y + 3 + Math.sin(a * .03 + t * 2) * 4); x.lineTo(w, y + 44); x.fill();
+      for (const b of bits) {
+        const q = b.y + t * b.v; if (q > h + 10) continue;
+        x.save(); x.translate(b.x + Math.sin(t * 2 + b.r) * 14, q); x.rotate(b.r + t * 3); x.scale(1, Math.cos(t * 5 + b.r)); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore();
+      }
+      partyFrame = requestAnimationFrame(frame);
+    })(begun);
+  }
+  function resultText() {
+    const m = match;
+    return ['🎣 낚시 대회 · 가장 무거운 한 마리', '🏆 당첨: ' + m.result.slice(0, m.winners).map(p => p.label).join(', '), '',
+      ...m.result.map((p, i) => `${i + 1}. ${p.label}${i < m.winners ? ' (당첨)' : ''} · ${p.best ? KINDS[p.kind].name + ' ' + kg(p.best) + 'kg' : '빈손'}`), '',
+      `1위 교체 ${m.changes}회 · HASH ${draw.hash}`].join('\n');
+  }
+  async function copy() {
+    if (match.phase !== 'done') return toast('대회가 끝난 뒤 복사할 수 있어요.');
+    toast(await Play.copy(resultText()) ? '전체 결과를 복사했어요.' : '클립보드 권한을 확인해 주세요.');
+  }
+  function soundIcon() {
+    const text = sound.enabled ? '소리 끄기' : '소리 켜기';
+    $('sound').classList.toggle('off', !sound.enabled);
+    $('sound').setAttribute('aria-label', text);
+    $('sound').dataset.tooltip = text;
+  }
+
+  // ---------------------------------------------------------------- wiring
+  // Redrawing a long list on every key made typing lag. Starting reads the list itself.
+  let typing;
+  for (const el of inputs) {
+    const value = read(el.id);
+    if (value !== null && (!el.options || [...el.options].some(o => o.value === value))) el.value = value;
+    el.addEventListener('input', () => {
+      save(el.id, el.value);
+      clearTimeout(typing);
+      typing = setTimeout(() => running || lobby(), 120);
+    });
+  }
+  $('start').onclick = () => running ? pause() : start();
+  $('stageStart').onclick = () => start();
+  $('resumeButton').onclick = pause;
+  $('reset').onclick = () => { lobby(true); toast('새 대회를 준비했어요.'); };
+  $('replay').onclick = () => start(true);
+  $('again').onclick = () => start();
+  $('resultClose').onclick = () => $('result').close();
+  $('copy').onclick = $('resultCopy').onclick = copy;
+  $('sound').onclick = () => {
+    sound.toggle();
+    if (paused) sound.ctx?.suspend();
+    else if (running) sound.sea(sound.enabled);
+    save('sound', sound.enabled);
+    soundIcon();
+  };
+  // Frames stop in a hidden tab, so the music has to stop with them.
+  document.addEventListener('visibilitychange', () => {
+    if (!sound.ctx) return;
+    if (document.hidden) sound.ctx.suspend();
+    else if (sound.enabled && !paused) sound.ctx.resume();
+  });
+  $('helpButton').onclick = () => { resume = running && !paused; if (resume) pause(); $('help').showModal(); $('help').scrollTop = 0; };
+  $('helpClose').onclick = () => $('help').close();
+  $('help').addEventListener('close', () => { if (resume && paused) pause(); resume = false; });
+  for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  $('full').onclick = async () => {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await $('game').requestFullscreen(); }
+    catch { toast('이 브라우저에서는 전체 화면을 쓸 수 없어요.'); }
+  };
+  if (!document.fullscreenEnabled) $('full').hidden = true;
+  // Captions are drawn on the canvas, so fetch their glyphs before the first one appears.
+  document.fonts?.load('24px "Jua"', '덥석꿀꺽뒤엉켰다낚아챘와구딱꺼억위기록' + Object.values(KINDS).map(k => k.name).join('') + '0123456789.!~kg').catch(() => {});
+  soundIcon();
+  stage.resize();
+  lobby();
+  new ResizeObserver(() => { stage.resize(); stage.draw(match, { tracked }); }).observe($('game'));
+  requestAnimationFrame(now => { last = now; loop(now); });
+
+  if (qa) window.__FISHING_DERBY_QA__ = {
+    start, pause, stage, reset: () => lobby(true), track: id => tracked = id, josa, resultText,
+    // Play ahead without waiting for the wall clock.
+    skip(seconds, until) {
+      for (let i = 0; i < seconds * 60 && running && !(until && until(match)); i++) { step(); stage.advance(match, DT, DT); }
+      hud();
+      stage.draw(match, { tracked });
+      return match.phase;
+    },
+    match: () => match,
+    snapshot: () => ({ phase: match.phase, time: match.time, running, paused, hash: draw.hash, winners: match.result?.slice(0, match.winners).map(p => p.label),
+      ranking: match.result?.map(p => ({ label: p.label, best: p.best, kind: p.kind })), overflowX: document.documentElement.scrollWidth - innerWidth, resultOpen: $('result').open })
+  };
+})();
+</script>
+  <!-- about:start (scripts/build_about.cjs) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/fishing-derby/#game","name":"낚시 대회","url":"https://playpick.euiyun.com/fishing-derby/","description":"호수에서 폭풍 바다까지 배를 타고 겨루는 낚시 대회! 갈매기와 바다 괴물에게 고기를 빼앗겨도, 마지막 저울이 멈출 때까지 당첨자를 알 수 없는 추첨 게임","image":"https://playpick.euiyun.com/assets/og/fishing-derby.jpg","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":100},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"낚시 대회","item":"https://playpick.euiyun.com/fishing-derby/"}]}]}</script>
+  <section class="about" lang="ko" aria-labelledby="aboutTitle">
+    <div class="about-copy">
+      <h2 id="aboutTitle">낚시 대회: 가장 무거운 한 마리로 당첨자를 정하는 낚시 대회 추첨</h2>
+      <p>참가자마다 작은 배를 타고 새벽 호수에서 폭풍 바다까지 낚시터를 돌며 자동으로 낚시합니다. 여러 마리의 무게를 더하지 않고, 대회가 끝났을 때 배에 남은 가장 무거운 한 마리로 순위를 정합니다. 낚싯줄이 엉키고 갈매기와 바다 괴물이 큰 고기를 노리므로 선두가 자주 바뀝니다. 종료 종이 울리면 아직 줄에 고기가 걸린 두 사람이 저울 앞에서 마지막 당첨 자리를 가립니다.</p>
+      <p>2명부터 100명까지 참가할 수 있고 당첨 인원은 1명, 2명, 3명, 5명, 10명 중에서 고릅니다. 대회 길이는 낚시터 3곳, 4곳, 5곳 중에서 정하며 약 40초에서 60초가 걸립니다. 커피 내기, 회식 자리 경품 추첨, 모임의 순서 정하기에 어울립니다. 자리는 시작할 때마다 무작위로 섞이고, 같은 대회를 다시 볼 수 있습니다.</p>
+      <dl>
+        <div><dt>참가 인원</dt><dd>2~100명</dd></div>
+        <div><dt>당첨 인원</dt><dd>1~10명</dd></div>
+        <div><dt>이용 방법</dt><dd>무료, 설치와 가입 없음</dd></div>
+      </dl>
+    </div>
+    <nav class="about-more" aria-labelledby="aboutMore">
+      <h2 id="aboutMore">비슷한 추첨 게임</h2>
+      <ul>
+        <li><a href="../gold-train/"><img src="../assets/icons/gold-train.svg" width="52" height="52" alt="" loading="lazy"><span><strong>황금 열차</strong><span>뺏고 뺏기는 금괴, 마지막에 쥐면 우승!</span></span></a></li>
+        <li><a href="../marble-olympics/"><img src="../assets/icons/marble-olympics.svg" width="52" height="52" alt="" loading="lazy"><span><strong>구슬 올림픽</strong><span>빙글빙글, 구멍 앞에서 뒤집히는 순위</span></span></a></li>
+        <li><a href="../kaiju-climb/"><img src="../assets/icons/kaiju-climb.svg" width="52" height="52" alt="" loading="lazy"><span><strong>괴수 등반</strong><span>꼬리에서 머리까지, 꿀꺽 삼켜지면 끝!</span></span></a></li>
+        <li><a href="../duck-race/"><img src="../assets/icons/duck-race.svg" width="52" height="52" alt="" loading="lazy"><span><strong>오리 경주</strong><span>욕조에서 바다까지, 오리들의 물길 경주</span></span></a></li>
+      </ul>
+      <a class="about-all" href="../">추첨 게임 36가지 모두 보기</a>
+    </nav>
+    <p class="about-site">
+      <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>
+      <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer">커피 한 잔 후원하기</a>
+      <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
+    </p>
+  </section>
+  <!-- about:end -->
+</body>
+</html>

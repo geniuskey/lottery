@@ -5,14 +5,14 @@
   "title": "빙고",
   "emoji": "🎱",
   "category": "보드게임",
-  "description": "한 칸 남은 카드들이 무대로 나와 숫자 한 자리씩 열리는 공을 지켜보는 두근두근 빙고 추첨",
-  "features": ["🎱 한 자리씩 열리는 리치 공", "🦹 1위의 칸을 빼앗는 스틸 공", "⭐ 꼴찌를 돕는 별 공", "⚔️ 동시 빙고 추첨 공 승부"],
+  "description": "행성 사이를 나는 빙고 우주선. 해적이 1위의 칸을 훔치고 별고래가 꼴찌를 도우며, 한 칸 남으면 블랙홀에 빨려듭니다",
+  "features": ["🪐 행성을 지나 블랙홀로 가는 우주 항해", "🎱 한 자리씩 열리는 리치 공", "🏴‍☠️ 1위의 칸을 빼앗는 해적의 스틸 공", "🐋 꼴찌를 돕는 별고래의 별 공", "⚔️ 동시 빙고 추첨 공 승부"],
   "tags": ["빙고", "보드게임", "추첨", "단체게임", "실시간순위"],
   "color": "purple",
   "badge": null,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "created": "2025-01-15",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "author": {
     "name": "Euiyun Edwin Kim",
     "email": "geniuskey@gmail.com",
@@ -58,21 +58,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PLAYPICK" />
     <meta property="og:title" content="빙고 추첨 게임 – 최대 100명 온라인 빙고" />
-    <meta property="og:description" content="한 칸 남은 카드들의 심장이 뛰는 순간, 스틸 공과 별 공이 순위를 뒤집는 빙고 추첨" />
+    <meta property="og:description" content="행성 사이를 나는 빙고 우주선. 해적이 1위의 칸을 훔치고 별고래가 꼴찌를 도우며, 한 칸 남으면 블랙홀에 빨려듭니다" />
     <meta property="og:url" content="https://playpick.euiyun.com/bingo/" />
-    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/bingo.jpg?v=2" />
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/bingo.jpg?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="빙고 — PLAYPICK 추첨 게임" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/bingo.jpg?v=2" />
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/bingo.jpg?v=3" />
     <meta name="twitter:title" content="빙고 추첨 게임 – 최대 100명 온라인 빙고" />
-    <meta name="twitter:description" content="한 칸 남은 카드들의 심장이 뛰는 순간, 스틸 공과 별 공이 순위를 뒤집는 빙고 추첨" />
+    <meta name="twitter:description" content="행성 사이를 나는 빙고 우주선. 해적이 1위의 칸을 훔치고 별고래가 꼴찌를 도우며, 한 칸 남으면 블랙홀에 빨려듭니다" />
     <link rel="stylesheet" href="game.css" />
     <script defer src="../assets/analytics.js"></script>
     <script defer src="../assets/roster.js"></script>
     <script defer src="bingo.js"></script>
     <script defer src="effects.js"></script>
+    <script defer src="voyage.js"></script>
+    <script defer src="show.js"></script>
     <script defer src="game.js"></script>
   <link rel="stylesheet" href="../assets/about.css">
 <link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 900px) and (min-height: 480px)">
@@ -232,6 +234,7 @@
       </section>
     </aside>
     <main>
+      <canvas id="voyage" aria-hidden="true"></canvas>
       <section class="stage" aria-label="빙고 추첨기">
         <div class="logo">
           <img src="logo.svg" alt="BINGO NOVA" />
@@ -267,6 +270,7 @@
       </div>
       <section id="boardsContainer" aria-label="참가자 빙고 카드"></section>
       <span id="spotMore"></span>
+      <canvas id="show" aria-hidden="true"></canvas>
       <canvas id="partyCanvas" aria-hidden="true"></canvas>
     </main>
     <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -285,7 +289,7 @@
           번호는 노랗게 빛나요.
         </li>
         <li>
-          <b>스틸 공</b>과 <b>별 공</b>은 나오기 전에 미리 알려 줍니다. 스틸 공의 번호를 가진 카드 중 가장 뒤처진
+          <b>스틸 공</b>과 <b>별 공</b>은 나오기 전에 해적과 별고래가 날아와 미리 알려 줍니다. 스틸 공의 번호를 가진 카드 중 가장 뒤처진
           카드가 1위의 칸 하나를 빼앗아 빈칸을 채웁니다. 별 공은 맨 뒤 카드(12장마다 1장)에 한 칸을 선물합니다. 빼앗긴
           칸(✕)의 번호는 다시 나오지 않아요. 한 칸 남은 카드가 생기면 특별한 공은 나오지 않습니다.
         </li>
@@ -366,11 +370,11 @@
     </dialog>
     <div id="toast" role="status" popover="manual"></div>
   <!-- about:start (scripts/build_about.cjs) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/bingo/#game","name":"빙고","url":"https://playpick.euiyun.com/bingo/","description":"한 칸 남은 카드들이 무대로 나와 숫자 한 자리씩 열리는 공을 지켜보는 두근두근 빙고 추첨","image":"https://playpick.euiyun.com/assets/og/bingo.jpg?v=2","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":100},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"빙고","item":"https://playpick.euiyun.com/bingo/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/bingo/#game","name":"빙고","url":"https://playpick.euiyun.com/bingo/","description":"한 칸 남은 카드들이 무대로 나와 숫자 한 자리씩 열리는 공을 지켜보는 두근두근 빙고 추첨","image":"https://playpick.euiyun.com/assets/og/bingo.jpg?v=3","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":100},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"빙고","item":"https://playpick.euiyun.com/bingo/"}]}]}</script>
   <section class="about" lang="ko" aria-labelledby="aboutTitle">
     <div class="about-copy">
       <h2 id="aboutTitle">빙고: 번호를 자동으로 찍어 주는 빙고 추첨</h2>
-      <p>이름을 입력하면 사람마다 빙고 카드가 만들어지고, 뽑힌 번호는 자동으로 찍힙니다. 가로, 세로, 대각선 중 정한 줄 수를 먼저 채운 카드가 당첨됩니다.</p>
+      <p>이름을 입력하면 사람마다 빙고 카드가 만들어지고, 뽑힌 번호는 공이 되어 카드로 날아가 저절로 찍힙니다. 가로, 세로, 대각선 중 정한 줄 수를 먼저 채운 카드가 당첨됩니다. 중간에 해적이 1위의 칸을 훔치거나 별고래가 꼴찌에게 한 칸을 선물해 순위가 뒤집힙니다.</p>
       <p>번호 범위는 1~25부터 1~100까지, 승리 조건은 1줄부터 4줄까지 고를 수 있습니다. 한 칸만 남은 카드가 생기면 다음 번호를 한 자리씩 공개해 긴장감을 높입니다. 종이와 펜을 준비하기 어려운 온라인 모임에서도 바로 할 수 있습니다.</p>
       <dl>
         <div><dt>참가 인원</dt><dd>2~100명</dd></div>
@@ -384,9 +388,9 @@
         <li><a href="../roulette/"><img src="../assets/icons/roulette.svg" width="52" height="52" alt="" loading="lazy"><span><strong>룰렛 추첨</strong><span>마지막 핀, 넘어갈까 되돌아올까?</span></span></a></li>
         <li><a href="../group-rps/"><img src="../assets/icons/group-rps.svg" width="52" height="52" alt="" loading="lazy"><span><strong>단체 가위바위보</strong><span>하트를 뺏고 뺏기는 가위바위보</span></span></a></li>
         <li><a href="../pinball/"><img src="../assets/icons/pinball.svg" width="52" height="52" alt="" loading="lazy"><span><strong>핀볼 서바이벌</strong><span>킥백으로 되살아나는 마지막 공 대결</span></span></a></li>
-        <li><a href="../dart-tournament/"><img src="../assets/icons/dart-tournament.svg" width="52" height="52" alt="" loading="lazy"><span><strong>다트 토너먼트</strong><span>한 발에 걸린 생존, 결승은 1:1</span></span></a></li>
+        <li><a href="../yutnori/"><img src="../assets/icons/yutnori.svg" width="52" height="52" alt="" loading="lazy"><span><strong>윷놀이</strong><span>선두는 호랑이 밥? 뒤집히는 윷판</span></span></a></li>
       </ul>
-      <a class="about-all" href="../">추첨 게임 28가지 모두 보기</a>
+      <a class="about-all" href="../">추첨 게임 36가지 모두 보기</a>
     </nav>
     <p class="about-site">
       <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>

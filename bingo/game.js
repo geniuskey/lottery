@@ -411,6 +411,8 @@
 
   function deal(nextSeed = newSeed()) {
     seed = nextSeed;
+    Voyage.reset();
+    Show.reset();
     undecided = cue = null;
     beats = 0;
     const { labels, overflow } = Roster.parse($('participants').value, Bingo.maxPlayers);
@@ -433,6 +435,7 @@
     container.classList.toggle('few', count <= 3);
     container.classList.toggle('four', count === 4);
     container.classList.toggle('many', count > 6);
+    container.classList.toggle('dozen', count > 6 && count <= 12);
     views = game.boards.map(createView);
     for (const b of game.boards) {
       paint(b);
@@ -575,6 +578,7 @@
       } else if (cue.special) {
         showBall(cue.special);
         sound.special(cue.special);
+        if (!qa) Show.visit(cue.special);
         banner(cue.special === 'steal' ? '다음은 스틸 공!' : '다음은 별 공!', cue.special, 1900);
         say(
           cue.special === 'steal'
@@ -707,25 +711,23 @@
     Effects.celebrate($('partyCanvas'), 2.4);
   }
 
-  // The stolen cell is seen flying from one card to the other.
-  function fly(from, to, text) {
+  // The robot in the corner of a card lives through it all.
+  const MOVES = {
+    hop: [[0, 0], [-9, -8], [0, 6], [0, 0]],
+    cheer: [[0, 0], [-15, -16], [0, 14], [-11, -12], [0, 0]],
+    cry: [[0, 0], [3, -22], [3, 22], [3, -18], [0, 0]],
+  };
+  function react(id, mood) {
     if (reducedMotion.matches || qa) return;
-    const a = from.getBoundingClientRect(),
-      b = to.getBoundingClientRect();
-    if (!a.width || !b.width) return;
-    const node = element('span', 'flyer', text);
-    Object.assign(node.style, { left: a.x + 'px', top: a.y + 'px', width: a.width + 'px', height: a.height + 'px' });
-    document.body.append(node);
-    const dx = b.x - a.x,
-      dy = b.y - a.y;
-    node.animate(
-      [
-        { transform: 'scale(1)' },
-        { transform: `translate(${dx * 0.45}px,${dy * 0.45 - 46}px) scale(1.9) rotate(180deg)`, offset: 0.55 },
-        { transform: `translate(${dx}px,${dy}px) rotate(360deg)` },
-      ],
-      { duration: 850 / Math.min(2, +$('speed').value), easing: 'ease-in-out', fill: 'forwards' },
-    ).onfinish = () => node.remove();
+    const v = views[id];
+    v.card
+      .querySelector('.avatar')
+      .animate(
+        MOVES[mood].map(([y, turn]) => ({ transform: `translateY(${y}px) rotate(${turn}deg)` })),
+        { duration: mood === 'hop' ? 380 : 800, easing: 'ease-out', delay: mood === 'hop' ? 200 : 0 },
+      );
+    if (mood === 'cry')
+      v.card.animate([0, -8, 8, -6, 6, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420 });
   }
 
   function draw() {
@@ -739,6 +741,7 @@
     const wasHot = cue?.hot;
     for (const v of views) v.card.classList.remove('faded', 'party');
     for (const node of document.querySelectorAll('.extra')) node.remove();
+    const lines = game.boards.map((b) => b.complete.length);
     const event = game.draw();
     if (event.playoff) undecided = event;
     showBall('full', event.number);
@@ -769,6 +772,21 @@
       for (const id of $('boardsContainer').dataset.lit.split(','))
         views[id].card.classList.toggle('faded', !event.winners.includes(+id));
 
+    if (!qa) {
+      Show.call(
+        $('currentBall'),
+        event.hits.map((id) => views[id].cells[game.boards[id].grid.indexOf(event.number)]),
+        event.number,
+      );
+      for (const id of event.hits.slice(0, 24)) react(id, 'hop');
+      // A laser runs through every line this ball has finished.
+      for (const b of game.boards.length > 40 ? [] : game.boards) {
+        if (b.complete.length <= lines[b.id]) continue;
+        const cell = b.grid.indexOf(event.number);
+        for (const line of b.complete) if (line.includes(cell)) Show.line(line.map((i) => views[b.id].cells[i]));
+        if (!b.winnerRank) Show.word(b.complete.length + '줄!', views[b.id].card, '#ffe36a', 38);
+      }
+    }
     if (event.playoff) {
       for (const p of event.playoff) {
         const extra = element('span', 'extra');
@@ -787,16 +805,24 @@
       sound.snatch();
       banner('칸을 빼앗겼다!', 'steal', 1500);
       say(josa(thief.label, '이/가') + ' ' + victim.label + '의 ' + victim.grid[cell] + '번 칸을 빼앗았습니다', true);
-      if (gift >= 0) fly(views[from].cells[cell], views[by].cells[gift], '★');
+      if (gift >= 0) Show.work([{ from: views[from].cells[cell], to: views[by].cells[gift] }]);
+      else Show.leave();
+      react(from, 'cry');
+      react(by, 'cheer');
     } else if (event.special === 'star') {
       sound.gift();
+      Show.work(event.gifts.filter((g) => g.cell >= 0).map((g) => ({ to: views[g.id].cells[g.cell] })));
+      for (const g of event.gifts) react(g.id, 'cheer');
       say(
         event.gifts.length > 1
           ? '뒤처진 ' + event.gifts.length + '장이 별 한 칸씩 받았습니다'
           : josa(game.boards[event.gifts[0].id].label, '이/가') + ' 별 한 칸으로 따라붙습니다',
         true,
       );
-    } else if (event.special) say(event.number + '번 · 빼앗을 카드가 없어 그냥 지나갑니다');
+    } else if (event.special) {
+      Show.leave();
+      say(event.number + '번 · 빼앗을 카드가 없어 그냥 지나갑니다');
+    }
     else if (event.firstChance) {
       sound.reach();
       banner('리치! 한 칸 남았다', 'reach', 1500);
@@ -881,6 +907,16 @@
     }
     const mixing = running && cue.tense && cue.step === 1 ? 1.7 : 1;
     Effects.frame(now, running, frozen || (!running && phase !== 'READY'), mixing);
+    if (!qa && !(frozen && phase !== 'COMPLETE') && phase !== 'PAUSED') {
+      const pace = running || ending ? Math.min(2, +$('speed').value) : 1;
+      Voyage.frame((dt / 1000) * pace, {
+        running,
+        tense: !!cue?.tense || !!undecided,
+        hot: (cue?.step === 4 && cue.hot) || !!undecided,
+        won: (ending && !undecided) || phase === 'COMPLETE',
+      });
+      Show.frame((dt / 1000) * pace);
+    }
     requestAnimationFrame(frame);
   }
 
@@ -937,7 +973,7 @@
 
   function resultText() {
     return [
-      'PLAYPICK 빙고 3.0.0',
+      'PLAYPICK 빙고 4.0.0',
       ...game.winners.map(
         (b) => b.winnerRank + '등 ' + b.label + ' (' + b.wonAt + '회, ' + b.complete.length + '줄' + extraBall(b, ', 동시 빙고 추첨 공 ') + ')',
       ),

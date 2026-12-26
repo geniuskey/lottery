@@ -1,0 +1,2348 @@
+<!--
+@game-meta
+{
+  "id": "ladder-game",
+  "title": "사다리 타기",
+  "emoji": "🪜",
+  "category": "추첨",
+  "description": "배고픈 염소를 피해 채소들이 사다리를 타고 달아납니다. 발판이 생기고 잘리고 줄이 뒤집히는 온라인 사다리 타기로 마지막 한 칸에서 당첨자를 뽑아 보세요.",
+  "features": ["🥕 염소에게 쫓기는 채소들의 탈출극", "🔨 마지막 발판에서 갈리는 당첨"],
+  "color": "green",
+  "badge": "NEW",
+  "version": "1.0.0",
+  "updated": "2026-12-26",
+  "author": {
+    "name": "Euiyun Edwin Kim",
+    "email": "geniuskey@gmail.com",
+    "github": "geniuskey"
+  },
+  "urls": {
+    "service": "https://playpick.euiyun.com/ladder-game/",
+    "repository": "https://github.com/geniuskey/lottery"
+  },
+  "license": "MIT",
+  "copyright": "© 2025 Euiyun Edwin Kim. Licensed under the MIT License."
+}
+@end-game-meta
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script defer src="../assets/analytics.js"></script>
+
+    <title>사다리 타기 – 온라인 사다리 게임 제비뽑기 추첨 게임 | PLAYPICK</title>
+
+    <!-- SEO 기본 -->
+    <meta name="description" content="배고픈 염소를 피해 채소들이 사다리를 타고 달아납니다. 발판이 생기고 잘리고 줄이 뒤집히는 온라인 사다리 타기로 마지막 한 칸에서 당첨자를 뽑아 보세요.">
+    <meta name="author" content="Euiyun Edwin Kim">
+    <meta name="keywords" content="사다리 타기, 추첨, 게임, lottery, 사다리타기, 사다리 게임, 온라인 사다리 타기, 제비뽑기, 당첨자 추첨, 내기, 순서 정하기, 랜덤 뽑기">
+
+    <!-- Open Graph (카카오톡, 페이스북, 슬랙 등) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PLAYPICK">
+    <meta property="og:title" content="사다리 타기 – 온라인 사다리 게임 제비뽑기 추첨 게임">
+    <meta property="og:description" content="배고픈 염소를 피해 채소들이 사다리를 타고 달아납니다. 발판이 생기고 잘리고 줄이 뒤집히는 온라인 사다리 타기로 마지막 한 칸에서 당첨자를 뽑아 보세요.">
+    <meta property="og:url" content="https://playpick.euiyun.com/ladder-game/">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:image" content="https://playpick.euiyun.com/assets/og/ladder-game.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="사다리 타기 — PLAYPICK 추첨 게임">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://playpick.euiyun.com/assets/og/ladder-game.jpg">
+    <meta name="twitter:title" content="사다리 타기 – 온라인 사다리 게임 제비뽑기 추첨 게임">
+    <meta name="twitter:description" content="배고픈 염소를 피해 채소들이 사다리를 타고 달아납니다. 발판이 생기고 잘리고 줄이 뒤집히는 온라인 사다리 타기로 마지막 한 칸에서 당첨자를 뽑아 보세요.">
+
+    <!-- 추가 SEO -->
+    <link rel="canonical" href="https://playpick.euiyun.com/ladder-game/">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/ladder-game.svg">
+    <link rel="apple-touch-icon" href="../assets/icons/ladder-game.png">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0e2a26">
+
+    <!-- 기타 리소스 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+:root{
+  color-scheme:dark;
+  --ink:#2b1538;--cream:#fffdf4;--leaf:#a6f58e;--sun:#ffd83a;--carrot:#ff8a24;--muted:#9dbdb1;--line:#ffffff1f;
+  --big:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  background:#0a1f1c;color:#f3fff6;
+}
+*{box-sizing:border-box}
+body,h1,h2,ol,ul,p{margin:0}
+ol,ul{padding:0;list-style:none}
+button,textarea,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+body{
+  height:100dvh;min-height:560px;overflow:hidden;
+  display:grid;grid-template-columns:clamp(306px,24vw,356px) minmax(0,1fr);
+}
+
+/* Side bar */
+.panel{
+  position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
+  background:radial-gradient(120% 34% at 100% 0%,#ff8a2426,transparent),linear-gradient(168deg,#174a40f2,#0e2e29f5 52%,#0a211ef8);
+  border-right:3px solid #06150f;backdrop-filter:blur(20px);
+}
+.brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
+.brand img{flex:none;width:42px;height:42px}
+.brand-name{flex:1;min-width:0;--home:var(--leaf)}
+.brand h1{margin-top:3px;font:400 1.42rem/1.1 var(--big);white-space:nowrap}
+.icon-btn{
+  position:relative;display:grid;place-items:center;height:38px;min-width:38px;padding:0;color:#dff5e8;
+  background:#ffffff12;border:1px solid #ffffff26;border-radius:12px;font-weight:800;transition:background .15s,transform .1s;
+}
+.icon-btn:hover{background:#ffffff28;color:#fff}
+.icon-btn:active,.primary:active{transform:translateY(2px)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn::after{
+  content:attr(data-tooltip);position:absolute;top:calc(100% + 8px);right:0;z-index:9;
+  background:#06150f;border:1px solid #ffffff2b;border-radius:8px;padding:4px 9px;font-size:.72rem;font-weight:650;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .12s;
+}
+#reset::after{top:auto;bottom:calc(100% + 8px)}
+.icon-btn:hover::after,.icon-btn:focus-visible::after{opacity:1}
+#sound .off,#sound.off .on{display:none}
+#sound.off .off{display:inline}
+.row{display:flex;align-items:center;justify-content:space-between}
+label,.row h2{font-size:.86rem;font-weight:750;letter-spacing:-.01em}
+#count{font-size:.78rem;font-weight:700;color:var(--leaf);font-variant-numeric:tabular-nums}
+#count.bad{color:#ff9d8c}
+textarea,select{background:#05140fb8;border:1px solid #ffffff2b;border-radius:12px}
+textarea{display:block;width:100%;height:clamp(64px,11vh,112px);min-height:58px;max-height:26vh;resize:vertical;margin-top:7px;padding:10px 12px;font-size:.88rem;line-height:1.65}
+textarea::placeholder{color:#7ea092}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.settings label{font-size:.76rem;color:#cfe8da}
+select{
+  display:block;width:100%;height:39px;margin-top:5px;padding:0 24px 0 10px;font-size:.84rem;font-weight:700;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23b9e6c9' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;background-size:16px;
+}
+option{background:#0e2e29}
+:disabled{opacity:.55;cursor:default}
+.controls{display:flex;gap:9px}
+.primary{
+  flex:1;height:50px;border:3px solid var(--ink);border-radius:16px;color:var(--ink);font:400 1.16rem/1 var(--big);
+  background:linear-gradient(#ffc24a,#ff8a24);box-shadow:0 4px 0 #a34b0a,inset 0 2px #ffffff8c;transition:filter .15s,transform .1s;
+}
+.primary:hover{filter:brightness(1.08)}
+#reset{width:50px;height:50px;border-radius:16px}
+.ranking{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:18px;border-top:1px solid var(--line)}
+.ranking .row{padding:12px 0 9px}
+#pill{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;color:var(--muted)}
+#pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.live #pill{color:#ffb15c}
+.live #pill::before{animation:pulse 1s infinite;box-shadow:0 0 10px currentColor}
+@keyframes pulse{50%{opacity:.25}}
+.scroll{overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f7a68 transparent;margin-right:-8px;padding-right:8px}
+#ranking{position:relative}
+#ranking li{position:absolute;inset:0 0 auto;transition:transform .32s cubic-bezier(.2,.9,.3,1.15)}
+#ranking button{
+  display:grid;grid-template-columns:24px 32px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;height:39px;padding:0 11px 0 6px;text-align:left;
+  background:#ffffff0f;border:1px solid #ffffff12;border-radius:12px;font-size:.88rem;font-weight:700;
+}
+#ranking button:hover{background:#ffffff20}
+#ranking canvas{width:34px;height:34px}
+#ranking i{font:800 .78rem system-ui;color:var(--muted);text-align:center}
+#ranking span,#podium span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ranking b{font-size:.76rem;font-variant-numeric:tabular-nums;color:#c5dccf;white-space:nowrap}
+#ranking .gold button{border-color:#ffd83ac0;background:linear-gradient(90deg,#ffd83a52,#ffd83a1f)}
+#ranking .gold b{color:var(--sun)}
+#ranking .pass button{border-color:#8ce05a90;background:linear-gradient(90deg,#8ce05a38,#8ce05a14)}
+#ranking .pass b{color:var(--leaf)}
+#ranking .out{opacity:.5}
+#ranking .mine button{box-shadow:inset 4px 0 #ff5f8f;border-color:#ff5f8f90}
+
+/* Game area */
+#game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#25b8d8;isolation:isolate;color:var(--ink)}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:start;gap:12px;padding:14px 16px;pointer-events:none}
+.chip{background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 #2b153859}
+.wordmark{font:400 clamp(1.2rem,2vw,1.75rem)/1 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;padding-top:6px}
+#leadBox{min-width:190px;max-width:min(380px,42vw);padding:7px 20px 11px;text-align:center;overflow:hidden;position:relative}
+#leadLabel{font-size:.74rem;font-weight:800;color:#7a5a86}
+#meters{margin-left:7px;font-size:.74rem;font-weight:800;color:#c8501a;font-variant-numeric:tabular-nums}
+#lead{display:block;font:400 1.55rem/1.15 var(--big);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leadBar{position:absolute;left:0;right:0;bottom:0;height:5px;transform-origin:0 0;background:var(--carrot)}
+#leadBox.final{background:var(--sun);animation:alarm .45s infinite alternate}
+@keyframes alarm{to{transform:scale(1.045)}}
+.tools{display:flex;justify-content:flex-end;gap:8px;pointer-events:auto}
+.survivors{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;font-size:.78rem;font-weight:800;color:#7a5a86;white-space:nowrap}
+.survivors b{font:400 1.35rem/1 var(--big);color:var(--ink)}
+#full{height:44px;width:44px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);color:var(--ink);box-shadow:0 4px 0 #2b153859}
+#full::after{display:none}
+#feed{position:absolute;left:16px;top:84px;display:grid;gap:5px;justify-items:start;pointer-events:none}
+#feed li{display:flex;align-items:center;gap:7px;max-width:190px;padding:3px 11px 3px 9px;border-radius:10px;font-size:.78rem;font-weight:800;background:var(--cream);border:2.5px solid var(--ink);animation:slide .25s ease-out,leave .5s 4.6s forwards}
+#feed b{color:#c8402e;white-space:nowrap}
+#feed i{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--ink)}
+#feed span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes slide{from{transform:translateX(-30px);opacity:0}}
+@keyframes leave{to{opacity:0}}
+#banner{
+  --tone:#ffd83a;
+  position:absolute;left:50%;top:max(96px,14%);transform:translateX(-50%);width:max-content;max-width:92%;padding:8px 26px 10px;text-align:center;pointer-events:none;
+  background:var(--tone);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 #2b153870;
+}
+#banner strong,#banner span{display:block}
+#banner strong{font:400 clamp(1.6rem,3.3vw,2.6rem)/1.12 var(--big);word-break:keep-all}
+#banner span{font-size:clamp(.86rem,1.25vw,1.02rem);font-weight:800;word-break:keep-all}
+#banner span:empty{display:none}
+#banner.mole{--tone:#ffb43c}
+#banner.goat{--tone:#ff8f8f}
+#banner.twist{--tone:#a6f58e}
+#banner.belt{--tone:#8fdcff}
+#banner.go,#banner.win{background:none;border:0;box-shadow:none}
+#banner.go strong,#banner.win strong{font-size:clamp(3.4rem,9vw,6.4rem);color:var(--sun);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}
+#banner.go{top:56%}
+#banner.win strong{font-size:clamp(2.2rem,6vw,4.4rem)}
+#banner.win{top:auto;bottom:5%}
+#banner.win span{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:clamp(1rem,1.7vw,1.3rem)}
+#callout{
+  position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:max-content;max-width:min(720px,94%);padding:8px 20px;border-radius:15px;text-align:center;
+  font-size:clamp(.96rem,1.5vw,1.2rem);font-weight:800;letter-spacing:-.01em;word-break:keep-all;background:#2b1538ee;color:#fff;border:2px solid #ffffff3d;pointer-events:none;
+}
+#callout:empty{display:none}
+#callout.hot{color:#ffc3a8}
+#callout.cool{color:#bff0ff}
+#callout.gold{color:#ffe88a}
+#callout.gas{color:#c9ffb8}
+.copyright{position:absolute;bottom:8px;right:14px;font-size:.7rem;color:#ffffff70;pointer-events:none;user-select:none}
+#proof{position:absolute;left:14px;bottom:8px;font:600 .7rem ui-monospace,Menlo,monospace;color:#ffffff90;pointer-events:none}
+#lobby{position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:12px;padding:70px 20px 54px;text-align:center;background:linear-gradient(transparent,#0b3f58b0)}
+body:not(.playing):not(.over) :is(.wordmark,#leadBox,.survivors),.intro #leadBox{visibility:hidden}
+.playing #lobby,.over #lobby h2,.over #lobby p{display:none}
+.over #lobby{background:none}
+.over #callout{display:none}
+#lobby h2{font:400 clamp(3.2rem,8vw,6.2rem)/1 var(--big);color:var(--sun);-webkit-text-stroke:16px var(--ink);paint-order:stroke fill}
+#lobby p{font:400 clamp(1.05rem,1.9vw,1.4rem)/1.35 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;word-break:keep-all}
+#stageStart{flex:none;width:min(280px,76vw);height:62px;font-size:1.45rem;border-radius:20px;animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.045)}}
+#pauseVeil{position:absolute;inset:0;display:none;place-items:center;background:#0a211ea8;backdrop-filter:blur(6px)}
+.paused #pauseVeil{display:grid}
+#resumeButton{flex:none;width:230px;height:60px;font-size:1.3rem}
+
+/* Dialogs */
+dialog{
+  width:min(480px,94vw);max-height:94dvh;padding:26px;color:inherit;border:3px solid #06150f;border-radius:26px;overflow:auto;
+  background:linear-gradient(170deg,#1d5a4df5,#0c2a25fa 62%);backdrop-filter:blur(20px);box-shadow:0 30px 100px #000b;scrollbar-width:thin;
+}
+dialog::backdrop{background:#04120ea6;backdrop-filter:blur(8px)}
+dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(26px) scale(.95);opacity:0}}
+#help h2{font:400 1.7rem/1.2 var(--big);margin-bottom:12px}
+#help p,#help li{font-size:.88rem;line-height:1.55;color:#e2f5ea;word-break:keep-all}
+#help ul{display:grid;gap:6px;margin:10px 0}
+#help q{white-space:nowrap;quotes:none}
+#help li{padding:7px 13px;background:#ffffff12;border-radius:12px}
+#help b{color:var(--sun)}
+#help .primary{width:100%;margin-top:16px}
+#result{text-align:center;padding:0 24px 22px}
+#celebration{position:absolute;inset:0 0 auto;width:100%;height:340px;pointer-events:none}
+.hero-gap{height:186px}
+#result>:is(small,p,div,ol,button,h2){position:relative}
+#result>.close{position:absolute}
+#result small.crew{display:block;font-size:.82rem;font-weight:850;color:var(--leaf)}
+#resultTitle{position:relative;font:400 clamp(2rem,8vw,3rem)/1.15 var(--big);color:var(--sun);overflow-wrap:anywhere}
+#resultTitle:focus{outline:0}
+#resultTitle.many{font-size:1.6rem}
+#resultSub{font-size:.95rem;font-weight:750}
+#resultFeats{min-height:1.2em;font-size:.84rem;color:#ffd2a8}
+#awards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:12px 0 10px}
+#awards div{padding:8px 6px;background:#ffffff14;border:1px solid #ffffff1f;border-radius:13px}
+#awards small,#awards strong,#awards span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#awards small{font-size:.7rem;font-weight:800;color:#ffb15c}
+#awards strong{font-size:.92rem}
+#awards span{font-size:.72rem;color:var(--muted)}
+#podium{display:grid;gap:4px;max-height:208px;overflow-y:auto;text-align:left;scrollbar-width:thin}
+#podium li{display:grid;grid-template-columns:20px 32px minmax(60px,1fr) auto;align-items:center;gap:8px;height:38px;padding:0 12px 0 8px;background:#ffffff0f;border-radius:11px;font-size:.86rem;font-weight:750}
+#podium canvas{width:34px;height:34px}
+#podium b{text-align:center;color:var(--muted)}
+#podium em{font-style:normal;font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#podium .gold{background:#ffd83a2e}
+#podium .gold b,#podium .gold em{color:var(--sun)}
+#resultProof{margin:11px 0;font:600 .7rem ui-monospace,Menlo,monospace;color:#a4c4b6}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.ghost{height:44px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff30;font-size:.9rem;font-weight:800}
+.ghost:hover{background:#ffffff2b}
+#result .primary{width:100%}
+.close{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;min-width:36px}
+.close::after{display:none}
+#toast{position:fixed;left:50%;bottom:calc(30px + var(--start-bar,0px));transform:translateX(-50%);z-index:20;width:max-content;max-width:92vw;padding:12px 19px;border-radius:14px;background:#06150ff5;color:#f3fff6;border:1px solid #ffffff3b;font-size:.88rem;font-weight:700;box-shadow:0 12px 40px #000a}
+#toast:empty{display:none}
+
+@media (max-height:760px) and (min-width:861px){
+  .brand{height:58px}.settings{margin:9px 0}.ranking{margin-top:12px}
+  textarea{height:62px}
+}
+@media (max-width:1080px) and (min-width:861px){
+  .survivors span{display:none}
+}
+@media (max-width:860px){
+  /* The ladder comes first. While it runs, the standings follow right under it. */
+  body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:auto;background:linear-gradient(#174a40,#0c2a25 420px,#0a1f1c)}
+  .panel{display:contents}
+  .panel>*{order:4;margin-inline:16px}
+  .panel>.brand{order:1;height:64px}
+  #game{order:2;flex:none;height:min(70dvh,680px);min-height:420px;margin-bottom:16px}
+  .panel>.ranking{order:5;flex:none;margin-top:0;border-top:0}
+  .playing .panel>.ranking{order:3;padding-bottom:16px}
+  body:not(.playing) #game{height:min(50dvh,460px);min-height:350px}
+  textarea{width:auto;height:92px;font-size:1rem}
+  select{font-size:1rem}
+  .top{padding:9px;gap:6px;grid-template-columns:auto minmax(0,1fr) auto}
+  .wordmark{display:none}
+  #leadBox{grid-column:1/3;justify-self:start;min-width:0;max-width:100%;padding:5px 13px 9px;text-align:left}
+  #lead{font-size:1.25rem}
+  #leadLabel,#meters{font-size:.68rem}
+  .survivors{height:40px;padding:0 10px;gap:4px}
+  .survivors span{display:none}
+  .survivors b{font-size:1.15rem}
+  #full{height:40px;width:40px;min-width:40px;border-radius:13px}
+  #feed{left:9px;top:150px}
+  #feed li:nth-child(n+4){display:none}
+  #feed li{font-size:.72rem;max-width:138px;padding:2px 8px}
+  #banner{top:76px;padding:6px 16px 8px}
+  #banner.go{top:58%}
+  #callout{bottom:28px;padding:7px 14px}
+  .scroll{flex:none;max-height:344px}
+  #proof{display:none}
+  .copyright{font-size:.62rem;right:10px;bottom:6px}
+  #lobby{padding:60px 16px 34px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+  #feed li{animation:none!important}
+}
+    </style>
+<link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 860px) and (min-height: 480px)">
+<script defer src="../assets/about.js"></script>
+<script defer src="../assets/play.js"></script>
+</head>
+<body style="--start-bar-color:#0c2a25e8">
+<aside class="panel" aria-label="게임 설정과 순위">
+  <header class="brand">
+    <img src="../assets/icons/ladder-game.svg" width="42" height="42" alt="">
+    <div class="brand-name"><a class="home-link" href="../" aria-label="PLAYPICK 홈"><span>PLAYPICK</span></a><h1>사다리 타기</h1></div>
+    <button type="button" class="icon-btn" id="sound" aria-label="소리 끄기" data-tooltip="소리 끄기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" class="icon-btn" id="helpButton" aria-label="게임 방법" data-tooltip="게임 방법">?</button>
+  </header>
+  <div class="row"><label for="participants">참가자 명단</label><span id="count"></span></div>
+  <textarea id="participants" maxlength="6000" spellcheck="false" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)&#10;예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
+  <div class="settings">
+    <label>당첨 인원
+      <select id="winners">
+        <option value="1" selected>1명</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="4">4명</option>
+        <option value="5">5명</option>
+      </select>
+    </label>
+    <label>사다리 길이
+      <select id="length">
+        <option value="short">짧게</option>
+        <option value="normal" selected>보통</option>
+        <option value="long">길게</option>
+      </select>
+    </label>
+    <label>방해꾼
+      <select id="tricks">
+        <option value="calm">가끔</option>
+        <option value="normal" selected>보통</option>
+        <option value="wild">자주</option>
+      </select>
+    </label>
+  </div>
+  <div class="controls start-bar">
+    <button type="button" class="primary play-mark" id="start">사다리 출발</button>
+    <button type="button" class="icon-btn" id="reset" aria-label="초기화" data-tooltip="초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
+  </div>
+  <section class="ranking draw-board" aria-label="실시간 순위">
+    <div class="row"><h2>실시간 순위</h2><span id="pill">대기 중</span></div>
+    <div class="scroll"><ol id="ranking"></ol></div>
+    <button type="button" class="copy-result" id="copy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
+  </section>
+</aside>
+<main id="game" class="game-area" aria-label="사다리 타기 경기 화면">
+  <canvas id="canvas" role="img" aria-label="염소를 피해 사다리를 타고 내려가는 채소 참가자들"></canvas>
+  <header class="top">
+    <div class="wordmark">사다리 타기</div>
+    <div class="chip" id="leadBox"><span id="leadLabel">지금 탈출 줄</span><span id="meters"></span><strong id="lead"></strong><i id="leadBar"></i></div>
+    <div class="tools">
+      <div class="chip survivors"><span id="aliveLabel">남은 채소</span><b id="alive">0</b><small id="total"></small></div>
+      <button type="button" class="icon-btn" id="full" aria-label="전체 화면" title="전체 화면">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <ul id="feed" aria-hidden="true"></ul>
+  <div id="banner" hidden><strong></strong><span></span></div>
+  <div id="callout" role="status" aria-live="polite"></div>
+  <div id="proof"></div>
+  <div class="copyright">© 2025 Euiyun Edwin Kim. Licensed under the MIT License.</div>
+  <div id="lobby">
+    <h2>사다리 타기</h2>
+    <p>탈출이냐 샐러드냐, 마지막 발판이 정합니다!</p>
+    <button type="button" class="primary play-mark" id="stageStart">사다리 출발</button>
+  </div>
+  <div id="pauseVeil"><button type="button" class="primary play-mark" id="resumeButton">계속하기</button></div>
+</main>
+
+<dialog id="result" aria-labelledby="resultTitle">
+  <canvas id="celebration" aria-hidden="true"></canvas>
+  <button type="button" class="icon-btn close" id="resultClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div class="hero-gap"></div>
+  <small class="crew">탈출 성공</small>
+  <h2 id="resultTitle" tabindex="-1" autofocus></h2>
+  <p id="resultSub"></p>
+  <p id="resultFeats"></p>
+  <div id="awards"></div>
+  <ol id="podium" aria-label="최종 순위"></ol>
+  <div id="resultProof"></div>
+  <div class="pair">
+    <button type="button" class="ghost" id="replay">다시 보기</button>
+    <button type="button" class="ghost" id="resultCopy">전체 결과 복사</button>
+  </div>
+  <button type="button" class="primary play-mark" id="again">새 사다리 타기</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">게임 방법</h2>
+  <p>참가자는 모두 채소입니다. 배고픈 염소에게 쫓겨 사다리를 타고 내려가다가 <b>빛나는 줄 끝의 탈출구에 도착하면 당첨</b>입니다. 나머지 줄 끝에는 샐러드 그릇이 기다립니다.</p>
+  <ul>
+    <li><b>참가</b> 2~100명. 쉼표나 줄바꿈으로 구분하고, 같은 이름은 <q>‘영희*3’</q>처럼 입력하세요.</li>
+    <li><b>발판</b> 두 줄 사이에 발판이 있으면 양쪽이 자리를 바꿉니다. 물음표로 가려진 곳은 가까이 가야 발판이 있는지 알 수 있습니다.</li>
+    <li><b>방해꾼</b> 두더지는 발판을 새로 박거나 톱으로 자르고, 염소는 발을 굴러 발판을 떨어뜨립니다. 줄이 통째로 뒤집히는 꽈배기와 옆줄로 옮겨 주는 컨베이어도 있습니다.</li>
+    <li><b>마지막 발판</b> 탈출구 바로 앞에 고비가 하나 더 있습니다. 한 명을 뽑을 때 여기서 당첨 줄의 주인이 바뀔 확률은 절반입니다.</li>
+    <li><b>관문</b> 11명부터는 먼저 바구니에 나눠 타고, 초록 줄에 도착한 바구니만 다음 사다리로 갑니다. 45명부터는 관문이 두 개입니다.</li>
+    <li><b>순위</b> 줄마다 도착 순위가 정해져 있습니다. 당첨 줄이 앞 순위이고, 관문에서 떨어지면 남은 채소보다 뒤 순위입니다.</li>
+  </ul>
+  <p>출발하는 줄은 시작할 때마다 무작위로 섞으므로 입력 순서는 유불리에 영향이 없습니다. 순위표의 이름을 누르면 그 사람의 이름표에 테두리가 생깁니다. ‘다시 보기’는 같은 경기를 그대로 재생합니다.</p>
+  <button type="button" class="primary" id="helpClose">확인</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="../assets/roster.js"></script>
+<script src="../assets/seeded-draw.js"></script>
+<script id="simulation">
+'use strict';
+// Rendering-free, fixed 60 Hz simulation. y points down the ladder and everybody travels
+// at the same pace, so a height is also a moment: y = V * t. Every random number comes from
+// the seeded stream, so one seed always replays one match.
+const Ladder = (() => {
+  const DT = 1 / 60, READY = 3.4, V = 300, ROW = 1.15, CROSS = .42, LAND = 1, GATE = 6, HOP = 1.35, ARRIVE = 3.6, DROP = 120;
+  const LENGTH = { short: 18, normal: 25, long: 31 };
+  const EVERY = { calm: 7.4, normal: 4.9, wild: 3.2 };
+  const SOLO = 10, CROWD = 44; // more people than this share buckets, or need a second gate
+  const TWIST = 1.5, BELT = .8;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = u => u * u * (3 - 2 * u);
+
+  // How many people come through a gate when any `pass` of `lanes` buckets do.
+  function range(n, lanes, pass) {
+    const size = Math.floor(n / lanes), big = n % lanes;
+    return [pass * size + Math.max(0, pass - (lanes - big)), pass * size + Math.min(pass, big)];
+  }
+  function gate(n, winners) {
+    const last = n <= CROWD, lo = last ? Math.max(5, winners + 2) : 24, hi = last ? SOLO : CROWD, want = last ? 8 : clamp(n * .4, 26, 38);
+    let best = null;
+    for (let lanes = 8; lanes >= 5; lanes--) for (let pass = 1; pass < lanes; pass++) {
+      const [a, b] = range(n, lanes, pass);
+      if (a < lo || b > hi || a >= n) continue;
+      const cost = Math.abs((a + b) / 2 - want) + (8 - lanes) * .8 + (pass === 1 ? 2 : 0);
+      if (!best || cost < best.cost) best = { lanes, pass, cost };
+    }
+    return best;
+  }
+  const spacing = lanes => lanes <= 3 ? 156 : lanes <= 6 ? 124 : lanes <= 8 ? 110 : 100;
+  // Where the i-th of m people sits in a shared basket, and how large they are.
+  function seat(i, m) {
+    if (m === 1) return { x: 0, y: 0, s: 1 };
+    const wide = m <= 4 ? 2 : m <= 6 ? 3 : m <= 12 ? 4 : 5, rows = Math.ceil(m / wide), row = Math.floor(i / wide), left = Math.min(wide, m - row * wide);
+    const s = m <= 4 ? .66 : m <= 6 ? .54 : .46;
+    return { x: (i % wide - (left - 1) / 2) * (78 / wide) + (row % 2 ? 4 : -4), y: 4 - (rows - 1 - row) * 27 * (s / .5) * .8, s };
+  }
+
+  class Match {
+    constructor(names, options = {}, random = Math.random) {
+      const { winners = 1, length = 'normal', tricks = 'normal' } = options;
+      this.random = random;
+      this.n = this.crew = names.length;
+      this.winners = Math.min(winners, Math.max(1, this.n - 1));
+      this.every = EVERY[tricks] || EVERY.normal;
+      // Only the seats are shuffled. From here on nobody knows who is who.
+      const seats = names.map((_, i) => i);
+      for (let i = seats.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [seats[i], seats[j]] = [seats[j], seats[i]];
+      }
+      this.players = seats.map((id, slot) => ({ id, slot, label: names[id], x: 0, y: 0, state: 'ride', cart: null, seat: 0, seats: 1, place: 0, hop: null,
+        stats: { swaps: 0, gold: 0, tricks: 0 } }));
+      this.byId = [...this.players].sort((a, b) => a.id - b.id);
+      this.phase = 'ready';
+      this.time = -READY;
+      this.slow = 1;
+      this.events = [];
+      this.gone = [];
+      this.turns = 0; // how often a way out changed hands
+      this.arrive = 0;
+      this.gates = this.n <= SOLO ? 0 : this.n <= CROWD ? 1 : 2;
+      this.end = this.gates * (GATE + HOP) + (LENGTH[length] || LENGTH.normal) + LAND;
+      // Sky garden, tree house, cannery, underground kitchen.
+      const first = this.gates * (GATE + HOP) - HOP * .5, rest = this.end - first;
+      this.zones = this.gates === 0 ? [.26, .51, .76].map(u => u * this.end) : this.gates === 1 ? [first, first + rest * .36, first + rest * .7] : [GATE + HOP * .5, first, first + rest * .5];
+      this.zone = 0;
+      this.legs = [];
+      this.enter(this.players, 0);
+      for (const p of this.players) this.sit(p);
+    }
+    emit(type, o = {}) { this.events.push({ type, ...o }); }
+    get leg() { return this.legs.at(-1); }
+    mix(list) {
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(this.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+      return list;
+    }
+
+    // ------------------------------------------------------------ building the ladder
+    enter(people, from) {
+      const last = people.length <= SOLO, plan = last ? { lanes: people.length, pass: this.winners } : gate(people.length, this.winners);
+      const { lanes, pass } = plan, gap = spacing(lanes);
+      const leg = { i: this.legs.length, from, last, lanes, pass, gap, n: people.length, spot: last ? this.end - LAND : from + GATE - LAND, end: last ? this.end : from + GATE, items: [], done: false };
+      leg.x = i => (i - (lanes - 1) / 2) * gap;
+      // rank[i] is the place waiting under lane i: 1 to `pass` are ways out.
+      leg.rank = this.mix(Array.from({ length: lanes }, (_, i) => i + 1));
+      leg.good = leg.rank.map(r => r <= pass);
+      const size = Math.floor(people.length / lanes), big = people.length % lanes;
+      let at = 0;
+      leg.carts = Array.from({ length: lanes }, (_, i) => {
+        const members = people.slice(at, at += size + (i < big ? 1 : 0));
+        const cart = { i, lane: i, x: leg.x(i), y: V * from, lag: 0, rate: 0, move: null, members, landed: 0 };
+        members.forEach((p, k) => { p.cart = cart; p.seat = k; p.seats = members.length; });
+        return cart;
+      });
+      this.lay(leg);
+      this.legs.push(leg);
+      leg.holders = this.holders(leg);
+      return leg;
+    }
+    holders(leg) { return leg.carts.filter(c => leg.good[c.lane]).sort((a, b) => leg.rank[a.lane] - leg.rank[b.lane]); }
+    // One spot between two lanes. Whether there is a rung is settled here, long before anybody arrives.
+    spot(leg, t, lane, how, real, lead = .72) { leg.items.push({ type: 'rung', t, y: V * t, lane, how, real, lead, open: how !== 'cover', state: 0, hits: 0 }); }
+    pairs(leg, taken = []) {
+      const list = [], start = this.random() < .5 ? 0 : 1;
+      for (let i = start; i < leg.lanes - 1; i += 2) if (!taken.includes(i) && !taken.includes(i + 1)) list.push(i);
+      return list;
+    }
+    // Two neighbours of which exactly one leads out, if there are any.
+    edge(leg, taken = []) {
+      const list = [];
+      for (let i = 0; i < leg.lanes - 1; i++) if (leg.good[i] !== leg.good[i + 1] && !taken.includes(i) && !taken.includes(i + 1)) list.push(i);
+      return list.length ? list[Math.floor(this.random() * list.length)] : -1;
+    }
+    row(leg, t, taken = []) {
+      for (const lane of this.pairs(leg, taken)) {
+        if (this.random() < .12) continue;
+        const open = this.random() < .26, real = open || this.random() < .62;
+        this.spot(leg, t + (this.random() - .5) * .14, lane, open ? 'open' : 'cover', real);
+      }
+    }
+    trick(leg, t, kind) {
+      const L = leg.lanes;
+      if (kind === 'twist') {
+        const span = L <= 5 ? L : 4 + Math.floor(this.random() * (L - 3)), a = Math.floor(this.random() * (L - span + 1));
+        leg.items.push({ type: 'twist', t, y: V * t, a, b: a + span - 1, state: 0 });
+      } else if (kind === 'belt') {
+        leg.items.push({ type: 'belt', t, y: V * t, dir: this.random() < .5 ? 1 : -1, by: L > 4 && this.random() < .5 ? 2 : 1, state: 0 });
+      } else if (kind === 'stomp') {
+        for (const lane of this.pairs(leg)) this.spot(leg, t, lane, 'stomp', this.random() < .5);
+      } else {
+        const lane = this.edge(leg);
+        this.spot(leg, t, lane, kind, this.random() < (kind === 'hammer' ? .74 : .3));
+        this.row(leg, t, [lane, lane + 1]);
+      }
+    }
+    lay(leg) {
+      const first = leg.from + 1.45, rows = Math.max(2, Math.round((leg.spot - first) / ROW)), gap = (leg.spot - first) / rows;
+      let bag = [], next = leg.last ? leg.from + 3.1 : leg.from + 2.2, before = '';
+      for (let k = 0; k < rows; k++) {
+        const t = first + k * gap, room = rows - k;
+        if (t >= next && (leg.last ? room > 2 : room > 1)) {
+          if (!bag.length) bag = this.mix(leg.last ? ['hammer', 'twist', 'saw', 'belt', 'stomp'] : ['hammer', 'stomp', 'saw']);
+          let kind = bag.pop();
+          if (kind === before && bag.length) { bag.unshift(kind); kind = bag.pop(); }
+          if ((kind === 'twist' || kind === 'belt') && room < 4) kind = 'hammer';
+          if (leg.lanes === 2 && kind === 'stomp') kind = 'saw';
+          this.trick(leg, t, before = kind);
+          next = t + (leg.last ? this.every : 99);
+          if (kind === 'twist' || kind === 'belt') k++;
+        } else this.row(leg, t);
+      }
+      // The last spots: next to every way out, and as likely there as not.
+      const how = leg.last ? ['cover', 'saw', 'hammer'][Math.floor(this.random() * 3)] : 'cover', taken = [];
+      for (let lane; (lane = this.edge(leg, taken)) >= 0;) { taken.push(lane, lane + 1); this.spot(leg, leg.spot, lane, how, this.random() < .5, .34); leg.items.at(-1).final = true; }
+      for (const lane of this.pairs(leg, taken)) if (this.random() < .7) this.spot(leg, leg.spot, lane, 'cover', this.random() < .6, .34);
+      leg.items.sort((a, b) => a.t - b.t);
+    }
+
+    // ------------------------------------------------------------ riding it
+    slide(leg, cart, to, dur, lag, kind) {
+      cart.move = { t: this.time, dur, from: cart.x, to, x: leg.x(to), kind, lag, wrap: 0 };
+      cart.lane = to;
+      for (const p of cart.members) p.stats.swaps++;
+    }
+    rung(leg, it) {
+      const { t, how } = it, left = t - this.time, on = i => leg.carts.find(c => c.lane === i);
+      if (it.state === 0 && left <= 2.05) {
+        it.state = 1;
+        // A stomp shakes the whole row, and is announced once.
+        if (['hammer', 'saw'].includes(how) || (how === 'stomp' || leg.last && it.final) && !leg.items.some(o => o !== it && o.t === t && o.state > 0)) this.emit('alert', { kind: how, lane: it.lane, y: it.y, final: it.final });
+      }
+      if (how === 'hammer') for (const [k, at] of [1.3, 1, .7].entries()) if (it.hits === k && left <= at) { it.hits++; this.emit('nail', { lane: it.lane, y: it.y }); }
+      if (how === 'saw' && it.hits === 0 && left <= 1.5) { it.hits = 1; this.emit('sawing', { lane: it.lane, y: it.y }); }
+      if (how === 'stomp' && it.hits === 0 && left <= .8) { it.hits = 1; if (!leg.items.some(o => o !== it && o.t === t && o.hits)) this.emit('stomp', { y: it.y }); }
+      if (it.state === 1 && left <= (how === 'cover' ? it.lead : how === 'hammer' ? .46 : how === 'open' ? 9 : .3)) {
+        it.state = 2; it.open = true; it.at = this.time;
+        if (how !== 'open') this.emit('open', { how, real: it.real, lane: it.lane, y: it.y, final: it.final, edge: leg.good[it.lane] !== leg.good[it.lane + 1] });
+        if (!it.real && (how === 'hammer' || how === 'saw')) for (const i of [0, 1]) for (const p of on(it.lane + i).members) p.stats.tricks++;
+      }
+      if (it.state === 2 && left <= 0) {
+        it.state = 3;
+        if (!it.real) return;
+        const a = on(it.lane), b = on(it.lane + 1);
+        for (const [c, to] of [[a, it.lane + 1], [b, it.lane]]) { if (how === 'hammer') for (const p of c.members) p.stats.tricks++; this.slide(leg, c, to, CROSS, V * CROSS, 'rung'); }
+        this.emit('swap', { a: a.i, b: b.i, lane: it.lane, y: it.y, final: it.final, how });
+      }
+    }
+    shift(leg, it) {
+      const left = it.t - this.time, L = leg.lanes;
+      if (it.state === 0 && left <= 2.05) { it.state = 1; this.emit('alert', { kind: it.type, lane: it.a ?? 0, dir: it.dir, by: it.by, y: it.y }); }
+      if (it.state === 1 && left <= 0) {
+        it.state = 2;
+        for (const c of leg.carts) {
+          if (it.type === 'twist') { if (c.lane >= it.a && c.lane <= it.b) this.slide(leg, c, it.a + it.b - c.lane, TWIST, 0, 'twist'); continue; }
+          const to = c.lane + it.dir * it.by, wrap = to < 0 || to >= L;
+          this.slide(leg, c, (to + L) % L, BELT, V * BELT, 'belt');
+          // Out through the pipe on one side, in through the one on the other.
+          if (wrap) { c.move.wrap = it.dir; c.move.out = c.x + it.dir * it.by * leg.gap; c.move.in = leg.x(c.lane) - it.dir * it.by * leg.gap; }
+        }
+        this.emit(it.type, { y: it.y, dir: it.dir });
+      }
+    }
+    ride(leg, c) {
+      const m = c.move;
+      if (m) {
+        const u = clamp((this.time - m.t) / m.dur, 0, 1), k = ease(u);
+        c.x = !m.wrap ? m.from + (m.x - m.from) * k : u < .5 ? m.from + (m.out - m.from) * k : m.in + (m.x - m.in) * k;
+        c.lag = m.lag * u;
+        if (u >= 1) { c.move = null; c.x = m.x; c.rate = m.lag / (m.kind === 'belt' ? .6 : .46); }
+      } else if (c.lag > 0) c.lag = Math.max(0, c.lag - c.rate * DT);
+      c.y = V * this.time - c.lag;
+    }
+    sit(p) {
+      const s = seat(p.seat, p.seats);
+      p.x = p.cart.x + s.x; p.y = p.cart.y + s.y;
+    }
+    count(leg) {
+      const now = this.holders(leg);
+      if (now.some((c, i) => c !== leg.holders[i])) {
+        const fresh = now.filter(c => !leg.holders.includes(c));
+        if (fresh.length) { this.turns += fresh.length; this.emit('lead', { carts: fresh.map(c => c.i), ids: fresh.map(c => c.members[0].id), old: leg.holders.filter(c => !now.includes(c)).map(c => c.members[0].id) }); }
+        leg.holders = now;
+      }
+      for (const c of now) for (const p of c.members) p.stats.gold += DT;
+    }
+    // Lanes that lead out are a little longer: the others splash first.
+    bottom(leg, lane) { return V * leg.end + (leg.good[lane] ? DROP : 0); }
+    settle(leg) {
+      for (const c of leg.carts) {
+        const stop = this.bottom(leg, c.lane);
+        if (c.landed) { c.y = stop; continue; }
+        if (c.y < stop) continue;
+        c.y = stop; c.landed = this.time;
+        const good = leg.good[c.lane];
+        for (const p of c.members) p.state = good ? 'safe' : 'bowl';
+        this.emit('land', { cart: c.i, ids: c.members.map(p => p.id), x: c.x, y: c.y, good, last: leg.last });
+      }
+      if (leg.carts.some(c => !c.landed)) return;
+      leg.done = true;
+      const order = this.order(leg), safe = order.filter(p => p.state === 'safe'), out = order.slice(safe.length);
+      if (leg.last) {
+        this.result = [...order, ...[...this.gone].reverse()];
+        this.result.forEach((p, i) => { p.place = i + 1; });
+        this.crew = this.winners;
+        this.finishTime = this.time;
+        this.phase = 'arrive';
+        this.emit('arrive', { ids: this.result.slice(0, this.winners).map(p => p.id) });
+        return;
+      }
+      for (const p of out.reverse()) { p.place = this.n - this.gone.length; this.gone.push(p); }
+      this.crew = safe.length;
+      const next = leg.end + HOP, start = safe.map(p => [p.x, p.y]);
+      this.emit('gate', { left: safe.length, out: out.length, ids: out.map(p => p.id), i: leg.i });
+      const at = new Map(safe.map((p, i) => [p, start[i]]));
+      this.enter(this.mix(safe), next);
+      for (const c of this.leg.carts) for (const p of c.members) {
+        const s = seat(p.seat, p.seats), [x, y] = at.get(p);
+        p.state = 'hop';
+        p.hop = { t: this.time + (c.i % 4) * .05, x, y, toX: c.x + s.x, toY: V * next + s.y };
+      }
+    }
+    order(leg) {
+      return leg.carts.slice().sort((a, b) => leg.rank[a.lane] - leg.rank[b.lane]).flatMap(c => c.members);
+    }
+    // Everybody by the place waiting at the end of the lane they are on.
+    standing() { return this.result || [...this.order(this.leg), ...[...this.gone].reverse()]; }
+
+    step() {
+      this.time += DT;
+      if (this.phase === 'done') return;
+      if (this.phase === 'ready') {
+        if (this.time < 0) return;
+        this.phase = 'run';
+        this.emit('go');
+      }
+      if (this.phase === 'arrive') {
+        if ((this.arrive += DT) >= ARRIVE) { this.phase = 'done'; this.slow = 1; this.emit('done'); }
+        return;
+      }
+      const t = this.time, leg = this.leg;
+      if (this.zone < 3 && t >= this.zones[this.zone]) this.emit('zone', { zone: ++this.zone });
+      if (t < leg.from) {
+        for (const p of this.players) if (p.state === 'hop') {
+          const h = p.hop, u = clamp((t - h.t) / (leg.from - .08 - h.t), 0, 1);
+          p.x = h.x + (h.toX - h.x) * ease(u);
+          p.y = h.y + (h.toY - h.y) * u - Math.sin(u * Math.PI) * 60;
+        }
+        this.slow = 1;
+        return;
+      }
+      if (leg.carts[0].members[0].state === 'hop') { for (const c of leg.carts) for (const p of c.members) p.state = 'ride'; this.emit('ride', { last: leg.last, left: leg.n }); }
+      if (leg.last && this.phase === 'run' && t >= leg.spot - 3.4) { this.phase = 'final'; this.emit('final', { left: leg.n }); }
+      this.slow = 1;
+      for (const it of leg.items) {
+        const left = it.t - t;
+        if (left > 2.2) break;
+        if (it.state < 3) it.type === 'rung' ? this.rung(leg, it) : this.shift(leg, it);
+        // Time stretches where a way out is about to change hands.
+        if (it.final && left < (leg.last ? .95 : .4) && left > -CROSS) this.slow = leg.last ? .34 : .6;
+        else if (leg.last && (it.how === 'hammer' || it.how === 'saw') && left < .5 && left > -.2) this.slow = Math.min(this.slow, .62);
+      }
+      for (const c of leg.carts) if (!c.landed) this.ride(leg, c);
+      this.count(leg);
+      if (t >= leg.end) this.settle(leg);
+      for (const c of leg.carts) for (const p of c.members) if (p.state !== 'hop') this.sit(p);
+    }
+  }
+  return { Match, DT, READY, ROW, V, CROSS, LAND, GATE, HOP, ARRIVE, DROP, TWIST, BELT, SOLO, CROWD, gate, range, seat, ease };
+})();
+if (typeof module !== 'undefined') module.exports = Ladder;
+</script>
+<script id="art">
+'use strict';
+// Everything is painted in code. Looks depend on the list position only and never feed back
+// into the simulation.
+const Art = (() => {
+  const TAU = Math.PI * 2, INK = '#2b1538';
+  const surface = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  function rng(seed) { let k = seed | 0; return () => { k = (k + 0x6d2b79f5) | 0; let n = Math.imul(k ^ (k >>> 15), 1 | k); n ^= n + Math.imul(n ^ (n >>> 7), 61 | n); return ((n ^ (n >>> 14)) >>> 0) / 4294967296; }; }
+  const ball = (c, x, y, rx, ry = rx, turn = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); };
+  const box = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  const line = (c, color, width) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(); };
+  const fill = (c, color, ink = 3.2) => { c.fillStyle = color; c.fill(); if (ink) line(c, INK, ink); };
+  const fade = (c, x0, y0, x1, y1, ...stops) => { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; };
+  const poly = (c, ...p) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) i ? c.lineTo(p[i], p[i + 1]) : c.moveTo(p[i], p[i + 1]); c.closePath(); };
+  const path = (c, d) => { const p = new Path2D(d); return { fill: (color, ink = 3.2) => { c.fillStyle = color; c.fill(p); if (ink) { c.strokeStyle = INK; c.lineWidth = ink; c.stroke(p); } }, line: (color, w) => { c.strokeStyle = color; c.lineWidth = w; c.stroke(p); }, clip: () => c.clip(p) }; };
+
+  // ---------------------------------------------------------------- vegetables
+  // Origin: middle of the face. Everybody is about 56 wide and reaches from -34 to 36.
+  const leaf = (c, x, y, w, h, turn, color, vein = '#ffffff50') => {
+    c.save(); c.translate(x, y); c.rotate(turn);
+    path(c, `M0 0C${-w} ${-h * .3} ${-w * .8} ${-h * .85} 0 ${-h}C${w * .8} ${-h * .85} ${w} ${-h * .3} 0 0Z`).fill(color, 2.8);
+    c.beginPath(); c.moveTo(0, -3); c.lineTo(0, -h * .7); line(c, vein, 2); c.restore();
+  };
+  const shine = (c, x, y, w, h, turn = -.5) => { c.fillStyle = '#ffffff70'; ball(c, x, y, w, h, turn); c.fill(); };
+  const KINDS = {
+    carrot(c) {
+      leaf(c, -5, -28, 7, 25, -.55, '#3fa34a'); leaf(c, 5, -28, 7, 25, .55, '#3fa34a'); leaf(c, 0, -28, 8, 30, 0, '#5cc45c');
+      const p = path(c, 'M-27 -18C-26 -34 26 -34 27 -18C28 6 12 38 0 40C-12 38 -28 6 -27 -18Z');
+      p.fill(fade(c, -24, 0, 26, 8, '#ffb24d', '#ff8a24', '#ea6412'));
+      for (const [x, y, w] of [[-25, -14, 8], [18, 14, 7], [-19, 16, 7], [19, -20, 7]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + 1); line(c, '#b8480a', 2.4); }
+      shine(c, -16, -20, 3.5, 7);
+    },
+    eggplant(c) {
+      path(c, 'M-19 -22C-24 -4 -31 6 -27 22C-22 42 22 42 27 22C31 6 24 -4 19 -22C12 -34 -12 -34 -19 -22Z').fill(fade(c, -26, -20, 28, 26, '#b06bf0', '#7a35c4', '#4f1b94'));
+      path(c, 'M-22 -20C-16 -36 16 -36 22 -20C16 -24 14 -14 10 -15C6 -17 4 -9 0 -9C-4 -9 -6 -17 -10 -15C-14 -14 -16 -24 -22 -20Z').fill('#4fb552', 2.8);
+      path(c, 'M-4 -30C-6 -38 -2 -44 6 -46L10 -40C4 -38 4 -34 5 -30Z').fill('#3c9444', 2.8);
+      shine(c, -18, 4, 3.5, 9, .2);
+    },
+    corn(c) {
+      const p = path(c, 'M-22 -8C-22 -34 -9 -44 0 -44C9 -44 22 -34 22 -8L20 30C12 38 -12 38 -20 30Z');
+      p.fill(fade(c, -22, 0, 24, 0, '#ffee7a', '#ffd23a', '#f2ab14'));
+      c.save(); p.clip(); for (let y = -42; y < 34; y += 10) for (let x = -24; x < 26; x += 10) { box(c, x + ((y / 10 | 0) % 2 ? 4 : 0), y, 8.6, 8.6, 3); line(c, '#d98f0c80', 1.6); } c.restore();
+      p.line(INK, 3.2);
+      path(c, 'M-22 2C-34 -4 -34 -24 -28 -32C-24 -16 -16 4 -4 36C-18 38 -26 24 -22 2Z').fill('#6cc84f', 2.8); path(c, 'M22 2C34 -4 34 -24 28 -32C24 -16 16 4 4 36C18 38 26 24 22 2Z').fill('#4fae40', 2.8);
+      c.beginPath(); c.moveTo(-4, -43); c.quadraticCurveTo(-10, -54, -14, -52); c.moveTo(0, -44); c.quadraticCurveTo(0, -56, 5, -57); c.moveTo(4, -43); c.quadraticCurveTo(11, -50, 15, -48); line(c, INK, 5); line(c, '#e8924a', 2.4);
+    },
+    broccoli(c) {
+      path(c, 'M-18 -14L-17 32C-10 39 10 39 17 32L18 -14Z').fill(fade(c, -16, 0, 18, 0, '#d8f08c', '#a9d95e', '#84bd42'));
+      const heads = [[-20, -16, 13], [20, -16, 13], [-13, -30, 14], [13, -30, 14], [0, -36, 14], [0, -20, 15]];
+      for (const [x, y, r] of heads) { ball(c, x, y, r + 1.6); c.fillStyle = INK; c.fill(); }
+      for (const [x, y, r] of heads) { ball(c, x, y, r - 1.4); c.fillStyle = '#3f9d46'; c.fill(); }
+      for (const [x, y, r] of heads) { ball(c, x - 3, y - 4, r * .55); c.fillStyle = '#69c95c'; c.fill(); }
+      c.fillStyle = '#b8f090'; for (let i = 0; i < 11; i++) { ball(c, -24 + i * 4.8, -24 - Math.sin(i * .63) * 14 + (i * 7) % 9, 1.6); c.fill(); }
+    },
+    tomato(c) {
+      path(c, 'M0 -28C22 -38 34 -20 32 4C30 28 16 36 0 36C-16 36 -30 28 -32 4C-34 -20 -22 -38 0 -28Z').fill(fade(c, -26, -24, 26, 30, '#ff8a70', '#f3402f', '#c81f2c'));
+      path(c, 'M0 -24C-8 -18 -18 -18 -24 -24C-16 -28 -14 -32 -8 -32C-8 -36 -6 -40 -2 -44L4 -42C2 -38 4 -34 8 -32C14 -32 18 -28 24 -24C18 -18 8 -18 0 -24Z').fill('#56b84a', 2.8);
+      shine(c, -21, -8, 4, 9, .4);
+    },
+    garlic(c) {
+      path(c, 'M-3 -46C-6 -34 -30 -22 -30 6C-30 28 -14 36 0 36C14 36 30 28 30 6C30 -22 6 -34 5 -46Z').fill(fade(c, -26, -20, 28, 26, '#ffffff', '#f7ecf4', '#d9c0dc'));
+      c.beginPath(); c.moveTo(-2, -38); c.quadraticCurveTo(-20, -20, -21, 2); c.moveTo(3, -38); c.quadraticCurveTo(20, -20, 21, 2); c.moveTo(0, -36); c.lineTo(0, -20); line(c, '#b98cc4', 2.2);
+      c.beginPath(); c.moveTo(0, -46); c.quadraticCurveTo(-2, -56, 6, -60); line(c, INK, 6.5); line(c, '#7fc95a', 3.4);
+    },
+    mushroom(c) {
+      path(c, 'M-18 -12L-20 28C-12 38 12 38 20 28L18 -12Z').fill(fade(c, -18, 0, 20, 0, '#fff3d8', '#f5ddb2', '#d9b47e'));
+      path(c, 'M-34 -10C-36 -34 -16 -48 0 -48C16 -48 36 -34 34 -10C22 -4 -22 -4 -34 -10Z').fill(fade(c, -20, -46, 20, -6, '#c98552', '#99572f', '#743c1e'));
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(8, -28); c.moveTo(8, -38); c.lineTo(-8, -28); line(c, '#f8dcae', 4);
+      shine(c, -22, -26, 3, 7, .7);
+    },
+    paprika(c) {
+      path(c, 'M0 -26C8 -36 30 -34 31 -10C32 10 24 36 12 36C6 36 4 33 0 33C-4 33 -6 36 -12 36C-24 36 -32 10 -31 -10C-30 -34 -8 -36 0 -26Z').fill(fade(c, -28, -20, 28, 20, '#ffe45c', '#ffc21a', '#ec9208'));
+      c.beginPath(); c.moveTo(-10, -28); c.quadraticCurveTo(-18, -20, -18, -14); c.moveTo(10, -28); c.quadraticCurveTo(18, -20, 18, -14); line(c, '#c97606', 2.4);
+      path(c, 'M-9 -27C-6 -32 -5 -38 -9 -46L2 -48C2 -40 4 -33 9 -27C3 -23 -3 -23 -9 -27Z').fill('#4fa848', 2.8);
+      shine(c, -23, -8, 3.5, 9, .2);
+    },
+    beet(c) {
+      leaf(c, -4, -26, 9, 28, -.5, '#5cae48', '#d6408a'); leaf(c, 4, -26, 9, 28, .5, '#5cae48', '#d6408a'); leaf(c, 0, -26, 9, 33, 0, '#78c95a', '#d6408a');
+      path(c, 'M0 -30C22 -32 32 -16 31 2C30 22 10 30 4 38C2 42 -2 42 -4 38C-10 30 -30 22 -31 2C-32 -16 -22 -32 0 -30Z').fill(fade(c, -26, -20, 26, 24, '#f86aa8', '#d42a76', '#96144f'));
+      shine(c, -21, -10, 3.5, 8, .4);
+    },
+    pumpkin(c) {
+      path(c, 'M0 -26C14 -36 36 -24 35 4C34 26 20 34 0 34C-20 34 -34 26 -35 4C-36 -24 -14 -36 0 -26Z').fill(fade(c, -28, -20, 30, 24, '#4fa56a', '#2f7c50', '#1c5638'));
+      c.beginPath(); for (const x of [-22, 22]) { c.moveTo(x * .35, -26); c.quadraticCurveTo(x * 1.35, 0, x * .6, 32); } c.moveTo(-32, -8); c.lineTo(-27, 2); c.moveTo(32, -8); c.lineTo(27, 2); line(c, '#9fd98a', 2.6);
+      path(c, 'M-6 -26C-5 -32 -8 -38 -4 -44L7 -42C4 -37 6 -31 7 -26Z').fill('#c4a35a', 2.8);
+    },
+    onion(c) {
+      leaf(c, -2, -34, 5, 24, -.35, '#79c653'); leaf(c, 3, -34, 5, 27, .25, '#5bb04a');
+      path(c, 'M0 -38C6 -26 32 -22 32 6C32 26 16 36 0 36C-16 36 -32 26 -32 6C-32 -22 -6 -26 0 -38Z').fill(fade(c, -26, -16, 28, 24, '#f3b8ea', '#c56ac0', '#8d3a94'));
+      c.beginPath(); c.moveTo(-3, -30); c.quadraticCurveTo(-24, -12, -24, 6); c.moveTo(3, -30); c.quadraticCurveTo(24, -12, 24, 6); line(c, '#ffe2fb90', 2.2);
+    },
+    radish(c) {
+      leaf(c, -4, -30, 7, 24, -.6, '#4cad4b'); leaf(c, 4, -30, 7, 24, .6, '#4cad4b'); leaf(c, 0, -30, 7, 29, 0, '#6fca5b');
+      const p = path(c, 'M-23 -20C-22 -36 22 -36 23 -20C27 0 24 24 12 33C6 38 -6 38 -12 33C-24 24 -27 0 -23 -20Z');
+      p.fill('#fdfdf4'); c.save(); p.clip(); c.fillStyle = fade(c, 0, -34, 0, -6, '#7cc95d', '#c4e8a0', '#fdfdf400'); c.fillRect(-32, -40, 64, 34); c.fillStyle = '#c9cfd860'; c.fillRect(17, -40, 20, 90); c.restore(); p.line(INK, 3.2);
+    },
+    chili(c) {
+      path(c, 'M-22 -20C-20 -34 20 -34 22 -20C25 2 20 20 8 32C0 40 -14 42 -18 38C-8 34 -6 28 -9 24C-20 12 -24 -2 -22 -20Z').fill(fade(c, -20, -20, 24, 16, '#ff6a50', '#e22c2c', '#a5122a'));
+      path(c, 'M-23 -20C-20 -36 20 -36 23 -20C14 -14 -14 -14 -23 -20Z').fill('#58b04c', 2.8); path(c, 'M-4 -31C-4 -40 2 -46 10 -46L12 -40C6 -39 4 -36 5 -31Z').fill('#3f9142', 2.8);
+      shine(c, -15, 4, 3, 8, .1);
+    },
+    pea(c) {
+      path(c, 'M0 -34C20 -34 31 -18 31 2C31 22 18 35 0 35C-18 35 -31 22 -31 2C-31 -18 -20 -34 0 -34Z').fill(fade(c, -24, -22, 26, 26, '#d6f78a', '#9bdb4c', '#64ac2c'));
+      path(c, 'M-31 -6C-32 -40 32 -40 31 -6C24 -22 -24 -22 -31 -6Z').fill('#5fbd43', 2.8);
+      c.beginPath(); c.moveTo(0, -32); c.bezierCurveTo(-2, -44, 12, -46, 10, -38); c.bezierCurveTo(8, -34, 4, -40, 12, -50); line(c, INK, 5.5); line(c, '#8edb5c', 2.6);
+    },
+    potato(c) {
+      path(c, 'M-6 -36C14 -42 30 -26 29 -4C28 8 34 20 20 32C6 40 -18 38 -27 24C-36 8 -28 -30 -6 -36Z').fill(fade(c, -24, -22, 26, 24, '#f0c98a', '#cf9d59', '#a06f38'));
+      c.fillStyle = '#8a5a2c'; for (const [x, y] of [[-20, 14], [20, -20], [-14, -26], [22, 12], [4, 31]]) { ball(c, x, y, 2.4, 1.6, .5); c.fill(); }
+      c.beginPath(); c.moveTo(4, -38); c.quadraticCurveTo(4, -46, 0, -50); line(c, INK, 5.5); line(c, '#8fcf5a', 2.6);
+    },
+    cabbage(c) {
+      for (const [x, s] of [[-1, 1], [1, 1]]) { c.save(); c.scale(x * s, 1); path(c, 'M-4 34C-34 40 -42 14 -34 6C-42 -8 -32 -26 -24 -24C-20 -38 -4 -38 0 -34Z').fill('#58b356', 2.8); c.restore(); }
+      path(c, 'M0 -30C16 -36 28 -20 27 2C26 24 14 35 0 35C-14 35 -26 24 -27 2C-28 -20 -16 -36 0 -30Z').fill(fade(c, -20, -24, 22, 28, '#ecfcb4', '#b9e676', '#8bc650'));
+      c.beginPath(); c.moveTo(0, -30); c.lineTo(0, -18); c.moveTo(-18, -22); c.quadraticCurveTo(-12, -16, -14, -10); c.moveTo(18, -22); c.quadraticCurveTo(12, -16, 14, -10); line(c, '#f8ffe0', 2.4);
+    },
+  };
+  const ORDER = ['carrot', 'eggplant', 'corn', 'broccoli', 'tomato', 'garlic', 'beet', 'paprika', 'mushroom', 'pea', 'onion', 'pumpkin', 'radish', 'chili', 'cabbage', 'potato'];
+  const FACE = { broccoli: 6, mushroom: 7, corn: 2, eggplant: 5, garlic: 5, chili: 0, pea: 5, onion: 5, tomato: 4, cabbage: 4, paprika: 4, pumpkin: 3, carrot: -2, beet: 1, radish: 2, potato: 1 };
+  const PAINT = [['#2fc7c9', '#148a99'], ['#ffd23f', '#e09a10'], ['#ff6f91', '#c93a68'], ['#7c8cff', '#4a55cf'], ['#ff9d3c', '#d9660f'], ['#8ce05a', '#4aa035'], ['#e8ecf5', '#a5afc6'], ['#c98bff', '#8a4fd0'], ['#5ab8ff', '#2677c9'], ['#ff7a5c', '#c8402e']];
+  const EXTRA = [null, 'glasses', 'bow', 'band', 'scarf', 'patch', 'flower'];
+  const look = i => ({ kind: ORDER[i % 16], paint: PAINT[(i * 3 + Math.floor(i / 16) * 1 + (i / 10 | 0)) % 10], extra: i < 16 ? null : EXTRA[1 + (i * 5 + Math.floor(i / 16)) % 6], color: PAINT[(i * 3 + Math.floor(i / 16) + (i / 10 | 0)) % 10][0] });
+
+  // Bodies are painted once; faces move, so they are drawn every time.
+  const bodies = new Map(), FINE = 3;
+  function body(kind) {
+    let s = bodies.get(kind);
+    if (!s) { bodies.set(kind, s = surface(90 * FINE, 112 * FINE)); const c = s.getContext('2d'); c.scale(FINE, FINE); c.translate(45, 66); c.lineJoin = c.lineCap = 'round'; KINDS[kind](c); }
+    return s;
+  }
+  // Moods: calm, joy, shock, fear, smug, sad, strain, dizzy.
+  function face(c, mood, { t = 0, id = 0, gx = 0, gy = 0, extra } = {}) {
+    const blink = !['shock', 'fear', 'dizzy'].includes(mood) && (t * .9 + id * .37) % 3 < .1, wide = mood === 'shock' ? 1.18 : mood === 'fear' ? 1.1 : 1;
+    c.lineCap = c.lineJoin = 'round';
+    c.fillStyle = '#ff5f7a66'; ball(c, -18, 8, 4.6, 3.2); c.fill(); ball(c, 18, 8, 4.6, 3.2); c.fill();
+    for (const s of [-1, 1]) {
+      const x = s * 9.4, y = -4;
+      if (blink || mood === 'joy') { c.beginPath(); if (mood === 'joy') { c.moveTo(x - 6.5, y + 2.5); c.quadraticCurveTo(x, y - 8.5, x + 6.5, y + 2.5); } else { c.moveTo(x - 6.5, y); c.quadraticCurveTo(x, y + 4, x + 6.5, y); } line(c, INK, 3.6); continue; }
+      ball(c, x, y, 8 * wide, 9.4 * wide); fill(c, '#fff', 2.4);
+      if (mood === 'dizzy') { c.beginPath(); for (let i = 0; i < 22; i++) { const a = i * .7 + t * 9, r = i * .32; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } line(c, INK, 1.9); continue; }
+      const r = mood === 'shock' ? 3 : mood === 'fear' ? 3.4 : 5, px = x + gx * 3.2 - s * (mood === 'shock' ? 0 : .8), py = y + gy * 3.6 + (mood === 'sad' ? 2 : 0);
+      c.fillStyle = INK; ball(c, px, py, r, r * 1.12); c.fill();
+      c.fillStyle = '#fff'; ball(c, px - r * .32, py - r * .4, r * .4); c.fill();
+      if (mood === 'smug' || mood === 'strain') { c.save(); ball(c, x, y, 8.6, 10); c.clip(); c.fillStyle = INK; c.save(); c.translate(x, y - 7); c.rotate(mood === 'strain' ? s * .42 : 0); c.fillRect(-12, -9, 24, mood === 'smug' ? 10.5 : 9.5); c.restore(); c.restore(); }
+    }
+    // Brows carry most of the mood on small screens.
+    const brow = { calm: [0, -15.5], shock: [-.24, -20], fear: [-.5, -17.5], smug: [.16, -14.5], sad: [-.55, -15], strain: [.5, -12.5], dizzy: [-.3, -16], joy: [-.1, -15] }[mood] || [0, -15.5];
+    for (const s of [-1, 1]) { c.save(); c.translate(s * 9.6, brow[1]); c.rotate(-s * brow[0]); c.beginPath(); c.moveTo(-5.5, 0); c.lineTo(5.5, 0); line(c, INK, 3.2); c.restore(); }
+    const y = 12;
+    c.beginPath();
+    if (mood === 'joy') { c.moveTo(-9, y - 3); c.quadraticCurveTo(0, y - 1, 9, y - 3); c.quadraticCurveTo(8, y + 9, 0, y + 9); c.quadraticCurveTo(-8, y + 9, -9, y - 3); fill(c, '#7c1430', 2.6); c.fillStyle = '#ff7a8a'; ball(c, 0, y + 6, 4.4, 2.4); c.fill(); }
+    else if (mood === 'shock') { ball(c, 0, y + 2, 5.4, 7.6); fill(c, '#7c1430', 2.6); }
+    else if (mood === 'fear') { const w = Math.sin(t * 34) * .8; c.moveTo(-9, y + 3); for (let i = 1; i <= 6; i++) c.lineTo(-9 + i * 3, y + 3 + (i % 2 ? -3 : 3) * .8 + w); line(c, INK, 2.8); }
+    else if (mood === 'smug') { c.moveTo(-5, y + 1); c.quadraticCurveTo(3, y + 5, 8, y - 3); line(c, INK, 3); }
+    else if (mood === 'sad') { c.moveTo(-7, y + 5); c.quadraticCurveTo(0, y - 3, 7, y + 5); line(c, INK, 3); }
+    else if (mood === 'strain') { box(c, -8, y - 2.5, 16, 7, 3); fill(c, '#fff', 2.4); c.beginPath(); c.moveTo(-3, y - 2); c.lineTo(-3, y + 4); c.moveTo(3, y - 2); c.lineTo(3, y + 4); line(c, INK, 1.6); }
+    else if (mood === 'dizzy') { ball(c, 0, y + 2, 4, 3); fill(c, '#7c1430', 2.4); }
+    else { c.moveTo(-6, y); c.quadraticCurveTo(0, y + 5, 6, y); line(c, INK, 2.8); }
+    if (mood === 'fear' || mood === 'shock') { c.fillStyle = '#9be8ff'; for (const s of [-1, 1]) { const d = (t * 1.6 + s * .25 + id * .1 + 1) % 1; c.globalAlpha = 1 - d; ball(c, s * (22 + d * 9), -14 + d * 16, 2.6, 4); c.fill(); } c.globalAlpha = 1; }
+    if (extra === 'glasses') { for (const s of [-1, 1]) { ball(c, s * 10, -4, 10.6); line(c, '#3558d8', 3); } c.beginPath(); c.moveTo(-1, -5); c.lineTo(1, -5); line(c, '#3558d8', 3); }
+    if (extra === 'patch') { ball(c, 9.4, -4, 9.4, 10); c.fillStyle = INK; c.fill(); c.beginPath(); c.moveTo(-24, -16); c.lineTo(26, -8); line(c, INK, 2.4); }
+  }
+  const mitt = (c, x0, y0, x1, y1, bend) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2, x1, y1); line(c, INK, 5); ball(c, x1, y1, 5.4); fill(c, '#fff', 2.4); };
+  // arms: 0 hold on, 1 up in the air, 2 cover the mouth, 3 none.
+  function veggie(c, look, { mood = 'calm', t = 0, id = 0, gx = 0, gy = 0, arms = 0, legs = false, crown = false } = {}) {
+    if (legs) for (const s of [-1, 1]) { const k = Math.sin(t * 9 + (s > 0 ? Math.PI : 0)) * legs * 3; c.beginPath(); c.moveTo(s * 9, 32); c.lineTo(s * 10, 43 + k); line(c, INK, 5); ball(c, s * 12.5, 45 + k, 6.6, 4.4); fill(c, look.paint[0], 2.4); }
+    const wave = Math.sin(t * 15 + id);
+    if (arms === 1) { mitt(c, -26, 8, -36, -22 + wave * 4, -9); mitt(c, 26, 8, 36, -22 - wave * 4, 9); }
+    c.drawImage(body(look.kind), -45, -66, 90, 112);
+    c.save(); c.translate(0, FACE[look.kind]); face(c, mood, { t, id, gx, gy, extra: look.extra }); c.restore();
+    if (look.extra === 'bow') { c.save(); c.translate(17, -27); c.rotate(.35); path(c, 'M0 0L-11 -7L-11 7ZM0 0L11 -7L11 7Z').fill('#ff4f86', 2.4); ball(c, 0, 0, 3.4); fill(c, '#ffd23f', 2); c.restore(); }
+    if (look.extra === 'band') { c.beginPath(); c.moveTo(-25, -19); c.quadraticCurveTo(0, -25, 25, -19); line(c, INK, 9); line(c, '#f4f6ff', 5); c.fillStyle = '#e8433f'; ball(c, 0, -22, 2.8); c.fill(); }
+    if (look.extra === 'scarf') { c.beginPath(); c.moveTo(-24, 24); c.quadraticCurveTo(0, 33, 24, 24); line(c, INK, 11); line(c, '#e8433f', 6.5); }
+    if (look.extra === 'flower') { for (let i = 0; i < 5; i++) { ball(c, 18 + Math.cos(i * 1.257) * 5, -26 + Math.sin(i * 1.257) * 5, 4); fill(c, '#fff', 1.8); } ball(c, 18, -26, 3.2); fill(c, '#ffc21a', 1.6); }
+    if (arms === 0) { mitt(c, -25, 8, -29, 17, -5); mitt(c, 25, 8, 29, 17, 5); }
+    if (arms === 2) { mitt(c, -26, 12, -12, 17, -6); mitt(c, 26, 12, 12, 17, 6); }
+    if (crown) { c.save(); c.translate(0, -44); c.rotate(-.08); path(c, 'M-15 6L-18 -11L-8 -4L0 -15L8 -4L18 -11L15 6Z').fill(fade(c, 0, -14, 0, 6, '#fff3a0', '#ffc21a'), 2.8); c.restore(); }
+  }
+  // The bucket hangs on the rail behind its rider. Origin as above.
+  function hanger(c, y = 0) {
+    c.beginPath(); c.moveTo(-32, 16); c.bezierCurveTo(-44, -50, -16, -74 + y, 0, -76 + y); c.bezierCurveTo(16, -74 + y, 44, -50, 32, 16); line(c, INK, 6); line(c, '#cfd6e6', 2.6);
+  }
+  function pulley(c, t, y = 0) { c.save(); c.translate(0, -78 + y); ball(c, 0, 0, 9); fill(c, '#e4e9f4', 3); c.rotate(t * 11); c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); c.moveTo(0, -5); c.lineTo(0, 5); line(c, INK, 2.4); c.restore(); }
+  function bucket(c, [light, dark], w = 33) {
+    path(c, `M${-w} 16L${-w * .8} 47C${-w * .7} 53 ${w * .7} 53 ${w * .8} 47L${w} 16C${w * .6} 23 ${-w * .6} 23 ${-w} 16Z`).fill(fade(c, -w, 0, w, 0, light, light, dark));
+    c.beginPath(); c.moveTo(-w * .9, 32); c.quadraticCurveTo(0, 40, w * .9, 32); line(c, dark, 4); c.beginPath(); c.moveTo(-w * .68, 25); c.lineTo(-w * .6, 42); line(c, '#ffffff80', 4);
+    c.beginPath(); c.moveTo(-w - 2, 15); c.quadraticCurveTo(0, 25, w + 2, 15); line(c, INK, 8.5); line(c, light, 4);
+  }
+  function basket(c, [light, dark], w = 46) {
+    path(c, `M${-w} 8L${-w * .84} 47C${-w * .7} 54 ${w * .7} 54 ${w * .84} 47L${w} 8C${w * .6} 16 ${-w * .6} 16 ${-w} 8Z`).fill(fade(c, -w, 0, w, 0, '#f0bd72', '#dc9a48', '#a8662a'));
+    for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * w * .28, 15); c.lineTo(i * w * .24, 49); line(c, '#8a4f2080', 2.6); }
+    c.beginPath(); c.moveTo(-w * .92, 30); c.quadraticCurveTo(0, 40, w * .92, 30); line(c, INK, 11); line(c, light, 6.5);
+    c.beginPath(); c.moveTo(-w - 2, 8); c.quadraticCurveTo(0, 18, w + 2, 8); line(c, INK, 9); line(c, dark, 4.5);
+  }
+
+  // ---------------------------------------------------------------- the goat
+  // Clings to the top of the ladder and looks down at us. Origin: between the eyes.
+  function goat(c, { t = 0, chew = 0, open = 0, gx = 0, gy = .6, happy = false, paws = true } = {}) {
+    c.lineJoin = c.lineCap = 'round';
+    const bob = Math.sin(t * 7) * 2;
+    if (paws) {
+      path(c, 'M-150 -190C-170 -80 -150 20 -104 58L104 58C150 20 170 -80 150 -190Z').fill(fade(c, 0, -180, 0, 60, '#e8dccb', '#fff8ea'), 6);
+      c.beginPath(); for (const [x, y] of [[-116, -60], [-128, -110], [112, -40], [126, -96], [-96, 4], [96, 14]]) { c.moveTo(x - 9, y - 8); c.quadraticCurveTo(x, y + 8, x + 9, y - 8); } line(c, '#cdbba4', 5);
+    }
+    // Horns
+    for (const s of [-1, 1]) { c.save(); c.scale(s, 1); path(c, 'M22 -58C24 -104 62 -138 104 -128C138 -118 138 -78 114 -72C120 -92 104 -102 88 -94C64 -84 58 -66 58 -46Z').fill(fade(c, 30, -120, 100, -60, '#d9a860', '#9a6630'), 5.5); c.beginPath(); for (const [x, y, u, v] of [[34, -92, 54, -78], [54, -116, 70, -92], [84, -128, 88, -98], [112, -118, 104, -94]]) { c.moveTo(x, y); c.lineTo(u, v); } line(c, '#70451c', 4.5); c.restore(); }
+    // Ears
+    for (const s of [-1, 1]) { c.save(); c.scale(s, 1); c.translate(56, -22); c.rotate(.18 + Math.sin(t * 5 + s) * .12); path(c, 'M0 -14C30 -34 74 -22 88 6C62 22 24 22 0 14Z').fill('#f4e8d6', 5); path(c, 'M14 -4C34 -16 58 -10 68 4C50 12 30 12 14 6Z').fill('#ffa7a0', 0); c.restore(); }
+    // Beard, moving with the jaw
+    const jaw = open * 34 + chew * (Math.sin(t * 16) * 6 + 5);
+    path(c, `M-26 ${82 + jaw}C-30 ${112 + jaw} -12 ${128 + jaw} ${bob} ${142 + jaw}C12 ${128 + jaw} 30 ${112 + jaw} 26 ${82 + jaw}Z`).fill('#efe2cc', 5);
+    path(c, `M-42 ${48 + jaw}C-46 ${96 + jaw} 46 ${96 + jaw} 42 ${48 + jaw}Z`).fill('#ffeedd', 5);
+    if (jaw > 8) { path(c, `M-38 48C-40 ${66 + jaw} 40 ${66 + jaw} 38 48Z`).fill('#8a1c3a', 4.5); path(c, `M-18 ${60 + jaw * .7}C-10 ${50 + jaw * .6} 10 ${50 + jaw * .6} 18 ${60 + jaw * .7}Z`).fill('#ff8092', 0); box(c, -17, 46, 16, 17, 4); fill(c, '#fff', 3.6); box(c, 1, 46, 16, 17, 4); fill(c, '#fff', 3.6); }
+    path(c, 'M-62 -40C-66 -76 66 -76 62 -40C70 -8 62 20 56 40C46 62 -46 62 -56 40C-62 20 -70 -8 -62 -40Z').fill(fade(c, 0, -70, 0, 60, '#fffaf0', '#f3e6d2'), 6);
+    path(c, 'M-50 30C-54 8 54 8 50 30C52 56 -52 56 -50 30Z').fill('#ffd9c8', 0);
+    path(c, 'M-15 20C-10 12 10 12 15 20C12 32 -12 32 -15 20Z').fill('#c9566a', 4.5);
+    c.beginPath(); c.moveTo(0, 30); c.lineTo(0, 42); c.moveTo(-24, 44); c.quadraticCurveTo(0, jaw > 8 ? 50 : 56, 24, 44); line(c, INK, 4.5);
+    path(c, 'M-26 -62C-30 -92 -8 -84 -4 -96C2 -84 26 -92 22 -62C12 -50 -14 -50 -26 -62Z').fill('#efe2cc', 5);
+    for (const s of [-1, 1]) {
+      const x = s * 30, y = -18;
+      if (happy) { c.beginPath(); c.moveTo(x - 15, y + 5); c.quadraticCurveTo(x, y - 18, x + 15, y + 5); line(c, INK, 7); }
+      else {
+        ball(c, x, y, 19, 21); fill(c, '#ffe25a', 5);
+        box(c, x + gx * 7 - 10, y + gy * 8 - 4.5, 20, 9, 4); c.fillStyle = INK; c.fill();
+        c.save(); ball(c, x, y, 21, 23); c.clip(); c.fillStyle = '#e6d5bd'; c.translate(x, y - 15 - open * 2); c.rotate(-s * .34); c.fillRect(-28, -20, 56, 21); line(c, INK, 0); c.beginPath(); c.moveTo(-28, 1); c.lineTo(28, 1); line(c, INK, 5); c.restore();
+      }
+    }
+    if (chew && !open) { c.save(); c.translate(38, 50 + Math.sin(t * 16) * 4); c.rotate(-.4); leaf(c, 0, 0, 9, 30, 1.7, '#66c14f'); c.restore(); }
+    if (paws) for (const s of [-1, 1]) {
+      const y = 62 + Math.sin(t * 9 + s) * 5;
+      path(c, `M${s * 138} -40C${s * 158} 10 ${s * 140} 50 ${s * 122} ${y}L${s * 90} ${y - 2}C${s * 86} 30 ${s * 98} 0 ${s * 100} -30Z`).fill('#fff8ea', 5.5);
+      path(c, `M${s * 126} ${y - 10}L${s * 132} ${y + 24}L${s * 109} ${y + 20}L${s * 107} ${y + 6}L${s * 103} ${y + 20}L${s * 82} ${y + 22}L${s * 87} ${y - 12}Z`).fill('#4b2b4a', 5);
+    }
+  }
+
+  // ---------------------------------------------------------------- the mole
+  // Hangs from a rope between two lanes. Origin: middle of the rung to be built.
+  function mole(c, { t = 0, swing = 0, tool = 'hammer', mood = 'busy' } = {}) {
+    c.lineJoin = c.lineCap = 'round';
+    c.save(); c.translate(0, -36);
+    c.beginPath(); c.moveTo(0, -30); c.lineTo(0, -420); line(c, INK, 5); line(c, '#e9d2a0', 2.4);
+    for (const s of [-1, 1]) { ball(c, s * 11, 27, 9, 6); fill(c, '#ffab9c', 3); }
+    path(c, 'M0 -30C24 -30 28 -6 28 8C28 24 16 30 0 30C-16 30 -28 24 -28 8C-28 -6 -24 -30 0 -30Z').fill(fade(c, -22, -26, 24, 26, '#8f7f9d', '#5d4c70', '#43335a'), 3.6);
+    path(c, 'M0 4C12 4 17 12 16 20C10 29 -10 29 -16 20C-17 12 -12 4 0 4Z').fill('#cdbfd6', 0);
+    path(c, 'M-22 6L-14 4L-11 30L-20 24ZM22 6L14 4L11 30L20 24Z').fill('#ff8a24', 2.4);
+    for (const s of [-1, 1]) { ball(c, s * 9, -10, 5.4, 6); fill(c, '#fff', 2.2); c.fillStyle = INK; ball(c, s * 8, -8.6, 2.6); c.fill(); }
+    ball(c, 0, 0, 6.6, 5); fill(c, '#ff6a7e', 2.8);
+    c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 9, 0); c.lineTo(s * 22, -3); c.moveTo(s * 9, 3); c.lineTo(s * 22, 5); } line(c, INK, 1.8);
+    if (mood === 'grin') { path(c, 'M-8 8C-4 11 4 11 8 8C7 16 -7 16 -8 8Z').fill('#fff', 2.4); } else { box(c, -4, 6, 8, 6, 2); fill(c, '#fff', 2.2); }
+    path(c, 'M-25 -16C-25 -42 25 -42 25 -16C14 -20 -14 -20 -25 -16Z').fill(fade(c, 0, -40, 0, -16, '#ffe25a', '#ffb41a'), 3.4); path(c, 'M-31 -13C-14 -22 14 -22 31 -13C14 -15 -14 -15 -31 -13Z').fill('#ffd23f', 3); ball(c, 0, -30, 5); fill(c, '#fffbe0', 2.4);
+    c.restore();
+    if (tool === 'hammer') {
+      c.save(); c.translate(26, -34); c.rotate(-1.5 + swing * 1.9);
+      box(c, -3.5, -44, 7, 46, 3); fill(c, '#c98a4a', 3); box(c, -17, -58, 34, 19, 5); fill(c, '#9aa7c4', 3.4); c.fillStyle = '#ffffff70'; c.fillRect(-12, -54, 20, 4);
+      ball(c, 0, 0, 7); fill(c, '#ffab9c', 2.8); c.restore();
+    } else {
+      c.save(); c.translate(swing * 13, -8); c.rotate(.28);
+      path(c, 'M-6 -9L50 -5L50 5L-6 9Z').fill('#dfe6f4', 3); c.beginPath(); for (let x = 0; x < 48; x += 6) { c.moveTo(x, 8); c.lineTo(x + 3, 12); c.lineTo(x + 6, 7); } line(c, INK, 2.2);
+      box(c, -24, -11, 21, 22, 6); fill(c, '#e8433f', 3.2); ball(c, -13, 0, 7); fill(c, '#ffab9c', 2.8); c.restore();
+    }
+  }
+
+  // ---------------------------------------------------------------- the ends of the ladder
+  function bowlBack(c, w) {
+    for (let i = 0; i < 7; i++) { const x = (i - 3) * w * .15; leaf(c, x, 8, w * .11, w * (.34 + (i % 3) * .05), (i - 3) * .2, ['#6cc84f', '#8fdc62', '#4fae40'][i % 3], '#d8f7a860'); }
+    ball(c, 0, 6, w * .5, w * .13); fill(c, '#7a3d1c', 4);
+  }
+  function bowlFront(c, w) {
+    path(c, `M${-w * .5} 6C${-w * .47} ${w * .5} ${w * .47} ${w * .5} ${w * .5} 6C${w * .3} ${w * .19} ${-w * .3} ${w * .19} ${-w * .5} 6Z`).fill(fade(c, -w * .5, 0, w * .5, 0, '#e9a558', '#c87a34', '#8f4c1c'), 4);
+    c.beginPath(); c.moveTo(-w * .36, w * .24); c.quadraticCurveTo(0, w * .36, w * .36, w * .24); line(c, '#ffffff38', 4);
+    for (let i = 0; i < 5; i++) { const x = (i - 2) * w * .2, y = w * .13 - Math.abs(i - 2) * w * .035; path(c, `M${x - w * .11} ${y}q${w * .03} ${-w * .11} ${w * .07} ${-w * .05}q${w * .05} ${-w * .07} ${w * .09} ${w * .01}q${w * .04} ${w * .04} ${-w * .02} ${w * .1}q${-w * .08} ${w * .05} ${-w * .14} ${-w * .06}Z`).fill(['#8fdc62', '#5cba49'][i % 2], 2.6); }
+    ball(c, w * .22, w * .1, w * .055); fill(c, '#f3402f', 2.4); ball(c, -w * .26, w * .12, w * .05); fill(c, '#ffd23f', 2.4);
+  }
+  // Way out: gold at the very end, green at a gate. Origin: where the rider stops.
+  function door(c, w, { gold = true, open = 1, t = 0, text = '탈출' } = {}) {
+    const h = w * 1.25, tone = gold ? ['#fff2a0', '#ffc21a', '#cf7a08'] : ['#d8ffc0', '#58cf62', '#1f8a4c'];
+    c.save(); c.translate(0, w * .42);
+    path(c, `M${-w * .52} 0V${-h * .62}C${-w * .5} ${-h * 1.12} ${w * .5} ${-h * 1.12} ${w * .52} ${-h * .62}V0Z`).fill(fade(c, -w * .5, 0, w * .5, 0, ...tone), 4.5);
+    const hole = path(c, `M${-w * .4} 0V${-h * .6}C${-w * .38} ${-h * .98} ${w * .38} ${-h * .98} ${w * .4} ${-h * .6}V0Z`);
+    hole.fill(fade(c, 0, -h, 0, 0, '#8fe6ff', '#eafcff', '#fff7c0'), 4);
+    c.save(); hole.clip();
+    c.globalAlpha = .55; c.fillStyle = '#fff'; c.translate(0, -h * .45); c.rotate(t * .5); for (let i = 0; i < 8; i++) { c.rotate(TAU / 8); poly(c, 0, 0, -9, -h, 9, -h); c.fill(); } c.restore();
+    c.save(); hole.clip(); ball(c, -w * .2, 2, w * .32, w * .2); fill(c, '#7ed957', 3); ball(c, w * .22, 4, w * .34, w * .17); fill(c, '#5cc04a', 3);
+    if (open < 1) { const d = w * .4 * (1 - open); c.fillStyle = gold ? '#e89a14' : '#3aa855'; for (const s of [-1, 1]) { c.fillRect(s < 0 ? -w * .4 : w * .4 - d, -h, d, h); c.beginPath(); c.moveTo(s * (w * .4 - d), -h); c.lineTo(s * (w * .4 - d), 0); line(c, INK, 4); } }
+    c.restore();
+    hole.line(INK, 4);
+    c.save(); c.translate(0, -h * .98); if (gold) { path(c, 'M0 -22L7 -7L23 -5L11 6L14 22L0 14L-14 22L-11 6L-23 -5L-7 -7Z').fill('#fff6b0', 4); } else { box(c, -w * .28, -13, w * .56, 25, 8); fill(c, '#fff', 3.6); label(c, text, 0, 0, 18, '#1f8a4c'); } c.restore();
+    c.restore();
+  }
+  function label(c, text, x, y, size, color, edge, width = 0) {
+    c.font = `400 ${size}px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    if (edge) { c.strokeStyle = edge; c.lineWidth = width || size * .28; c.strokeText(text, x, y + size * .04); }
+    c.fillStyle = color; c.fillText(text, x, y + size * .04);
+  }
+
+  // ---------------------------------------------------------------- rails, rungs and what hides them
+  const RAIL = [['#d9f08a', '#a6cf4c', '#6f9a2c'], ['#d99a5c', '#a9652f', '#703c18'], ['#dfe8f6', '#97a8c6', '#5a6a8e'], ['#ffc79a', '#e08350', '#a34a26']];
+  function rung(c, zone, w, bend = 0) {
+    const [a, b, d] = RAIL[zone];
+    c.beginPath(); c.moveTo(-w / 2 - 9, 0); c.quadraticCurveTo(0, bend, w / 2 + 9, 0); line(c, INK, 19); line(c, b, 12.5);
+    c.beginPath(); c.moveTo(-w / 2 - 8, -3); c.quadraticCurveTo(0, bend - 3, w / 2 + 8, -3); line(c, a, 4);
+    if (zone === 0) for (const x of [-.22, .22]) { c.beginPath(); c.moveTo(w * x, -6 + bend * .4); c.lineTo(w * x, 6 + bend * .4); line(c, d, 3); }
+    if (zone === 1) { c.beginPath(); c.moveTo(-w * .2, 2 + bend * .4); c.lineTo(w * .16, 3 + bend * .4); line(c, d, 2.4); }
+    for (const s of [-1, 1]) { ball(c, s * w / 2, 0, 9.5); fill(c, zone === 2 ? '#ff9d3c' : zone === 3 ? '#fff0c8' : a, 3.6); ball(c, s * w / 2, 0, 3); c.fillStyle = d; c.fill(); }
+  }
+  // A question mark on something that belongs to the place.
+  function cover(c, zone, w, t, id) {
+    const h = 58, sway = Math.sin(t * 3 + id) * 3;
+    if (zone === 0) {
+      const puffs = [[-.32, 6, .2], [.32, 6, .2], [-.13, -9, .24], [.15, -8, .22], [0, 9, .25]];
+      for (const [x, y, r] of puffs) { ball(c, x * w, y + sway * .4, r * w + 3); c.fillStyle = INK; c.fill(); }
+      for (const [x, y, r] of puffs) { ball(c, x * w, y + sway * .4, r * w - .5); c.fillStyle = '#f7fcff'; c.fill(); }
+      c.fillStyle = '#bfe4f7'; ball(c, 0, 19, w * .34, 6); c.fill();
+    } else if (zone === 1) {
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .2; leaf(c, Math.cos(a) * w * .1, Math.sin(a) * 7 + 6, w * .15, w * .36, a + Math.PI / 2 + sway * .02, ['#4da63f', '#79c94c', '#a5dc5c'][i % 3]); }
+      ball(c, 0, 4, w * .2, 17); fill(c, '#5fb544', 0);
+    } else if (zone === 2) {
+      box(c, -w * .42, -h / 2, w * .84, h, 9); fill(c, '#ffb43c', 4); c.save(); box(c, -w * .42, -h / 2, w * .84, h, 9); c.clip(); c.fillStyle = '#3b2a4a'; for (let x = -w; x < w; x += 26) { poly(c, x, h / 2, x + 13, h / 2, x + 41, -h / 2, x + 28, -h / 2); c.fill(); } c.restore();
+      box(c, -w * .42, -h / 2, w * .84, h, 9); line(c, INK, 4); ball(c, 0, 0, 20); fill(c, '#fff8e0', 4);
+    } else {
+      path(c, `M${-w * .43} 18C${-w * .42} -40 ${w * .42} -40 ${w * .43} 18Z`).fill(fade(c, -w * .4, 0, w * .4, 0, '#ffffff', '#cfd6e8', '#8d97b8'), 4); box(c, -w * .48, 15, w * .96, 11, 5); fill(c, '#e4e9f5', 3.6); ball(c, 0, -29, 7); fill(c, '#ffc21a', 3.4); c.beginPath(); c.moveTo(-w * .3, 6); c.quadraticCurveTo(-w * .28, -14, -w * .14, -19); line(c, '#ffffffc0', 5);
+    }
+    label(c, '?', 0, zone === 3 ? 1 : 2, 34, zone === 1 ? '#fff' : '#e2445c', zone === 1 ? INK : '#fff', 6);
+  }
+
+  // ---------------------------------------------------------------- four places
+  // Each tile repeats sideways and downwards and is painted once.
+  const TILE = 1400;
+  function wrap(c, x, y, r, paint) { for (const dx of [-TILE, 0, TILE]) for (const dy of [-TILE, 0, TILE]) if (x + dx > -r && x + dx < TILE + r && y + dy > -r && y + dy < TILE + r) { c.save(); c.translate(x + dx, y + dy); paint(c); c.restore(); } }
+  const SKY = [['#25b8d8', '#8fe8ea'], ['#1f6b52', '#1f6b52'], ['#1c4a63', '#1c4a63'], ['#4a2350', '#4a2350']];
+  function cloud(c, s, tone, shade) {
+    const puffs = [[-60, 6, 34], [-22, -14, 44], [28, -10, 40], [66, 8, 30], [0, 14, 46]];
+    c.fillStyle = shade; for (const [x, y, r] of puffs) { ball(c, x * s, (y + 9) * s, r * s); c.fill(); }
+    c.fillStyle = tone; for (const [x, y, r] of puffs) { ball(c, x * s, y * s, r * s); c.fill(); }
+  }
+  function tile(zone, near) {
+    const s = surface(TILE, TILE), c = s.getContext('2d'), r = rng(zone * 7 + (near ? 91 : 13)), soft = near ? 4 : 0;
+    c.lineJoin = c.lineCap = 'round';
+    const put = (x, y, size, paint) => wrap(c, x, y, size, paint);
+    if (!near) { c.fillStyle = SKY[zone][0]; c.fillRect(0, 0, TILE, TILE); }
+    if (zone === 0) {
+      if (!near) {
+        c.fillStyle = '#5ed3e4'; for (let i = 0; i < 9; i++) { const x = r() * TILE, y = i * TILE / 9; put(x, y, 420, () => cloud(c, 2.2 + r() * 0, '#49c8de', '#3bbdd8')); }
+        for (let i = 0; i < 12; i++) { const x = r() * TILE, y = (i + r() * .5) * TILE / 12; put(x, y, 260, () => cloud(c, 1.2, '#a8edf2', '#7fdcea')); }
+      } else {
+        for (let i = 0; i < 7; i++) { const x = r() * TILE, y = (i + .1) * TILE / 7; put(x, y, 240, () => cloud(c, 1.35, '#ffffff', '#c3ebf4')); }
+        // Floating vegetable beds.
+        for (const [x, y, k] of [[210, 340, 1], [1130, 640, 1.15], [420, 1050, .9], [980, 1290, .8]]) put(x, y, 240, () => {
+          c.scale(k, k); path(c, 'M-120 0C-110 60 -40 96 0 112C44 92 112 58 120 0Z').fill(fade(c, 0, 0, 0, 110, '#c98a55', '#8a5236'), soft); path(c, 'M-128 -4C-130 -24 130 -24 128 -4C124 22 90 10 70 18C40 26 20 10 -10 18C-40 26 -60 8 -86 16C-110 20 -126 12 -128 -4Z').fill('#7fd257', soft);
+          for (let i = -2; i <= 2; i++) { leaf(c, i * 42, -10, 9, 40, -.4, '#3fa34a'); leaf(c, i * 42, -10, 9, 40, .4, '#58bd52'); ball(c, i * 42, -8, 11, 7); fill(c, ['#ff8a24', '#f3402f', '#ffd23a', '#c56ac0', '#ff8a24'][i + 2], 3); }
+          box(c, 88, -92, 9, 78, 2); fill(c, '#fff', 3.4); c.save(); c.translate(92, -92); c.rotate(.4); for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); poly(c, 0, 0, 10, -8, 12, -42, 0, -42); fill(c, i % 2 ? '#ff6f91' : '#fff', 3); } c.restore();
+        });
+      }
+    } else if (zone === 1) {
+      if (!near) {
+        for (let i = 0; i < 60; i++) { const x = r() * TILE, y = r() * TILE, k = 90 + r() * 110; put(x, y, k, () => { ball(c, 0, 0, k, k * .8); c.fillStyle = ['#2a7d57', '#34905a', '#23725a'][i % 3]; c.fill(); }); }
+        for (let i = 0; i < 70; i++) { const x = r() * TILE, y = r() * TILE, k = 8 + r() * 22; put(x, y, 60, () => { ball(c, 0, 0, k); c.fillStyle = '#d8f07a26'; c.fill(); }); }
+      } else {
+        // One huge trunk with houses on it.
+        c.fillStyle = fade(c, 470, 0, 930, 0, '#8a5230', '#b5743f', '#6b3a22'); c.fillRect(470, 0, 460, TILE); for (const x of [470, 930]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, TILE); line(c, INK, 6); }
+        for (let i = 0; i < 34; i++) { const x = 490 + r() * 410, y = r() * TILE, l = 60 + r() * 150; put(x, y, 220, () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(8, l / 2, 0, l); line(c, '#5c301c70', 5); }); }
+        for (const [y, s] of [[250, -1], [900, 1]]) put(s < 0 ? 470 : 930, y, 640, () => { path(c, `M0 -46C${s * 160} -40 ${s * 260} -90 ${s * 420} -96L${s * 420} -66C${s * 260} -50 ${s * 160} 30 0 50Z`).fill('#8a5230', 5); for (let i = 0; i < 9; i++) leaf(c, s * (150 + i * 32), -52 - i * 4, 22, 78, (i % 2 ? 2.4 : .3) * s, ['#6cc84f', '#a5dc5c', '#45a04c'][i % 3]); });
+        for (const [x, y, k, roof] of [[250, 640, 1.2, '#ff6f91'], [1140, 300, 1.25, '#ffb43c'], [1160, 1230, 1.05, '#5ab8ff'], [240, 1290, 1, '#ff9d3c']]) put(x, y, 300, () => {
+          c.scale(k, k); box(c, -112, 74, 224, 20, 6); fill(c, '#a9652f', 5); for (const q of [-90, 90]) { c.beginPath(); c.moveTo(q, 94); c.lineTo(q * .4, 150); line(c, INK, 14); line(c, '#8a5230', 8); }
+          box(c, -82, -20, 164, 96, 6); fill(c, '#f5d59a', 5); for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(-80, -20 + i * 19); c.lineTo(80, -20 + i * 19); line(c, '#c9975a', 3); }
+          poly(c, -112, -16, 0, -100, 112, -16); fill(c, roof, 5); ball(c, 0, -46, 13); fill(c, '#fff6b0', 4); box(c, -58, 6, 42, 42, 8); fill(c, '#ffe98a', 5); c.beginPath(); c.moveTo(-37, 6); c.lineTo(-37, 48); c.moveTo(-58, 27); c.lineTo(-16, 27); line(c, INK, 3.6);
+          box(c, 14, 8, 42, 66, 18); fill(c, '#8a4a5c', 5); ball(c, 47, 44, 3.6); c.fillStyle = '#ffd23f'; c.fill();
+        });
+      }
+    } else if (zone === 2) {
+      if (!near) {
+        for (let x = 0; x < TILE; x += 200) for (let y = 0; y < TILE; y += 200) { box(c, x + 5, y + 5, 190, 190, 10); c.fillStyle = (x + y) / 200 % 2 ? '#235a75' : '#20536d'; c.fill(); c.fillStyle = '#3c7d97'; for (const [a, b] of [[20, 20], [180, 20], [20, 180], [180, 180]]) { ball(c, x + a, y + b, 5); c.fill(); } }
+        for (const [x, y, k] of [[260, 300, 150], [1050, 520, 190], [420, 1010, 170], [1180, 1180, 120]]) put(x, y, k + 40, () => { c.fillStyle = '#2f7690'; for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); c.fillRect(-k * .14, -k * 1.16, k * .28, k * .4); } ball(c, 0, 0, k); c.fill(); ball(c, 0, 0, k * .55); c.fillStyle = '#20536d'; c.fill(); ball(c, 0, 0, k * .2); c.fillStyle = '#2f7690'; c.fill(); });
+      } else {
+        const pipe = (x, y0, y1, w, color) => { for (const dy of [-TILE, 0, TILE]) { box(c, x - w / 2, y0 + dy, w, y1 - y0, 6); fill(c, fade(c, x - w / 2, 0, x + w / 2, 0, '#fff6', color, '#0005') && color, 5); c.fillStyle = '#ffffff45'; c.fillRect(x - w * .3, y0 + dy, w * .16, y1 - y0); for (const y of [y0, y1]) { box(c, x - w * .68, y + dy - 14, w * 1.36, 28, 6); fill(c, '#ffb43c', 5); } } };
+        pipe(120, 80, 760, 54, '#2ea6a0'); pipe(1290, 520, 1300, 60, '#e8694a'); pipe(330, 900, 1330, 40, '#8fa3c4');
+        for (const [x, y, a, b] of [[1080, 250, '#ff6f5c', 'carrot'], [260, 860, '#58bd8a', 'corn'], [1110, 960, '#ffc93c', 'tomato']]) put(x, y, 270, () => {
+          // A giant can
+          path(c, 'M-86 -100L-86 100C-60 128 60 128 86 100L86 -100Z').fill('#dfe8f6', 5); path(c, 'M-86 -62L-86 66C-60 92 60 92 86 66L86 -62C60 -40 -60 -40 -86 -62Z').fill(a, 5); ball(c, 0, -100, 86, 24); fill(c, '#f6faff', 5); ball(c, 0, -100, 64, 15); line(c, '#97a8c6', 4);
+          ball(c, 0, 12, 48); fill(c, '#fff8e0', 5); c.save(); c.translate(0, 22); c.scale(.9, .9); KINDS[b](c); c.restore();
+        });
+        put(700, 560, 340, () => { box(c, -230, -34, 460, 68, 10); fill(c, '#3b2a4a', 5); label(c, '염소표 통조림', 0, 0, 44, '#ffd23f'); }); put(640, 1240, 340, () => { box(c, -190, -30, 380, 60, 10); fill(c, '#e8433f', 5); label(c, '손대지 마세요', 0, 0, 38, '#fff'); });
+      }
+    } else {
+      if (!near) {
+        for (let i = 0; i < 46; i++) { const x = r() * TILE, y = r() * TILE, k = 60 + r() * 130; put(x, y, k, () => { ball(c, 0, 0, k, k * .6, r() * 0); c.fillStyle = ['#552a5a', '#5e2f60', '#431f4a'][i % 3]; c.fill(); }); }
+        for (let i = 0; i < 26; i++) { const x = r() * TILE, y = r() * TILE; put(x, y, 60, () => { path(c, 'M-26 6C-30 -16 20 -24 28 -4C30 14 -16 22 -26 6Z').fill('#7a4676', 0); }); }
+      } else {
+        // Roots, shelves with pots, lamps.
+        for (let i = 0; i < 5; i++) { const x = 80 + i * 310; put(x, 0, 460, () => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(40, 90, -40, 160, 20, 300); c.moveTo(10, 110); c.quadraticCurveTo(60, 160, 90, 170); line(c, INK, 22); line(c, '#a3663c', 14); }); }
+        const shelf = (x, y, paint) => put(x, y, 260, () => { box(c, -190, 0, 380, 20, 5); fill(c, '#b06a3a', 5); for (const s of [-1, 1]) { path(c, `M${s * 160} 20L${s * 160} 58L${s * 128} 20Z`).fill('#8a4a28', 4.5); } paint(); });
+        const pot = (x, w, h, color) => { box(c, x - w / 2, -h, w, h, 10); fill(c, fade(c, x - w / 2, 0, x + w / 2, 0, color, color), 5); box(c, x - w * .58, -h - 12, w * 1.16, 15, 6); fill(c, '#ffd9a8', 4.5); ball(c, x, -h - 19, 8); fill(c, '#3b2a4a', 4); c.fillStyle = '#ffffff50'; c.fillRect(x - w * .36, -h * .8, 8, h * .55); };
+        const jar = (x, color) => { box(c, x - 26, -76, 52, 76, 12); fill(c, color, 5); box(c, x - 28, -90, 56, 17, 5); fill(c, '#e8433f', 4.5); box(c, x - 18, -52, 36, 26, 5); fill(c, '#fff8e0', 3); };
+        shelf(280, 520, () => { pot(-110, 90, 66, '#e08350'); jar(-20, '#a5dc5c'); jar(46, '#ffb43c'); pot(126, 70, 92, '#7f8fd8'); }); shelf(1110, 800, () => { jar(-130, '#ff8092'); jar(-66, '#8fe0d0'); pot(28, 104, 74, '#d8574e'); jar(128, '#ffd23f'); }); shelf(330, 1230, () => { pot(-70, 120, 80, '#58b38a'); jar(60, '#c98bff'); jar(126, '#ffb43c'); });
+        for (const [x, y] of [[700, 330], [1180, 420], [120, 880], [820, 1080]]) put(x, y, 330, () => { c.beginPath(); c.moveTo(0, -200); c.lineTo(0, -30); line(c, INK, 5); path(c, 'M-60 4C-54 -46 54 -46 60 4Z').fill('#ff9d3c', 5); ball(c, 0, 8, 22, 15); fill(c, '#fff6b0', 4); const g = c.createRadialGradient(0, 14, 10, 0, 14, 260); g.addColorStop(0, '#ffcf7a5c'); g.addColorStop(1, '#ffcf7a00'); c.fillStyle = g; c.fillRect(-270, -250, 540, 540); });
+      }
+    }
+    return s;
+  }
+  // The floor between two places. Repeats sideways, 1000 wide, 300 high; y = 150 is the border.
+  function floor(k) {
+    const s = surface(1000, 340), c = s.getContext('2d'), r = rng(31 + k);
+    c.lineJoin = c.lineCap = 'round';
+    const across = (x, w, paint) => { for (const d of [-1000, 0, 1000]) if (x + d > -w && x + d < 1000 + w) { c.save(); c.translate(x + d, 0); paint(); c.restore(); } };
+    if (k === 0) { // clouds over tree tops
+      for (let i = 0; i < 12; i++) across(i * 84, 160, () => { c.translate(0, 190 + (i % 3) * 18); for (let j = 0; j < 5; j++) leaf(c, (j - 2) * 22, 50, 26, 100, (j - 2) * .34, ['#6cc84f', '#45a04c', '#8fdc62'][(i + j) % 3]); });
+      for (let i = 0; i < 9; i++) across(i * 111, 200, () => { c.translate(0, 118 + (i % 2) * 18); cloud(c, 1, '#ffffff', '#c3ebf4'); });
+    } else if (k === 1) { // the roof of the cannery
+      c.fillStyle = '#e8694a'; c.fillRect(0, 120, 1000, 66); for (let i = 0; i < 20; i++) across(i * 50, 40, () => { path(c, 'M-25 120H25V170C25 192 -25 192 -25 170Z').fill(i % 2 ? '#ff8a6a' : '#d9502f', 4.5); }); box(c, -20, 98, 1040, 26, 4); fill(c, '#dfe8f6', 5);
+      for (const x of [170, 660]) across(x, 90, () => { box(c, -34, 10, 68, 92, 4); fill(c, '#97a8c6', 5); box(c, -44, 0, 88, 22, 5); fill(c, '#ffb43c', 5); });
+    } else { // steel floor on top of soil
+      box(c, -20, 96, 1040, 40, 0); fill(c, '#97a8c6', 5); c.fillStyle = '#5a6a8e'; for (let i = 0; i < 25; i++) { ball(c, 20 + i * 40, 116, 5); c.fill(); }
+      c.save(); c.beginPath(); c.moveTo(-10, 138); for (let i = 0; i <= 20; i++) c.lineTo(i * 50, 250 + (i % 2) * 28 + (i % 20 ? r() * 20 : 0)); c.lineTo(1010, 138); c.closePath(); fill(c, '#8a4f36', 5); c.clip(); for (let i = 0; i < 26; i++) { ball(c, r() * 1000, 150 + r() * 90, 6 + r() * 12, 5 + r() * 7); c.fillStyle = i % 2 ? '#a96a48' : '#6b3a2c'; c.fill(); } c.restore();
+      box(c, 340, 158, 320, 56, 10); fill(c, '#fff8e0', 5); label(c, '염소네 지하 주방', 500, 187, 34, '#c8402e');
+    }
+    return s;
+  }
+  return { TAU, INK, RAIL, SKY, TILE, FACE, ORDER, look, rng, surface, ball, box, line, fill, fade, poly, path, leaf, body, face, veggie, hanger, pulley, bucket, basket, goat, mole, bowlBack, bowlFront, door, label, rung, cover, cloud, tile, floor };
+})();
+</script>
+<script id="stage">
+'use strict';
+// Reads the match, never changes it. Particles and camera use Math.random freely:
+// nothing in here can influence who wins.
+const V = Ladder.V, HANG = 78;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u;
+class Stage {
+  constructor(canvas, still) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.still = still;
+    this.quality = 1;
+    this.slowFrames = 0;
+    this.time = 0;
+    this.pictures = new Map();
+    this.cam = { x: 0, y: 0, w: 900 };
+    this.reset();
+  }
+  reset() {
+    this.parts = [];
+    this.texts = [];
+    this.moods = new Map();
+    this.trauma = this.flash = this.roll = 0;
+    this.flashColor = '255,255,255';
+    this.goat = { k: -.6, want: -.6, until: 0, open: 0, chew: 0, happy: false, side: 1 };
+    this.wide = false;
+    this.rows = 0;
+    this.focus = 0;
+    this.cut = true;
+  }
+  resize() {
+    const box = this.canvas.parentElement.getBoundingClientRect();
+    this.w = Math.max(1, box.width);
+    this.h = Math.max(1, box.height);
+    this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 96, 128, 128, 186);
+    g.addColorStop(0, 'rgba(30,8,44,0)'); g.addColorStop(1, 'rgba(30,8,44,.5)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    this.cut = true;
+  }
+  // Drop resolution if the machine cannot keep up, instead of stuttering.
+  pace(dt, work) {
+    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
+    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
+      this.quality = this.quality === 1 ? .75 : .55;
+      this.slowFrames = 0;
+      const cut = this.cut;
+      this.resize();
+      this.cut = cut;
+      return true;
+    }
+  }
+  picture(key, paint) {
+    let c = this.pictures.get(key);
+    if (!c) this.pictures.set(key, c = paint());
+    return c;
+  }
+  // Everything big is painted before the first match, so nothing stutters later.
+  warm(m, fonts) {
+    if (fonts) this.pictures.clear();
+    for (let z = 0; z < 4; z++) { this.picture('far' + z, () => Art.tile(z, false)); this.picture('near' + z, () => Art.tile(z, true)); if (z < 3) this.picture('floor' + z, () => Art.floor(z)); }
+    for (const p of m.players) Art.body(p.look.kind);
+  }
+
+  // ---------------------------------------------------------------- effects
+  add(type, x, y, o) {
+    if (this.parts.length > (this.quality < 1 ? 160 : 380)) return;
+    this.parts.push({ type, x, y, vx: 0, vy: 0, g: 0, drag: 0, life: 1, t: 0, size: 6, grow: 0, color: '#fff', rot: 0, spin: 0, a: 1, ...o });
+  }
+  burst(type, x, y, count, speed, o) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Art.TAU, v = speed * (.3 + Math.random() * .7);
+      this.add(type, x, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: a, spin: (Math.random() - .5) * 12, ...o, color: Array.isArray(o.color) ? o.color[i % o.color.length] : o.color,
+        life: (o.life || 1) * (.6 + Math.random() * .6), size: (o.size || 6) * (.6 + Math.random() * .7) });
+    }
+  }
+  say(text, x, y, color = '#fff', size = 34, life = .9) {
+    if (this.texts.some(t => t.text === text && t.t < .3)) return;
+    if (this.texts.length > 7) this.texts.shift();
+    this.texts.push({ text, x, y, color, size, life, t: 0, tilt: (Math.random() - .5) * .16 });
+  }
+  shake(v) { if (!this.still) this.trauma = Math.min(1, this.trauma + v); }
+  blink(v, color = '255,255,255') { this.flash = this.still ? v * .25 : v; this.flashColor = color; }
+  feel(ids, mood, time, arms) { for (const id of ids) this.moods.set(id, { mood, arms, until: this.time + time }); }
+  peek(k, time, o = {}) { Object.assign(this.goat, { want: k, until: this.time + time, happy: false, open: 0, ...o }); }
+  handle(e, m) {
+    const leg = m.legs.find(l => e.y !== undefined && e.y <= V * l.end + 200) || m.leg, mid = e.lane !== undefined ? (leg.x(e.lane) + leg.x(e.lane + 1)) / 2 : 0, s = this.scale(leg), ry = (e.y ?? 0) - HANG * s, zone = m.zone;
+    const dust = [['#ffffff', '#dff6ff'], ['#8fdc62', '#4da63f', '#d99a5c'], ['#ffb43c', '#dfe8f6', '#ffffff'], ['#ffffff', '#e4e0f4']][zone];
+    switch (e.type) {
+      case 'go': this.shake(.6); this.peek(.1, 1.3, { open: 1 }); this.say('와그작!', this.cam.x, this.cam.y - 190, '#fff3b0', 62, 1); this.burst('crumb', 0, -HANG * s, 26, 560, { life: .8, size: 13, g: 900, color: ['#d99a5c', '#a9652f', '#8fdc62'] }); break;
+      case 'alert': if (e.kind === 'stomp') { this.goat.side = -this.goat.side || 1; this.peek(.1, 2.3, {}); } break;
+      case 'nail': this.burst('star', mid, ry, 5, 240, { life: .35, size: 9, color: ['#ffe25a', '#fff'] }); this.say('뚝딱', mid + (Math.random() - .5) * 60, ry - 70, '#ffe25a', 30, .4); this.shake(.12); break;
+      case 'sawing': this.say('쓱싹쓱싹', mid, ry - 88, '#fff', 30, 1); break;
+      case 'stomp': this.shake(.8); this.goat.open = 1; this.say('쿵!!', this.cam.x, ry - 220, '#ffe25a', 70, .7); break;
+      case 'open': {
+        const big = e.final ? 1.35 : 1;
+        if (e.how === 'cover') {
+          this.burst('puff', mid, ry, 9, 170, { life: .5, size: 17 * big, grow: 20, drag: 3, color: dust });
+          this.say(e.real ? '발판!' : '없다!', mid, ry - 34, e.real ? '#ffe25a' : '#dbe6ff', (e.edge ? 36 : 25) * big, .7);
+        } else if (e.how === 'hammer') { if (e.real) { this.say('완성!', mid, ry - 40, '#ffe25a', 42 * big, .8); this.burst('star', mid, ry, 10, 330, { life: .5, size: 11, color: ['#ffe25a', '#fff'] }); } else { this.say('부실 공사!', mid, ry - 40, '#ff9d8c', 42 * big, .9); this.burst('crumb', mid, ry, 12, 300, { life: .7, size: 10, g: 900, color: Art.RAIL[zone] }); } this.shake(.3); }
+        else if (e.how === 'saw') { if (e.real) this.say('안 잘렸다!', mid, ry - 40, '#ffe25a', 40 * big, .9); else { this.say('뚝!', mid, ry - 40, '#ff9d8c', 52 * big, .9); this.burst('crumb', mid, ry, 14, 320, { life: .7, size: 9, g: 900, color: Art.RAIL[zone] }); } this.shake(.3); }
+        else if (!e.real) { this.burst('crumb', mid, ry, 8, 260, { life: .6, size: 9, g: 900, color: Art.RAIL[zone] }); this.say('툭!', mid, ry - 30, '#ff9d8c', 30, .6); }
+        break;
+      }
+      case 'swap': if (e.final) this.shake(.4); this.burst('star', mid, ry, 5, 220, { life: .4, size: 8, color: ['#fff', '#ffe25a'] }); break;
+      case 'twist': this.shake(.35); this.say('빙그르르!', 0, e.y + 60, '#d8ffc0', 52, 1); break;
+      case 'belt': this.shake(.35); this.say(e.dir > 0 ? '오른쪽으로!' : '왼쪽으로!', 0, ry - 90, '#ffe25a', 50, 1); break;
+      case 'lead': this.feel(e.ids, 'joy', 1, 1); this.feel(e.old, 'shock', .9, 2); break;
+      case 'zone': if (m.phase === 'run' && m.time > m.leg.from && m.time < m.leg.end) { this.goat.side = -this.goat.side || -1; this.peek(.08, 1.7, { chew: 1 }); } break;
+      case 'final': this.goat.side = -this.goat.side || 1; this.peek(.09, 1.7, { open: .7 }); break;
+      case 'land': {
+        const w = leg.gap;
+        if (e.good) { this.blink(.45, e.last ? '255,238,150' : '200,255,190'); this.shake(.4); this.burst('star', e.x, e.y - 20, 22, 520, { life: .9, size: 14, drag: 1.4, color: e.last ? ['#ffe25a', '#fff', '#ff9d3c'] : ['#a5ff9a', '#fff', '#ffe25a'] }); this.say(e.last ? '탈출!!' : '통과!', e.x, e.y - w * 1.15, e.last ? '#ffe25a' : '#c8ffb8', e.last ? 58 : 40, 1.3); }
+        else { this.burst('leaf', e.x, e.y + 30, 10, 420, { life: .9, size: 15, g: 900, color: ['#8fdc62', '#5cba49', '#c9f58a'] }); this.burst('drop', e.x, e.y + 30, 8, 380, { life: .7, size: 8, g: 900, color: ['#fff6dc', '#ffd9a8'] }); this.say('풍덩!', e.x, e.y - w * .5, '#fff', 34, .8); this.shake(.2); }
+        break;
+      }
+      case 'gate': this.goat.side = 1; this.peek(.1, 1.8, { open: .6 }); break;
+      case 'arrive': { const mean = leg.carts.filter(q => leg.good[q.lane]).reduce((sum, q) => sum + q.x, 0); this.goat.side = mean > 0 ? -1 : 1; this.party = 0; break; }
+    }
+  }
+  advance(m, dt, real) {
+    this.time += dt;
+    const k = 1 - Math.exp(-real * 5);
+    for (const p of this.parts) {
+      p.t += dt; p.vy += p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt; p.size += p.grow * dt;
+    }
+    this.parts = this.parts.filter(p => p.t < p.life);
+    for (const t of this.texts) t.t += real;
+    this.texts = this.texts.filter(t => t.t < t.life);
+    this.trauma = Math.max(0, this.trauma - real * 1.7);
+    this.flash = Math.max(0, this.flash - real * 1.5);
+    const g = this.goat;
+    if (this.time > g.until) { g.want = -.6; g.chew = 0; g.open = 0; }
+    if (m.phase === 'ready') { g.want = m.time > -1.5 && !this.lobby ? .15 : -.6; g.chew = 1; g.until = this.time + 9; g.side = 0; }
+    if (m.phase === 'arrive' || m.phase === 'done') { g.want = m.arrive > .9 ? .17 : -.6; g.until = this.time + 9; g.chew = 1; g.open = 0; g.happy = m.arrive > 1.9; }
+    g.k += (g.want - g.k) * (1 - Math.exp(-real * (g.want > g.k ? 7 : 3)));
+    if (m.phase === 'arrive' && !this.still && (this.party = (this.party || 0) - dt) < 0) {
+      this.party = .09;
+      const c = this.cam, h = c.w * this.h / this.w;
+      this.add('paper', c.x + (Math.random() - .5) * c.w, c.y - h * .55, { vy: 210 + Math.random() * 150, vx: (Math.random() - .5) * 80, life: 3, size: 9, spin: 6, rot: Math.random() * 6, color: ['#ffe25a', '#ff6f91', '#5ab8ff', '#8ce05a', '#c98bff'][Math.floor(Math.random() * 5)] });
+    }
+    // Wind and drifting things of the place.
+    if (m.phase === 'run' && Math.random() < dt * 9) {
+      const c = this.cam, h = c.w * this.h / this.w, x = c.x + (Math.random() - .5) * c.w, y = c.y + h * (.3 + Math.random() * .3);
+      if (m.zone === 0) this.add('streak', x, y, { life: .7, size: 60 + Math.random() * 70, a: .5 });
+      if (m.zone === 1) this.add('leaf', x, y - h * .8, { vx: 40, vy: 330, life: 2.4, size: 11, spin: 3, color: ['#a5dc5c', '#ffd23f', '#6cc84f'][Math.floor(Math.random() * 3)] });
+      if (m.zone === 2) this.add('puff', x, y, { vy: -40, life: 1.1, size: 14, grow: 34, a: .28, color: '#fff' });
+      if (m.zone === 3) this.add('spark', x, y, { vy: -30, vx: (Math.random() - .5) * 40, life: 1.4, size: 4, color: '#ffcf7a' });
+    }
+    this.aim(m, k, real);
+  }
+
+  // ---------------------------------------------------------------- camera
+  scale(leg) { return Math.min(1.42, leg.gap / 92); }
+  aim(m, k, real) {
+    const cam = this.cam, leg = m.leg, asp = this.w / this.h, tall = asp < .8, gap = leg.gap, full = (leg.lanes - 1) * gap + (tall ? 128 : 230);
+    const fit = w => Math.max(w, 560 * asp, tall ? 330 : 0);
+    const goods = leg.good.flatMap((g, i) => g ? [leg.x(i)] : []), gold = goods.reduce((a, b) => a + b, 0) / goods.length;
+    const y = leg.carts.reduce((sum, c) => sum + c.y, 0) / leg.carts.length;
+    let w = fit(full), x = 0, cy, at = .455;
+    const h = () => w / asp;
+    // A phone shows the busy half of a wide ladder.
+    if (tall && leg.lanes > 6) { w = fit(5.4 * gap); x = clamp(gold, -(full - w) / 2, (full - w) / 2); }
+    if (m.phase === 'ready') {
+      const t = m.time + Ladder.READY, u = Ladder.ease(clamp((t - 1.2) / 1, 0, 1));
+      w = fit(full);
+      cam.w = w; cam.x = 0;
+      const low = V * leg.end + (leg.last ? 20 : 40), top = h() * .06;
+      cam.y = this.lobby ? top : mix(low, top, u);
+      this.cut = false;
+      return;
+    }
+    let zoom = 0;
+    if (m.phase === 'run' || m.phase === 'final') {
+      for (const it of leg.items) {
+        const left = it.t - m.time;
+        if (left > 2.1) break;
+        if (left < -.6) continue;
+        if (it.type !== 'rung' || it.how === 'stomp') { if (left < 1.9 || it.type === 'belt') { x = 0; w = fit(full); zoom = 0; break; } continue; }
+        // Close in on whoever is about to win or lose the way out.
+        if ((it.final && leg.last || it.how === 'hammer' || it.how === 'saw') && left < 1.7 && leg.lanes > 2) {
+          const u = it.final ? 1 : .62, c = (leg.x(it.lane) + leg.x(it.lane + 1)) / 2, many = it.final && leg.pass > 1;
+          zoom = 1; x = many ? (Math.max(...goods) + Math.min(...goods)) / 2 : c * u + x * (1 - u); w = mix(w, fit(many ? Math.max(3.4 * gap, Math.max(...goods) - Math.min(...goods) + 2.6 * gap) : 3.2 * gap), u);
+        }
+      }
+      cy = y + h() * (.5 - at) + (m.phase === 'final' ? 26 : 0);
+      if (m.time > leg.end - .25) { cy = V * leg.end + 40; if (leg.last) { w = fit(leg.pass > 1 ? full : 3.3 * gap); x = leg.pass > 1 ? 0 : gold; } }
+      if (m.time < leg.from) { const g = clamp((leg.from - m.time) / Ladder.HOP, 0, 1); w = fit(Math.max(full, 820 * (tall ? .7 : 1))); x = 0; cy = V * leg.from + h() * (.5 - at) - g * 330; }
+    } else {
+      const u = clamp((m.arrive - 1) / .8, 0, 1), near = fit(leg.pass > 1 ? full : 2.7 * gap);
+      w = mix(near, fit(full * (tall ? 1 : 1.04)), u); x = mix(leg.pass > 1 ? 0 : gold, 0, u); cy = V * leg.end + mix(80, 40, u);
+    }
+    this.focus += (zoom - this.focus) * k;
+    if (this.cut) { cam.x = x; cam.y = cy; cam.w = w; this.cut = false; }
+    cam.x += (x - cam.x) * k; cam.w += (w - cam.w) * k;
+    cam.y += (cy - cam.y) * (1 - Math.exp(-real * 9));
+    const roll = this.still ? 0 : (zoom && m.phase === 'final' ? Math.sin(this.time * 1.4) * .018 : 0);
+    this.roll += (roll - this.roll) * k;
+  }
+
+  // ---------------------------------------------------------------- one frame
+  draw(m, alpha, { tracked = -1 } = {}) {
+    const c = this.ctx, d = this.dpr, cam = this.cam, S = this.w / cam.w, vw = cam.w, vh = this.h / S;
+    this.alpha = alpha;
+    const now = this.now = m.time - (1 - alpha) * Ladder.DT * (m.phase === 'arrive' || m.phase === 'done' ? 0 : 1), sh = this.trauma ** 2;
+    const jx = Math.sin(this.time * 61) * sh * 17, jy = Math.cos(this.time * 53) * sh * 15;
+    this.view = { x0: cam.x - vw / 2 - 40, x1: cam.x + vw / 2 + 40, y0: cam.y - vh / 2 - 40, y1: cam.y + vh / 2 + 40, S, vw, vh };
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.lineJoin = c.lineCap = 'round';
+    const world = () => { c.setTransform(d, 0, 0, d, 0, 0); c.translate(this.w / 2, this.h / 2); c.rotate(this.roll + jx * .0006); c.scale(S, S); c.translate(-cam.x + jx, -cam.y + jy); };
+    world();
+    this.places(c, m);
+    const legs = m.legs.filter(l => V * l.end + 520 > this.view.y0 && V * l.from - 260 < this.view.y1);
+    for (const leg of legs) this.rails(c, m, leg);
+    for (const leg of legs) this.ends(c, m, leg, false);
+    for (const leg of legs) this.riders(c, m, leg, tracked);
+    for (const leg of legs) this.ends(c, m, leg, true);
+    for (const leg of legs) this.items(c, m, leg);
+    if (m.phase === 'ready' || m.time < 2) this.platform(c, m);
+    this.fly(c, m);
+    this.beast(c, m);
+    this.effects(c);
+    // Names and shouts stay readable at any zoom.
+    c.setTransform(d, 0, 0, d, 0, 0);
+    this.names(c, m, legs, tracked);
+    for (const t of this.texts) {
+      const [x, y] = this.spot(t.x, t.y), u = t.t / t.life, pop = u < .12 ? .5 + u * 5 : 1.1 - Math.min(.1, (u - .12) * .8), size = Math.min(t.size * clamp(S * .95, .62, 1.3), this.w * .8 / t.text.length);
+      c.save(); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1; c.translate(clamp(x, 60, this.w - 60), clamp(y, 90, this.h - 60) - u * 16); c.rotate(this.still ? 0 : t.tilt); c.scale(pop, pop); Art.label(c, t.text, 0, 0, size, t.color, Art.INK, size * .3); c.restore();
+    }
+    c.drawImage(this.vignette, 0, 0, this.w, this.h);
+    if (this.flash > .01) { c.fillStyle = `rgba(${this.flashColor},${this.flash})`; c.fillRect(0, 0, this.w, this.h); }
+  }
+  spot(x, y) { const { S } = this.view; return [this.w / 2 + (x - this.cam.x) * S, this.h / 2 + (y - this.cam.y) * S]; }
+  at(q) { return q.ox === undefined ? [q.x, q.y] : [mix(q.ox, q.x, this.alpha), mix(q.oy, q.y, this.alpha)]; }
+  places(c, m) {
+    const { x0, x1, y0, y1 } = this.view, Z = [-1e6, ...m.zones.map(t => t * V), 1e6], T = Art.TILE;
+    for (let z = 0; z < 4; z++) {
+      const a = Math.max(y0 - 60, Z[z]), b = Math.min(y1 + 60, Z[z + 1]);
+      if (b <= a) continue;
+      c.save(); c.beginPath(); c.rect(x0 - 60, a, x1 - x0 + 120, b - a); c.clip();
+      for (const [name, follow, size] of [['far', .72, .8], ['near', .42, .92]]) {
+        const img = this.picture(name + z, () => Art.tile(z, name === 'near')), w = T * size, ox = this.cam.x * follow - w / 2, oy = this.cam.y * follow;
+        for (let x = ox + Math.floor((x0 - 60 - ox) / w) * w; x < x1 + 60; x += w) for (let y = oy + Math.floor((a - oy) / w) * w; y < b; y += w) c.drawImage(img, x, y, w + 1, w + 1);
+      }
+      c.restore();
+    }
+    for (let k = 0; k < 3; k++) { const y = m.zones[k] * V; if (y > y0 - 220 && y < y1 + 220) for (let x = Math.floor(x0 / 1000 - 1) * 1000 + 500; x < x1 + 60; x += 1000) c.drawImage(this.picture('floor' + k, () => Art.floor(k)), x, y - 150, 1001, 340); }
+  }
+  // A twist turns like a wheel, so nobody disappears behind the others in the middle.
+  swing(leg, from, to, u) { const d = (leg.x(from) - leg.x(to)) / 2; return d * Math.min(.6, 160 / Math.max(1, (leg.lanes - 1) / 2 * leg.gap)) * Math.sin(Math.PI * clamp(u, 0, 1)); }
+  turn(leg, q) { return q.move?.kind === 'twist' ? this.swing(leg, this.lane(leg, q.move.from), q.lane, (this.now - q.move.t) / q.move.dur) : 0; }
+  lane(leg, x) { return Math.round(x / leg.gap + (leg.lanes - 1) / 2); }
+  zoneAt(m, y) { let z = 0; while (z < 3 && y >= m.zones[z] * V) z++; return z; }
+  // The ladder itself: one rail per lane, crossing over where it is twisted.
+  rails(c, m, leg) {
+    const s = this.scale(leg), { y0, y1 } = this.view, up = HANG * s, top = V * leg.from - up - 34, t = this.time;
+    for (let i = 0; i < leg.lanes; i++) if (leg.good[i]) {
+      // Light on every lane that leads out.
+      const x = leg.x(i), a = Math.max(y0, top - 20), b = Math.min(y1, V * leg.end + 90), w = leg.gap * .47, tone = leg.last ? '255,220,70' : '120,255,130';
+      if (b <= a) continue;
+      const g = c.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, `rgba(${tone},0)`); g.addColorStop(.18, `rgba(${tone},.38)`); g.addColorStop(.5, `rgba(${tone},.62)`); g.addColorStop(.82, `rgba(${tone},.38)`); g.addColorStop(1, `rgba(${tone},0)`);
+      c.fillStyle = g; c.fillRect(x - w, a, w * 2, b - a);
+      for (let y = Math.floor(a / 130) * 130 + (t * 90 % 130); y < b; y += 130) { c.beginPath(); c.moveTo(x - 24, y - 10); c.lineTo(x, y + 9); c.lineTo(x + 24, y - 10); Art.line(c, `rgba(255,255,255,.55)`, 7); }
+    }
+    const twists = leg.items.filter(o => o.type === 'twist');
+    for (let i = 0; i < leg.lanes; i++) {
+      const lines = []; // [y from, y to, x from, x to]
+      let from = top;
+      for (const w of twists) { if (i < w.a || i > w.b) continue; const a = w.y - up, b = a + V * Ladder.TWIST; lines.push([from, a, i, i], [a, b, i, w.a + w.b - i]); from = b; }
+      lines.push([from, V * leg.end + (leg.good[i] ? 30 : 0), i, i]);
+      for (const [a, b, p, q] of lines) {
+        if (b < y0 || a > y1) continue;
+        // One piece per place, each in its own material.
+        const cuts = [a, ...m.zones.map(z => z * V).filter(y => y > a && y < b), b];
+        for (let j = 0; j + 1 < cuts.length; j++) {
+          const lo = p === q ? Math.max(cuts[j], y0 - 20) : a, hi = p === q ? Math.min(cuts[j + 1], y1 + 20) : b, z = this.zoneAt(m, (cuts[j] + cuts[j + 1]) / 2), [light, base, dark] = Art.RAIL[z];
+          if (hi <= lo || p !== q && j) continue;
+          const draw = dx => { c.beginPath(); c.moveTo(leg.x(p) + dx, lo); if (p === q) c.lineTo(leg.x(q) + dx, hi); else for (let u = .05; u < 1.01; u += .05) c.lineTo(mix(leg.x(p), leg.x(q), Ladder.ease(u)) + dx, mix(lo, hi, u) + this.swing(leg, p, q, u)); };
+          draw(0); Art.line(c, Art.INK, 17); draw(0); Art.line(c, base, 10.5); draw(-2.5); Art.line(c, light, 3);
+          if (p === q) for (let y = Math.ceil(lo / 92) * 92; y < hi; y += 92) {
+            const x = leg.x(p);
+            if (z === 0) { c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y); Art.line(c, dark, 3.4); }
+            if (z === 1) { if ((y / 92 | 0) % 2) Art.leaf(c, x + 5, y, 8, 24, 1.1, '#6cc84f'); else Art.leaf(c, x - 5, y, 8, 24, -1.1, '#8fdc62'); }
+            if (z === 2) { Art.box(c, x - 11, y - 7, 22, 14, 4); Art.fill(c, '#ffb43c', 3); }
+            if (z === 3) { Art.box(c, x - 9, y - 5, 18, 10, 4); Art.fill(c, '#fff0c8', 3); }
+          }
+        }
+      }
+    }
+    for (const o of leg.items) if (o.type === 'twist' && o.y - up < y1 && o.y + V * Ladder.TWIST > y0 - 60) for (const y of [o.y - up - 16]) this.sign(c, (leg.x(o.a) + leg.x(o.b)) / 2, y, '꽈배기', '#58cf62');
+    for (const o of leg.items) if (o.type === 'belt' && o.y - up < y1 + 80 && o.y > y0 - 80) this.belt(c, m, leg, o, o.y - up);
+  }
+  sign(c, x, y, text, color) { Art.box(c, x - 58, y - 20, 116, 38, 11); Art.fill(c, color, 4); Art.label(c, text, x, y - 1, 25, '#fff', Art.INK, 6); }
+  belt(c, m, leg, o, y) {
+    const half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .62, t = this.time * (o.state > 1 ? 330 : 120) * o.dir;
+    Art.box(c, -half, y - 20, half * 2, 40, 20); Art.fill(c, '#3b2a4a', 5);
+    c.save(); Art.box(c, -half + 4, y - 15, half * 2 - 8, 30, 15); c.clip(); c.fillStyle = '#ffb43c';
+    for (let x = -half - 60 + ((t % 46) + 46) % 46; x < half + 60; x += 46) { const a = o.dir * 13; Art.poly(c, x - a, y - 15, x, y - 15, x + a, y, x, y + 15, x - a, y + 15, x, y); c.fill(); }
+    c.restore();
+    for (let i = 0; i < leg.lanes; i++) { Art.ball(c, leg.x(i), y, 9); Art.fill(c, '#dfe8f6', 4); }
+  }
+  pipes(c, leg, y, s) {
+    const half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .58;
+    for (const d of [-1, 1]) {
+      Art.box(c, d > 0 ? half + 10 : -half - 410, y - 52 * s, 400, 118 * s, 10); Art.fill(c, '#e8694a', 5); c.fillStyle = '#ffffff40'; c.fillRect(d > 0 ? half + 20 : -half - 400, y - 38 * s, 380, 12);
+      Art.box(c, d * half - 17, y - 62 * s, 34, 138 * s, 10); Art.fill(c, '#ffb43c', 5);
+    }
+  }
+  // Rungs, whatever hides them, and the mole at work.
+  items(c, m, leg) {
+    const s = this.scale(leg), up = HANG * s, { y0, y1 } = this.view, t = this.now;
+    for (const o of leg.items) {
+      const y = o.y - up;
+      if (y < y0 - 60 || y > y1 + 60 + (o.how === 'hammer' || o.how === 'saw' ? 300 : 0)) continue;
+      if (o.type === 'belt') { this.pipes(c, leg, y, s); continue; }
+      if (o.type !== 'rung') continue;
+      const x = (leg.x(o.lane) + leg.x(o.lane + 1)) / 2, z = this.zoneAt(m, o.y), left = o.t - t, age = o.at === undefined ? 0 : t - o.at, gap = leg.gap;
+      c.save(); c.translate(x, y);
+      if (o.how === 'cover') {
+        if (o.state < 2) { const near = clamp(1 - (left - o.lead) / .5, 0, 1), k = (o.final ? 1.14 : 1) * (1 + near * .09 * Math.sin(this.time * 38)); c.scale(k * s * .82, k * s * .82); Art.cover(c, z, gap * .78 / (s * .82), this.time, o.lane + o.t); }
+        else if (!o.real && age < .3) { c.globalAlpha = 1 - age / .3; c.scale((1 + age * 2) * s * .82, (1 + age * 2) * s * .82); Art.cover(c, z, gap * .78 / (s * .82), this.time, 0); }
+      } else if (o.how === 'hammer') {
+        if (o.state < 2) {
+          c.setLineDash([12, 12]); c.beginPath(); c.moveTo(-gap / 2, 0); c.lineTo(gap / 2, 0); Art.line(c, '#ffffffb0', 7); c.setLineDash([]);
+          if (o.hits) { c.save(); c.rotate([0, .3, -.16, .05][o.hits]); c.translate(0, [0, -10, 5, 0][o.hits]); Art.rung(c, z, gap * .94); c.restore(); }
+        }
+      }
+      c.restore();
+      const m1 = o.how === 'hammer' || o.how === 'saw';
+      if (m1 && o.state > 0 && left > -.9) {
+        const drop = left > 1.45 ? Ladder.ease(clamp((left - 1.45) / .6, 0, 1)) : left < .1 ? Ladder.ease(clamp((.1 - left) / .7, 0, 1)) : 0, busy = left < 1.45 && o.state < 2;
+        const swing = o.how === 'hammer' ? (busy ? Math.max(0, Math.cos((left - .7) / .3 * Art.TAU)) ** 2 : 0) : busy ? Math.sin(this.time * 26) : 0;
+        c.save(); c.translate(x, y - drop * 460 - 4); c.scale(s * .98, s * .98); Art.mole(c, { t: this.time, swing, tool: o.how, mood: o.state > 1 ? 'grin' : 'busy' }); c.restore();
+      }
+    }
+  }
+  planks(c, m, leg) {
+    const s = this.scale(leg), up = HANG * s, { y0, y1 } = this.view, t = this.now;
+    for (const o of leg.items) {
+      if (o.type !== 'rung') continue;
+      const y = o.y - up;
+      if (y < y0 - 300 || y > y1 + 40) continue;
+      const x = (leg.x(o.lane) + leg.x(o.lane + 1)) / 2, z = this.zoneAt(m, o.y), age = o.at === undefined ? 0 : t - o.at, gap = leg.gap, left = o.t - t;
+      if (o.how === 'cover' || o.how === 'hammer') { if (o.state < 2 || o.how === 'cover' && !o.real) continue; }
+      c.save(); c.translate(x, y);
+      if (!o.real && o.state > 1) {
+        const fall = 900 * age * age;
+        if (fall > 900) { c.restore(); continue; }
+        if (o.how === 'saw') for (const d of [-1, 1]) { c.save(); c.translate(d * gap * .5, 0); c.rotate(d * -Math.min(1.35, age * 6)); c.translate(-d * gap * .26, 0); Art.rung(c, z, gap * .4); c.restore(); }
+        else { c.translate(0, fall); c.rotate(age * 3 * (o.lane % 2 ? 1 : -1)); Art.rung(c, z, gap * .94); }
+      } else {
+        let bend = 0;
+        if (o.how === 'cover') { const u = clamp(age / .16, 0, 1); c.scale(.3 + u * .7 + Math.sin(u * Math.PI) * .25, .3 + u * .7 + Math.sin(u * Math.PI) * .5); }
+        if (o.how === 'stomp' && o.state === 1) { c.rotate(Math.sin(this.time * 47 + o.lane) * .05); c.translate(0, Math.sin(this.time * 61 + o.lane) * 3); }
+        if (o.state === 3) bend = Math.sin(clamp(-left / Ladder.CROSS, 0, 1) * Math.PI) * 16;
+        Art.rung(c, z, gap, bend);
+        if (o.how === 'saw' && o.state < 2) { c.beginPath(); c.moveTo(6, -8); c.lineTo(5, -8 + 16 * clamp((1.5 - left) / 1.3, 0, .85)); Art.line(c, Art.INK, 5); }
+      }
+      c.restore();
+    }
+  }
+  platform(c, m) {
+    const leg = m.legs[0], s = this.scale(leg), half = (leg.lanes - 1) / 2 * leg.gap + 86, y = -HANG * s - 16, gone = Math.max(0, m.time);
+    if (gone > 1.6) return;
+    const fall = gone * gone * 700;
+    for (const d of [-1, 1]) {
+      c.save(); c.translate(d * half / 2, y + fall); c.rotate(d * gone * 1.3);
+      Art.box(c, -half / 2, -26, half, 34, 6); Art.fill(c, '#a9652f', 5); Art.box(c, -half / 2 + 5, -58, half - 10, 36, 14); Art.fill(c, '#7a4a30', 4);
+      for (let x = -half / 2 + 26; x < half / 2 - 12; x += 34) { Art.leaf(c, x, -52, 9, 32, -.35, '#58bd52'); Art.leaf(c, x, -52, 9, 32, .35, '#8fdc62'); }
+      c.restore();
+    }
+  }
+  // Bowls and doors at the end of a stretch, in two halves around whoever sits in them.
+  ends(c, m, leg, front) {
+    const y = V * leg.end, { y0, y1 } = this.view;
+    if (y > y1 + 80 || y < y0 - 700) return;
+    const s = this.scale(leg), w = leg.gap * .94, half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .7, sit = y + 20 * s;
+    if (!front) {
+      if (leg.last) {
+        // The table and the kitchen floor.
+        const { x0, x1 } = this.view, f = y + 168;
+        c.fillStyle = '#2f1536'; c.fillRect(x0 - 60, f, x1 - x0 + 120, y1 - f + 120);
+        for (let r = 0; r < 5; r++) for (let x = Math.floor(x0 / 90) * 90 - 90; x < x1 + 90; x += 90) if ((Math.round(x / 90) + r) % 2) { c.fillStyle = '#ffd9b8' + ['50', '44', '38', '2c', '20'][r]; c.fillRect(x, f + r * 44, 90, 44); }
+        c.beginPath(); c.moveTo(x0 - 60, f); c.lineTo(x1 + 60, f); Art.line(c, Art.INK, 7);
+      }
+      const ty = sit + w * .47;
+      for (const x of [-half + 20, half - 20]) { Art.box(c, x - 9, ty, 18, 170, 4); Art.fill(c, '#8a4a28', 4.5); }
+      Art.box(c, -half, ty, half * 2, 24, 8); Art.fill(c, '#c87a40', 5); c.fillStyle = '#ffffff30'; c.fillRect(-half + 8, ty + 5, half * 2 - 16, 5);
+    }
+    for (let i = 0; i < leg.lanes; i++) {
+      const x = leg.x(i), good = leg.good[i], cart = leg.carts.find(q => q.lane === i && q.landed), age = cart ? this.now - cart.landed + (leg.last ? m.arrive : 0) : 0;
+      if (good) { if (!front) { c.save(); c.translate(x, y + Ladder.DROP); Art.door(c, leg.gap * .98, { gold: leg.last, t: this.time, text: '통과' }); c.restore(); } continue; }
+      const jolt = cart ? Math.exp(-age * 5) * Math.sin(age * 26) * .12 : 0;
+      c.save(); c.translate(x, sit); c.scale(1 + jolt, 1 - jolt); front ? Art.bowlFront(c, w) : Art.bowlBack(c, w); c.restore();
+    }
+  }
+  mood(m, leg, cart, p) {
+    const set = this.moods.get(p.id);
+    if (set && set.until > this.time) return set;
+    if (p.state === 'safe') return { mood: 'joy', arms: 1 };
+    if (p.state === 'bowl') return { mood: this.now - cart.landed + m.arrive < .7 ? 'dizzy' : 'sad', arms: 3 };
+    if (p.state === 'hop') return { mood: 'joy', arms: 1 };
+    if (m.phase === 'ready') return { mood: this.goat.k > -.1 ? 'fear' : 'calm', arms: 0, gy: this.goat.k > -.1 ? -1 : 0 };
+    if (cart.move) return { mood: leg.good[cart.lane] ? 'joy' : 'shock', arms: 1 };
+    if (this.goat.k > .02 && this.goat.open) return { mood: 'fear', arms: 0, gy: -1 };
+    for (const o of leg.items) {
+      const left = o.t - this.now;
+      if (left > 1.3) break;
+      if (left < 0 || o.type !== 'rung' || o.lane !== cart.lane && o.lane + 1 !== cart.lane) continue;
+      const gx = o.lane === cart.lane ? .9 : -.9;
+      if (o.how === 'open') return { mood: 'strain', arms: 0, gx, gy: .7 };
+      return { mood: o.state > 1 && !o.real ? (leg.good[cart.lane] ? 'smug' : 'sad') : 'fear', arms: 0, gx, gy: .8 };
+    }
+    return leg.good[cart.lane] ? { mood: 'smug', arms: 0 } : { mood: 'calm', arms: 0, gx: Math.sign(leg.x(leg.good.indexOf(true)) - cart.x) * .7, gy: .4 };
+  }
+  riders(c, m, leg, tracked) {
+    this.planks(c, m, leg);
+    const s = this.scale(leg), { y0, y1 } = this.view, half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .62, belt = leg.items.some(o => o.type === 'belt' && o.state === 2 && this.now - o.t < Ladder.BELT + .1);
+    // Whoever crosses to the right passes in front.
+    const depth = q => q.move ? Math.sign(q.move.x - q.move.from) : 0;
+    for (const q of [...leg.carts].sort((a, b) => this.turn(leg, a) - this.turn(leg, b) || depth(a) - depth(b))) {
+      let [x, y] = this.at(q);
+      y += this.turn(leg, q);
+      if (y < y0 - 120 || y > y1 + 160) continue;
+      const u = q.move ? clamp((this.now - q.move.t) / q.move.dur, 0, 1) : 0, dir = depth(q), hop = q.move?.kind === 'rung' ? Math.sin(u * Math.PI) : 0, m0 = q.members, crowd = q.members.length > 1 || leg.n > leg.lanes;
+      const landed = q.landed, rush = clamp(q.lag / 120, 0, 1) * (q.move ? 0 : 1), good = landed && leg.good[q.lane];
+      if (belt && Math.abs(x) > half) continue;
+      const big = s * (1 + hop * .13 * dir), bob = landed || q.move ? 0 : Math.sin(this.time * 8 + q.i * 2) * 2.4;
+      const tilt = landed ? 0 : q.move ? Math.sin(u * Math.PI * 1.6) * .34 * -dir * (q.move.kind === 'twist' ? .5 : 1) : Math.sin(this.time * 5 + q.i * 1.7) * .035;
+      c.save(); c.translate(x, y + bob - hop * (dir > 0 ? 30 : -8));
+      // Swinging happens around the wheel on the rail.
+      c.translate(0, -HANG * big); c.rotate(tilt); c.translate(0, HANG * big); c.scale(big * (1 - rush * .06), big * (1 + rush * .08));
+      if (!landed) { Art.hanger(c); Art.pulley(c, this.time * (q.move ? 2.2 : 1)); }
+      if (landed && !good) c.translate(0, 6);
+      const here = m0.filter(p => p.state !== 'hop' && (!landed || leg === m.leg || p.state === 'bowl'));
+      here.forEach((p, k) => {
+        const seat = Ladder.seat(p.cart === q ? p.seat : k, m0.length), f = this.mood(m, leg, q, p), age = landed ? this.now - q.landed + m.arrive : 0;
+        const jump = good ? Math.abs(Math.sin(this.time * 7 + p.id)) * 16 : f.mood === 'joy' && !q.move ? Math.abs(Math.sin(this.time * 12)) * 7 : 0, pop = landed ? Math.max(0, 1 - age / .5) : 0;
+        c.save(); c.translate(seat.x, seat.y - jump - (landed ? 0 : 7)); c.scale(seat.s * (1 + pop * .25), seat.s * (1 - pop * .3));
+        if (q.move && !crowd) c.scale(1 - hop * .05, 1 + hop * .07);
+        Art.veggie(c, p.look, { mood: f.mood, t: this.time, id: p.id, gx: f.gx || 0, gy: f.gy || 0, arms: crowd && f.arms !== 1 ? 3 : f.arms, legs: good ? 1 : 0, crown: good && leg.last });
+        c.restore();
+      });
+      if (!landed) crowd ? Art.basket(c, leg.last ? m0[0].look.paint : this.team(q.i)) : Art.bucket(c, m0[0].look.paint);
+      c.restore();
+    }
+  }
+  team(i) { return [['#ff6f91', '#c93a68'], ['#ffd23f', '#e09a10'], ['#5ab8ff', '#2677c9'], ['#8ce05a', '#4aa035'], ['#c98bff', '#8a4fd0'], ['#ff9d3c', '#d9660f'], ['#2fc7c9', '#148a99'], ['#e8ecf5', '#a5afc6']][i % 8]; }
+  // Between two stretches everybody who came through jumps into a bucket of their own.
+  fly(c, m) {
+    const leg = m.leg, s = this.scale(leg);
+    for (const p of m.players) {
+      if (p.state !== 'hop') continue;
+      const [x, y] = this.at(p), seat = Ladder.seat(p.seat, p.seats).s;
+      c.save(); c.translate(x, y); c.rotate(this.still ? 0 : Math.sin(this.time * 9 + p.id) * .5); c.scale(s * seat, s * seat); Art.veggie(c, p.look, { mood: 'joy', t: this.time, id: p.id, arms: 1, legs: 1 }); c.restore();
+    }
+  }
+  beast(c, m) {
+    const g = this.goat, { vh, vw } = this.view, k = vh / 745;
+    if (g.k < -.35) return;
+    const end = m.phase === 'arrive' || m.phase === 'done', size = (this.w < 600 ? .86 : 1.12) * k, room = vw / 2 - 150 * size, x = this.cam.x + g.side * Math.max(0, Math.min(room, vw * .29)), y = this.cam.y - vh / 2 + g.k * vh + 40 * size;
+    c.save(); c.translate(x, y); c.rotate(Math.sin(this.time * 3) * .03); c.scale(size, size);
+    Art.goat(c, { t: this.time, chew: g.chew && !g.open ? 1 : 0, open: g.open * (.75 + Math.sin(this.time * 17) * .25), gx: clamp(-g.side, -1, 1) * .5, happy: g.happy });
+    c.restore();
+  }
+  effects(c) {
+    for (const p of this.parts) {
+      const u = p.t / p.life;
+      c.globalAlpha = p.a * (p.type === 'puff' ? 1 - u : Math.min(1, (1 - u) * 2.4));
+      c.fillStyle = p.color;
+      if (p.type === 'puff' || p.type === 'spark') { Art.ball(c, p.x, p.y, Math.max(.1, p.size)); c.fill(); }
+      else if (p.type === 'streak') { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x, p.y + p.size); Art.line(c, '#ffffff', 4); }
+      else {
+        c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+        const z = Math.max(1, p.size);
+        if (p.type === 'star') { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? z * .45 : z; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); Art.fill(c, p.color, 2.4); }
+        else if (p.type === 'leaf') Art.leaf(c, 0, z, z * .5, z * 2, 0, p.color);
+        else if (p.type === 'drop') { Art.ball(c, 0, 0, z, z * .8); Art.fill(c, p.color, 2.2); }
+        else if (p.type === 'paper') { c.scale(1, Math.cos(this.time * 7 + p.rot)); c.fillRect(-z / 2, -z / 2, z, z * .7); }
+        else { Art.box(c, -z / 2, -z / 2, z, z * .7, 2); Art.fill(c, p.color, 2.4); }
+        c.restore();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  names(c, m, legs, tracked) {
+    const { S } = this.view, list = [];
+    for (const leg of legs) {
+      const s = this.scale(leg), step = leg.gap * S;
+      for (const q of leg.carts) {
+        if (q.members[0].state === 'hop' && leg !== m.leg) continue;
+        if (q.landed && leg !== m.leg && leg.good[q.lane]) continue;
+        if (leg === m.leg && m.time < leg.from && q.members[0].state === 'hop' && m.time < leg.from - .7) continue;
+        const [x, y0] = this.at(q), y = y0 + this.turn(leg, q), crowd = leg.n > leg.lanes, who = q.members.find(p => p.id === tracked) || q.members[0], gold = leg.good[q.lane];
+        const [sx, sy] = this.spot(x, y + (q.landed && !gold ? 74 : crowd ? 66 : 64) * s);
+        if (sx < -30 || sx > this.w + 30 || sy < (leg === m.leg ? 40 : 150) || sy > this.h + 20) continue;
+        list.push({ x: sx, y: sy, step, lane: q.lane, gold, last: leg.last, mine: who.id === tracked, shift: q.move && q.move.kind !== 'twist' ? -Math.sign(q.move.x - q.move.from) : 0, head: who.label, tail: q.members.length > 1 ? (this.w < 600 ? ' +' + (q.members.length - 1) : ' 외 ' + (q.members.length - 1) + '명') : '', color: crowd ? this.team(q.i)[0] : who.look.color });
+      }
+    }
+    const size = clamp(20 * S, 13, 21);
+    c.font = `400 ${size}px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+    // Tags stand in two rows if one is too narrow, and do not flicker between the two.
+    const need = Math.max(0, ...list.map(t => (c.measureText(t.head + t.tail).width + 14) / t.step)), wide = this.wide = need > (this.wide ? .72 : 1);
+    this.rows += ((wide ? 1 : 0) - this.rows) * .14;
+    list.sort((a, b) => a.gold - b.gold || a.mine - b.mine);
+    for (const t of list) {
+      const room = (wide ? t.step * 1.85 : t.step) - 14, chars = [...t.head], low = (t.lane % 2 ? size * 1.62 * this.rows : 0) + t.shift * size * .8;
+      let head = t.head;
+      // Numbers at the end tell equal names apart, so the middle goes first.
+      for (let k = chars.length - 1; k > 2 && c.measureText(head + t.tail).width > room; k--) head = chars.slice(0, k - 2).join('') + '…' + chars.slice(-2).join('');
+      const text = head + t.tail;
+      c.font = `400 ${size}px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+      const w = c.measureText(text).width + 14, x = clamp(t.x, w / 2 + 3, this.w - w / 2 - 3), y = t.y + low;
+      Art.box(c, x - w / 2, y - size * .72, w, size * 1.46, size * .5);
+      c.fillStyle = t.gold ? (t.last ? '#ffd83a' : '#a6f58e') : '#fffdf4'; c.fill(); c.strokeStyle = t.mine ? '#ff2f6e' : Art.INK; c.lineWidth = t.mine ? 4.5 : 3; c.stroke();
+      c.fillStyle = t.color; Art.box(c, x - w / 2 + 5, y + size * .47, w - 10, 3, 1.5); c.fill();
+      Art.label(c, text, x, y - 1, size, Art.INK);
+    }
+  }
+}
+</script>
+<script id="sound-engine">
+'use strict';
+// Synthesised on the spot: a plucked chase tune that changes with every place, plus effects.
+class Sound {
+  constructor(enabled) {
+    this.enabled = enabled;
+    this.last = {};
+  }
+  unlock() {
+    if (!this.enabled || !window.AudioContext) return;
+    if (!this.ctx) {
+      const c = this.ctx = new AudioContext();
+      const squeeze = c.createDynamicsCompressor();
+      squeeze.threshold.value = -15;
+      squeeze.ratio.value = 5;
+      this.master = c.createGain();
+      const limit = c.createDynamicsCompressor(), lift = c.createGain();
+      limit.threshold.value = -4;
+      limit.ratio.value = 20;
+      limit.knee.value = 0;
+      limit.attack.value = .001;
+      limit.release.value = .08;
+      lift.gain.value = 1.35;
+      this.master.connect(squeeze).connect(lift).connect(limit).connect(c.destination);
+      this.fx = c.createGain();
+      this.fx.gain.value = .85;
+      this.fx.connect(this.master);
+      this.tone = c.createBiquadFilter();
+      this.tone.type = 'lowpass';
+      this.tone.frequency.value = 9000;
+      this.music = c.createGain();
+      this.music.gain.value = .5;
+      this.music.connect(this.tone).connect(this.master);
+      this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    this.master.gain.value = .66;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) this.unlock();
+    else if (this.ctx) this.master.gain.value = 0;
+  }
+  get on() { return this.enabled && this.ctx; }
+  // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
+  ready(key, gap) {
+    const now = this.ctx.currentTime;
+    if (now - (this.last[key] ?? -9) < gap) return false;
+    this.last[key] = now;
+    return true;
+  }
+  note(type, from, to, length, level, { delay = 0, attack = .004, bus = this.fx, at, cut } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), osc = c.createOscillator();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + length);
+    if (cut) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 5;
+      osc.connect(f).connect(gain);
+    } else osc.connect(gain);
+    gain.connect(bus);
+    osc.start(start);
+    osc.stop(start + length + .02);
+  }
+  hiss(from, to, length, level, { delay = 0, attack = .004, q = 1, bus = this.fx, at, type = 'bandpass' } = {}) {
+    if (!this.on) return;
+    const c = this.ctx, start = at ?? c.currentTime + delay, gain = c.createGain(), src = c.createBufferSource(), f = c.createBiquadFilter();
+    src.buffer = this.noise;
+    src.loop = true;
+    f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(from, start);
+    f.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    src.connect(f).connect(gain).connect(bus);
+    src.start(start, Math.random());
+    src.stop(start + length + .02);
+  }
+  crowd(level, length = 1.6) {
+    this.hiss(700, 1250, length, level, { attack: length * .3, q: .8 });
+    this.hiss(1900, 1500, length * .9, level * .4, { attack: length * .25, q: 1.4 });
+  }
+  boom(level = .8) {
+    this.hiss(900, 60, .7, level * .8, { q: .5 });
+    this.note('sine', 130, 28, .7, level);
+  }
+  pluck(hz, length, level, at, bus) {
+    this.note('triangle', hz, hz, length, level, { at, bus, attack: .002 });
+    this.note('square', hz * 2, hz * 2, length * .35, level * .16, { at, bus, attack: .002, cut: 3200 });
+  }
+  // Eighth-note sequencer. Called every frame; looks 0.14 s ahead.
+  score(m) {
+    if (!this.on) return;
+    const c = this.ctx, playing = m && (m.phase === 'run' || m.phase === 'final');
+    this.tone.frequency.setTargetAtTime(m && m.slow < .9 ? 620 : 9000, c.currentTime, .05);
+    if (!playing) { this.step = 0; this.next = 0; return; }
+    if (!this.next || this.next < c.currentTime - .2) this.next = c.currentTime + .05;
+    const z = m.zone, final = m.phase === 'final', bpm = 150 + z * 9 + (final ? 14 : 0), len = 30 / bpm * (m.slow < .9 ? 1.7 : 1), hz = n => 440 * 2 ** ((n - 69) / 12);
+    // One chord loop per place: sunny, woody, mechanical, sneaky.
+    const roots = [[48, 53, 55, 48], [50, 55, 57, 50], [45, 45, 53, 52], [40, 41, 40, 47]][z], minor = z > 1;
+    const tune = [[76, 79, 0, 81, 79, 0, 76, 72, 74, 0, 77, 0, 76, 74, 72, 0], [78, 0, 81, 83, 0, 81, 78, 74, 76, 78, 0, 74, 71, 0, 74, 0], [76, 76, 0, 72, 0, 76, 0, 69, 77, 77, 0, 74, 0, 71, 68, 0], [64, 0, 67, 71, 70, 0, 67, 0, 65, 0, 69, 72, 71, 0, 0, 0]][z];
+    while (this.next < c.currentTime + .14) {
+      const i = this.step % 16, bar = Math.floor(this.step / 8), at = this.next, bus = this.music, root = roots[bar % 4];
+      if (i % 2 === 0) { const n = root + (i % 4 ? 7 : 0) - 12; this.note('triangle', hz(n), hz(n), .2, .75, { at, bus, attack: .004 }); }
+      else for (const k of [0, minor ? 3 : 4, 7]) this.pluck(hz(root + 12 + k), .1, .1, at, bus);
+      if (i % 4 === 0) this.note('sine', 150, 48, .13, .8, { at, bus });
+      if (i % 4 === 2) this.hiss(z === 2 ? 5200 : 2600, 1700, .08, z === 2 ? .5 : .34, { at, bus, q: z === 2 ? 5 : .9 });
+      if (final) { this.hiss(6000, 5000, .04, .2, { at, bus }); this.note('square', hz(root + 24 + [0, 3, 7, 10][i % 4]), hz(root + 24 + [0, 3, 7, 10][i % 4]), .09, .05, { at, bus, cut: 2600 }); }
+      const n = tune[i];
+      if (n && (this.step > 15)) { this.pluck(hz(n), .24, .27, at, bus); if (z === 1) this.note('sine', hz(n + 12), hz(n + 12), .12, .1, { at, bus }); }
+      this.next += len;
+      this.step++;
+    }
+    if (m.slow < .5 && this.ready('heart', .62)) { this.note('sine', 78, 42, .2, .95); this.note('sine', 66, 38, .2, .7, { delay: .17 }); }
+  }
+  handle(e, m) {
+    if (!this.on) return;
+    const up = (list, gap, level, type = 'triangle', delay = 0) => list.forEach((hz, i) => this.note(type, hz, hz, .3, level, { delay: delay + i * gap }));
+    const baa = (level, delay = 0) => { for (let i = 0; i < 7; i++) this.note('sawtooth', 330 - i * 8, 300 - i * 8, .1, level, { delay: delay + i * .085, cut: 1500, attack: .02 }); };
+    switch (e.type) {
+      case 'go': this.boom(.8); baa(.24, .25); up([784, 988, 1175], .06, .16); break;
+      case 'alert':
+        if (e.kind === 'stomp') { baa(.22); for (let i = 0; i < 3; i++) this.note('sine', 90, 50, .2, .5, { delay: i * .3 }); }
+        else if (e.kind === 'twist') this.note('sine', 300, 1100, .8, .16, { attack: .1 });
+        else if (e.kind === 'belt') for (let i = 0; i < 4; i++) this.note('square', 660, 660, .11, .09, { delay: i * .19, cut: 2400 });
+        else up([523, 494, 466, 440], .1, .16, 'square');
+        break;
+      case 'nail': this.note('square', 1500, 900, .06, .13); this.note('sine', 240, 110, .1, .6); this.hiss(3200, 1400, .05, .5); break;
+      case 'sawing': for (let i = 0; i < 6; i++) this.hiss(i % 2 ? 1700 : 2500, i % 2 ? 2600 : 1500, .13, .3, { delay: i * .19, q: 3, attack: .03 }); break;
+      case 'stomp': this.boom(1); this.note('sine', 80, 30, .5, .9); break;
+      case 'open': if (this.ready('open' + e.how, .05)) {
+        if (!e.real && e.how !== 'cover') { this.hiss(1800, 260, .22, .55); this.note('triangle', 700, 170, .4, .2); }
+        else this.note('sine', e.real ? 520 : 420, e.real ? 1150 : 190, e.real ? .12 : .22, e.edge ? .24 : .11);
+        if (e.how === 'hammer' && e.real) up([784, 1047], .06, .16);
+      } break;
+      case 'swap': if (this.ready('swap', .05)) { this.hiss(600, 2400, .28, .28, { attack: .06 }); this.note('sine', 380, 820, .24, .1, { attack: .03 }); } break;
+      case 'twist': for (let i = 0; i < 6; i++) this.note('sine', 300 + i * 70, 640 + i * 70, .24, .13, { delay: i * .2, attack: .03 }); this.crowd(.2, 1.6); break;
+      case 'belt': this.hiss(300, 900, .9, .5, { attack: .05 }); for (let i = 0; i < 5; i++) this.note('square', 200, 160, .05, .13, { delay: i * .15 }); break;
+      case 'lead': if (this.ready('lead', .12)) { up([988, 1319, 1568], .05, m.leg.last ? .17 : .1); if (m.phase === 'final') this.crowd(.42, 1.8); } break;
+      case 'zone': up([[523, 659, 784, 1047], [587, 740, 880, 1175], [440, 523, 659, 880], [330, 392, 494, 466]][e.zone], .08, .15); this.hiss(400, 2600, .6, .3, { attack: .3 }); break;
+      case 'final': baa(.28); this.note('sine', 60, 58, 2.4, .5, { attack: .5 }); this.crowd(.22, 2.4); break;
+      case 'land': if (e.good) { up([784, 988, 1175, 1568], .06, .22); this.crowd(.4, 2.4); } else if (this.ready('splash', .07)) { this.hiss(900, 3000, .3, .4); this.note('sine', 420, 90, .28, .3); } break;
+      case 'gate': up([659, 784, 1047, 1319], .09, .18, 'triangle', .1); break;
+      case 'ride': up([523, 784], .08, .14); break;
+      case 'arrive': [[0, 523], [.14, 659], [.28, 784], [.42, 1047], [.7, 784], [.84, 1047], [1, 1319]].forEach(([d, f]) => { this.note('sawtooth', f, f, .36, .12, { delay: .1 + d, cut: 3400 }); this.note('triangle', f / 2, f / 2, .36, .22, { delay: .1 + d }); }); this.crowd(.45, 4); baa(.2, 2); break;
+    }
+  }
+  beep(last) { this.note('square', last ? 1047 : 587, last ? 1047 : 587, last ? .4 : .13, .08, { cut: 3000 }); this.note('sine', 110, 55, .15, .5); }
+}
+</script>
+<script id="controller">
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const MAX = 100, DT = Ladder.DT, PREFIX = 'playpick-ladder-game-';
+  const qa = new URLSearchParams(location.search).has('qa');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = new SeededDraw('ladder-game-1.0');
+  const stage = new Stage($('canvas'), still);
+  const inputs = [$('participants'), $('winners'), $('length'), $('tricks')];
+  const read = key => { try { return localStorage.getItem(PREFIX + key); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(PREFIX + key, value); } catch { /* Settings still work for this visit. */ } };
+  const sound = new Sound(read('sound') !== 'false');
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  let match, running = false, paused = false, replaying = false, tracked = -1;
+  let last = 0, carry = 0, tempo = 1, frameNo = 0, hudAt = 0, resume = false;
+  let rows = [], line = { until: 0, level: 0 }, toastTimer, bannerTimer, partyFrame = 0;
+
+  // ---------------------------------------------------------------- text
+  // Picks the particle that fits the last syllable: 영수가, 영철이, Kim이.
+  function josa(word, pair) {
+    const [closed, open] = pair.split('/'), ch = [...word.trim()].at(-1) || '', code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return word + ((code - 0xac00) % 28 ? closed : open);
+    if (/\d/.test(ch)) return word + ('013678'.includes(ch) ? closed : open);
+    if (/[a-z]/i.test(ch)) return word + (/[lmnr]/i.test(ch) ? closed : open);
+    return word + closed + '(' + open + ')';
+  }
+  function toast(text) {
+    clearTimeout(toastTimer);
+    const el = $('toast');
+    ($('result').open ? $('result') : document.fullscreenElement || document.body).append(el);
+    el.textContent = text;
+    toastTimer = setTimeout(() => el.textContent = '', 2400);
+  }
+  // Higher levels interrupt; equal ones wait until the line has been readable.
+  function caster(text, level = 1, tone = '') {
+    const now = performance.now();
+    if (now < line.until && level <= line.level) return;
+    line = { until: now + (level > 2 ? 1500 : 1050), level };
+    const el = $('callout');
+    el.textContent = text;
+    el.className = tone;
+    if (!still) el.animate([{ transform: 'translate(-50%,8px) scale(.96)', opacity: .2 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 170, easing: 'ease-out' });
+  }
+  function banner(text, sub = '', tone = '', hold = 1400) {
+    clearTimeout(bannerTimer);
+    const el = $('banner');
+    el.hidden = !text;
+    el.className = tone;
+    el.firstElementChild.textContent = text;
+    el.lastElementChild.textContent = sub;
+    if (!text) return;
+    if (!still) el.animate([{ transform: 'translateX(-50%) scale(.4) rotate(-6deg)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08) rotate(1deg)', opacity: 1, offset: .65 }, { transform: 'translateX(-50%)' }], { duration: 260, easing: 'ease-out' });
+    bannerTimer = setTimeout(() => el.hidden = true, hold);
+  }
+
+  // ---------------------------------------------------------------- caster
+  const TRICKS = {
+    hammer: ['두더지 목수 등장!', '바로 앞에 새 발판을 박습니다', 'mole'],
+    saw: ['두더지가 톱을 꺼냈다!', '발판이 잘리면 건너갈 수 없습니다', 'mole'],
+    twist: ['꽈배기 구간!', '줄이 통째로 뒤집힙니다', 'twist'],
+    belt: ['컨베이어 구간!', '', 'belt'],
+    stomp: ['염소가 발을 구른다!', '아래 발판이 떨어질 수 있습니다', 'goat']
+  };
+  const PLACES = ['', '나무 위 오두막', '염소표 통조림 공장', '염소네 지하 주방'];
+  const crowd = cart => cart.members.length > 1 ? cart.members[0].label + ' 외 ' + (cart.members.length - 1) + '명' : cart.members[0].label;
+  function react(e) {
+    const m = match, leg = m.leg, solo = leg.last, name = i => crowd(leg.carts[i]);
+    stage.handle(e, m);
+    sound.handle(e, m);
+    switch (e.type) {
+      case 'go': document.body.classList.remove('intro'); banner('출발!', '', 'go', 700); caster(solo ? '염소가 밭을 덮쳤습니다! ' + (m.winners > 1 ? '빛나는 줄 ' + m.winners + '개' : '빛나는 줄') + '의 끝이 탈출구입니다!' : '바구니째 탈출! 초록 줄을 타야 관문을 통과합니다!', 3, 'gold'); break;
+      case 'alert': {
+        if (e.final) { banner('마지막 발판!', { saw: '두더지가 자릅니다. 버텨 줄까요?', hammer: '두더지가 박습니다. 완성될까요?', cover: '뚜껑 뒤에 있을까요, 없을까요?' }[e.kind], 'mole', 1700); break; }
+        const [title, sub, tone] = TRICKS[e.kind];
+        banner(title, e.kind === 'belt' ? `모두 ${e.dir > 0 ? '오른쪽' : '왼쪽'}으로 ${e.by > 1 ? '두 칸' : '한 칸'}!` : sub, tone, 1500);
+        break;
+      }
+      case 'open': {
+        if (!e.edge) break;
+        const inside = leg.carts.find(c => leg.good[c.lane] && (c.lane === e.lane || c.lane === e.lane + 1)), rival = leg.carts.find(c => !leg.good[c.lane] && (c.lane === e.lane || c.lane === e.lane + 1));
+        if (!inside || !rival) break;
+        const a = crowd(inside), b = crowd(rival), level = e.final ? 8 : 2;
+        if (e.how === 'cover') e.real ? caster(e.final ? '마지막 발판이 있다! ' + josa(b, '이/가') + ' 역전합니다!!' : '발판이다! ' + josa(a, '과/와') + ' ' + b + ', 자리를 바꿉니다!', level, 'hot') : caster(e.final ? '발판이 없다! ' + josa(a, '이/가') + ' 그대로 갑니다!!' : '발판이 없습니다! ' + a + ', 가슴을 쓸어내립니다', level, 'cool');
+        if (e.how === 'hammer') e.real ? caster('뚝딱 완성! ' + josa(a, '과/와') + ' ' + b + ', 새 발판으로 엇갈립니다!', level + 2, 'hot') : caster('와르르! 새 발판이 무너졌습니다. ' + a + ', 살았습니다!', level + 2, 'cool');
+        if (e.how === 'saw') e.real ? caster('톱이 늦었습니다! ' + josa(b, '이/가') + ' 무사히 건너갑니다!', level + 2, 'hot') : caster('뚝! 발판이 잘렸습니다. ' + josa(b, '은/는') + ' 건너가지 못합니다!', level + 2, 'cool');
+        break;
+      }
+      case 'stomp': caster('쿵! 어느 발판이 버틸까요?', 4, 'hot'); break;
+      case 'twist': caster('빙글! 줄이 뒤집히면서 자리도 바뀝니다!', 4, 'gas'); break;
+      case 'belt': caster('컨베이어를 타고 옆줄로! 끝에 있던 채소는 배관을 지나 반대쪽으로 나옵니다!', 4, 'gold'); break;
+      case 'lead': if (solo && m.phase !== 'arrive') caster(pick([josa(name(e.carts[0]), '이/가') + ' 탈출 줄에 올라탑니다!', '이제 탈출 줄은 ' + name(e.carts[0]) + '!']), m.phase === 'final' ? 11 : 1, 'gold'); hud(); break;
+      case 'zone': caster(PLACES[e.zone] + josa(PLACES[e.zone], '으로/로').slice(PLACES[e.zone].length) + ' 들어갑니다!', 2, 'gas'); break;
+      case 'final': banner('탈출구가 보인다!', m.winners > 1 ? `나갈 수 있는 채소는 ${m.winners}명` : '나갈 수 있는 채소는 단 한 명', 'goat', 1300); caster('이대로면 ' + leg.holders.map(crowd).join(', ') + '! 아직 마지막 발판이 남았습니다!', 6, 'hot'); break;
+      case 'gate': banner(e.left + '명 통과!', `${e.out}명은 샐러드 그릇으로`, 'twist', 1500); caster(solo ? '이제부터 한 명씩! 양동이로 갈아탑니다!' : '다음 관문까지 바구니를 다시 짭니다!', 6, 'gas'); dropped(e.ids); hud(); break;
+      case 'ride': if (e.last) caster('결선에 오른 ' + e.left + '명! 노란 줄 끝이 탈출구입니다!', 7, 'gold'); break;
+      case 'arrive': banner(e.ids.length > 1 ? '탈출 성공!' : m.byId[e.ids[0]].label + ' 탈출!', e.ids.length > 1 ? e.ids.map(id => m.byId[id].label).join(', ') : '나머지는 맛있는 샐러드가 되었습니다', 'win', 3300); $('callout').textContent = ''; hud(); break;
+      case 'done': finish(); break;
+    }
+  }
+  // Who fell at a gate. A crowd is summed up, a few are named.
+  function dropped(ids) {
+    const list = $('feed');
+    for (const id of ids.slice(-5)) {
+      const p = match.byId[id], li = document.createElement('li');
+      li.innerHTML = '<b></b><i></i><span></span>';
+      li.children[0].textContent = p.place + '위';
+      li.children[1].style.background = p.look.color;
+      li.children[2].textContent = p.label;
+      list.prepend(li);
+      setTimeout(() => li.remove(), 5200);
+    }
+    if (tracked >= 0 && ids.includes(tracked)) toast(josa(match.byId[tracked].label, '은/는') + ' ' + match.byId[tracked].place + '위로 마쳤어요.');
+  }
+
+  // ---------------------------------------------------------------- panel
+  function portrait(p, mood = 'calm') {
+    const c = Art.surface(96, 96), x = c.getContext('2d');
+    c.setAttribute('aria-hidden', 'true');
+    x.lineJoin = x.lineCap = 'round';
+    x.translate(48, 57);
+    x.scale(.88, .88);
+    Art.veggie(x, p.look, { mood, t: 1, arms: 3 });
+    return c;
+  }
+  function buildRanking() {
+    const list = $('ranking');
+    list.replaceChildren();
+    rows = match.byId.map(p => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<i></i><span></span><b></b>';
+      b.insertBefore(portrait(p), b.children[1]);
+      b.children[2].textContent = p.label;
+      b.title = p.label + ' 응원하기';
+      b.onclick = () => { tracked = tracked === p.id ? -1 : p.id; ranking(); };
+      li.append(b);
+      list.append(li);
+      return { li, b, rank: b.children[0], info: b.children[3], old: {} };
+    });
+    list.style.height = rows.length * 43 + 'px';
+    ranking();
+  }
+  function ranking() {
+    const m = match, ready = m.phase === 'ready' && !running, order = ready ? m.byId : m.standing(), over = m.phase === 'arrive' || m.phase === 'done', leg = m.leg;
+    order.forEach((p, i) => {
+      const row = rows[p.id], out = !over && !!p.place, good = !ready && !out && (over ? i < m.winners : leg.good[p.cart.lane]);
+      const next = {
+        place: i, y: `translateY(${i * 43}px)`,
+        cls: [out || over && !good ? 'out' : '', good ? leg.last ? 'gold' : 'pass' : '', p.id === tracked ? 'mine' : ''].join(' '),
+        info: ready ? '대기' : over ? good ? '탈출!' : p.stats.swaps + '번 이동' : out ? '탈락' : good ? leg.last ? '탈출 줄' : '통과 줄' : p.cart.lane + 1 + '번 줄'
+      }, old = row.old;
+      if (old.y !== next.y) row.li.style.transform = next.y;
+      if (old.place !== i) row.rank.textContent = i + 1;
+      if (old.cls !== next.cls) { row.li.className = next.cls; row.b.setAttribute('aria-pressed', p.id === tracked); }
+      if (old.info !== next.info) row.info.textContent = next.info;
+      row.old = next;
+    });
+  }
+  function hud() {
+    const m = match, leg = m.leg, over = m.phase === 'arrive' || m.phase === 'done', final = m.phase === 'final', left = Math.max(0, Math.ceil((leg.end - Math.max(0, m.time)) * 5));
+    $('alive').textContent = over ? m.winners : m.crew;
+    $('total').textContent = '/' + m.n;
+    $('aliveLabel').textContent = over ? '탈출' : '남은 채소';
+    $('leadLabel').textContent = over ? '탈출한 채소' : leg.last ? '지금 탈출 줄' : `관문 ${leg.i + 1} · 초록 줄 ${leg.pass}개`;
+    $('lead').textContent = over ? m.result.slice(0, m.winners).map(p => p.label).join(', ') : leg.last ? leg.holders.map(crowd).join(', ') : m.crew + '명 → ' + leg.holders.reduce((sum, c) => sum + c.members.length, 0) + '명';
+    $('meters').textContent = over ? '' : (leg.last ? '탈출구' : '관문') + '까지 ' + left + 'm';
+    $('leadBar').style.transform = `scaleX(${over ? 1 : Math.min(1, Math.max(0, m.time) / m.end)})`;
+    $('leadBox').classList.toggle('final', final);
+    ranking();
+  }
+  function status(text, live) {
+    $('pill').textContent = text;
+    document.body.classList.toggle('live', !!live);
+  }
+
+  // ---------------------------------------------------------------- match
+  function lobby(fresh = false) {
+    running = paused = false;
+    if ($('result').open) $('result').close();
+    document.body.classList.remove('playing', 'paused', 'over', 'intro');
+    inputs.forEach(el => el.disabled = false);
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX);
+    const options = settings();
+    draw.prepare([labels, options], fresh);
+    // The waiting row is only a picture; the real match is dealt on start.
+    prepare(new Ladder.Match(labels.length > 1 ? labels : [...labels, '?', '?'].slice(0, 2), options, Art.rng(7)));
+    stage.lobby = true;
+    $('count').textContent = total + ' / ' + MAX + '명';
+    $('count').classList.toggle('bad', total < 2 || overflow);
+    $('proof').textContent = 'HASH ' + draw.hash;
+    $('start').textContent = $('stageStart').textContent = '사다리 출발';
+    $('copy').disabled = true;
+    $('callout').textContent = '';
+    status('대기 중');
+    hud();
+  }
+  function settings() {
+    return { winners: Number($('winners').value), length: $('length').value, tricks: $('tricks').value };
+  }
+  function prepare(next) {
+    match = next;
+    for (const p of match.players) p.look = Art.look(p.id);
+    stage.reset();
+    stage.lobby = false;
+    stage.warm(match);
+    carry = 0; tempo = 1; line = { until: 0, level: 0 };
+    $('feed').replaceChildren();
+    banner('');
+    if (tracked >= match.n) tracked = -1;
+    buildRanking();
+    // Names are drawn on the canvas, so fetch their glyphs too.
+    document.fonts?.load('20px Jua', match.byId.map(p => p.label).join('')).catch(() => {});
+  }
+  function start(replay = false) {
+    if (running) return false;
+    const { labels, total, overflow } = Roster.parse($('participants').value, MAX), options = settings();
+    if (total < 2 || overflow) {
+      toast(total < 2 ? '참가자를 2명 이상 입력해 주세요.' : `최대 ${MAX}명까지 참가할 수 있어요. (현재 ${total}명)`);
+      $('participants').focus();
+      return false;
+    }
+    if (options.winners >= labels.length) {
+      toast(`당첨 인원(${options.winners}명)은 참가자(${labels.length}명)보다 적어야 해요.`);
+      $('winners').focus();
+      return false;
+    }
+    if ($('result').open) $('result').close();
+    const random = draw.start([labels, options], replay);
+    running = true; replaying = replay; paused = false;
+    prepare(new Ladder.Match(labels, options, random));
+    $('proof').textContent = 'HASH ' + draw.hash;
+    inputs.forEach(el => el.disabled = true);
+    document.body.classList.remove('over', 'paused');
+    document.body.classList.add('playing', 'intro');
+    $('start').textContent = '일시정지';
+    status(replay ? '다시 보기' : '진행 중', true);
+    sound.unlock();
+    banner(match.leg.last ? '여기가 탈출구!' : '첫 번째 관문!', match.leg.last ? '빛나는 문에 내려야 당첨' : `초록 문 ${match.leg.pass}개만 통과`, 'exit', 1300);
+    if (matchMedia('(max-width: 860px)').matches) $('game').scrollIntoView({ block: 'start' });
+    last = performance.now();
+    hud();
+    return true;
+  }
+  function pause() {
+    if (!running) return;
+    paused = !paused;
+    document.body.classList.toggle('paused', paused);
+    $('start').textContent = paused ? '계속하기' : '일시정지';
+    status(paused ? '일시정지' : replaying ? '다시 보기' : '진행 중', !paused);
+    if (sound.ctx) paused ? sound.ctx.suspend() : sound.enabled && sound.ctx.resume();
+    last = performance.now();
+  }
+  function step() {
+    const m = match, before = m.time;
+    // Remember where everything was, for smooth motion between fixed steps.
+    const items = [...m.leg.carts, ...m.players];
+    for (const q of items) { q.ox = q.x; q.oy = q.y; }
+    m.step();
+    // Whoever comes out of the pipe on the other side must not glide there.
+    for (const q of items) if (Math.abs(q.x - q.ox) + Math.abs(q.y - q.oy) > 60) { q.ox = q.x; q.oy = q.y; }
+    if (before < 0) {
+      if (before < -1.2 && m.time >= -1.2) { banner('준비!', '', 'go', 1000); sound.beep(false); }
+      if (before < -.6 && m.time >= -.6) sound.beep(false);
+      if (m.time >= 0) sound.beep(true);
+    }
+    const events = m.events;
+    m.events = [];
+    for (const e of events) react(e);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const real = Math.max(0, Math.min(.1, (now - last) / 1000));
+    if (running && !paused) {
+      last = now;
+      tempo += (match.slow - tempo) * (1 - Math.exp(-real * 16));
+      const sim = real * tempo;
+      carry += sim;
+      while (carry >= DT && running) { carry -= DT; step(); }
+      stage.advance(match, sim, real);
+      sound.score(match);
+      const began = performance.now();
+      stage.draw(match, running ? carry / DT : 1, { tracked });
+      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
+      if (now - hudAt > 110) { hudAt = now; hud(); }
+    } else if (!paused && ++frameNo % 2 === 0) {
+      // The waiting room and the aftermath idle at half rate.
+      last = now;
+      stage.advance(match, real, real);
+      stage.draw(match, 1, { tracked });
+      sound.score(null);
+    }
+  }
+  const SHOW = { swaps: ['갈아타기왕', v => v + '번'], gold: ['탈출 줄 최장', v => v.toFixed(1) + '초'], tricks: ['두더지 단골', v => v + '번'] };
+  function feats(p) {
+    const s = p.stats;
+    return [s.swaps && '이동 ' + s.swaps + '번', s.gold > .05 && '탈출 줄 ' + s.gold.toFixed(1) + '초'].filter(Boolean).join(' · ');
+  }
+  function finish() {
+    const m = match, winners = m.result.slice(0, m.winners);
+    running = false;
+    inputs.forEach(el => el.disabled = false);
+    document.body.classList.remove('playing');
+    document.body.classList.add('over');
+    status('종료');
+    $('start').textContent = $('stageStart').textContent = '새 사다리 타기';
+    $('copy').disabled = false;
+    hud();
+    $('resultTitle').textContent = winners.map(p => p.label).join(', ');
+    $('resultTitle').classList.toggle('many', winners.length > 1);
+    $('resultSub').textContent = winners.length > 1 ? `${m.n}명 중 ${winners.length}명이 탈출했습니다` : `${m.n}명 중 단 한 명의 탈출`;
+    $('resultFeats').textContent = winners.length > 1 ? '' : feats(winners[0]);
+    $('podium').replaceChildren(...m.result.slice(0, Math.max(5, m.winners)).map((p, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span></span><em></em>';
+      li.className = i < m.winners ? 'gold' : '';
+      li.children[0].textContent = i + 1;
+      li.insertBefore(portrait(p, i < m.winners ? 'joy' : 'sad'), li.children[1]);
+      li.querySelector('span').textContent = p.label;
+      li.querySelector('em').textContent = i < m.winners ? '탈출 성공' : feats(p) || '샐러드';
+      return li;
+    }));
+    $('awards').replaceChildren(...Object.entries(SHOW).map(([key, [title, show]]) => {
+      const pool = key === 'gold' ? m.result.slice(m.winners) : m.result, best = pool.reduce((a, b) => b.stats[key] > a.stats[key] ? b : a);
+      if (!best.stats[key]) return null;
+      const div = document.createElement('div');
+      div.innerHTML = '<small></small><strong></strong><span></span>';
+      div.children[0].textContent = key === 'gold' ? '아깝다' : title;
+      div.children[1].textContent = best.label;
+      div.children[2].textContent = (key === 'gold' ? '탈출 줄 ' : '') + show(best.stats[key]);
+      return div;
+    }).filter(Boolean));
+    $('resultProof').textContent = `경기 시간 ${m.finishTime.toFixed(3)}초 · 주인 교체 ${m.turns}회 · HASH ${draw.hash}`;
+    if ($('help').open) $('help').close();
+    $('result').showModal();
+    party(winners);
+  }
+  function party(winners) {
+    cancelAnimationFrame(partyFrame);
+    const canvas = $('celebration'), ctx = canvas.getContext('2d'), pr = Math.min(2, devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * pr; canvas.height = h * pr;
+    const bits = Array.from({ length: still ? 0 : 90 }, (_, i) => ({ x: Math.random() * w, y: -Math.random() * h * 1.2, v: 80 + Math.random() * 140, r: Math.random() * 7, s: 7 + Math.random() * 7, c: ['#8fdc62', '#ffe25a', '#ff8a3c', '#5cba49', '#ff6f91'][i % 5] }));
+    const crew = winners.slice(0, 5), start = performance.now(), size = Math.min(crew.length > 3 ? 1.05 : crew.length > 1 ? 1.3 : 1.5, w / (crew.length * 72 + 24));
+    (function frame(now) {
+      if (!$('result').open) return;
+      const t = Math.max(0, now - start) / 1000;
+      ctx.setTransform(pr, 0, 0, pr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineJoin = ctx.lineCap = 'round';
+      const cx = w / 2, cy = 100;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(still ? 0 : t * .2);
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Art.TAU / 12);
+        const g = ctx.createLinearGradient(0, 0, 0, -230);
+        g.addColorStop(0, 'rgba(255,226,90,.42)'); g.addColorStop(1, 'rgba(255,226,90,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-30, -230); ctx.lineTo(30, -230); ctx.fill();
+      }
+      ctx.restore();
+      crew.forEach((p, i) => {
+        const hop = still ? 0 : Math.abs(Math.sin(t * 4.6 + i * .8)), squash = Math.max(0, .2 - hop) * .8;
+        ctx.save();
+        ctx.translate(cx + (i - (crew.length - 1) / 2) * 68 * size, cy + 8 - hop * 15 + squash * 40);
+        ctx.scale(size * (1 + squash), size * (1 - squash));
+        Art.veggie(ctx, p.look, { mood: 'joy', t, id: i, arms: 1, legs: still ? 0 : .6, crown: true });
+        ctx.restore();
+      });
+      for (const b of bits) {
+        const y = b.y + t * b.v;
+        if (y > h + 10) continue;
+        ctx.save(); ctx.translate(b.x + Math.sin(t * 2 + b.r) * 16, y); ctx.rotate(b.r + t * 2); Art.leaf(ctx, 0, b.s / 2, b.s * .4, b.s * 1.5, 0, b.c); ctx.restore();
+      }
+      partyFrame = requestAnimationFrame(frame);
+    })(start);
+  }
+  function resultText() {
+    const m = match;
+    return ['🪜 사다리 타기 · 채소 탈출', '🏆 탈출 성공: ' + m.result.slice(0, m.winners).map(p => p.label).join(', '), '',
+      ...m.result.map((p, i) => `${i + 1}. ${p.label}${i < m.winners ? ' (당첨)' : ''}`), '',
+      `경기 시간 ${m.finishTime.toFixed(3)}초 · HASH ${draw.hash}`].join('\n');
+  }
+  async function copy() {
+    if (match.phase !== 'done') return toast('경기가 끝난 뒤 복사할 수 있어요.');
+    toast(await Play.copy(resultText()) ? '전체 결과를 복사했어요.' : '클립보드 권한을 확인해 주세요.');
+  }
+  function soundIcon() {
+    $('sound').classList.toggle('off', !sound.enabled);
+    $('sound').setAttribute('aria-label', sound.enabled ? '소리 끄기' : '소리 켜기');
+    $('sound').dataset.tooltip = sound.enabled ? '소리 끄기' : '소리 켜기';
+  }
+
+  // ---------------------------------------------------------------- wiring
+  // Redrawing a long list on every key made typing lag. Starting reads the list itself.
+  let typing;
+  for (const el of inputs) {
+    const value = read(el.id);
+    if (value !== null && (!el.options || [...el.options].some(o => o.value === value))) el.value = value;
+    el.addEventListener('input', () => {
+      save(el.id, el.value);
+      clearTimeout(typing);
+      typing = setTimeout(() => running || lobby(), 120);
+    });
+  }
+  $('start').onclick = () => running ? pause() : start();
+  $('stageStart').onclick = () => start();
+  $('resumeButton').onclick = pause;
+  $('reset').onclick = () => { lobby(true); toast('새 사다리를 준비했어요.'); };
+  $('replay').onclick = () => start(true);
+  $('again').onclick = () => start();
+  $('resultClose').onclick = () => $('result').close();
+  $('copy').onclick = $('resultCopy').onclick = copy;
+  $('sound').onclick = () => {
+    sound.toggle();
+    if (paused) sound.ctx?.suspend();
+    save('sound', sound.enabled);
+    soundIcon();
+  };
+  // Frames stop in a hidden tab, so the music has to stop with them.
+  document.addEventListener('visibilitychange', () => {
+    if (!sound.ctx) return;
+    if (document.hidden) sound.ctx.suspend();
+    else if (sound.enabled && !paused) sound.ctx.resume();
+  });
+  $('helpButton').onclick = () => { resume = running && !paused; if (resume) pause(); $('help').showModal(); $('help').scrollTop = 0; };
+  $('helpClose').onclick = () => $('help').close();
+  $('help').addEventListener('close', () => { if (resume && paused) pause(); resume = false; });
+  for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  $('full').onclick = async () => {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await $('game').requestFullscreen(); }
+    catch { toast('이 브라우저에서는 전체 화면을 쓸 수 없어요.'); }
+  };
+  if (!document.fullscreenEnabled) $('full').hidden = true;
+  // Words on the canvas need their glyphs before the first one appears.
+  document.fonts?.load('24px Jua', '가걱건공과구그까꽈나내네늦다대두둥딱뚝라로르른리마말명발배번벅부빙사산손실쓱안않어없오와왼외요으잘장주지쪽차크탈통툭판표풍하쿵출염소조림방덩있!?…0123456789').then(() => stage.warm(match, true)).catch(() => {});
+  soundIcon();
+  stage.resize();
+  lobby();
+  new ResizeObserver(() => { stage.resize(); stage.advance(match, 0, 0); stage.draw(match, 1, { tracked }); }).observe($('game'));
+  requestAnimationFrame(now => { last = now; loop(now); });
+
+  if (qa) window.__LADDER_GAME_QA__ = {
+    start, pause, stage, reset: () => lobby(true), track: id => tracked = id, josa, resultText,
+    // Play ahead without waiting for the wall clock.
+    skip(seconds, until) {
+      for (let i = 0; i < seconds * 60 && running && !(until && until(match)); i++) { step(); stage.advance(match, DT, DT); }
+      hud();
+      stage.draw(match, 1, { tracked });
+      return match.phase;
+    },
+    match: () => match,
+    snapshot: () => ({ phase: match.phase, time: match.time, running, paused, hash: draw.hash, turns: match.turns, winners: match.result?.slice(0, match.winners).map(p => p.label),
+      ranking: match.result?.map(p => ({ id: p.id, label: p.label, stats: p.stats })), overflowX: document.documentElement.scrollWidth - innerWidth, resultOpen: $('result').open })
+  };
+})();
+</script>
+  <!-- about:start (scripts/build_about.cjs) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playpick.euiyun.com/ladder-game/#game","name":"사다리 타기","url":"https://playpick.euiyun.com/ladder-game/","description":"배고픈 염소를 피해 채소들이 사다리를 타고 달아납니다. 발판이 생기고 잘리고 줄이 뒤집히는 온라인 사다리 타기로 마지막 한 칸에서 당첨자를 뽑아 보세요.","image":"https://playpick.euiyun.com/assets/og/ladder-game.jpg","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":100},"offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"author":{"@type":"Person","name":"Euiyun Edwin Kim"},"isPartOf":{"@type":"WebSite","name":"PLAYPICK","url":"https://playpick.euiyun.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLAYPICK","item":"https://playpick.euiyun.com/"},{"@type":"ListItem","position":2,"name":"사다리 타기","item":"https://playpick.euiyun.com/ladder-game/"}]}]}</script>
+  <section class="about" lang="ko" aria-labelledby="aboutTitle">
+    <div class="about-copy">
+      <h2 id="aboutTitle">사다리 타기: 발판이 생겼다 사라지는 온라인 사다리 타기 추첨</h2>
+      <p>참가자는 양동이를 탄 채소가 되어 배고픈 염소를 피해 사다리를 내려갑니다. 두 줄 사이에 발판이 있으면 양쪽이 자리를 바꾸고, 빛나는 줄 끝의 탈출구에 도착하면 당첨입니다. 물음표로 가린 곳은 가까이 가야 발판이 있는지 알 수 있습니다. 두더지가 발판을 박거나 자르고 줄이 통째로 뒤집히기도 해서 마지막 발판까지 결과를 알 수 없습니다.</p>
+      <p>당첨 인원은 1명부터 5명까지 고르고, 사다리 길이와 방해꾼이 나오는 횟수도 바꿀 수 있습니다. 11명부터는 바구니에 나눠 타고 관문을 먼저 통과하므로 100명이 함께해도 1분 안에 끝납니다. 출발하는 줄은 매번 무작위로 섞습니다. 커피 내기, 발표 순서, 당번이나 경품 당첨자를 정할 때 써 보세요.</p>
+      <dl>
+        <div><dt>참가 인원</dt><dd>2~100명</dd></div>
+        <div><dt>당첨 인원</dt><dd>1~5명</dd></div>
+        <div><dt>이용 방법</dt><dd>무료, 설치와 가입 없음</dd></div>
+      </dl>
+    </div>
+    <nav class="about-more" aria-labelledby="aboutMore">
+      <h2 id="aboutMore">비슷한 추첨 게임</h2>
+      <ul>
+        <li><a href="../roulette/"><img src="../assets/icons/roulette.svg" width="52" height="52" alt="" loading="lazy"><span><strong>룰렛 추첨</strong><span>마지막 핀, 넘어갈까 되돌아올까?</span></span></a></li>
+        <li><a href="../pinball/"><img src="../assets/icons/pinball.svg" width="52" height="52" alt="" loading="lazy"><span><strong>핀볼 서바이벌</strong><span>킥백으로 되살아나는 마지막 공 대결</span></span></a></li>
+        <li><a href="../night-heist/"><img src="../assets/icons/night-heist.svg" width="52" height="52" alt="" loading="lazy"><span><strong>괴도 대작전</strong><span>훔친 보물이 가짜? 감정이 끝나야 안다!</span></span></a></li>
+        <li><a href="../pirate-roulette/"><img src="../assets/icons/pirate-roulette.svg" width="52" height="52" alt="" loading="lazy"><span><strong>해적 룰렛</strong><span>함정을 찌르면 문어 선장과 함께 풍덩</span></span></a></li>
+      </ul>
+      <a class="about-all" href="../">추첨 게임 36가지 모두 보기</a>
+    </nav>
+    <p class="about-site">
+      <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>
+      <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer">커피 한 잔 후원하기</a>
+      <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
+    </p>
+  </section>
+  <!-- about:end -->
+</body>
+</html>
