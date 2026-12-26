@@ -2027,7 +2027,11 @@ class Stage {
     if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
       this.quality = this.quality === 1 ? .75 : .55;
       this.slowFrames = 0;
+      // A new size empties the canvas: the caller has to draw again, and the camera stays where it is.
+      const cut = this.cut;
       this.resize();
+      this.cut = cut;
+      return true;
     }
   }
   picture(key, paint) {
@@ -3167,7 +3171,7 @@ class Sound {
       sound.score(match);
       const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      stage.pace(real, performance.now() - began);
+      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.
@@ -3329,7 +3333,7 @@ class Sound {
   soundIcon();
   stage.resize();
   lobby();
-  new ResizeObserver(() => { stage.resize(); if (paused) stage.draw(match, 1, { tracked }); }).observe($('game'));
+  new ResizeObserver(() => { stage.resize(); stage.draw(match, 1, { tracked }); }).observe($('game'));
   requestAnimationFrame(now => { last = now; loop(now); });
 
   if (qa) window.__GOLD_TRAIN_QA__ = {

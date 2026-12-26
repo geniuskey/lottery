@@ -13,6 +13,20 @@ async function check(browser, first, second) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https?:/, route => route.abort());
+  // While `watch` is set, look at one row of pixels after every pass of the loop and every change of size.
+  await page.addInitScript(() => {
+    const look = kind => {
+      if (!window.watch) return;
+      const { canvas, ctx, cut } = window.__GOLD_TRAIN_QA__.stage;
+      const row = ctx.getImageData(0, canvas.height >> 1, canvas.width, 1).data;
+      window.watch.push({ kind, width: canvas.width, empty: !row.some((value, i) => i % 4 < 3 && value), jump: kind === 'frame' && cut });
+    };
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => request(now => { callback(now); look('frame'); });
+    window.ResizeObserver = class extends ResizeObserver {
+      constructor(callback) { super((...args) => { callback(...args); look('size'); }); }
+    };
+  });
   await page.goto(url);
   const snapshot = () => page.evaluate(() => window.__GOLD_TRAIN_QA__.snapshot());
   const skip = seconds => page.evaluate(n => window.__GOLD_TRAIN_QA__.skip(n), seconds);
@@ -58,6 +72,27 @@ async function check(browser, first, second) {
   await page.waitForTimeout(150);
   assert.equal((await snapshot()).time, paused.time);
   await page.click('#start');
+
+  // A new resolution or window size empties the canvas. Nobody may ever see that, and the camera stays where it is.
+  await page.evaluate(() => {
+    const { stage } = window.__GOLD_TRAIN_QA__;
+    stage.quality = 1;
+    stage.resize();
+    stage.slowFrames = 46;
+    window.watch = [];
+  });
+  await page.waitForFunction(() => window.watch.filter(seen => seen.kind === 'frame').length > 5);
+  await page.setViewportSize(second);
+  await page.waitForFunction(() => window.watch.some(seen => seen.kind === 'size'));
+  await page.setViewportSize(first);
+  await page.waitForFunction(() => window.watch.filter(seen => seen.kind === 'size').length > 1);
+  const { watch, quality } = await page.evaluate(() => {
+    const { watch } = window;
+    window.watch = null;
+    return { watch, quality: window.__GOLD_TRAIN_QA__.stage.quality };
+  });
+  assert.ok(quality < 1, 'the resolution was never lowered');
+  assert.deepEqual(watch.filter(seen => seen.empty || seen.jump), []);
   await skip(120);
 
   const result = async () => {
