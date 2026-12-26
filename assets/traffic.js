@@ -41,10 +41,20 @@
   let ranked = [];
   let visitBadges = [];
 
+  // Favourites lead every order. A card stays put when its heart is pressed and moves the next time
+  // the list is put in order, so that nothing jumps away from the pointer.
+  function favoritesFirst(order) {
+    let favorites = [];
+    try { favorites = (localStorage.getItem('playpick-home-favorites') ?? '').split(','); }
+    catch { /* Storage may be unavailable. */ }
+    const liked = card => favorites.includes(card.getAttribute('href').split('/')[1]);
+    return [...order.filter(liked), ...order.filter(card => !liked(card))];
+  }
+
   function setOrder() {
     const byVisits = select.value === 'popular';
     const order = byVisits ? ranked.map(({ card }) => card) : randomOrder;
-    grid.append(...order.map(card => card.closest('.game')));
+    grid.append(...favoritesFirst(order).map(card => card.closest('.game')));
     note.hidden = !byVisits;
     for (const badge of visitBadges) badge.hidden = !byVisits;
   }

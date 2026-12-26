@@ -4,7 +4,6 @@
   const players = byId('players');
   const query = byId('query');
   const openSearch = byId('openSearch');
-  const favorites = byId('favorites');
   const randomGame = byId('randomGame');
   const empty = byId('empty');
   const normalize = text => text.toLowerCase().replace(/\s+/g, '');
@@ -23,7 +22,6 @@
   if (!filters.some(button => button.dataset.filter === genre)) genre = 'all';
   players.value = read('players', '0');
   if (!players.value) players.value = '0';
-  let onlySaved = false;
   function loadFavorites() {
     return new Set(read('favorites', '').split(',').filter(Boolean));
   }
@@ -47,15 +45,12 @@
       else saved.add(slug);
       save('favorites', [...saved].join(','));
       render();
-      if (tile.hidden) favorites.focus({ preventScroll: true });
     });
     return { tile, link, slug, genres, text, capacity, button };
   });
 
   function render() {
     const search = normalize(query.value);
-    favorites.setAttribute('aria-pressed', onlySaved);
-    favorites.title = onlySaved ? '즐겨찾기 필터 해제' : '즐겨찾기만 보기';
     for (const button of filters) {
       button.setAttribute('aria-pressed', button.dataset.filter === genre);
     }
@@ -63,18 +58,13 @@
       const liked = saved.has(slug);
       button.setAttribute('aria-pressed', liked);
       button.title = liked ? '즐겨찾기 해제' : '즐겨찾기 추가';
-      tile.hidden = (onlySaved && !liked) || (genre !== 'all' && !genres.includes(genre))
+      tile.hidden = (genre !== 'all' && !genres.includes(genre))
         || capacity < Number(players.value) || !text.includes(search);
       return !tile.hidden;
     });
     byId('gameCount').value = visible.length + '개';
     randomGame.disabled = !visible.length;
     empty.hidden = visible.length > 0;
-    if (!visible.length) {
-      empty.querySelector('p').textContent = onlySaved && !saved.size
-        ? '게임 카드의 하트를 눌러 즐겨찾기에 추가해 보세요.'
-        : '조건에 맞는 게임이 없어요. 검색어나 필터를 바꿔 보세요.';
-    }
   }
 
   function applyFilters() {
@@ -88,14 +78,9 @@
     applyFilters();
   }));
   players.addEventListener('change', applyFilters);
-  favorites.addEventListener('click', () => {
-    onlySaved = !onlySaved;
-    render();
-  });
   byId('reset').addEventListener('click', () => {
     genre = 'all';
     players.value = '0';
-    onlySaved = false;
     query.value = '';
     applyFilters();
     filters[0].focus();

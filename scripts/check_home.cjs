@@ -45,9 +45,17 @@ async function check(browser, viewport, touch = false) {
   }
   await heart.click();
   await page.mouse.move(0, 0);
-  await page.click('#favorites');
-  assert.deepEqual(await links(), ['./roulette/']);
-  await page.click('#favorites');
+  // Favourites lead the list from the next ordering on, and do not move under the pointer.
+  const last = page.locator('.game').last(), liked = await last.locator('a').getAttribute('href');
+  await last.hover();
+  await last.locator('.save').click();
+  assert.equal(await page.locator('.game').last().locator('a').getAttribute('href'), liked);
+  await page.selectOption('#gameSort', 'default');
+  const first = order.filter(link => ['./roulette/', liked].includes(link));
+  const led = [...first, ...order.filter(link => !first.includes(link))];
+  assert.deepEqual(await links(), led);
+  await page.selectOption('#gameSort', 'popular');
+  assert.deepEqual((await links()).slice(0, 2), ['./roulette/', liked]);
   await page.selectOption('#players', '101');
   assert.deepEqual(await links(), ['./roulette/', './tornado-escape/', './group-rps/']);
   await page.click('[data-filter="race"]');
@@ -55,7 +63,7 @@ async function check(browser, viewport, touch = false) {
   assert.equal(await page.locator('#randomGame').isDisabled(), true);
   await page.click('#reset');
   await page.selectOption('#gameSort', 'default');
-  assert.deepEqual(await links(), order);
+  assert.deepEqual(await links(), led);
   if (viewport.width < 680) await page.click('#openSearch');
   else await page.keyboard.press('/');
   await page.keyboard.type('UFO');
@@ -69,8 +77,10 @@ async function check(browser, viewport, touch = false) {
   assert.deepEqual(await links(), ['./group-rps/']);
   assert.equal(await page.locator('#lifetimeTraffic').isHidden(), true);
   await page.selectOption('#players', '0');
-  assert.deepEqual(await links(), order);
-  await page.click('#favorites');
+  assert.deepEqual(await links(), led);
+  await page.selectOption('#players', '101');
+  if (viewport.width < 680) await page.click('#openSearch');
+  await page.fill('#query', '룰렛');
   assert.deepEqual(await links(), ['./roulette/']);
   const navigation = page.waitForRequest(request => request.isNavigationRequest());
   await page.route('**/roulette/', route => route.fulfill({ contentType: 'text/html', body: 'OK' }));
