@@ -140,7 +140,7 @@
       const status = item.lastElementChild; status.className = 'rank-status' + (held || aim ? ' hot' : ''); if (status.textContent !== text) status.textContent = text;
       item.firstElementChild.textContent = i + 1;
     });
-    els.alive.textContent = m.alive; els.alivePill.textContent = state.running ? '지상 ' + m.alive : m.phase === 'done' ? '생존 ' + m.alive : 'READY ' + m.n;
+    els.alive.textContent = m.alive; els.alivePill.textContent = state.running ? '지상 ' + m.alive : m.phase === 'done' ? '생존 ' + m.alive : '대기 중';
   }
   function follow(id) { state.focus = state.focus === id ? -1 : id; if (state.focus >= 0) toast(match.byId[id].label + ' 표시'); renderRanking(true); draw(); }
   function updateUi() {

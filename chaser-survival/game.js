@@ -101,7 +101,7 @@
     phase = p;
     els.game.dataset.phase = p;
     els.mode.textContent = { LOCKED: 'READY', CHASE: 'LIVE', DUEL: 'LAST 2', SUSPENSE: 'K.O.', COMPLETE: 'FINAL' }[p] || p;
-    els.livePill.textContent = els.mode.textContent;
+    els.livePill.textContent = { READY: '대기 중', LOCKED: '대기 중', COMPLETE: '종료' }[p] || '진행 중';
   }
   function message(value) {
     clearTimeout(toastTimer);

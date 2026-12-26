@@ -1,0 +1,21 @@
+/* On a phone the start button stays at the bottom of the screen, within reach
+   wherever the game or the settings are. Every game links this file with the
+   width below which its panel moves under or over the game. */
+:root { --start-bar: 72px; }
+body { padding-bottom: calc(var(--start-bar) + env(safe-area-inset-bottom)) !important; }
+html body .start-bar {
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 0;
+  width: auto;
+  margin: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid #ffffff24;
+  background: var(--start-bar-color, #0f0f1ae6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* assets/about.js: the introduction below the game is read without it. */
+html body.reading .start-bar { display: none; }
+/* One start button is enough. A full-screen game still needs its own. */
+main:not(:fullscreen) > #lobby #stageStart { display: none; }

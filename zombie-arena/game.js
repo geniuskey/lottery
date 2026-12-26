@@ -28,7 +28,7 @@ const $ = (id) => document.getElementById(id);
 const seed = new SeededDraw('zombie-arena-v4');
 const words = {
   title: ['좀비 아레나', 'Zombie Arena', '僵尸竞技场'],
-  participants: ['참여자 명단', 'Participants', '参与者名单'],
+  participants: ['참가자 명단', 'Participants', '参与者名单'],
   hint: [
     '쉼표 또는 줄바꿈으로 구분 · 예시 영수*3',
     'Comma or line break · e.g. Alex*3',
@@ -38,8 +38,12 @@ const words = {
   survivors: ['최종 생존자 수', 'Survivors', '最终幸存者数'],
   start: ['게임 시작', 'Start game', '开始游戏'],
   reset: ['초기화', 'Reset', '重置'],
-  pause: ['일시 정지', 'Pause', '暂停'],
+  pause: ['일시정지', 'Pause', '暂停'],
   resume: ['계속하기', 'Resume', '继续'],
+  waiting: ['대기 중', 'Ready', '等待中'],
+  live: ['진행 중', 'Live', '进行中'],
+  paused: ['일시정지', 'Paused', '已暂停'],
+  ended: ['종료', 'Finished', '已结束'],
   board: ['생존 현황', 'Scoreboard', '生存情况'],
   alive: ['생존', 'Alive', '存活'],
   zombies: ['좀비', 'Zombies', '僵尸'],
@@ -86,12 +90,12 @@ const words = {
   copied: ['결과를 복사했습니다.', 'Results copied.', '结果已复制。'],
   error: ['복사할 수 없습니다.', 'Could not copy.', '无法复制。'],
   invalid: [
-    '참여자는 2명에서 60명까지 입력하세요.',
+    '참가자는 2명에서 60명까지 입력하세요.',
     'Enter 2 to 60 participants.',
     '请输入 2 到 60 名参与者。',
   ],
   goalError: [
-    '생존자 수를 참여자 수보다 적게 설정하세요.',
+    '생존자 수를 참가자 수보다 적게 설정하세요.',
     'Choose fewer survivors than participants.',
     '幸存者人数必须少于参与者人数。',
   ],
@@ -322,13 +326,7 @@ class ZombieSurvival {
     $('startBtn').classList.toggle('playing', this.isRunning && !this.paused);
     $('live').classList.toggle('playing', this.isRunning && !this.paused);
     $('startLabel').textContent = t(!this.isRunning ? 'start' : this.paused ? 'resume' : 'pause');
-    $('live').textContent = this.paused
-      ? 'PAUSE'
-      : this.isRunning
-        ? 'LIVE'
-        : this.gameStarted
-          ? 'END'
-          : 'READY';
+    $('live').textContent = t(this.paused ? 'paused' : this.isRunning ? 'live' : this.gameStarted ? 'ended' : 'waiting');
     $('tagline').textContent = t(this.goal === 1 ? 'tagline' : 'team');
     this.hud();
   }

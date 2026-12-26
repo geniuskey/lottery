@@ -117,7 +117,7 @@
     const m = match, over = m.phase === 'win' || m.phase === 'done';
     const kinds = {crowd:'예선', ref:'심판전', two:'하나 빼기', sudden:'서든데스', contest:'자리 싸움', revival:'패자부활전', seats:'당첨석', final:m.winners > 1 ? '마지막 자리' : '1:1 결승'};
     els.phaseBanner.textContent = over ? '경기 종료' : kinds[m.kind] || '심판전';
-    els.liveState.textContent = over ? 'CHAMPION' : running ? {final:'FINAL',revival:'REVIVAL',sudden:'SUDDEN',crowd:'QUALIFIER'}[m.kind] || 'LIVE' : 'READY';
+    els.liveState.textContent = over ? '종료' : running ? '진행 중' : '대기 중';
     els.roundIndicator.textContent = m.round ? 'ROUND '+String(m.round).padStart(2,'0') : 'READY';
     els.countLabel.textContent = over ? '탈락' : '생존';
     els.aliveCount.textContent = over ? m.players.length-m.seated.length : m.players.filter(p => p.alive).length;
@@ -213,7 +213,7 @@
     els.resultOverlay.classList.remove('show'); stopCelebration(); els.startBtn.textContent = replay ? '다시 보는 중…' : '경기 진행 중…';
     theatre.reset(); banner(''); hud();
     els.rankingList.scrollTop = 0;
-    if (matchMedia('(max-width:760px)').matches) els.arena.scrollIntoView({block:'end'});
+    if (matchMedia('(max-width:760px)').matches) els.arena.scrollIntoView();
   }
   function standings() {
     const list = match.result, same = p => p.seat ? 's'+(match.winners > 1 && p !== match.champion ? 'x' : p.id) : 'o'+p.outRound, out = [];

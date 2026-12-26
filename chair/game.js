@@ -471,7 +471,7 @@
     screen.dataset.phase = mode;
     ui.gameCanvas.dataset.state = phase;
     ui.mode.textContent = mode;
-    ui.livePill.textContent = active && !paused ? 'LIVE' : mode;
+    ui.livePill.textContent = paused ? '일시정지' : active ? '진행 중' : phase === 'ready' ? '대기 중' : '종료';
     ui.signal.textContent = paused ? 'PAUSE' : signals[phase];
     ui.callout.textContent = paused ? '일시정지 중' : messages[phase];
     ui.callout.title = ui.callout.textContent;

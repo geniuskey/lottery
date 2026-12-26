@@ -488,7 +488,7 @@
       CHAMPION: '당첨 확정',
       COMPLETE: '다시 추첨',
     }[phase];
-    $('liveState').textContent = { DRAW: 'LIVE', CHAMPION: 'BINGO', COMPLETE: 'FINISH' }[phase] || phase;
+    $('liveState').textContent = { READY: '대기 중', PAUSED: '일시정지', COMPLETE: '종료' }[phase] || '진행 중';
     $('machineState').textContent = {
       READY: '추첨 대기 중',
       DRAW: document.body.classList.contains('tension') ? '두근두근' : '추첨 중',
@@ -516,7 +516,7 @@
       sound.start();
       plan();
       say('번호 추첨을 시작합니다!');
-      if (scrollY > $('startBtn').getBoundingClientRect().bottom) scrollTo({ top: 0 });
+      if (narrow.matches) scrollTo({ top: 0 });
     }
     setSetup(false);
     setPhase('DRAW');

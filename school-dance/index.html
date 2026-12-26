@@ -469,7 +469,7 @@
     #resultSeed { font: 700 .77rem/1.7 ui-monospace, monospace; color: #745842; overflow-wrap: anywhere; white-space: pre-wrap }
     #celebCanvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none }
     #toast {
-      position: fixed; margin: auto; inset: auto 0 28px; color: white; background: #12152d;
+      position: fixed; margin: auto; inset: auto 0 calc(28px + var(--start-bar, 0px)); color: white; background: #12152d;
       border: none; padding: 11px 20px; border-radius: 16px; font-weight: 700; overflow-wrap: anywhere; max-width: 90vw;
     }
     @media (min-width: 801px) and (max-height: 740px) {
@@ -552,6 +552,7 @@
     }
   </style>
 <link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 800px) and (min-height: 480px)">
 <script defer src="../assets/about.js"></script>
 <script defer src="../assets/play.js"></script>
 </head>
@@ -741,7 +742,7 @@
         </div>
       </header>
       <div class="field">
-        <div class="row spread"><label for="participants">참여자 명단</label><span id="count"></span></div>
+        <div class="row spread"><label for="participants">참가자 명단</label><span id="count"></span></div>
         <textarea id="participants" aria-describedby="hint" placeholder="예) 철수, 영희*3, 민수" spellcheck="false">영수, 영호, 영식, 영철, 광수, 상철</textarea>
         <p class="hint" id="hint" aria-live="polite"></p>
       </div>
@@ -756,7 +757,7 @@
         </div>
         <input type="range" id="winnerCount" min="1" max="10" value="1">
       </div>
-      <div class="row actions">
+      <div class="row actions start-bar">
         <button class="primary" id="startBtn"><svg class="icon"><use href="#play"/></svg><span>게임 시작</span></button>
         <button class="secondary" id="resetBtn" title="게임 초기화" aria-label="게임 초기화">
           <svg class="icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
@@ -960,7 +961,7 @@
   </main>
   <dialog id="helpModal" aria-labelledby="helpTitle">
     <h2 id="helpTitle">게임 방법</h2>
-    <p>참여자와 최종 생존자 수를 정하고 시작하세요. 자리는 매 게임 새로 섞이고, 학생들은 자동으로 움직입니다.</p>
+    <p>참가자와 최종 생존자 수를 정하고 시작하세요. 자리는 매 게임 새로 섞이고, 학생들은 자동으로 움직입니다.</p>
     <p>선생님이 칠판을 볼 때는 춤추고, 돌아보면 얼음! 멈춘 뒤에도 흔들리다 움직이면 옐로카드를 받고, 두 번째에는 퇴장입니다. 돌아보는 척하거나 연달아 돌아보기도 해요.</p>
     <p>친구에게 종이공을 던지거나 “쟤가 그랬어요!” 하고 떠넘기는 학생도 있습니다. 책상 사이 순찰, 코에 앉는 파리, 갑작스러운 지목도 조심하세요. 지목된 문제를 맞히면 경고가 지워집니다.</p>
     <p>마지막 수업에는 경고 없이 바로 퇴장! 결승에는 두 명이 앞으로 불려 나와 선생님 코앞에서 겨루고, 먼저 움직이는 사람이 탈락합니다. 배속을 바꾸거나 결과를 바로 봐도 추첨 결과는 같습니다.</p>
@@ -1388,7 +1389,7 @@
         return row;
       });
       list.replaceChildren(...rows);
-      if (!rows.length) list.textContent = '참여자 이름을 입력해 주세요.';
+      if (!rows.length) list.textContent = '참가자 이름을 입력해 주세요.';
     }
 
     function syncControls() {
@@ -1397,7 +1398,7 @@
       $('count').textContent = overflow ? '36명 초과' : participants.length + ' / 36명';
       $('hint').classList.toggle('error', invalid);
       $('hint').textContent = overflow ? '최대 36명까지 참여할 수 있어요. 명단을 줄여 주세요.'
-        : invalid ? '참여자를 2명 이상 입력해 주세요.' : '쉼표 또는 줄바꿈으로 구분 · 영희*3은 3명';
+        : invalid ? '참가자를 2명 이상 입력해 주세요.' : '쉼표 또는 줄바꿈으로 구분 · 영희*3은 3명';
       $('winnerValue').textContent = $('goal').textContent = target + '명';
       wCount.style.setProperty('--progress', (target - 1) / Math.max(1, wCount.max - 1) * 100 + '%');
       $('less').disabled = gameRunning || target === 1;
@@ -2350,7 +2351,7 @@
       say('오늘의 자리를 새로 정합니다', 1);
       updateRanking();
       carry = clock = 0;
-      if (innerWidth <= 800) window.scrollTo(0, 0);
+      if (innerWidth <= 800) document.querySelector('main').scrollIntoView();
       lastFrame = performance.now();
       frame = requestAnimationFrame(advance);
     }
@@ -2441,7 +2442,7 @@
         '💃 교실에서 춤을! 결과',
         '🏆 최종 생존자 ' + winners.join(', '),
         currentRound + '라운드 · ' + (simulationTimeMs / 1000).toFixed(3) + '초',
-        '참여자 ' + participants.length + '명 · ' + participants.join(', '),
+        '참가자 ' + participants.length + '명 · ' + participants.join(', '),
         '시드 ' + drawSeed, 'HASH ' + hash,
         '탈락 기록',
         ...Array.from(eliminated, ([name, info]) => '- ' + name + ' (' + info.reason + ' · R' + info.round + ' · ' + info.time.toFixed(3) + '초)')

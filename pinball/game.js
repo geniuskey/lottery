@@ -126,7 +126,8 @@ let tape = [];
   }
   function setPhase(phase) {
     els.game.dataset.phase = phase;
-    els.status.textContent = els.livePill.textContent =
+    els.livePill.textContent = { READY: '대기 중', DONE: '종료' }[phase] || '진행 중';
+    els.status.textContent =
       { PLAY: 'LIVE', RUSH: 'LIVE', LAST: 'LAST', WIN: 'WIN', DONE: 'FINAL' }[phase] || phase;
   }
   const PIECES = {

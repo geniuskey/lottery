@@ -20,5 +20,11 @@ for (const id of games) test(id, () => {
   assert.doesNotMatch(panel, /github\.com|buymeacoffee\.com/, 'project links belong below the game');
   // Emoji look different on every device. ▶ turns into one on iOS.
   assert.doesNotMatch(panel, /\p{Emoji_Presentation}|[▶↺]/u, 'emoji in the panel');
+  assert.doesNotMatch(html, /참여자|실시간 랭킹/, 'other games say 참가자 and 실시간 순위');
+  assert.doesNotMatch(panel, />\s*(READY|LIVE|FINAL)\s*</, 'the state of the draw is in Korean');
+  assert.match(panel, /<textarea[^>]*>\s*영수, 영호, 영식, 영철, 광수, 상철<\/textarea\s*>/, 'every game starts with the same names');
+  // On a phone the row with the start button moves to the bottom of the screen.
+  assert.match(panel, /class="[^"]*\bstart-bar"(?:(?!<\/div>)[\s\S])*id="(start|startBtn|startButton)"/);
+  assert.match(html, /assets\/about\.css">\s*<link rel="stylesheet" href="\.\.\/assets\/start-bar\.css" media="\(max-width: \d+px\) and \(min-height: 480px\)">/);
   assert.match(html.slice(html.indexOf('about:start')), /buymeacoffee\.com[\s\S]*github\.com/);
 });

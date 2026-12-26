@@ -96,7 +96,8 @@
     line = { level: 0, until: 0 };
   }
   function status(phase, text) {
-    els.mode.textContent = els.livePill.textContent = els.game.dataset.phase = phase;
+    els.mode.textContent = els.game.dataset.phase = phase;
+    els.livePill.textContent = { READY: '대기 중', FINAL: '종료' }[phase] || '진행 중';
     els.callout.textContent = text;
   }
   function lock(value) {

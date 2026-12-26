@@ -289,7 +289,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 #result .primary{width:100%}
 .close{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;min-width:36px;font-size:1.15rem}
 .close::after{display:none}
-#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:20;max-width:92vw;padding:12px 19px;border-radius:14px;background:#0c0510f2;border:1px solid #ffffff3b;font-size:.88rem;font-weight:700;box-shadow:0 12px 40px #000a}
+#toast{position:fixed;left:50%;bottom:calc(30px + var(--start-bar,0px));transform:translateX(-50%);z-index:20;max-width:92vw;padding:12px 19px;border-radius:14px;background:#0c0510f2;border:1px solid #ffffff3b;font-size:.88rem;font-weight:700;box-shadow:0 12px 40px #000a}
 #toast:empty{display:none}
 
 @media (max-height:760px) and (min-width:861px){
@@ -339,6 +339,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 }
     </style>
 <link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 860px) and (min-height: 480px)">
 <script defer src="../assets/about.js"></script>
 <script defer src="../assets/play.js"></script>
 </head>
@@ -352,7 +353,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
     </button>
     <button type="button" class="icon-btn" id="helpButton" aria-label="게임 방법" data-tooltip="게임 방법">?</button>
   </header>
-  <div class="row"><label for="participants">참여자 명단</label><span id="count"></span></div>
+  <div class="row"><label for="participants">참가자 명단</label><span id="count"></span></div>
   <textarea id="participants" maxlength="6000" spellcheck="false" placeholder="이름을 입력하세요 (줄바꿈 또는 쉼표)&#10;예: 철수, 영희*3, 민수">영수, 영호, 영식, 영철, 광수, 상철</textarea>
   <div class="settings">
     <label>금괴 수
@@ -378,18 +379,18 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
       </select>
     </label>
   </div>
-  <div class="controls">
+  <div class="controls start-bar">
     <button type="button" class="primary play-mark" id="start">열차 출발</button>
     <button type="button" class="icon-btn" id="reset" aria-label="초기화" data-tooltip="초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
   </div>
-  <section class="ranking draw-board" aria-label="실시간 랭킹">
-    <div class="row"><h2>실시간 랭킹</h2><span id="pill">대기 중</span></div>
+  <section class="ranking draw-board" aria-label="실시간 순위">
+    <div class="row"><h2>실시간 순위</h2><span id="pill">대기 중</span></div>
     <div class="scroll"><ol id="ranking"></ol></div>
     <button type="button" class="copy-result" id="copy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
   </section>
 </aside>
 <main id="game" class="game-area" aria-label="황금 열차 경기 화면">
-  <canvas id="canvas" role="img" aria-label="달리는 열차 지붕에서 금괴를 다투는 참여자들"></canvas>
+  <canvas id="canvas" role="img" aria-label="달리는 열차 지붕에서 금괴를 다투는 참가자들"></canvas>
   <header class="top">
     <div class="wordmark">황금 열차<small>THE GOLD EXPRESS</small></div>
     <div class="chip" id="clockBox"><span id="clockLabel">끊어진 다리까지</span><strong id="clock">0.0</strong><i id="clockBar"></i></div>
@@ -3114,8 +3115,8 @@ class Sound {
     inputs.forEach(el => el.disabled = true);
     document.body.classList.remove('over', 'paused');
     document.body.classList.add('playing');
-    $('start').textContent = '⏸ 일시정지';
-    status(replay ? '다시 보기' : 'LIVE', true);
+    $('start').textContent = '일시정지';
+    status(replay ? '다시 보기' : '진행 중', true);
     sound.unlock();
     sound.rails(true);
     if (matchMedia('(max-width: 860px)').matches) $('game').scrollIntoView({ block: 'start' });
@@ -3126,8 +3127,8 @@ class Sound {
     if (!running) return;
     paused = !paused;
     document.body.classList.toggle('paused', paused);
-    $('start').textContent = paused ? '▶ 계속하기' : '⏸ 일시정지';
-    status(paused ? '일시정지' : replaying ? '다시 보기' : 'LIVE', !paused);
+    $('start').textContent = paused ? '계속하기' : '일시정지';
+    status(paused ? '일시정지' : replaying ? '다시 보기' : '진행 중', !paused);
     if (sound.ctx) paused ? sound.ctx.suspend() : sound.enabled && sound.ctx.resume();
     last = performance.now();
   }
@@ -3185,7 +3186,7 @@ class Sound {
     inputs.forEach(el => el.disabled = false);
     document.body.classList.remove('playing');
     document.body.classList.add('over');
-    status('경기 종료');
+    status('종료');
     $('start').textContent = $('stageStart').textContent = '새 경기 시작';
     $('copy').disabled = false;
     hud();

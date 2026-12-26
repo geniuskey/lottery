@@ -151,12 +151,28 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
 사이드바에는 추첨에 필요한 것만 둡니다. 아래의 역할과 순서만 지키면 색, 글꼴, 입력 방식, 배치는 게임 분위기에 맞게 자유롭게 정합니다.
 
 1. **머리글**: 게임 아이콘, 홈 링크(`‹ PLAYPICK`)와 게임 이름, 오른쪽에 소리와 도움말 버튼
-2. **참여자 명단**: 입력창과 현재 인원/정원
+2. **참가자 명단**: 입력창과 현재 인원/정원
 3. **게임 설정**: 2~3개
 4. **시작과 초기화**: 시작 버튼이 사이드바에서 가장 눈에 띄어야 합니다. 문구는 "질주 시작", "룰렛 돌리기"처럼 게임에 맞는 동작으로 씁니다.
 5. **순위**: 남은 높이를 모두 쓰고 목록만 스크롤합니다. 그 아래에 결과 복사 버튼을 둡니다.
 
-참여자와 설정은 localStorage에 저장하여 유지합니다.
+참가자와 설정은 localStorage에 저장하여 유지합니다.
+
+### 용어
+- "참가자", "참가자 명단", "실시간 순위", "일시정지"로 씁니다. "지구인 명단", "생존 현황"처럼 게임 내용에 맞춘 말은 써도 됩니다.
+- 사이드바의 진행 상태는 한글(대기 중 / 진행 중 / 일시정지 / 종료)로 표시합니다. 경기 화면 안의 `READY`, `K.O.` 같은 연출 문구는 그대로 둡니다.
+
+### 모바일 시작 버튼
+휴대폰에서는 시작 버튼 줄을 화면 아래에 고정합니다. 시작 버튼을 감싼 요소에 `start-bar` 클래스를 붙이고, `about.css` 다음에 아래 파일을 불러옵니다. `max-width`는 그 게임의 사이드바가 세로 배치로 바뀌는 너비입니다.
+
+```html
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 800px) and (min-height: 480px)">
+```
+
+- 배경은 `--start-bar-color`로 바꿉니다. 화면 아래에 띄우는 알림은 `bottom: calc(24px + var(--start-bar, 0px))`처럼 막대 높이만큼 올립니다.
+- 경기 화면 안에 시작 버튼을 하나 더 둘 때는 `#lobby` 안의 `#stageStart`로 만듭니다. 휴대폰에서는 전체 화면일 때만 보입니다.
+- 시작하면 경기 화면이 화면 맨 위로 오도록 스크롤합니다.
+- `node scripts/check_start_bar.cjs`(Playwright 필요)가 확인합니다.
 
 ### 공통 부품
 스타일은 `assets/about.css`에 있고 색은 게임에서 물려받습니다. 홈 링크 색은 `--home`으로 바꿉니다.
@@ -171,24 +187,27 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
   <!-- 소리, 도움말 버튼 -->
 </header>
 
-<button type="button" class="primary play-mark" id="start">질주 시작</button>
+<div class="controls start-bar">
+  <button type="button" class="primary play-mark" id="start">질주 시작</button>
+  <!-- 초기화 버튼 -->
+</div>
 
-<section class="ranking draw-board" aria-label="실시간 랭킹">
+<section class="ranking draw-board" aria-label="실시간 순위">
   <!-- 순위 목록 -->
   <button type="button" class="copy-result" id="copy" disabled><svg>…</svg>결과 복사</button>
 </section>
 ```
 
 - `copy-result`는 `disabled`인 동안 보이지 않습니다. 결과가 나오면 `disabled = false`, 새 경기를 준비하면 `disabled = true`로 바꿉니다.
-- `play-mark`는 버튼 글자 앞에 재생 표시를 그립니다. `textContent`로 문구를 바꿔도 남습니다.
+- `play-mark`는 버튼 글자 앞에 재생 표시를 그립니다. `textContent`로 문구를 바꿔도 남습니다. `body`에 `playing`이 있고 `paused`가 없으면 일시정지 표시로 바뀝니다.
 - 아이콘은 SVG로 그립니다. 이모지와 `▶`, `↺` 같은 글자는 기기마다 다르게 보이므로 사이드바와 버튼에 쓰지 않습니다. 메신저에 붙여 넣는 결과 문구에는 써도 됩니다.
 - GitHub과 후원 링크는 사이드바에 넣지 않습니다. `scripts/build_about.cjs`가 게임 아래 소개 영역에 넣습니다.
 
 `node --test scripts/test_panels.cjs`가 이 규격을 확인합니다.
 
-## 참여자 입력 규격
+## 참가자 입력 규격
 ### 입력 형식
-- **구분자**: 쉼표(,) 또는 줄바꿈으로 참여자 구분
+- **구분자**: 쉼표(,) 또는 줄바꿈으로 참가자 구분
 - **복제 표기**: `이름*n` 형식으로 n명 생성 (예: 철수*3 → 철수 1, 철수 2, 철수 3). `이름*0`은 0명
 - **placeholder**: `이름을 입력하세요 (줄바꿈 또는 쉼표)\n예: 철수, 영희*3, 민수`
 - **기본값**: `영수, 영호, 영식, 영철, 광수, 상철`
@@ -223,7 +242,7 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - HTML5 Canvas 게임 렌더링
 - localStorage 설정 저장
 - 10-60초 내 게임 완료
-- 실시간 랭킹 업데이트
+- 실시간 순위 업데이트
 
 ## 저작권
 `@game-meta`의 `copyright` 필드에 `"© 2025 Euiyun Edwin Kim. Licensed under the MIT License."` 형식으로 적습니다. 화면에 표시하는 것은 선택입니다.

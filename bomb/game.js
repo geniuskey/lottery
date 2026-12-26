@@ -66,7 +66,8 @@
   const survivors = () => players.filter((p) => !p.out);
   function setPhase(p) {
     phase = els.game.dataset.phase = p;
-    els.mode.textContent = els.livePill.textContent = { COMPLETE: 'FINAL', LOCKED: 'READY' }[p] || p;
+    els.livePill.textContent = { READY: '대기 중', LOCKED: '대기 중', COMPLETE: '종료' }[p] || '진행 중';
+    els.mode.textContent = { COMPLETE: 'FINAL', LOCKED: 'READY' }[p] || p;
   }
   function message(value) {
     clearTimeout(toastTimer);

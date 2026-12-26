@@ -260,7 +260,7 @@
     .help-rule { margin: 16px 0 0; font-weight: 900; color: #8feaff; }
     .help-note { padding: 11px; border-radius: 11px; color: #ffe39b; background: rgba(255,198,64,.08); font-size: .77rem; }
     .toast {
-      position: fixed; left: 50%; bottom: 24px; z-index: 100; max-width: calc(100% - 32px); padding: 10px 16px;
+      position: fixed; left: 50%; bottom: calc(24px + var(--start-bar, 0px)); z-index: 100; max-width: calc(100% - 32px); padding: 10px 16px;
       border: 1px solid rgba(66,217,255,.3); border-radius: 99px; color: #fff; background: rgba(10,12,42,.94);
       box-shadow: 0 12px 35px rgba(0,0,0,.4); opacity: 0; transform: translate(-50%,14px);
       pointer-events: none; transition: .23s; font-size: .78rem; font-weight: 800;
@@ -292,7 +292,7 @@
       textarea { min-height: 60px; max-height: 110px; padding: 8px 10px; font-size: 1rem; }
       .live-card { order: 2; flex: none; min-height: 140px; max-height: 260px; }
       .arena {
-        flex: none; margin-top: 14px; width: 100%; height: clamp(540px,calc(100svh - 78px),820px);
+        flex: none; margin-top: 14px; width: 100%; height: clamp(540px,calc(100svh - var(--start-bar, 78px)),820px);
         grid-template-rows: 46px minmax(0,1fr) 88px 22px;
       }
       .arena-top { font-size: .84rem; }
@@ -323,6 +323,7 @@
   <script defer src="sound.js"></script>
   <script defer src="game.js"></script>
 <link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 760px) and (min-height: 480px)">
 <script defer src="../assets/about.js"></script>
 <script defer src="../assets/play.js"></script>
 </head>
@@ -335,7 +336,7 @@
       <button class="icon-btn" id="helpBtn" type="button" aria-label="게임 도움말" title="도움말">?</button>
     </div>
     <label class="field">
-      <span class="field-label">참가자 <small>최대 600명 · 이름*인원</small></span>
+      <span class="field-label">참가자 명단 <small>최대 600명 · 이름*인원</small></span>
       <textarea id="participants" maxlength="12000" spellcheck="false" aria-describedby="participantHint">영수, 영호, 영식, 영철, 광수, 상철</textarea>
       <span class="input-meta" id="participantHint"><span>쉼표 또는 줄바꿈으로 구분</span><strong id="participantCount">6 / 600</strong></span>
     </label>
@@ -346,12 +347,12 @@
         <output class="winner-value" id="winnerValue" for="winnerCount">1</output>
       </div>
     </div>
-    <div class="action-row">
+    <div class="action-row start-bar">
       <button class="primary-btn play-mark" id="startBtn" type="button">아레나 입장</button>
       <button class="reset-btn" id="resetBtn" type="button" aria-label="게임 초기화" title="초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
     </div>
     <section class="live-card draw-board" aria-labelledby="liveTitle">
-      <div class="live-title" id="liveTitle"><span>실시간 현황</span><span id="liveState">READY</span></div>
+      <div class="live-title" id="liveTitle"><span>생존 현황</span><span id="liveState">대기 중</span></div>
       <div class="ranking" id="rankingList" role="list"></div>
       <button type="button" class="copy-result" id="copyResultBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>결과 복사</button>
     </section>

@@ -273,7 +273,7 @@
     $('count').innerHTML=overflow?'100명 초과':'<b>'+names.length+'</b> / 100명';
     $('callout').textContent=overflow?'최대 100명까지 참가할 수 있어요':names.length<2?'참가자를 2명 이상 입력하세요':match.rounds+'라운드 · 낮은 점수부터 탈락, 결승은 1:1';
     button('start','play','경기 시작');
-    status('경기 대기','READY');
+    status('경기 대기','대기 중');
     hud();
     paint();
   }
@@ -294,8 +294,8 @@
     quiet();
     banner();
     sound.unlock();
-    status(replay?'다시 보기':'경기 중',replay?'REPLAY':'LIVE',true);
-    button('start','pause','일시 정지');
+    status(replay?'다시 보기':'경기 중',replay?'다시 보기':'진행 중',true);
+    button('start','pause','일시정지');
     if(matchMedia('(max-width:800px)').matches) $('game').scrollIntoView({block:'start'});
     hud();
     last=performance.now();
@@ -328,11 +328,11 @@
       sound.rest();
       game.card=card;
       button('start','play','계속하기');
-      status('일시 정지','PAUSED');
+      status('일시정지','일시정지');
       banner('PAUSED');
     } else {
-      button('start','pause','일시 정지');
-      status(game.replay?'다시 보기':'경기 중',game.replay?'REPLAY':'LIVE',true);
+      button('start','pause','일시정지');
+      status(game.replay?'다시 보기':'경기 중',game.replay?'다시 보기':'진행 중',true);
       const held=game.card;
       if(held.text) { banner(held.text,held.sub,0,held.tone); card.until=held.until; } else banner();
       last=performance.now();
@@ -343,7 +343,7 @@
     const m=match, winner=m.champion, final=m.duel.pair.map(p=>p.legs).sort((a,b)=>b-a);
     game.running=false;
     inputs.forEach(el=>el.disabled=false);
-    status('경기 종료','FINAL');
+    status('경기 종료','종료');
     $('copy').disabled=false;
     button('start','play','새 경기 시작');
     $('resultTitle').textContent=winner.label;

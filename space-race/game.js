@@ -364,7 +364,7 @@
     by('finished').textContent = finishOrder.length + '/' + ships.length;
     by('distance').textContent = Math.floor(distance * SpaceRace.length) + ' m';
     by('progress').style.width = distance * 100 + '%';
-    by('racePill').textContent = phase === 'READY' ? 'READY' : phase === 'COMPLETE' ? 'FINISH' : 'LIVE';
+    by('racePill').textContent = phase === 'READY' ? '대기 중' : phase === 'COMPLETE' ? '종료' : '진행 중';
     for (const [i, s] of order.entries()) {
       const { li, num, value } = rows[s.id];
       li.style.order = i;

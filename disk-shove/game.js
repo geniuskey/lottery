@@ -64,7 +64,8 @@
   function setPhase(value) {
     phase = value;
     els.game.dataset.phase = value;
-    els.mode.textContent = els.livePill.textContent =
+    els.livePill.textContent = { READY: '대기 중', COMPLETE: '종료' }[value] || '진행 중';
+    els.mode.textContent =
       { BATTLE: 'LIVE', RUSH: 'LIVE', LAST: 'LAST', SUSPENSE: 'K.O.', COMPLETE: 'FINAL' }[value] || value;
   }
   function lock(on) {

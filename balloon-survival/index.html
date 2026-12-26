@@ -151,7 +151,7 @@
     #stats { margin: 8px 0 14px; font-size: .79rem }
     .mapping-row { overflow-wrap: anywhere }
     .mapping-row+.mapping-row { border-top: 1px solid #ffffff0f }
-    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #383363; color: white; width: max-content; max-width: 90%; padding: 12px 16px; border-radius: 12px; visibility: hidden; z-index: 4 }
+    .toast { position: fixed; left: 50%; bottom: calc(18px + var(--start-bar, 0px)); transform: translateX(-50%); background: #383363; color: white; width: max-content; max-width: 90%; padding: 12px 16px; border-radius: 12px; visibility: hidden; z-index: 4 }
     .toast.show { visibility: visible }
     @media (max-height: 780px) and (min-width: 761px) {
       .panel { padding-block: 12px }
@@ -269,6 +269,7 @@
 </style>
   <script defer src="../assets/analytics.js"></script>
 <link rel="stylesheet" href="../assets/about.css">
+<link rel="stylesheet" href="../assets/start-bar.css" media="(max-width: 760px) and (min-height: 480px)">
 <script defer src="../assets/about.js"></script>
 <script defer src="../assets/play.js"></script>
 </head>
@@ -290,7 +291,7 @@
           <button class="icon" id="helpButton" aria-label="도움말" title="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01"/></svg></button>
         </header>
         <div class="field">
-          <div class="row"><label for="participants">참가자</label><span class="count"><b id="count">6</b> / 60명</span></div>
+          <div class="row"><label for="participants">참가자 명단</label><span class="count"><b id="count">6</b> / 60명</span></div>
           <textarea id="participants" maxlength="3000" spellcheck="false" aria-describedby="namesHint" placeholder="참가자 이름을 입력하세요">영수, 영호, 영식, 영철, 광수, 상철</textarea>
           <p class="note" id="namesHint">쉼표 또는 줄바꿈으로 구분 · 이름*인원</p>
         </div>
@@ -298,7 +299,7 @@
           <label>최종 생존자<select id="winnerCount"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select></label>
           <label>바람 세기<select id="wind"><option value="calm">잔잔함</option><option value="normal" selected>보통</option><option value="strong">강풍</option></select></label>
         </div>
-        <div class="actions" id="controls">
+        <div class="actions start-bar" id="controls">
           <button class="primary" id="start"><svg aria-hidden="true"><use href="#play"/></svg><span>이륙하기</span></button>
           <button class="icon" id="reset" title="비행 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .6 6"/></svg><span>초기화</span></button>
         </div>
@@ -1906,7 +1907,7 @@ class Sound {
     render(clamp(state.acc / DT, 0, 1));
     state.frame = requestAnimationFrame(loop);
   }
-  function scrollToBoard() { els.controls.scrollIntoView({ block: 'start', behavior: reducedMotion.matches || QA ? 'auto' : 'smooth' }); }
+  function scrollToBoard() { els.game.scrollIntoView({ block: 'start', behavior: reducedMotion.matches || QA ? 'auto' : 'smooth' }); }
   function resume() { state.paused = false; state.last = performance.now(); state.frame = requestAnimationFrame(loop); }
   function togglePause() {
     if (!state.running || state.phase === 'SUSPENSE') return;
