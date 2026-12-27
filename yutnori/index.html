@@ -169,7 +169,7 @@ option{background:#14261f}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#10201b;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#1d3b31d9,#0f211bdf);border:1px solid #ffffff33;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0005}
+.chip{background:linear-gradient(#1d3b31d9,#0f211bdf);border:1px solid #ffffff33;border-radius:15px;box-shadow:0 8px 26px #0005}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);text-shadow:0 3px 0 #7b2216,0 5px 16px #0009}
 .wordmark small{display:block;width:max-content;margin-top:8px;padding:4px 10px;font:800 .74rem/1.2 system-ui;color:var(--ink);background:var(--paper);border-radius:8px;text-shadow:none}
 #clockBox{min-width:176px;max-width:250px;padding:7px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -445,6 +445,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1475,10 +1476,10 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.pictures = new Map();
     this.close = new Map();
+    this.shown = new Map();
+    this.widths = new Map();
     this.cam = { x: 0, y: 0, scale: 1, ax: 0, ay: 0, roll: 0 };
     this.reset();
   }
@@ -1497,29 +1498,19 @@ class Stage {
   resize() {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width); this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr); this.canvas.height = Math.round(this.h * this.dpr);
     this.tall = this.h > this.w * 1.15;
-    this.bits = null;
+    this.bits = this.bed = this.edges = null;
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
   }
   picture(key, paint) { let c = this.pictures.get(key); if (!c) this.pictures.set(key, c = paint()); return c; }
   scene(k) { return [this.picture('back' + k, () => Places.backdrop(k, this.w < 600 ? 1 : 1.4)), this.picture('ground' + k, () => Places.ground(k))]; }
   // Paint the places one by one while people are still typing names.
   warm(m, fonts) {
     this.front = m.pad(m.n - 1)[1] - 44;
+    if (fonts) this.fonts = true;
     if (fonts || this.matFront !== this.front) { this.matFront = this.front; this.pictures.delete('mat'); }
     clearTimeout(this.warming);
     const next = k => { this.scene(k); if (k < 3) this.warming = setTimeout(next, 260, k + 1); };
@@ -1529,7 +1520,10 @@ class Stage {
   sprite(look, mood, arms, size, blink) {
     const near = size > 1.7, k = near ? 4 : 1.7, key = look.id + mood + arms + (blink ? 1 : 0), store = near ? this.close : this.pictures;
     let c = store.get(key);
+    // Two new pictures a frame. Whoever comes later keeps the last face a moment longer.
+    if (!c && this.fresh < 1 && this.shown.has(look.id)) return this.shown.get(look.id);
     if (!c) {
+      this.fresh--;
       if (near && store.size > 26) store.delete(store.keys().next().value);
       c = Art.surface(130 * k, 176 * k);
       const x = c.getContext('2d');
@@ -1537,6 +1531,7 @@ class Stage {
       Art.figure(x, look, { mood, arms, blink });
       store.set(key, c);
     }
+    this.shown.set(look.id, c);
     return c;
   }
   // x, y is where the feet are, s pixels a unit.
@@ -1647,33 +1642,54 @@ class Stage {
     const c = this.cam, cos = this.cos, dy = y - c.y, d = 1500 + dy * cos - z * this.sin, k = 1500 / d * c.scale;
     return { x: c.ax + (x - c.x) * k, y: c.ay - (dy * this.sin + z * cos) * k, s: k };
   }
-  // Whole rows of a picture lying on the ground share one depth, so it is drawn in strips.
-  lay(image, X, top, bottom, step, z = 0, clipTop = 0) {
+  // Whole rows of a picture lying on the ground share one depth, so it is drawn in strips. Their
+  // seams lie between pixels, which saves blending them. `hole`: what the mat will cover is left out.
+  lay(image, X, top, bottom, step, z = 0, clipTop = 0, hole = false) {
     const c = this.ctx, cam = this.cam, a = this.project(0, top, z).y, b = this.project(0, bottom, z).y, from = Math.max(clipTop, a, -20), until = Math.min(this.h + 20, b), px = image.height / (top - bottom);
     const lift = z * this.cos, dive = z * this.sin;
-    for (let y = from; y < until; y += step) {
-      const q = (cam.ay - (y + step / 2)) / (cam.scale * 1500), dy = (q * (1500 - dive) - lift) / (this.sin - q * this.cos), wy = cam.y + dy, k = 1500 / (1500 + dy * this.cos - dive) * cam.scale;
-      const q2 = (cam.ay - (y + step * 1.5)) / (cam.scale * 1500), dy2 = (q2 * (1500 - dive) - lift) / (this.sin - q2 * this.cos), rows = Math.max(.5, (dy - dy2) * px);
-      const sy = Art.clamp((top - wy) * px - rows / 2, 0, image.height - .5);
-      c.drawImage(image, 0, sy, image.width, Math.min(rows, image.height - sy), cam.ax + (-X - cam.x) * k, y, X * 2 * k, step + .7);
+    const d = this.dpr, tall = Math.max(1, Math.round(step * d)) / d, inner = Art.MAT.x - 8, wide = image.width / (X * 2);
+    for (let y = from, next; y < until; y = next) {
+      next = Math.floor((y + .001) * d) / d + tall;
+      const at = v => { const q = (cam.ay - v) / (cam.scale * 1500); return (q * (1500 - dive) - lift) / (this.sin - q * this.cos); };
+      const h = next - y, dy = at(y + h / 2), wy = cam.y + dy, k = 1500 / (1500 + dy * this.cos - dive) * cam.scale, rows = Math.max(.5, (dy - at(y + h * 1.5)) * px);
+      const sy = Art.clamp((top - wy) * px - rows / 2, 0, image.height - .5), sh = Math.min(rows, image.height - sy);
+      const part = (l, r) => { const x = cam.ax + (l - cam.x) * k, w = (r - l) * k; if (x < this.w + 20 && x + w > -20) c.drawImage(image, (l + X) * wide, sy, (r - l) * wide, sh, x, y, w, h); };
+      if (hole && wy < Art.MAT.top - 12 && wy > this.front + 12) { part(-X, -inner); part(inner, X); } else part(-X, X);
     }
   }
 
   // ---------------------------------------------------------------- world
-  world(m) {
+  // The ground and the mat are painted anew only when the camera has moved. In between, one picture.
+  world(m, jx, jy) {
+    const lift = this.lift = m.phase === 'fly' ? Math.sin(m.fly * Math.PI) * 120 + Math.sin(this.time * 14) * 3 * Art.clamp(m.fly < .5 ? (m.fly - .08) / .24 : (.94 - m.fly) / .24) : 0;
+    const c = this.ctx, d = this.dpr, pad = Math.ceil(24 * d);
+    const at = [[-330, this.front], [330, this.front], [-1100, 520], [1100, 520], [330, 326]].map(q => this.project(...q)), key = [m.place, m.twist === 'ice', this.front, this.matFront, this.fonts].join();
+    let bed = this.bed;
+    if (!bed) { bed = this.bed = { image: Art.surface(this.canvas.width + pad * 2, this.canvas.height + pad * 2) }; bed.ctx = bed.image.getContext('2d', { alpha: false }); }
+    if (m.phase === 'fly' || bed.key !== key || at.some((q, i) => Math.abs(q.x - bed.at[i].x) + Math.abs(q.y - bed.at[i].y) > .3 / d)) {
+      Object.assign(bed, { key: m.phase === 'fly' ? '' : key, at });
+      bed.ctx.setTransform(d, 0, 0, d, pad, pad);
+      this.ctx = bed.ctx; this.scenery(m, lift); this.ctx = c;
+    }
+    c.save();
+    if (Math.abs(this.cam.roll) > .0005) c.scale(1 / d, 1 / d); else c.setTransform(1, 0, 0, 1, jx * d, jy * d);
+    c.drawImage(bed.image, -pad, -pad); c.restore();
+  }
+  scenery(m, lift) {
     const c = this.ctx, k = m.place, p = Places.LIST[k], away = m.phase === 'fly' ? Art.clamp(m.fly < .5 ? (m.fly - .08) / .24 : (.94 - m.fly) / .24) : 0;
-    const g = c.createLinearGradient(0, 0, 0, this.h * .6); g.addColorStop(0, p.sky[0]); g.addColorStop(1, p.sky[1]); c.fillStyle = g; c.fillRect(-60, -60, this.w + 120, this.h + 120);
+    const g = c.createLinearGradient(0, 0, 0, this.h * .6); g.addColorStop(0, p.sky[0]); g.addColorStop(1, p.sky[1]); c.fillStyle = g;
+    const line = this.project(0, Places.GROUND.top), covered = !away && Places.GROUND.x * line.s > this.w / 2 + 60 + Math.abs(line.x - this.w / 2);
+    c.fillRect(-60, -60, this.w + 120, covered ? Art.clamp(line.y + 62, 0, this.h + 120) : this.h + 120);
     if (away < 1) {
       const [back, ground] = this.scene(k), G = Places.GROUND, base = this.project(0, G.top), drop = away * this.h * .5;
       c.save(); c.globalAlpha = 1 - away; c.translate(0, drop);
       const s = base.s * 1.04, w = Places.W * s, h = Places.H * s;
       if (base.y > -5) c.drawImage(back, base.x - w / 2 + this.cam.x * s * .25, base.y - h + 2, w, h);
-      this.lay(ground, G.x, G.top, G.bottom, this.dpr > 1.4 ? 4 : 5, 0, base.y);
+      this.lay(ground, G.x, G.top, G.bottom, this.dpr > 1.4 ? 4 : 5, 0, base.y, !away && !lift);
       c.restore();
     }
     if (away > 0) this.clouds(m, away, false);
     // The mat itself.
-    const lift = this.lift = m.phase === 'fly' ? Math.sin(m.fly * Math.PI) * 120 + Math.sin(this.time * 14) * 3 * away : 0;
     if (lift < 40 || away < .9) { const a = this.project(-Art.MAT.x, this.front), b = this.project(Art.MAT.x, this.front), d = this.project(Art.MAT.x, Art.MAT.top), e = this.project(-Art.MAT.x, Art.MAT.top), o = 7 * a.s; c.fillStyle = `rgba(30,14,20,${.35 * (1 - away)})`; c.beginPath(); c.moveTo(a.x - o, a.y + o * 1.6); c.lineTo(b.x + o, b.y + o * 1.6); c.lineTo(d.x + o, d.y); c.lineTo(e.x - o, e.y); c.fill(); }
     const mat = this.picture('mat', () => Art.mat(this.front)), a = this.project(-Art.MAT.x, this.front, lift), b = this.project(Art.MAT.x, this.front, lift);
     this.lay(mat, Art.MAT.x, Art.MAT.top, this.front, this.dpr > 1.4 ? 2 : 2.5, lift);
@@ -1759,6 +1775,7 @@ class Stage {
   names(m, view) {
     const c = this.ctx, few = m.n <= 20, placed = [];
     c.textAlign = 'center'; c.textBaseline = 'middle';
+    // Sizes in half pixels: a new size for every step would mean new letters every frame.
     for (const t of this.tags.sort((a, b) => b.foot - a.foot)) {
       const g = t.g, mine = g.members.some(p => p.id === view.tracked), lead = mine ? m.byId[view.tracked] : g.members[0], open = this.cast?.open && t.cast ? this.time - (t.cast.at ? t.cast.at + .5 : this.cast.open) : -1;
       // The throw pops up over the head, then stays as a sign beside the name.
@@ -1770,14 +1787,14 @@ class Stage {
       if (m.focus || m.phase === 'duel' || m.phase === 'fly') continue;
       if (t.waits) {
         if (!few && !mine) continue;
-        const px = Math.max(10.5, Math.min(14, 12.5 * t.s)); c.font = `800 ${px}px ${Stage.TEXT}`;
-        const text = this.fit(lead.label, m.gap * this.cam.scale * 1.02), w = c.measureText(text).width + 8, y = t.foot + 11;
+        const px = Math.round(Math.max(10.5, Math.min(14, 12.5 * t.s)) * 2) / 2; c.font = `800 ${px}px ${Stage.TEXT}`;
+        const text = this.fit(lead.label, m.gap * this.cam.scale * 1.02), w = this.measure(text) + 8, y = t.foot + 11;
         c.fillStyle = mine ? '#ffd34df2' : '#2b1a18c4'; c.beginPath(); c.roundRect(t.x - w / 2, y - px * .7, w, px * 1.4, px * .5); c.fill(); c.fillStyle = mine ? '#2b1a18' : '#fff6dc'; c.fillText(text, t.x, y); continue;
       }
       // A crowd on the run would hide the board behind its names.
       if (!few && !mine && g.busy && !m.hero) continue;
-      const px = Art.clamp(15 * Math.sqrt(t.s / .9), 12, 21), last = g.last; c.font = `800 ${px}px ${Stage.TEXT}`;
-      const text = this.fit(lead.label, 130) + (t.crowd > 1 ? ` 외 ${t.crowd - 1}` : ''), sign = last ? px * 1.5 : 0, w = c.measureText(text).width + 14 + sign, h = px * 1.55;
+      const px = Math.round(Art.clamp(15 * Math.sqrt(t.s / .9), 12, 21) * 2) / 2, last = g.last; c.font = `800 ${px}px ${Stage.TEXT}`;
+      const text = this.fit(lead.label, 130) + (t.crowd > 1 ? ` 외 ${t.crowd - 1}` : ''), sign = last ? px * 1.5 : 0, w = this.measure(text) + 14 + sign, h = px * 1.55;
       const beside = t.side && (t.side > 0 ? t.x + 40 * t.s + w < this.w : t.x - 40 * t.s - w > 0) ? t.side : 0;
       const x = Art.clamp(t.x + beside * (36 * t.s + w / 2), w / 2 + 4, this.w - w / 2 - 4); let y = beside ? t.foot - 62 * t.s : t.y - h / 2;
       for (let i = 0; i < 6; i++) { const hit = placed.find(q => Math.abs(q.x - x) < (q.w + w) / 2 + 2 && Math.abs(q.y - y) < (q.h + h) / 2 + 1); if (!hit) break; y = hit.y - (hit.h + h) / 2 - 2; }
@@ -1786,6 +1803,12 @@ class Stage {
       if (last) { c.save(); c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h * .32); c.clip(); c.fillStyle = Art.TONE[last]; c.fillRect(x - w / 2, y - h / 2, sign + 2, h); c.fillStyle = '#fff'; c.font = `900 ${last < 0 ? px * .66 : px}px ${Stage.FONT}`; c.fillText(Yut.NAMES[last], x - w / 2 + sign / 2 + 1, y + 1); c.restore(); c.font = `800 ${px}px ${Stage.TEXT}`; }
       c.fillStyle = '#2b1a18'; c.fillText(text, x + sign / 2, y + 1);
     }
+  }
+  measure(text) {
+    const c = this.ctx, key = c.font + text;
+    let w = this.widths.get(key);
+    if (w === undefined) { if (this.widths.size > 900) this.widths.clear(); this.widths.set(key, w = c.measureText(text).width); }
+    return w;
   }
   fit(text, width) {
     const c = this.ctx, key = c.font + width.toFixed(0) + text;
@@ -1854,7 +1877,7 @@ class Stage {
   }
   plate(text, x, y, width, px, fill, ink) {
     const c = this.ctx, size = this.tall ? px * .84 : px; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${size}px ${Stage.TEXT}`;
-    const t = this.fit(text, width), w = c.measureText(t).width + size, at = Art.clamp(x, w / 2 + 5, this.w - w / 2 - 5);
+    const t = this.fit(text, width), w = this.measure(t) + size, at = Art.clamp(x, w / 2 + 5, this.w - w / 2 - 5);
     c.beginPath(); c.roundRect(at - w / 2, y - size * .78, w, size * 1.6, size * .45); Art.shape(c, fill, 2.6); c.fillStyle = ink; c.fillText(t, at, y + 1);
   }
   // Riders who came home together, each with four sticks of their own.
@@ -1933,15 +1956,31 @@ class Stage {
     if ((m.phase === 'feast' || m.phase === 'done') && !this.still && Math.random() < real * 40) this.add('spark', (Math.random() - .5) * 860, 505, 300 + Math.random() * 30, { vx: (Math.random() - .5) * 30, vz: -80 - Math.random() * 120, g: -90, life: 1.4, size: 9, color: Math.random() < .5 ? '#ffd36a' : '#ff9a4a' });
     this.follow(m, real);
   }
+  // Dark corners, painted once. Nothing is laid on the clear middle.
+  shade(color) {
+    if (Pace.low) return;
+    const c = this.ctx, { width: w, height: h } = this.canvas;
+    if (this.edges?.color !== color) {
+      const e = this.edges = Object.assign(Art.surface(w, h), { color }), x = e.getContext('2d'), v = x.createRadialGradient(w / 2, h * .52, Math.min(w, h) * .42, w / 2, h * .52, Math.hypot(w, h) * .6);
+      v.addColorStop(0, '#1a0a1200'); v.addColorStop(1, color); x.fillStyle = v; x.fillRect(0, 0, w, h);
+    }
+    const free = Math.min(w, h) * .297, l = Math.floor(w / 2 - free), r = Math.ceil(w / 2 + free), t = Math.floor(h * .52 - free), b = Math.ceil(h * .52 + free);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    for (const [x, y, sw, sh] of [[0, 0, w, t], [0, b, w, h - b], [0, t, l, b - t], [r, t, w - r, b - t]]) c.drawImage(this.edges, x, y, sw, sh, x, y, sw, sh);
+    c.restore();
+  }
   draw(m, alpha, view) {
     const c = this.ctx, { w, h } = this, jolt = this.shaken ** 2;
     this.sin = Math.sin(this.pitch); this.cos = Math.cos(this.pitch);
     this.tags = []; this.winTags = [];
+    this.fresh = 2;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.save();
-    if (jolt > .002) c.translate(Math.sin(this.time * 71) * 13 * jolt, Math.cos(this.time * 57) * 10 * jolt);
+    // By whole pixels, so that the background is copied and not blended.
+    const [jx, jy] = jolt > .002 ? [Math.sin(this.time * 71) * 13 * jolt, Math.cos(this.time * 57) * 10 * jolt].map(v => Math.round(v * this.dpr) / this.dpr) : [0, 0];
+    c.translate(jx, jy);
     if (Math.abs(this.cam.roll) > .0005) { c.translate(w / 2, h / 2); c.rotate(this.cam.roll); c.scale(1.05, 1.05); c.translate(-w / 2, -h / 2); }
-    this.world(m);
+    this.world(m, jx, jy);
     const feast = m.phase === 'feast' || m.phase === 'done';
     if (feast) { this.dust(m, this.parts.filter(p => p.type === 'spark')); this.gate(m); this.dance(m); }
     else {
@@ -1964,7 +2003,7 @@ class Stage {
     this.names(m, view);
     this.weather(m, this.frame || 0);
     c.restore();
-    const v = c.createRadialGradient(w / 2, h * .52, Math.min(w, h) * .42, w / 2, h * .52, Math.hypot(w, h) * .6); v.addColorStop(0, '#1a0a1200'); v.addColorStop(1, m.place === 3 ? '#0a0826b8' : '#1a0a1285'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+    this.shade(m.place === 3 ? '#0a0826b8' : '#1a0a1285');
     if (this.veil > .01) { c.fillStyle = `rgba(24,10,22,${.74 * this.veil})`; c.fillRect(0, 0, w, h); }
     if (m.focus && this.solo) this.theatre(m);
     if (m.phase === 'duel' && m.duel) this.contest(m, this.frame || 0);
@@ -2007,7 +2046,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) { const now = this.ctx.currentTime; if (now - (this.last[key] ?? -9) < gap) return false; this.last[key] = now; return true; }
   note(type, from, to, length, level, { delay = 0, attack = .004, bus = this.fx, at, cut } = {}) {
@@ -2363,8 +2403,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -2374,9 +2417,8 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now(), alpha = running ? carry / DT : 1;
+      const alpha = running ? carry / DT : 1;
       stage.draw(match, alpha, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, alpha, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

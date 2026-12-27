@@ -75,11 +75,9 @@ async function check(browser, first, second) {
 
   // A new resolution or window size empties the canvas. Nobody may ever see that, and the camera stays where it is.
   await page.evaluate(() => {
-    const { stage } = window.__LAVA_ESCAPE_QA__;
-    stage.quality = 1;
-    stage.resize();
-    stage.slowFrames = 46;
     window.watch = [];
+    // Frames of a machine that is far too slow.
+    for (let i = 0, now = performance.now() + 1e6; i < 60; i++) Pace.tick(now += i % 2 ? 45 : 65);
   });
   await page.waitForFunction(() => window.watch.filter(seen => seen.kind === 'frame').length > 5);
   await page.setViewportSize(second);

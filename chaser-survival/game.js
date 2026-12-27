@@ -407,7 +407,9 @@
     }
     Arena.draw(game?.players || players, game, game ? game.time + suspense : clock / 1000, dt, !!finishTime);
   }
+  Pace.watch(resize);
   function loop(now) {
+    Pace.tick(now);
     const dt = previous ? clamp((now - previous) / 1000, 0, 0.1) : 0;
     previous = now;
     if (!running) {

@@ -5,19 +5,22 @@ const Table = (() => {
     c = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const { W, H, CX, SIDE, FUNNEL, PIVOT, DRAIN, FLIPPER, POST, BOX, bumpers, pads, spinnerAt } = Pinball;
-  const { TAU, sheet, fade, dot, star, glow, path, gear } = Brush;
+  const { TAU, sheet, fade, dot, star, glow, halo, path, gear } = Brush;
   const SANS = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let w = 0,
     h = 0,
     clock = 0,
     cam = null,
+    grain = 1,
+    zoom = 0,
     shake = 0,
     flash = 0,
     dusk = 0,
     effects = [],
     aim = 0,
     recoil = 0;
+  const copies = new Map();
   const lit = { bump: [0, 0, 0], pad: [0, 0], peg: new Map(), rail: [0, 0] };
 
   // ------------------------------------------------------------ people
@@ -266,7 +269,7 @@ const Table = (() => {
       skin = Worlds.skins[world],
       r = o.r * (wild ? 1.3 : 1) + f * 3,
       star5 = i === 1;
-    glow(c, o.x, o.y, r * (2 + f), f > 0.05 || wild ? '#ffd65c' : skin.caps[i][1], 0.35 + f * 0.55 + (wild ? 0.25 + 0.2 * Math.sin(clock * 14 + i) : 0));
+    halo(c, o.x, o.y, r * (2 + f), f > 0.05 || wild ? '#ffd65c' : skin.caps[i][1], 0.35 + f * 0.55 + (wild ? 0.25 + 0.2 * Math.sin(clock * 14 + i) : 0));
     dot(c, o.x + 4, o.y + 8, r + 8, '#04021299');
     dot(c, o.x, o.y + 3, r + 8, '#7d4c17');
     dot(c, o.x, o.y, r + 8, fade(c.createLinearGradient(o.x, o.y - r, o.x, o.y + r), '#ffe9a8', '#c98a2f', '#6f3f12'));
@@ -441,7 +444,7 @@ const Table = (() => {
     }
     c.fillStyle = fade(c.createLinearGradient(0, PIVOT, 0, H), '#2a0a3a', '#7d1240', '#e03a4e');
     c.fillRect(CX - half, PIVOT + 6, half * 2, H - PIVOT + 500);
-    glow(c, CX, H + 10, 130, '#ff5a4d', 0.35 + 0.25 * open + 0.08 * Math.sin(clock * 5));
+    halo(c, CX, H + 10, 130, '#ff5a4d', 0.35 + 0.25 * open + 0.08 * Math.sin(clock * 5));
     // Teeth.
     c.fillStyle = '#fff6e0';
     c.strokeStyle = '#2a0a28';
@@ -794,17 +797,19 @@ const Table = (() => {
       const grow = reduced.matches ? 1 : t < 0.14 ? 0.4 + (t / 0.14) * 0.8 : 1.2 - clamp((t - 0.14) * 3, 0, 0.2),
         size = Math.max(e.size, 17 / cam.z) * grow;
       c.globalAlpha = clamp((1 - t) * 4, 0, 1);
-      c.font = `italic 900 ${size}px ${SANS}`;
+      c.font = `italic 900 ${TYPE}px ${SANS}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      const half = c.measureText(e.text).width / 2 + 10,
+      const half = (c.measureText(e.text).width * size) / TYPE / 2 + 10,
         x = clamp(e.x, 30 + half, W - 30 - half);
       c.lineJoin = 'round';
-      c.lineWidth = size * 0.26;
+      c.lineWidth = TYPE * 0.26;
       c.strokeStyle = '#1b0838';
       c.fillStyle = e.tint;
-      c.strokeText(e.text, x, e.y - t * 22);
-      c.fillText(e.text, x, e.y - t * 22);
+      type(size, x, e.y - t * 22, () => {
+        c.strokeText(e.text, 0, 0);
+        c.fillText(e.text, 0, 0);
+      });
       c.globalAlpha = 1;
     }
     effects = effects.filter((e) => e.age < e.seconds);
@@ -892,20 +897,36 @@ const Table = (() => {
     }
     c.restore();
   }
+  // Every new font size costs milliseconds, so text keeps one size and is scaled.
+  const TYPE = 20,
+    widths = new Map();
+  function type(size, x, y, paint) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size / TYPE, size / TYPE);
+    paint();
+    c.restore();
+  }
+  function wide(text) {
+    if (!widths.has(text)) widths.set(text, c.measureText(text).width / TYPE);
+    return widths.get(text);
+  }
   function names(game, list, leader, plain) {
     const scale = cam.z;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (plain) {
       const size = Math.max(11 / scale, 15);
-      c.font = `900 ${size}px Arial`;
-      c.lineWidth = 4;
+      c.font = `900 ${TYPE}px Arial`;
+      c.lineWidth = (4 * TYPE) / size;
       c.lineJoin = 'round';
       c.strokeStyle = '#150a30';
       c.fillStyle = '#fff';
       for (const b of list) {
-        c.strokeText(b.id + 1, b.dx, b.dy + 0.5);
-        c.fillText(b.id + 1, b.dx, b.dy + 0.5);
+        type(size, b.dx, b.dy + 0.5, () => {
+          c.strokeText(b.id + 1, 0, 0);
+          c.fillText(b.id + 1, 0, 0);
+        });
       }
       return;
     }
@@ -913,11 +934,11 @@ const Table = (() => {
       height = font * 1.4,
       boxes = [],
       limit = list.length <= 4 ? 10 : 6;
-    c.font = `800 ${font}px ${SANS}`;
+    c.font = `800 ${TYPE}px ${SANS}`;
     for (const b of list) {
       const full = Array.from(b.label),
         text = full.length > limit ? full.slice(0, limit - 3).join('') + '…' + full.slice(-2).join('') : b.label,
-        width = c.measureText(text).width + font * 0.9;
+        width = (wide(text) + 0.9) * font;
       const x = clamp(b.dx, 30 + width / 2, W - 30 - width / 2);
       const free = (y) => boxes.every((o) => Math.abs(o.x - x) > (o.width + width) / 2 + 2 || Math.abs(o.y - y) > height + 1);
       const crowned = b === leader ? 13 : 0,
@@ -934,7 +955,7 @@ const Table = (() => {
       c.strokeStyle = color(b.id, game.n);
       c.stroke();
       c.fillStyle = '#fff';
-      c.fillText(text, x, y + font * 0.06);
+      type(font, x, y + font * 0.06, () => c.fillText(text, 0, 0));
       if (b === leader && b.state !== 'win') crown(c, b.dx, b.dy - b.r * 1.95 - 5, 0.72);
     }
   }
@@ -944,11 +965,14 @@ const Table = (() => {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(2, Math.max(1.25, devicePixelRatio || 1), 2300 / Math.max(w, h));
+    const dpr = Math.min(2, Math.max(1.25, devicePixelRatio || 1), 2300 / Math.max(w, h)) * Pace.quality;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     cam = null;
+    grain = dpr;
+    copies.clear();
+    painted.clear();
   }
   function look(game, dt, lobby) {
     // Room is kept at the top for the score panel.
@@ -996,6 +1020,7 @@ const Table = (() => {
     cam.x += (x - cam.x) * u;
     cam.y += (y - cam.y) * u;
     cam.z += (z - cam.z) * u;
+    if (Math.abs(cam.z - z) < z * 0.001 && Math.hypot(cam.x - x, cam.y - y) * z < 0.3) cam = { x, y, z };
   }
   function reset() {
     effects = [];
@@ -1028,6 +1053,31 @@ const Table = (() => {
     pivot: (f) => CX - f.dir * 88,
     tip: (f) => ({ x: CX - f.dir * 88 + Math.cos(f.angle) * FLIPPER.len * f.dir, y: f.y + Math.sin(f.angle) * FLIPPER.len }),
   };
+  // The board under the present transform. At rest it is copied from an image in screen
+  // pixels.
+  function lay(name) {
+    const image = Worlds.board(name),
+      m = c.getTransform();
+    if (Math.abs(m.b) > m.a * 0.0005) return c.drawImage(image, 0, 0, W, H);
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    if (H * m.a <= canvas.height) {
+      let copy = copies.get(name);
+      if (copy?.scale !== m.a && zoom === m.a) {
+        const shown = Brush.sheet(Math.round(W * m.a), Math.round(H * m.a));
+        shown.getContext('2d').drawImage(image, 0, 0, shown.width, shown.height);
+        if (copies.size > 1) copies.delete(copies.keys().next().value);
+        copies.set(name, (copy = { scale: m.a, image: shown }));
+      }
+      zoom = m.a;
+      if (copy?.scale === m.a) {
+        c.drawImage(copy.image, Math.round(m.e), Math.round(m.f));
+        return c.restore();
+      }
+    }
+    c.drawImage(image, m.e, m.f, W * m.a, H * m.a);
+    c.restore();
+  }
   function draw(match, dt = 0, alpha = 1, crowd = []) {
     if (!w || !h) return;
     const lobby = !match,
@@ -1051,7 +1101,7 @@ const Table = (() => {
       if (next) {
         painted.add(next);
         Worlds.board(next);
-        Worlds.room(next, w, h);
+        Worlds.room(next, w, h, grain);
       }
     }
     const last = !lobby && game.phase !== 'play';
@@ -1061,7 +1111,10 @@ const Table = (() => {
       view = (x, y) => [(x - cam.x) * cam.z + w / 2, (y - cam.y) * cam.z + h / 2],
       gaze = low ? view(low.x, low.y) : [w / 2 + Math.sin(clock * 0.7) * w * 0.2, h * 0.5],
       around = (name) => {
-        c.drawImage(Worlds.room(name, w, h), 0, 0, w, h);
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(Worlds.room(name, w, h, grain), 0, 0);
+        c.restore();
         Worlds.guests(c, name, w, h, clock, gaze, thrill > 0 ? mood : 'idle', Math.min(1, thrill * 2));
       };
     // The new place spreads over the old one, surroundings and table alike.
@@ -1085,7 +1138,7 @@ const Table = (() => {
     c.scale(cam.z, cam.z);
     c.translate(-cam.x, -cam.y);
     const table = (name) => {
-      c.drawImage(Worlds.board(name), 0, 0, W, H);
+      lay(name);
       if (!reduced.matches) Worlds.live(c, name, clock);
     };
     spread(() => table(before), () => table(world), ...from, reach());
@@ -1129,7 +1182,7 @@ const Table = (() => {
       c.lineTo(BOX.right, BOX.top);
       c.closePath();
       c.fill('evenodd');
-      glow(c, CX, 730, 330, '#ffdf9a', 0.16 * dusk);
+      halo(c, CX, 730, 330, '#ffdf9a', 0.16 * dusk);
     }
     maw(game);
     if (last) cover(game);

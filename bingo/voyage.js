@@ -25,6 +25,18 @@ const Voyage = (() => {
 
   // ------------------------------------------------------------ planets
   const sprites = {};
+  function halo(glow) {
+    if (sprites[glow]) return sprites[glow];
+    const image = document.createElement('canvas');
+    image.width = image.height = 128;
+    const g = image.getContext('2d'),
+      f = g.createRadialGradient(64, 64, 19, 64, 64, 61);
+    f.addColorStop(0, glow + '66');
+    f.addColorStop(1, glow + '00');
+    g.fillStyle = f;
+    g.fillRect(0, 0, 128, 128);
+    return (sprites[glow] = image);
+  }
   function planet(name) {
     if (sprites[name]) return sprites[name];
     const image = document.createElement('canvas');
@@ -248,13 +260,32 @@ const Voyage = (() => {
     v: 0.5 + ((i * 7) % 10) / 10,
     tint: ['#ffffff', '#b8d8ff', '#ffd6f4'][i % 3],
   }));
-  function mix(a, b, t) {
-    const at = (s, i) => parseInt(s.slice(i, i + 2), 16);
-    return 'rgb(' + [1, 3, 5].map((i) => Math.round(at(a, i) + (at(b, i) - at(a, i)) * t)).join() + ')';
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  for (const stop of stops) stop.sky = stop.sky.map(rgb);
+  const dark = ['#050210', '#2a0a3c', '#05020f'].map(rgb),
+    gold = ['#5a1e78', '#e07a2a', '#4a1560'].map(rgb);
+  // A gradient from top to bottom in plain bars, one for every shade: much cheaper to fill.
+  function backdrop(tones) {
+    const { width, height } = canvas;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    for (const half of [0, 1]) {
+      const from = tones[half],
+        to = tones[half + 1],
+        top = (half * height) / 2,
+        n = Math.max(1, Math.ceil(2 * Math.max(...from.map((v, i) => Math.abs(v - to[i])))));
+      for (let i = 0; i < n; i++) {
+        const y = Math.round(top + (i * height) / 2 / n);
+        c.fillStyle = 'rgb(' + mix(from, to, (i + 0.5) / n).map(Math.round) + ')';
+        c.fillRect(0, y, width, Math.round(top + ((i + 1) * height) / 2 / n) - y);
+      }
+    }
+    c.restore();
   }
   function resize() {
     const r = canvas.getBoundingClientRect(),
-      dpr = Math.min(1.5, devicePixelRatio || 1);
+      dpr = Math.min(1.5, devicePixelRatio || 1) * Pace.quality;
     if (!r.width || !r.height) return;
     w = r.width;
     h = r.height;
@@ -272,18 +303,7 @@ const Voyage = (() => {
       blend = clamp((u - 0.8) / 0.2, 0, 1),
       cx = w / 2,
       cy = h * (w > h ? 0.3 + 0.32 * pull : 0.24 + 0.16 * pull);
-    const sky = c.createLinearGradient(0, 0, 0, h),
-      dark = ['#050210', '#2a0a3c', '#05020f'],
-      gold = ['#5a1e78', '#e07a2a', '#4a1560'];
-    now.sky.forEach((tone, i) => {
-      const base = mix(tone, next.sky[i], blend);
-      const hex = '#' + base.match(/\d+/g).map((v) => (+v).toString(16).padStart(2, '0')).join('');
-      const pulled = mix(hex, dark[i], pull * (1 - nova)),
-        last = '#' + pulled.match(/\d+/g).map((v) => (+v).toString(16).padStart(2, '0')).join('');
-      sky.addColorStop(i / 2, mix(last, gold[i], nova));
-    });
-    c.fillStyle = sky;
-    c.fillRect(0, 0, w, h);
+    backdrop(now.sky.map((tone, i) => mix(mix(mix(tone, next.sky[i], blend), dark[i], pull * (1 - nova)), gold[i], nova)));
     const span = Math.hypot(w, h) * 0.6;
     // Stars rush past, or are sucked in once the black hole has them.
     c.lineCap = 'round';
@@ -311,12 +331,8 @@ const Voyage = (() => {
         x = cx + side * w * (0.12 + 0.52 * Math.pow(u, 1.4)),
         y = h * (0.12 + 0.34 * u * u),
         k = (r * 640) / 380;
-      const f = c.createRadialGradient(x, y, r * 0.6, x, y, r * 1.9);
-      f.addColorStop(0, now.glow + '66');
-      f.addColorStop(1, now.glow + '00');
       c.globalAlpha = (1 - pull) * clamp(u * 9, 0, 1) * clamp((1 - u) * 9, 0, 1);
-      c.fillStyle = f;
-      c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+      c.drawImage(halo(now.glow), x - r * 2, y - r * 2, r * 4, r * 4);
       c.save();
       c.translate(x, y);
       c.rotate(side * (0.25 - u * 0.5));
@@ -406,6 +422,9 @@ const Voyage = (() => {
       return draw();
     }
     clock += dt * (1 + heat * 2.2);
+    // The planets are painted one by one before the first ball.
+    const blank = stops.find((stop) => !sprites[stop.name]);
+    if (blank) planet(blank.name);
     if (state.running && !state.tense) trip += dt / 5.4;
     pull = near(pull, state.tense || state.won ? 1 : 0, 2.6);
     nova = near(nova, state.won ? 1 : 0, 3);
@@ -419,5 +438,6 @@ const Voyage = (() => {
     draw();
   }
   new ResizeObserver(resize).observe(canvas);
+  Pace.watch(resize);
   return { frame, reset };
 })();

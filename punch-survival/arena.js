@@ -23,20 +23,39 @@ const Arena = (() => {
     views = new Map(),
     ref = null;
   const spot = document.createElement('canvas');
+  // The whole ring at screen size, for the many frames in which the camera is at rest.
+  const still = document.createElement('canvas');
   const mix = (a, b, t) => a + (b - a) * t;
   const css = (px) => (px * 1200) / width;
   function resize() {
     const box = canvas.getBoundingClientRect();
     width = box.width || 1;
     height = box.height || 1;
-    const pixel = Math.min(devicePixelRatio || 1, 2, 2500 / width);
+    const pixel = Math.min(devicePixelRatio || 1, 2, 2500 / width) * Pace.quality;
     canvas.width = Math.round(width * pixel);
     canvas.height = Math.round(height * pixel);
+    still.width = 0;
     sy = (height / width) * 1.5;
     cacheRing();
   }
+  // A plain copy when nothing is scaled.
+  function backdrop(x, y, zoom) {
+    const w = canvas.width,
+      h = canvas.height;
+    if (Math.abs(zoom - 1) < 0.001) {
+      if (!still.width) {
+        still.width = w;
+        still.height = h;
+        still.getContext('2d', { alpha: false }).drawImage(back, 0, 0, w, h);
+      }
+      ctx.drawImage(still, Math.round(x), Math.round(y));
+      return;
+    }
+    ctx.drawImage(back, x, y, w * zoom, h * zoom);
+  }
   function cacheRing() {
     if (!bg.naturalWidth) return;
+    still.width = 0;
     back.width = 1536;
     back.height = 1024;
     mat.drawImage(bg, 0, 0, 1536, 1024);
@@ -494,11 +513,12 @@ const Arena = (() => {
       const size = u * 27 * big * (1 + Math.max(0, 0.7 - t * 4)) * (n > 6 ? 1.18 : 1);
       ctx.save();
       ctx.translate(x - (two ? 0 : (Math.sign(f.recoil) || 1) * -12 * u), y);
-      ctx.font = 'italic 400 ' + size + 'px Anton';
+      ctx.scale(size / 100, size / 100);
+      ctx.font = 'italic 400 100px Anton';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = size * 0.2;
+      ctx.lineWidth = 20;
       ctx.strokeStyle = '#0a0f26';
       ctx.fillStyle = n > 8 ? '#ff4a3c' : n > 6 ? '#ffb52e' : '#fff';
       ctx.strokeText(n, 0, 0);
@@ -506,13 +526,20 @@ const Arena = (() => {
       ctx.restore();
     }
   }
+  // Every new font size costs milliseconds, so names keep one size and are scaled.
+  const TYPE = 20,
+    widths = new Map();
+  function measure(text) {
+    if (!widths.has(text)) widths.set(text, ctx.measureText(text).width / TYPE);
+    return widths.get(text);
+  }
   function names(actors, playing) {
     const used = [],
       zoom = camera.zoom;
     const compact = actors.length > 10 && width < 620;
     const font = clamp((actors.length > 10 ? 14 : 18) * zoom, css(actors.length > 10 ? 10 : 12), css(20));
     const h = font * (compact ? 1.19 : 1.43);
-    ctx.font = '800 ' + font + 'px -apple-system,system-ui,sans-serif';
+    ctx.font = '800 ' + TYPE + 'px -apple-system,system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of bursts)
@@ -533,16 +560,16 @@ const Arena = (() => {
     for (const { f, x, base, u } of positions) {
       const maxW = compact ? 2.28 * font : Math.min(225, 1000 / Math.ceil(Math.sqrt(actors.length)));
       let text = compact ? String(f.id + 1) : f.label;
-      if (!compact && ctx.measureText(text).width > maxW - font) {
+      if (!compact && measure(text) * font > maxW - font) {
         const letters = Array.from(text);
         const suffix = text.match(/ \d+$/)?.[0] || '';
-        while (letters.length > 1 && ctx.measureText(letters.join('') + '…' + suffix).width > maxW - font)
+        while (letters.length > 1 && measure(letters.join('') + '…' + suffix) * font > maxW - font)
           letters.pop();
         text = letters.join('') + '…' + suffix;
       }
       const w = compact
         ? maxW
-        : Math.min(maxW, Math.max(ctx.measureText(text).width + font * 1.4, font * 3.65));
+        : Math.min(maxW, Math.max(measure(text) * font + font * 1.4, font * 3.65));
       const gap = h * 0.5 + font * (compact ? 0.16 : 0.35);
       const px = clamp(x, w / 2 + 5, 1195 - w / 2);
       let py = base + gap;
@@ -573,7 +600,11 @@ const Arena = (() => {
       ctx.fillStyle = Fighters.get(f.id).p[3];
       ctx.fillRect(px - w / 2 + 3, py - font * 0.32, 4, font * 0.65);
       ctx.fillStyle = '#fff';
-      ctx.fillText(text, px + 2, py, w - 10);
+      ctx.save();
+      ctx.translate(px + 2, py);
+      ctx.scale(font / TYPE, font / TYPE);
+      ctx.fillText(text, 0, 0, ((w - 10) * TYPE) / font);
+      ctx.restore();
       ctx.fillStyle = '#491626';
       ctx.fillRect(px - w / 2 + 3, py + h / 2, w - 6, 4);
       // On the mat the bar shows how far somebody has got up again.
@@ -622,8 +653,6 @@ const Arena = (() => {
       dpr = canvas.width / 1200;
     const offset = reduced.matches ? 0 : shake * 9;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#080e20';
-    ctx.fillRect(0, 0, 1200, 800 * sy);
     ctx.save();
     ctx.translate(
       600 + kick * offset * Math.cos(shake * 11),
@@ -632,10 +661,16 @@ const Arena = (() => {
     const zoom = z * (1 + offset * 0.0025);
     ctx.scale(zoom, zoom);
     ctx.translate(-camera.x, -camera.y * sy);
-    if (bg.naturalWidth) {
-      ctx.drawImage(back, 0, 0, 1200, 800 * sy);
-      flex();
+    const at = ctx.getTransform();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (offset > 0.1 || !bg.naturalWidth) {
+      // A shaken picture shows its edges.
+      ctx.fillStyle = '#080e20';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    if (bg.naturalWidth) backdrop(at.e, at.f, zoom);
+    ctx.setTransform(at);
+    if (bg.naturalWidth) flex();
     flashTime += dt;
     if (!reduced.matches) {
       // The hotter it gets, the more cameras go off in the stands.

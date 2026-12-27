@@ -171,7 +171,7 @@ option{background:#0f1f5c}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#0c1c5c;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#16347fb8,#0a164cc4);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#16347fb8,#0a164cc4);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #10307e,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.24em;color:#ffd08a;text-shadow:0 2px 5px #000}
 #clockBox{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -463,6 +463,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1325,14 +1326,14 @@ const Art = (() => {
     return { suit, gear, hat, stripe: (slot * 7 + turn) % 4, sail: (slot * 3 + turn * 2) % 5, goggles: hat !== 1 && hat !== 5 && (slot + turn) % 5 !== 3, scarf: (slot + turn) % 3 === 0,
       color: css(suit), light: css(mixes(suit, WHITE, .5)), shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6)),
       gearShade: css(mixes(gear, PLUM, pale ? .2 : .28)), gearDark: css(mixes(gear, PLUM, .42)),
-      accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map() };
+      accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map(), id: slot };
   }
   // The same costume against the light: every colour sinks towards navy.
   function shadow(l, k) {
     const key = 'dim' + k;
     if (l.cache.has(key)) return l.cache.get(key);
     const at = [22, 24, 78], dim = c => mixes(c, at, k), hex = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)), suit = dim(l.suit), gear = dim(l.gear);
-    const s = { ...l, suit, gear, color: css(suit), light: css(mixes(suit, WHITE, .5 * (1 - k))), shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6 * (1 - k))), gearShade: css(mixes(gear, PLUM, .24)), gearDark: css(mixes(gear, PLUM, .42)), accent: css(dim(hex(l.accent))), skin: dim(l.skin), boot: dim(l.boot), dim: k, cache: new Map() };
+    const s = { ...l, suit, gear, color: css(suit), light: css(mixes(suit, WHITE, .5 * (1 - k))), shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6 * (1 - k))), gearShade: css(mixes(gear, PLUM, .24)), gearDark: css(mixes(gear, PLUM, .42)), accent: css(dim(hex(l.accent))), skin: dim(l.skin), boot: dim(l.boot), dim: k, cache: new Map(), id: l.id + 'dim' + k };
     l.cache.set(key, s);
     return s;
   }
@@ -1559,16 +1560,18 @@ const Art = (() => {
   // Drawn around the middle of a diver, about seventeen units in every direction. All poses are for
   // somebody whose head is up; the stage turns the whole figure for a dive or a tumble.
   function diver(ctx, l, pose) {
-    const { mode = 'stand', t = 0, dir = 1, reach = 0, still = false, swing = 0 } = pose;
+    const { mode = 'stand', t = 0, dir = 1, reach = 0, still = false, swing = 0, beat } = pose;
     let { mood = 'calm' } = pose;
     const q = ctx.getTransform(), px = Math.hypot(q.a, q.b), fine = px > 1.15;
-    const f = k => still ? 0 : Math.sin(t * (22 + k * 2.3) + k * 1.9), wave = Math.sin(t * 15), lift = Math.cos(t * 15);
+    // With a `beat` from 0 to 1 every movement repeats, so that the pictures can be kept.
+    const loop = beat === undefined ? 0 : beat * TAU, pulse = (speed, shift = 0) => Math.sin(beat === undefined ? t * speed + shift : loop + shift);
+    const f = k => still ? 0 : pulse(22 + k * 2.3, k * 1.9), wave = pulse(15), lift = pulse(15, Math.PI / 2);
     ctx.lineCap = ctx.lineJoin = 'round';
     const back = mode === 'back' || mode === 'dash', spread = mode === 'spread' || mode === 'brake';
     let up = 0, sy = 1, soles = false, front = false, toes = [0, 0], gx = dir * 2.3;
     let hips = [[-5, 7], [5, 7]], knees = null, feet = [[-5.6, 14.2], [5.2, 14.2]];
-    let elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + Math.sin(t * 3) * .8], [15.4, 8.4 + Math.sin(t * 3) * .8]];
-    if (mode === 'stand' || mode === 'back') up = still ? 0 : Math.sin(t * 3) * .45;
+    let elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + pulse(3) * .8], [15.4, 8.4 + pulse(3) * .8]];
+    if (mode === 'stand' || mode === 'back') up = still ? 0 : pulse(3) * .45;
     if (mode === 'run' || mode === 'dash') {
       up = -Math.abs(lift) * 1.6;
       feet = [[-1 + wave * 9.5, 14.2 - Math.max(0, lift) * 6], [1 - wave * 9.5, 14.2 - Math.max(0, -lift) * 6]];
@@ -1588,8 +1591,8 @@ const Art = (() => {
     if (mode === 'tumble') { feet = [[-10 + f(0) * 3, 15 + f(1) * 2], [10 + f(2) * 3, 16 + f(3) * 2]]; toes = [-.5 + f(1) * .3, -.4 - f(2) * .3]; elbows = [[-21, -3 + f(3) * 4], [21, -3 - f(1) * 4]]; hands = [[-24, -11 + f(2) * 6], [24, -11 - f(4) * 6]]; }
     if (mode === 'hang') { const s = swing * 9; feet = [[-5 + s, 24], [5.6 + s, 23]]; knees = [[-6.6 + s * .4, 16], [7.2 + s * .4, 15]]; toes = [.5, .35]; elbows = [[-21, -11], [21, -11]]; hands = [[-14.6, -28], [14.6, -28]]; front = true; }
     if (mode === 'surf') { up = 2.2 + f(0) * .5; feet = [[-11, 14.2], [10, 14.2]]; elbows = [[-21, -2], [21, -2]]; hands = [[-27, -9 + wave * 2.4], [27, -9 - wave * 2.4]]; }
-    if (mode === 'sit') { feet = [[-6, 13.4], [6.4, 13.8]]; toes = [.2, .2]; elbows = [[-17, 6], [18, 5]]; hands = [[-12, 9], [14.6, 1.4 + Math.sin(t * 5) * .7]]; front = true; }
-    if (mode === 'swim') { feet = [[-5, 12], [5, 12]]; const s = Math.sin(t * 6); elbows = [[-23, 0], [23, 0]]; hands = [[-26, -7 + s * 5], [26, -7 - s * 5]]; }
+    if (mode === 'sit') { feet = [[-6, 13.4], [6.4, 13.8]]; toes = [.2, .2]; elbows = [[-17, 6], [18, 5]]; hands = [[-12, 9], [14.6, 1.4 + pulse(5) * .7]]; front = true; }
+    if (mode === 'swim') { feet = [[-5, 12], [5, 12]]; const s = pulse(6); elbows = [[-23, 0], [23, 0]]; hands = [[-26, -7 + s * 5], [26, -7 - s * 5]]; }
     if (mode === 'win') { const s = Math.abs(wave) * 3.4; elbows = [[-25, -3], [25, -3]]; hands = [[-18.4, -19.5 - s], [18.4, -19.5 - s]]; }
     if (mode === 'grab') {
       // Both hands on somebody else, the rest streams away in the wind.
@@ -1643,18 +1646,48 @@ const Art = (() => {
       part(ctx, l, 'shell', px, [44, 56, 22, 46], (x, q) => hat(x, q, true));
     } else {
       part(ctx, l, 'torso', px, [32, 36, 16, 20], torso);
-      if (mood === 'wind') mood = Math.sin(t * 34 + l.suit[1]) > 0 || still ? 'wind0' : 'wind1';
-      const blink = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
+      if (mood === 'wind') mood = pulse(34, l.suit[1]) > 0 || still ? 'wind0' : 'wind1';
+      const blink = mood === 'calm' && beat === undefined && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
       ctx.save(); ctx.translate(gx, -.9); ctx.scale(dir < 0 ? -1 : 1, 1);
       part(ctx, l, m, px, [28, 22, 14, 11], (x, q) => face(x, q, m));
       ctx.restore();
       part(ctx, l, 'hat', px, [44, 56, 22, 46], (x, q) => hat(x, q));
     }
-    if (l.hat === 5) propeller(ctx, still ? 0 : t);
+    if (l.hat === 5) propeller(ctx, still ? 0 : beat === undefined ? t : loop / 26);
     if (sy !== 1) ctx.scale(1, 1 / sy);
     ctx.translate(0, -up);
     if (front) { if (flip) ctx.scale(-1, 1); arm(0, false); arm(1, false); }
     ctx.restore();
+  }
+  // Finished pictures of whole divers: a crowd costs one image each instead of a dozen parts and strokes.
+  // Per pose: pictures per movement, its speed, and the room it takes (width, height, origin).
+  const POSES = { spread: [4, 22, 77, 66, 39, 51], brake: [4, 22, 81, 66, 41, 51], dive: [4, 22, 58, 100, 35, 49], plunge: [4, 22, 58, 108, 35, 57], tumble: [6, 22, 67, 77, 35, 51],
+    run: [8, 15, 62, 72, 33, 48], dash: [8, 15, 58, 69, 29, 48], back: [4, 3, 48, 68, 25, 47], stand: [6, 3, 58, 68, 33, 47], win: [8, 15, 61, 67, 33, 47], hang: [4, 22, 57, 80, 33, 47] };
+  const figures = new Map(), latest = new Map(), ROOM = 4e7;
+  let filled = 0, fresh = 0;
+  // Only a few pictures are painted per frame; until then the one before stands in.
+  function tick() { fresh = 8; }
+  function figure(ctx, l, pose) {
+    const kind = POSES[pose.mode], q = ctx.getTransform(), px = Math.hypot(q.a, q.b);
+    if (!kind || pose.still || px > 3.4) return diver(ctx, l, pose);
+    const [beats, speed, w, h, ox, oy] = kind, dir = pose.dir < 0 ? -1 : 1, dark = l.dim > .6;
+    const n = dark ? 0 : Math.floor((pose.t * speed / TAU % 1 + 1) % 1 * beats), swing = Math.round((pose.swing || 0) * 6) / 6;
+    const mood = dark ? 'calm' : pose.mood === 'calm' && (pose.t * .37 + l.suit[0] * .11) % 1 < .035 ? 'blink' : pose.mood;
+    const key = l.id + pose.mode + mood + dir + n + swing, last = l.id + pose.mode;
+    let f = figures.get(key);
+    if (!f && fresh <= 0) f = figures.get(latest.get(last));
+    if (!f || fresh > 0 && (px > f.k * 1.03 || px < f.k * .6)) {
+      fresh--;
+      const k = px * 1.08, c = surface(w * k, h * k), x = c.getContext('2d');
+      x.scale(k, k); x.translate(ox, oy);
+      diver(x, l, { ...pose, dir, mood, swing, beat: n / beats, t: 0 });
+      if (f) { filled -= f.size; figures.delete(f.key); }
+      figures.set(key, f = { c, k, key, size: c.width * c.height * 4 });
+      filled += f.size;
+      for (const old of figures.values()) { if (filled < ROOM) break; figures.delete(old.key); filled -= old.size; }
+    } else { figures.delete(f.key); figures.set(f.key, f); }
+    latest.set(last, f.key);
+    ctx.drawImage(f.c, -ox, -oy, f.c.width / f.k, f.c.height / f.k);
   }
   // Struck by lightning: for a tenth of a second everybody is made of bones.
   function xray(ctx, l, t) {
@@ -1742,8 +1775,13 @@ const Art = (() => {
     ctx.fill(); ctx.restore();
   }
   function goose(ctx, t, dir) {
-    const flap = Math.sin(t * 14), open = Math.sin(t * 9) > .1 ? 1 : 0;
-    ctx.save(); ctx.scale(dir * 1.12, 1.12); ctx.translate(0, -flap * 3); ctx.lineJoin = ctx.lineCap = 'round';
+    // Twelve pictures per beat of the wings are enough for a whole flock.
+    const n = Math.floor((t * 14 / TAU % 1 + 1) % 1 * 12);
+    ctx.save(); ctx.scale(dir * 1.12, 1.12); ctx.translate(0, -Math.sin(t * 14) * 3);
+    sprite(ctx, 'goose' + n, [92, 96, 38, 48], x => bird(x, Math.sin(n / 12 * TAU), n > 1 && n < 9 ? 1 : 0));
+    ctx.restore();
+  }
+  function bird(ctx, flap, open) {
     const wing = (x, y, tip, base, shade) => {
       const p = new Path2D(`M${x + 9} ${y}C${x + 6} ${y - 8 * tip} ${x + 2} ${y - 26 * tip} ${x - 8} ${y - 37 * tip}C${x - 11} ${y - 30 * tip} ${x - 12} ${y - 27 * tip} ${x - 13} ${y - 24 * tip}L${x - 17} ${y - 24 * tip}L${x - 15} ${y - 16 * tip}L${x - 19} ${y - 13 * tip}C${x - 16} ${y - 5} ${x - 8} ${y + 4} ${x + 9} ${y}Z`);
       cel(ctx, p, base, shade, { dx: -1.4, dy: -1.6, line: 2.1 });
@@ -1760,7 +1798,6 @@ const Art = (() => {
     ctx.fillStyle = '#fff'; ctx.fill(oval(31.6, -16.4, 2.6, 2.8)); ctx.fillStyle = INK; ctx.fill(oval(32.5, -16.1, 1.3, 1.5));
     line(ctx, 'M28.6-20L34.6-18.6', INK, 1.8);
     wing(-1, -2, flap, '#aab0d2', '#7f85b0');
-    ctx.restore();
   }
   // A red stunt biplane in profile, nose to the right.
   function biplane(ctx, t) {
@@ -2303,7 +2340,7 @@ const Art = (() => {
     ctx.restore();
   }
 
-  return { TAU, rng, hash, surface, glow, INK, cel, rounded, star, puff, look, shadow, TOP, diver, xray, canopy, crown, medal, glint, goose, biplane, cargo, balloon, basket, tea, kite, airship, flagpole, awning, girder, washing, drone, land, deck, cloud, mist, facade, forget, HOLD, hold, ramp, freighter, skyline, audience, tub, duck, stand, palm, bush, trampoline, parasol, judge };
+  return { TAU, rng, hash, surface, glow, INK, cel, rounded, star, puff, look, shadow, TOP, diver, tick, figure, xray, canopy, crown, medal, glint, goose, biplane, cargo, balloon, basket, tea, kite, airship, flagpole, awning, girder, washing, drone, land, deck, cloud, mist, facade, forget, HOLD, hold, ramp, freighter, skyline, audience, tub, duck, stand, palm, bush, trampoline, parasol, judge };
 })();
 </script>
 <script id="stage">
@@ -2320,8 +2357,6 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.pictures = new Map();
     this.sheet = Art.surface(8, 8);
@@ -2348,8 +2383,9 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
-    const cw = this.canvas.width = Math.round(this.w * this.dpr), ch = this.canvas.height = Math.round(this.h * this.dpr), k = Math.min(1, (this.quality < 1 ? 720 : 1050) / Math.max(cw, ch));
+    const cw = this.canvas.width = Math.round(this.w * this.dpr), ch = this.canvas.height = Math.round(this.h * this.dpr), k = Math.min(1, (Pace.low ? 560 : this.quality < 1 ? 720 : 1050) / Math.max(cw, ch));
     // The far world is painted on a smaller sheet; it is out of focus anyway.
     this.sheet.width = Math.round(cw * k); this.sheet.height = Math.round(ch * k);
     this.tags.clear();
@@ -2357,20 +2393,6 @@ class Stage {
     const frame = (rgb, mid, edge) => { const c = Art.surface(cw, ch), x = c.getContext('2d'); x.scale(cw / 256, ch / 256); const g = x.createRadialGradient(128, 122, 88, 128, 128, 186); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.62, `rgba(${rgb},${mid})`); g.addColorStop(1, `rgba(${rgb},${edge})`); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return c; };
     this.vignette = frame('8,12,52', .08, .56); this.tunnel = frame('26,8,58', .3, .86);
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering. A 30 Hz
-  // display alone is no reason for the second step; slow drawing is.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      // A new size empties the canvas: the caller has to draw again, and the camera stays where it is.
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
   }
   picture(key, paint) {
     let c = this.pictures.get(key);
@@ -2634,7 +2656,7 @@ class Stage {
     const { w, hy } = L, low = hy + 3, g = ctx.createLinearGradient(0, 0, 0, low + bulge); colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)); ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, low + bulge); ctx.quadraticCurveTo(w / 2, low - bulge, 0, low + bulge); ctx.fill();
   }
-  haze(ctx, L, color, deep, a) { const g = ctx.createLinearGradient(0, L.hy - L.h * .05, 0, L.hy + L.h * deep); g.addColorStop(0, `rgba(${color},0)`); g.addColorStop(.05 / (.05 + deep), `rgba(${color},${a})`); g.addColorStop(.05 / (.05 + deep) + .2, `rgba(${color},${a * .55})`); g.addColorStop(1, `rgba(${color},0)`); ctx.fillStyle = g; ctx.fillRect(0, 0, L.w, L.h); }
+  haze(ctx, L, color, deep, a) { const g = ctx.createLinearGradient(0, L.hy - L.h * .05, 0, L.hy + L.h * deep); g.addColorStop(0, `rgba(${color},0)`); g.addColorStop(.05 / (.05 + deep), `rgba(${color},${a})`); g.addColorStop(.05 / (.05 + deep) + .2, `rgba(${color},${a * .55})`); g.addColorStop(1, `rgba(${color},0)`); ctx.fillStyle = g; ctx.fillRect(0, L.hy - L.h * .05, L.w, L.h * (deep + .05)); }
   backdrop(m, H, camX) {
     const c = this.sheet, ctx = this.sheetInk ||= c.getContext('2d', { alpha: false }), L = this.far = this.lens(c.width, c.height), { w, h, hy } = L, t = this.time, X0 = -camX / SkyDive.PX * .6;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2774,7 +2796,8 @@ class Stage {
     const pr = this.dpr, W = this.w, H = this.h, F = Math.min(W * 1.35, H * 1.1), t = this.time, ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, idle = m.time <= -SkyDive.READY, u = m.time + SkyDive.READY;
     const open = idle ? .035 + Math.sin(t * 1.7) * .008 : ease((u - .32) / 1.1), lamp = !idle && u > 1.72 ? 'green' : 'red', run = Math.max(0, u - 1.78), zoom = idle ? 1 : 1 + ease(u / 2.5) * .12 + Math.max(0, u - 1.7) ** 2 * .5, jolt = this.still || idle ? 0 : (open > 0 && open < 1 ? 2.4 : .8);
     ctx.setTransform(pr * zoom, 0, 0, pr * zoom, cw / 2 - W / 2 * pr * zoom + Math.sin(t * 47) * jolt * pr, ch * .47 - H * .47 * pr * zoom + Math.cos(t * 41) * jolt * pr);
-    ctx.drawImage(Art.hold(W, H, F, pr), 0, 0, W, H);
+    // Nothing moves before the start: a plain copy.
+    if (idle) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(Art.hold(W, H, F, pr), 0, 0); ctx.restore(); } else ctx.drawImage(Art.hold(W, H, F, pr), 0, 0, W, H);
     ctx.translate(W / 2, H * .47);
     Art.ramp(ctx, F, open, lamp, t);
     const { w: half, floor, roof, far } = Art.HOLD, at = (a, b, z) => [F * a / z, F * b / z];
@@ -2792,10 +2815,10 @@ class Stage {
       const p = m.players[i], line = Math.floor(i / row), mates = Math.min(row, n - line * row), q = i - line * row, start = .06 + Art.hash(p.slot, 7) * .4, z1 = z0 + line * (.42 + size * .62), X = (q - (mates - 1) / 2) * gap + (line % 2 ? gap * (narrow && n > mates * 2 - 1 && n < 14 ? .5 : .25) : 0);
       const lag = Math.max(0, run - line * -.02 - Art.hash(p.slot, 8) * .12), z = z1 + lag * lag * 21 + lag * 2.4, fall = z > far ? (z - far) ** 2 * .34 : 0; if (z > far + 5) continue;
       const turned = !idle && u > start, hop = !idle && u > start && u < start + .22 ? Math.sin((u - start) / .22 * Math.PI) * .16 : 0, k = F * size / 48 / z, [x, y] = at(X * (1 - Math.min(.3, lag * .5)), floor + fall - hop, z);
-      const lit = turned ? Math.min(1, open * 1.3) : 0, look = lit > .75 ? Art.shadow(p.look, .52) : lit > .3 ? Art.shadow(p.look, .3) : p.look;
+      const lit = turned ? Math.min(1, open * 1.3) - Art.hash(p.slot, 9) * .2 : 0, look = lit > .7 ? Art.shadow(p.look, .52) : lit > .3 ? Art.shadow(p.look, .3) : p.look;
       ctx.fillStyle = 'rgba(8,8,40,.42)'; ctx.beginPath(); ctx.ellipse(x, F * floor / z, 15 * k, 3.4 * k, 0, 0, Art.TAU); if (!fall) ctx.fill();
       ctx.save(); ctx.translate(x, y - 17.4 * k); ctx.scale(k, k); if (!turned && !idle) ctx.translate(Math.sin(t * 60) * .3, 0);
-      Art.diver(ctx, look, { mode: turned ? (run > 0 ? 'dash' : 'back') : idle && (p.slot * 3 + Math.floor(t * .55)) % 7 === 0 ? 'win' : 'stand', mood: idle ? ((p.slot * 5 + Math.floor(t * .4)) % 6 === 0 ? 'happy' : 'calm') : 'fear', t: t + p.slot * .7, dir: p.slot % 2 ? 1 : -1 }); ctx.restore();
+      Art.figure(ctx, look, { mode: turned ? (run > 0 ? 'dash' : 'back') : idle && (p.slot * 3 + Math.floor(t * .55)) % 7 === 0 ? 'win' : 'stand', mood: idle ? ((p.slot * 5 + Math.floor(t * .4)) % 6 === 0 ? 'happy' : 'calm') : 'fear', t: t + p.slot * .7, dir: p.slot % 2 ? 1 : -1 }); ctx.restore();
       if (idle && n <= 14 && p.label !== '?' && (!narrow || !line)) tags.push([p, x, F * floor / z + 11]);
     }
     // Loose paper is sucked out.
@@ -2804,7 +2827,7 @@ class Stage {
       ctx.strokeStyle = 'rgba(66,82,152,.6)'; ctx.lineWidth = s * .13; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.moveTo(-s * .62, s * (k * .46 - .78)); ctx.lineTo(s * (k === 3 ? -.05 : .62), s * (k * .46 - .78)); } ctx.stroke(); ctx.fillStyle = '#ff6a5e'; ctx.beginPath(); ctx.arc(s * .5, s * .82, s * .26, 0, Art.TAU); ctx.fill(); ctx.restore(); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const [p, x, y] of tags) { const c = this.tag(p, false, p.id === view.tracked ? '#8df3ff' : '#fff', 0); ctx.drawImage(c, Math.round((x + W / 2) * pr - c.width / 2), Math.round((y + H * .47) * pr - 4 * pr)); }
-    if (this.w > 620 || !idle) ctx.drawImage(this.vignette, 0, 0, cw, ch);
+    if (this.w > 620 || !idle) ctx.drawImage(this.vignette, 0, 0);
     const white = idle ? 0 : Math.max(0, (u - 2.16) / .36) * (this.still ? .5 : 1); if (white > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, white)})`; ctx.fillRect(0, 0, cw, ch); }
     if (this.flash > .01) { ctx.fillStyle = `rgba(${this.flashColor},${this.flash})`; ctx.fillRect(0, 0, cw, ch); }
   }
@@ -2861,7 +2884,7 @@ class Stage {
     ctx.save(); ctx.translate(x, y);
     if (p.state === 'chute') { ctx.save(); ctx.scale(size, size); ctx.rotate(o.turn * .4); Art.canopy(ctx, p.look, Math.min(1, .06 + p.t * 5.5) * (p.t > .7 ? 1 - (p.t - .7) * 3 : 1), t + p.slot); ctx.restore(); }
     ctx.rotate(p.turn ?? o.turn); ctx.scale(size * o.sx * (o.flip ? -1 : 1), size * o.sy);
-    if (bones) Art.xray(ctx, p.look, t); else Art.diver(ctx, dark ? Art.shadow(p.look, .82) : p.look, o);
+    if (bones) Art.xray(ctx, p.look, t); else Art.figure(ctx, dark ? Art.shadow(p.look, .82) : p.look, o);
     ctx.restore();
     if (o.held && Math.sin(t * 34) > -.2) { ctx.strokeStyle = '#ff3b45'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.arc(x + 17 * size * (p.act.side || 1) * .8, y - 22 * size, 9 + Math.sin(t * 34) * 3, 0, Art.TAU); ctx.stroke(); }
     if (o.mood === 'dizzy' && !dark) for (let i = 0; i < 3; i++) { const a = t * 7 + i * Art.TAU / 3; Art.star(ctx, x + Math.cos(a) * 27, y - 30 + Math.sin(a) * 7, 5.4, '#ffe45c', a); }
@@ -2889,7 +2912,7 @@ class Stage {
       const w = Math.sin(t * 2.4 + s.x) * .12;
       ctx.save(); ctx.translate(s.x, s.y); ctx.scale(BODY, BODY); ctx.rotate(w);
       if (s.loose) { ctx.rotate(Math.sin(t * 5) * .4); ctx.translate(0, 60); Art.canopy(ctx, s.look, .42 + Math.sin(t * 9) * .1, t, true); }
-      else { ctx.scale(1, 1 + .3 * Math.max(0, 1 - s.t / .16)); Art.canopy(ctx, s.look, Math.min(1, .06 + s.t * 5.5), t + s.x); Art.diver(ctx, s.look, { mode: 'hang', mood: s.t < .35 ? 'pain' : 'dizzy', t, dir: 1, swing: Math.sin(t * 4 + s.x) * .6 }); }
+      else { ctx.scale(1, 1 + .3 * Math.max(0, 1 - s.t / .16)); Art.canopy(ctx, s.look, Math.min(1, .06 + s.t * 5.5), t + s.x); Art.figure(ctx, s.look, { mode: 'hang', mood: s.t < .35 ? 'pain' : 'dizzy', t, dir: 1, swing: Math.sin(t * 4 + s.x) * .6 }); }
       ctx.restore();
     }
   }
@@ -2980,7 +3003,7 @@ class Stage {
     const local = () => { world(); ctx.translate(0, water); }, at = (x, y, s, draw) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); draw(); ctx.restore(); }, pop = v => 1 - Math.exp(-v * 7) * Math.cos(v * 22);
     local(); ctx.save(); ctx.translate(0, -128); ctx.scale(q, q); ctx.drawImage(Art.skyline(1), -750, -760);
     // Those who are out come down slowly behind the houses.
-    this.lost.slice(0, 13).forEach((look, i) => { const y = -690 + ((t * 24 + Art.hash(i, 91) * 560) % 560), x = (Art.hash(i, 92) - .5) * Math.min(1300, half * 2.1) + Math.sin(t * .7 + i) * 16, s = .34 + Art.hash(i, 93) * .24; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 1.4 + i) * .1); Art.canopy(ctx, look, 1, t + i); Art.diver(ctx, look, { mode: 'hang', mood: 'calm', t: t + i, swing: Math.sin(t * 1.8 + i) * .5 }); ctx.restore(); });
+    this.lost.slice(0, 13).forEach((look, i) => { const y = -690 + ((t * 24 + Art.hash(i, 91) * 560) % 560), x = (Art.hash(i, 92) - .5) * Math.min(1300, half * 2.1) + Math.sin(t * .7 + i) * 16, s = .34 + Art.hash(i, 93) * .24; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 1.4 + i) * .1); Art.canopy(ctx, look, 1, t + i); Art.figure(ctx, look, { mode: 'hang', mood: 'calm', t: t + i, swing: Math.sin(t * 1.8 + i) * .5 }); ctx.restore(); });
     ctx.restore(); world(); this.particles(ctx, 'back'); local();
     ctx.save(); ctx.translate(0, -118); ctx.scale(q, q); Art.audience(ctx, 0, t); ctx.translate(0, 12); Art.audience(ctx, 1, t); ctx.restore();
     // Who lands where.
@@ -2990,7 +3013,7 @@ class Stage {
       where.set(p, { p, kind, u, after: Math.max(0, p.t - len), side, s, x: sx, y: sy, from: [p.x, Math.min(-120, p.y - water)] });
     });
     const landed = kind => [...where.values()].filter(v => v.kind === kind && v.u >= 1), dent = kind => { const v = landed(kind)[0]; return v ? Math.max(0, 1 - v.after * 1.2) * Math.cos(v.after * 14) * .5 + .5 : 0; };
-    const man = (v, x, y, o, turn = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(v.s, v.s); Art.diver(ctx, v.p.look, { t: t + v.p.slot, dir: x > 0 ? -1 : 1, ...o }); ctx.restore(); marks.push({ p: v.p, x, y: y - (o.top || 34) * v.s }); };
+    const man = (v, x, y, o, turn = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(v.s, v.s); Art.figure(ctx, v.p.look, { t: t + v.p.slot, dir: x > 0 ? -1 : 1, ...o }); ctx.restore(); marks.push({ p: v.p, x, y: y - (o.top || 34) * v.s }); };
     // Judges, on a box of their own.
     { const [jx, jy] = spots.judge, up = Math.max(0, Math.min(1, (over - 1.15) * 2.4)); ctx.save(); ctx.translate(jx, jy); ctx.scale(S, S); Art.cel(ctx, Art.rounded(-112, -36, 224, 70, 8), '#ff6a5e', '#b93658', { dx: -6, dy: -14, line: 3.6 }); Art.cel(ctx, Art.rounded(-120, -46, 240, 16, 6), '#fff6e6', '#d9b8c9', { dx: 0, dy: -5, line: 3.4 }); ctx.save(); ctx.beginPath(); ctx.rect(-200, -400, 400, 356); ctx.clip(); for (let i = 0; i < 3; i++) at((i - 1) * 74, -52, 1, () => Art.judge(ctx, i, up * (over > 1.15 + i * .16 ? 1 : 0), ['10', '9.9', '10'][i], t)); ctx.restore(); ctx.restore(); }
     // The row behind the pool.
@@ -3046,6 +3069,7 @@ class Stage {
   draw(m, alpha, view) {
     const ctx = this.ctx, cw = this.canvas.width, ch = this.canvas.height, c = this.cam, t = this.time, lerp = (a, b) => a === undefined ? b : a + (b - a) * alpha;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+    Art.tick();
     if (m.phase === 'ready') return this.cabin(ctx, m, cw, ch, view);
     const jolt = this.trauma ** 2, rattle = this.still ? 0 : Math.min(1, m.speed / 140) * (m.phase === 'pool' ? .25 : 1), sx = (Math.sin(t * 61) + Math.sin(t * 37)) * 10 * jolt + Math.sin(t * 43) * .8 * rattle, sy = (Math.cos(t * 53) + Math.sin(t * 71)) * 9 * jolt + Math.sin(t * 57) * 1.1 * rattle;
     const s = ch / (c.h * (1 - this.punch * .05)), camX = c.x + sx, camY = c.y + sy, R = this.side ? 0 : this.roll, cos = Math.cos(R), sin = Math.sin(R);
@@ -3062,7 +3086,7 @@ class Stage {
     const base = lerp(m.obase, m.base), H = Math.max(4, base - camY / SkyDive.PX + EYE);
     this.backdrop(m, H, camX);
     const grow = Math.cos(R) + Math.max(cw / ch, ch / cw) * Math.abs(sin) + .012, far = () => ctx.setTransform(grow * cos, grow * sin, -grow * sin, grow * cos, cw / 2 - (cw / 2 * cos - ch / 2 * sin) * grow, ch / 2 - (cw / 2 * sin + ch / 2 * cos) * grow), L = this.lens(cw, ch);
-    far(); ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(this.sheet, 0, 0, cw, ch);
+    far(); ctx.drawImage(this.sheet, 0, 0, cw, ch);
     this.streaks(ctx, L, m, base);
     this.goal(ctx, L, m, H, camX);
     world();
@@ -3260,7 +3284,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -3773,8 +3798,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -3784,9 +3812,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

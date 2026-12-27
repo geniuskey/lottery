@@ -28,7 +28,7 @@ const DevilArena = (() => {
   function resize() {
     const box = canvas.getBoundingClientRect();
     width = Math.max(1, box.width);
-    pixel = (Math.min(2, devicePixelRatio, 2100 / width) * width) / 1200;
+    pixel = (Math.min(2, devicePixelRatio, 2100 / width) * Pace.quality * width) / 1200;
     canvas.width = Math.round(1200 * pixel);
     canvas.height = Math.round((box.height * 1200 * pixel) / width);
     sy = canvas.height / (900 * pixel);

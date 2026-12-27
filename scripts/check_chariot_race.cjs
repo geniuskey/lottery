@@ -104,12 +104,12 @@ async function check(browser, first, second) {
   // Changing the size of the canvas clears it. Nobody may see that, neither when a slow machine
   // gets a lower resolution nor when the window changes. The probes run after the loop and after the observer.
   const blank = await page.evaluate(() => new Promise(done => {
-    const { stage } = window.__CHARIOT_RACE_QA__, { canvas, ctx } = stage, width = canvas.width, found = [];
+    const { stage } = window.__CHARIOT_RACE_QA__, { canvas, ctx } = stage, width = canvas.width / stage.quality, found = [];
     const probe = when => { if (!ctx.getImageData(0, canvas.height >> 1, canvas.width, 1).data.some((v, i) => i % 4 < 3 && v)) found.push(when); };
     let frames = 0;
     new ResizeObserver(() => probe('window')).observe(document.getElementById('game'));
-    stage.quality = 1;
-    stage.slowFrames = 46;
+    // Frames of a machine that is far too slow.
+    for (let i = 0, now = performance.now() + 1e6; i < 60; i++) Pace.tick(now += i % 2 ? 45 : 65);
     requestAnimationFrame(function look() {
       probe('resolution');
       if (++frames === 4 && canvas.width >= width) found.push('resolution unchanged');

@@ -173,7 +173,7 @@ option{background:#17103c}
 /* Dark corners. They never change, so the canvas need not paint them sixty times a second. */
 #game::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(72.6% 72.6% at 50% 49%,#08042400 43%,#0804241a 78%,#080424a8)}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#1d1550b8,#0d0a30c4);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#1d1550b8,#0d0a30c4);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #3c1670,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.2em;color:#7eeaff;text-shadow:0 2px 5px #000}
 #clockBox{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -464,6 +464,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1436,7 +1437,7 @@ const Art = (() => {
     return { suit, gear, hat: (slot + turn * 3) % 8, stripe: (slot * 7 + turn) % 4, color: css(suit), light: css(mixes(suit, WHITE, .5)),
       shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6)),
       gearShade: css(mixes(gear, PLUM, pale ? .2 : .28)), gearDark: css(mixes(gear, PLUM, .42)),
-      accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map() };
+      accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map(), id: slot };
   }
   // Parts that keep their shape are painted once per bandit, at up to three sizes.
   function part(ctx, l, name, px, [w, h, ox, oy], paint) {
@@ -1646,14 +1647,16 @@ const Art = (() => {
   }
   // Drawn around the centre of a bandit of radius 17, feet at y = 17.  // Drawn around the centre of a climber of radius 17, feet at y = 17.
   function climber(ctx, l, pose) {
-    const { mode = 'idle', t = 0, dir = 1, mood = 'calm', reach = 0, kick = 0, still = false } = pose;
+    const { mode = 'idle', t = 0, dir = 1, mood = 'calm', reach = 0, kick = 0, beat } = pose;
     const q = ctx.getTransform(), px = Math.hypot(q.a, q.b), fine = px > 1.15;
-    const wave = Math.sin(t * 15), lift = Math.cos(t * 15), flail = Math.sin(t * 27);
+    // With a `beat` from 0 to 1 every movement repeats, so that the pictures can be kept.
+    const loop = beat === undefined ? 0 : beat * TAU, pulse = (speed, shift = 0) => Math.sin(beat === undefined ? t * speed + shift : loop + shift);
+    const wave = pulse(15), lift = pulse(15, Math.PI / 2), flail = pulse(27);
     ctx.lineCap = ctx.lineJoin = 'round';
     // Everything is posed for a climber facing right and mirrored; index 0 is the far side.
     let up = 0, toes = [0, 0];
-    let feet = [[-5.6, 14.2], [5.2, 14.2]], elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + Math.sin(t * 3) * .8], [15.4, 8.4 + Math.sin(t * 3) * .8]];
-    if (mode === 'idle') up = Math.sin(t * 3) * .45;
+    let feet = [[-5.6, 14.2], [5.2, 14.2]], elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + pulse(3) * .8], [15.4, 8.4 + pulse(3) * .8]];
+    if (mode === 'idle') up = pulse(3) * .45;
     if (mode === 'run') {
       up = -Math.abs(lift) * 1.6;
       feet = [[-1 + wave * 9.5, 14.2 - Math.max(0, lift) * 6], [1 - wave * 9.5, 14.2 - Math.max(0, -lift) * 6]];
@@ -1664,28 +1667,28 @@ const Art = (() => {
     }
     if (mode === 'climb') {
       // Hand over hand; the opposite foot pushes.
-      const w = Math.sin(t * 11), v = Math.cos(t * 11);
+      const w = pulse(11), v = pulse(11, Math.PI / 2);
       up = -Math.abs(w) * .9;
       elbows = [[-22, -9 - w * 4], [22, -9 + w * 4]];
       hands = [[-13.6, -20.5 - w * 7], [14.4, -20.5 + w * 7]];
       feet = [[-7.6, 14.6 + w * 4.6], [7.6, 14.6 - w * 4.6]]; toes = [.35 + v * .2, .35 - v * .2];
     }
     if (mode === 'cling') {
-      const s = Math.sin(t * 38) * .8;
+      const s = pulse(38) * .8;
       up = s * .5; elbows = [[-20, -10], [20, -10]]; hands = [[-9.6 + s, -19.4], [9.6 + s, -19.4]];
       feet = [[-9.4, 13], [9.4, 13]]; toes = [.6, -.5];
     }
     if (mode === 'duck') { feet = [[-7.4, 14.2], [7.4, 14.2]]; elbows = [[-21, -8], [21, -8]]; hands = [[-10.5, -17.5], [10.5, -17.5]]; }
     if (mode === 'jump') { feet = [[-7.4, 18.2], [6.4, 13.4]]; toes = [.75, .1]; elbows = [[-22, -3], [23, -8]]; hands = [[-20.5, 6], [15.6, -21.5]]; }
-    if (mode === 'fly') { const s = Math.sin(t * 11) * 1.6; feet = [[-6.4 + s, 18], [4.2 + s, 19]]; toes = [.8, .7]; elbows = [[-23, -6], [23, -6]]; hands = [[-16.6, -19 + s], [16.6, -20 - s]]; }
+    if (mode === 'fly') { const s = pulse(11) * 1.6; feet = [[-6.4 + s, 18], [4.2 + s, 19]]; toes = [.8, .7]; elbows = [[-23, -6], [23, -6]]; hands = [[-16.6, -19 + s], [16.6, -20 - s]]; }
     if (mode === 'fall') { feet = [[-8 + flail * 3, 13], [8 + flail * 3, 14.6]]; toes = [-.5 + flail * .3, -.4 - flail * .3]; elbows = [[-20, -3 + flail * 4], [20, -3 - flail * 4]]; hands = [[-21.5, -11 + flail * 7], [21.5, -11 - flail * 7]]; }
     if (mode === 'hang') {
-      const s = Math.sin(t * 5);
+      const s = pulse(5);
       elbows = [[-14, -16], [16, -16]]; hands = [[-3.6, -30], [4.6, -30]]; feet = [[-6 + s * 3, 17], [5 + s * 3, 18]]; toes = [.7, .7];
     }
-    if (mode === 'float') { const s = Math.sin(t * 3); feet = [[-9, 13 + s], [9, 14 - s]]; toes = [-.5, .5]; elbows = [[-21, 3], [21, 3]]; hands = [[-20.6, 9 + s * 2], [20.6, 9 - s * 2]]; }
+    if (mode === 'float') { const s = pulse(3); feet = [[-9, 13 + s], [9, 14 - s]]; toes = [-.5, .5]; elbows = [[-21, 3], [21, 3]]; hands = [[-20.6, 9 + s * 2], [20.6, 9 - s * 2]]; }
     if (mode === 'win') { const s = Math.abs(wave) * 3.4; elbows = [[-25, -3], [25, -3]]; hands = [[-18.4, -19.5 - s], [18.4, -19.5 - s]]; }
-    if (mode === 'flag') { elbows = [[-20, 4], [22, -6]]; hands = [[-12, 10], [17.4, -15 + Math.sin(t * 6) * 1.6]]; }
+    if (mode === 'flag') { elbows = [[-20, 4], [22, -6]]; hands = [[-12, 10], [17.4, -15 + pulse(6) * 1.6]]; }
     if (reach) {
       // Far arm behind the body, near arm in front of it, palms out.
       const far = 15 + reach * 11;
@@ -1720,14 +1723,14 @@ const Art = (() => {
       // Headband tails.
       ctx.save(); ctx.scale(dir, 1); ctx.translate(-14.6, -10.6 + up);
       for (const [k, s] of [[0, 1], [1, .72]]) {
-        const w = Math.sin(t * 8 + k) * 2.6, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6 * s, -1 + k * 4 - w, -13 * s, 2 + k * 5 + w); ctx.stroke(); };
+        const w = pulse(8, k) * 2.6, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6 * s, -1 + k * 4 - w, -13 * s, 2 + k * 5 + w); ctx.stroke(); };
         ctx.strokeStyle = INK; ctx.lineWidth = 5.6; path(); ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 2.6; path();
       }
       ctx.restore();
     }
     ctx.translate(0, up);
     part(ctx, l, 'torso', px, [32, 36, 16, 20], torso);
-    const blink = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
+    const blink = mood === 'calm' && beat === undefined && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
     ctx.save();
     ctx.translate(dir * 2.3, -.9);
     ctx.scale(dir, 1);
@@ -1736,6 +1739,36 @@ const Art = (() => {
     part(ctx, l, 'hat', px, [58, 54, 29, 40], hat);
     ctx.translate(0, -up);
     if (grip || reach) { ctx.save(); ctx.scale(dir, 1); if (grip) arm(0, false); arm(1, !grip); ctx.restore(); }
+  }
+  // Finished pictures of whole climbers: a crowd costs one image each instead of a dozen parts and strokes.
+  // Per pose: pictures per movement and its speed. All of them fit the same box.
+  const POSES = { idle: [6, 3], run: [8, 15], climb: [8, 11], cling: [3, 38], duck: [1, 1], jump: [1, 1], fly: [4, 11], fall: [6, 27], hang: [6, 5], float: [6, 3], win: [8, 15] };
+  const FRAME = [65, 68, 32.5, 39];
+  const figures = new Map(), latest = new Map(), ROOM = 4e7;
+  let filled = 0, fresh = 0;
+  // Only a few pictures are painted per frame; until then the one before stands in.
+  function tick() { fresh = 8; }
+  function figure(ctx, l, pose) {
+    const kind = POSES[pose.mode], q = ctx.getTransform(), px = Math.sqrt(Math.abs(q.a * q.d - q.b * q.c));
+    if (!kind || pose.kick || px > 3.4) return climber(ctx, l, pose);
+    const [beats, speed] = kind, [w, h, ox, oy] = FRAME, dir = pose.dir < 0 ? -1 : 1, { reach = 0 } = pose;
+    const n = Math.floor((pose.t * speed / TAU % 1 + 1) % 1 * beats);
+    const mood = pose.mood === 'calm' && (pose.t * .37 + l.suit[0] * .11) % 1 < .035 ? 'blink' : pose.mood || 'calm';
+    const last = l.id + pose.mode + reach, key = last + mood + dir + n;
+    let f = figures.get(key);
+    if (!f && fresh <= 0) f = figures.get(latest.get(last));
+    if (!f || fresh > 0 && (px > f.k * 1.03 || px < f.k * .6)) {
+      fresh--;
+      const k = px * 1.08, c = surface(w * k, h * k), x = c.getContext('2d');
+      x.scale(k, k); x.translate(ox, oy);
+      climber(x, l, { mode: pose.mode, reach, dir, mood, beat: n / beats });
+      if (f) { filled -= f.size; figures.delete(f.key); }
+      figures.set(key, f = { c, k, key, size: c.width * c.height * 4 });
+      filled += f.size;
+      for (const old of figures.values()) { if (filled < ROOM) break; figures.delete(old.key); filled -= old.size; }
+    } else { figures.delete(f.key); figures.set(f.key, f); }
+    latest.set(last, f.key);
+    ctx.drawImage(f.c, -ox, -oy, f.c.width / f.k, f.c.height / f.k);
   }
   // Cartoon electricity: black shape, white bones.
   function xray(ctx, l) {
@@ -1852,14 +1885,14 @@ const Art = (() => {
     if (shade) {
       ctx.save(); ctx.clip(path);
       const rest = new Path2D(); rest.rect(-4000, -4000, 8000, 8000); rest.addPath(path, new DOMMatrix().translate(dx, dy));
-      ctx.fillStyle = shade; ctx.fill(rest, 'evenodd'); ctx.restore();
+      ctx.fillStyle = shade; ctx.fill(rest, 'evenodd'); if (warm) lit(ctx); ctx.restore();
     }
-    if (warm) lit(ctx, path);
     if (line) { ctx.strokeStyle = INK; ctx.lineWidth = line; ctx.stroke(path.edge || path); if (path.taper) { ctx.fillStyle = INK; ctx.fill(path.taper); } }
   }
   // Light of the burning signs below, strongest at street level. Shared by every part, so no seams.
+  // Thirty flat bands inside the clip of the part: no eye can tell, and a gradient costs ten times as much.
   let warmth = null;
-  function lit(ctx, path) { if (warmth) { ctx.fillStyle = warmth; ctx.fill(path); } }
+  function lit(ctx) { if (warmth) for (let i = 0; i < 30; i++) { ctx.fillStyle = warmth[i]; ctx.fillRect(-4000, -1050 + i * 35, 8000, 35); } }
   // A back plate, 100 high, base at the origin, leaning towards the tail.
   const PLATE = new Path2D('M-44 14C-48-4-54-22-60-40C-50-38-42-36-36-40C-40-58-46-74-50-92C-36-86-24-80-14-82C-10-96-8-108-10-124C4-110 14-96 20-80C28-76 36-74 46-76C40-60 38-48 40-34C46-30 52-28 58-28C50-12 46 2 46 14Z');
   const SPADE = new Path2D('M-22-20C4-24 20-34 34-66C62-60 98-34 134 0C98 34 62 58 34 62C22 34 4 22-22 20Z');
@@ -1895,13 +1928,14 @@ const Art = (() => {
     for (const [x, y] of [[92, -12], [172, -14], [258, -18]]) mass(ctx, new Path2D(`M${x - 26} ${y - 26}C${x + 10} ${y - 38} ${x + 44} ${y - 12} ${x + 50} ${y + 18}C${x + 24} ${y + 20} ${x - 10} ${y + 18} ${x - 26} ${y + 8}Z`), far ? HIDE.clawShade : HIDE.claw, far ? '#8c6c80' : HIDE.clawShade, -6, -13, 6);
     ctx.restore();
     const bulk = tube([[hip[0], -hip[1], 206], [hip[0] * .5 + r.jx * .5, -hip[1] * .5 + r.jy * .5, 190], [r.jx, r.jy, 148], [(r.jx + r.ex) / 2 - 8, (r.jy + r.ey) / 2, 124], [r.ex, r.ey, 112]], 11, far ? 0 : .26, far ? 0 : .16);
-    mass(ctx, bulk, color, shade, far ? -34 : -40, -14, 0);
+    mass(ctx, bulk, color, shade, far ? -34 : -40, -14, 0, far);
     if (!far) {
       ctx.save(); ctx.clip(bulk);
       ctx.fillStyle = HIDE.spot; for (const [a, b, c, d] of [[-66, 44, 44, 28], [30, 96, 34, 22], [66, -26, 36, 24], [-20, 196, 32, 20], [-60, -70, 30, 20]]) ctx.fill(oval(hip[0] + a, -hip[1] + b, c, d, .5));
+      lit(ctx);
       ctx.restore();
     }
-    mass(ctx, bulk, 'transparent', null, 0, 0, 7, true);
+    mass(ctx, bulk, 'transparent', null, 0, 0, 7);
     if (!far) { ctx.strokeStyle = HIDE.deep; ctx.lineWidth = 7; ctx.stroke(new Path2D(`M${r.jx + 60} ${r.jy - 34}C${r.jx + 86} ${r.jy - 4} ${r.jx + 80} ${r.jy + 34} ${r.jx + 54} ${r.jy + 52}M${r.ex - 60} ${r.ey - 24}C${r.ex - 20} ${r.ey - 4} ${r.ex + 30} ${r.ey - 4} ${r.ex + 70} ${r.ey - 26}`)); }
   }
   // Hand with four thick fingers. Wrist at the origin, fingers to the right.
@@ -1930,13 +1964,14 @@ const Art = (() => {
     const color = far ? HIDE.far : HIDE.base, shade = far ? HIDE.farShade : HIDE.shade;
     ctx.save(); ctx.translate(r.ex, r.ey); ctx.rotate(turn); if (Math.cos(turn) < 0) ctx.scale(1, -1); hand(ctx, open, far); ctx.restore();
     const path = tube([[sx, sy, 104], [(sx + r.jx) / 2, (sy + r.jy) / 2, 86], [r.jx, r.jy, 68], [(r.jx + r.ex) / 2, (r.jy + r.ey) / 2, 58], [r.ex, r.ey, 48]], 11, far ? 0 : .3, far ? 0 : .3);
-    mass(ctx, path, color, shade, -14, -18, 0);
+    mass(ctx, path, color, shade, -14, -18, 0, far);
     if (!far) {
       ctx.save(); ctx.clip(path);
       ctx.fillStyle = HIDE.spot; for (const k of [.1, .42, .7]) ctx.fill(oval(sx + (r.jx - sx) * k - 34, sy + (r.jy - sy) * k - 16, 30, 19, .8));
+      lit(ctx);
       ctx.restore();
     }
-    mass(ctx, path, 'transparent', null, 0, 0, 7, true);
+    mass(ctx, path, 'transparent', null, 0, 0, 7);
   }
   // Fixed freckles and dark patches: path position, how far down the flank, size.
   const SPOTS = Array.from({ length: 26 }, (_, i) => { const u = 90 + i * 94 + hash(i, 61) * 40; return [u, .5 + hash(i, 62) * .62, 20 + 38 * hash(i, 63) * Math.min(1, u / 900 + .25), 12 + 22 * hash(i, 64) * Math.min(1, u / 900 + .25)]; });
@@ -1945,7 +1980,7 @@ const Art = (() => {
 
   function monster(ctx, S, q, o) {
     const at = {}, sea = o.sea ?? -9e3, t = o.t;
-    warmth = ctx.createLinearGradient(0, -1050, 0, 0); const wa = o.warm || '196,60,190'; warmth.addColorStop(0, `rgba(${wa},0)`); warmth.addColorStop(1, `rgba(${wa},${o.heat ?? .34})`);
+    warmth = o.box?.[2] > 1050 ? null : Array.from({ length: 30 }, (_, i) => `rgba(${o.warm || '196,60,190'},${(o.heat ?? .34) * (i + .5) / 30})`);
     ctx.lineJoin = ctx.lineCap = 'round';
     // Parts outside the picture are not worth their paths. box: left, right, low, high in the world.
     const box = o.box, seen = (x, y, r) => !box || x + r > box[0] && x - r < box[1] && y + r > box[2] && y - r < box[3];
@@ -1985,17 +2020,18 @@ const Art = (() => {
     const inner = inset(low, k => k < .3 ? 150 + 240 * k : 222 - 200 * Math.max(0, (k - .42) / .58));
     ctx.fillStyle = HIDE.shade; ctx.fill(trace([...low, ...inner.reverse()]));
     // Stripes run down from the ridge.
-    ctx.fillStyle = HIDE.spot;
+    ctx.fillStyle = HIDE.spot; const marks = new Path2D();
     for (const [u, z, w] of STRIPES) {
       const p = [];
       for (let i = 0; i <= 6; i++) { const f = i / 6, k = B.param(u + 90 * f * f); B.at(S, k, at); const d = z * f * B.deep(k) - 14; p.push([at.x + at.ty * d, -at.y + at.tx * d, at.tx, at.ty, w * (1 - f) ** .8]); }
-      ctx.fill(trace([...p.map(([x, y, a, b, r]) => [x - a * r, y + b * r]), ...p.reverse().map(([x, y, a, b, r]) => [x + a * r, y - b * r])]));
+      marks.addPath(trace([...p.map(([x, y, a, b, r]) => [x - a * r, y + b * r]), ...p.reverse().map(([x, y, a, b, r]) => [x + a * r, y - b * r])]));
     }
-    // Patches and scales ride on the skin.
-    ctx.fillStyle = HIDE.spot;
-    for (const [u, z, a, b] of SPOTS) { const k = B.param(u); B.at(S, k, at); const d = z * B.deep(k); if (seen(at.x + at.ty * d, at.y - at.tx * d, a)) ctx.fill(oval(at.x + at.ty * d, -at.y + at.tx * d, a, b, -Math.atan2(at.ty, at.tx) + z)); }
+    // Patches and scales ride on the skin. One fill for all of them: inside the clip every single one is dear.
+    const spots = new Path2D();
+    for (const [u, z, a, b] of SPOTS) { const k = B.param(u); B.at(S, k, at); const d = z * B.deep(k); if (seen(at.x + at.ty * d, at.y - at.tx * d, a)) spots.addPath(oval(at.x + at.ty * d, -at.y + at.tx * d, a, b, -Math.atan2(at.ty, at.tx) + z)); }
+    ctx.fill(marks); ctx.fill(spots);
     ctx.strokeStyle = HIDE.scale; ctx.lineWidth = 4; ctx.beginPath();
-    for (const [u, z, r] of SCUTES) { const k = B.param(u); B.at(S, k, at); const d = z * B.deep(k), x = at.x + at.ty * d, y = -at.y + at.tx * d, a = -Math.atan2(at.ty, at.tx); if (!seen(x, -y, r)) continue; ctx.moveTo(x + Math.cos(a + .3) * r, y + Math.sin(a + .3) * r); ctx.arc(x, y, r, a + .3, a + 2.7); }
+    if (!Pace.low) for (const [u, z, r] of SCUTES) { const k = B.param(u); B.at(S, k, at); const d = z * B.deep(k), x = at.x + at.ty * d, y = -at.y + at.tx * d, a = -Math.atan2(at.ty, at.tx); if (!seen(x, -y, r)) continue; ctx.moveTo(x + Math.cos(a + .3) * r, y + Math.sin(a + .3) * r); ctx.arc(x, y, r, a + .3, a + 2.7); }
     ctx.stroke();
     // Belly with its bands, from the throat to the root of the tail.
     const last = Math.round(low.length * .99), edge = low.slice(0, last), soft = inset(edge, k => k < .5 ? 118 - 26 * Math.cos(k * 9) : 118 * (1 - (k - .5) / .5) ** .8 + 8);
@@ -2007,7 +2043,7 @@ const Art = (() => {
     for (let i = 5; i < last; i += 5) { const a = edge[i], b = soft[i], dx = edge[Math.min(last - 1, i + 3)][0] - a[0], dy = edge[Math.min(last - 1, i + 3)][1] - a[1]; ctx.moveTo(a[0] + dx * .2, a[1] + dy * .2); ctx.quadraticCurveTo((a[0] + b[0]) / 2 + dx * .9, (a[1] + b[1]) / 2 + dy * .9, b[0], b[1]); }
     ctx.stroke(); ctx.restore();
     ctx.strokeStyle = HIDE.deep; ctx.lineWidth = 6; ctx.stroke(trace(soft, false));
-    lit(ctx, body);
+    lit(ctx);
     ctx.strokeStyle = o.rim || HIDE.light; ctx.lineWidth = 9; ctx.globalAlpha = .85; ctx.stroke(trace(inset(top.slice(4), 10), false)); ctx.globalAlpha = 1;
     if (o.charge > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = o.charge * .5; ctx.strokeStyle = '#3fd9ff'; ctx.lineWidth = 60; ctx.stroke(trace(top, false)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     ctx.restore();
@@ -2386,7 +2422,22 @@ const Art = (() => {
   }
   // ---------------------------------------------------------------- on its back
   // Signposts for the climb, and what the city left between the scales. Origin at the hide, y down.
-  function post(ctx, text) {
+  // Pictures that never change are painted once per size.
+  const sprites = new Map();
+  function sprite(ctx, name, [w, h, ox, oy], paint) {
+    const q = ctx.getTransform(), px = Math.hypot(q.a, q.b), k = px <= 1.05 ? 1.05 : px <= 2.1 ? 2.1 : 4.2, key = name + k;
+    let c = sprites.get(key);
+    if (!c) {
+      sprites.set(key, c = surface(w * k, h * k));
+      const x = c.getContext('2d');
+      x.scale(k, k); x.translate(ox, oy); x.lineJoin = x.lineCap = 'round';
+      paint(x);
+    }
+    ctx.drawImage(c, -ox, -oy, w, h);
+  }
+  const forget = () => sprites.clear();
+  const post = (ctx, text) => sprite(ctx, 'post' + text, [122, 134, 54, 124], x => signboard(x, text)), cone = ctx => sprite(ctx, 'cone', [62, 74, 31, 64], trafficCone), dish = ctx => sprite(ctx, 'dish', [96, 116, 46, 108], satellite);
+  function signboard(ctx, text) {
     ctx.lineJoin = 'round';
     cel(ctx, rounded(-6, -112, 12, 116, 3), '#e0a268', '#8a4e50', { dx: -4, dy: 0, line: 4.4 });
     cel(ctx, poly([[-48, -118], [38, -118], [62, -94], [38, -70], [-48, -70]]), '#fff4d8', '#dcb490', { dx: -4, dy: -8, line: 5 });
@@ -2400,11 +2451,11 @@ const Art = (() => {
     ['#ff5a5a', '#ffd84d', '#5dff9a'].forEach((c, i) => { ctx.fillStyle = i === on ? c : '#1c2146'; ctx.fill(oval(0, -30 + i * 30, 11, 11)); if (i === on) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow([1, 3, 5].map(q => parseInt(c.slice(q, q + 2), 16)).join(','), .2), -40, -70 + i * 30, 80, 80); ctx.globalCompositeOperation = 'source-over'; } });
     ctx.restore();
   }
-  function cone(ctx) {
+  function trafficCone(ctx) {
     ctx.lineJoin = 'round'; cel(ctx, rounded(-26, -9, 52, 13, 4), '#ff7a3c', '#b8403c', { dx: -3, dy: -4, line: 4.4 }); cel(ctx, poly([[-18, -8], [-6, -58], [6, -58], [18, -8]]), '#ff7a3c', '#b8403c', { dx: -5, dy: 0, line: 4.4 });
     ctx.fillStyle = '#fff4e4'; ctx.fill(poly([[-13, -26], [-10, -40], [10, -40], [13, -26]]));
   }
-  function dish(ctx) {
+  function satellite(ctx) {
     ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -44); ctx.stroke(); ctx.strokeStyle = '#8d9ac4'; ctx.lineWidth = 5; ctx.stroke();
     ctx.save(); ctx.translate(2, -64); ctx.rotate(-.7); cel(ctx, oval(0, 0, 40, 25), '#eef1ff', '#9aa8d8', { dx: -5, dy: -8, line: 5 }); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(4, -34); ctx.stroke(); ctx.fillStyle = '#ff5a6a'; ctx.fill(oval(4, -36, 7, 7)); ctx.restore();
   }
@@ -2428,8 +2479,8 @@ const Art = (() => {
     });
   }
 
-  return { TOP, TAU, INK, HIDE, PLACES, LAYERS, GAPS, rng, hash, surface, glow, cel, poly, rounded, oval, star, flame, puff, chip, mixes, css, grad, spline, trace, tube, mass, look, climber, xray, crown, glint, monster, arm, plate,
-    sky, strip, neon, car, tank, engine, ladder, heli, jet, missile, pylon, balloons, flyover, cushion, flag, bubble, post, signal, cone, dish, pigeon, washing };
+  return { TOP, TAU, INK, HIDE, PLACES, LAYERS, GAPS, rng, hash, surface, glow, cel, poly, rounded, oval, star, flame, puff, chip, mixes, css, grad, spline, trace, tube, mass, look, climber, tick, figure, xray, crown, glint, monster, arm, plate,
+    sky, strip, neon, car, tank, engine, ladder, heli, jet, missile, pylon, balloons, flyover, cushion, flag, bubble, post, signal, cone, dish, pigeon, washing, forget };
 })();
 </script>
 <script id="stage">
@@ -2437,15 +2488,16 @@ const Art = (() => {
 // Reads the match, never changes it. Particles and camera use Math.random freely:
 // nothing in here can influence who wins.
 const BODY = 1.3;
+// Width of the columns in which the rows of houses are compared, in the pictures and on the screen.
+const CHUNK = 16, COLUMN = 24;
 class Stage {
   constructor(canvas, still) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.pictures = new Map();
+    this.domes = new Map();
     this.cam = { x: 0, y: 930, h: 2300 };
     this.reset();
   }
@@ -2475,25 +2527,12 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.tags.clear();
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering. A 30 Hz
-  // display alone is no reason for the second step; slow drawing is.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      // A new size empties the canvas: the caller has to draw again, and the camera stays where it is.
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
   }
   picture(key, paint) {
     let c = this.pictures.get(key);
@@ -2502,11 +2541,23 @@ class Stage {
   }
   // Everything big is painted before the first match, so nothing stutters later.
   warm(m, fonts) {
-    if (fonts) for (const key of [...this.pictures.keys()]) if (/^(mid|near)/.test(key)) this.pictures.delete(key);
+    if (fonts) { Art.forget(); for (const key of [...this.pictures.keys()]) if (/^(mid|near)/.test(key)) this.pictures.delete(key); }
     for (let k = 0; k < 4; k++) { this.sky(k); for (const name of ['far', 'mid', 'near']) if (name !== 'near' || k < 2) this.strip(name, k); }
   }
   sky(k) { return this.picture('sky' + k, () => Art.sky(k)); }
-  strip(name, k) { return this.picture(name + k, () => Art.strip(name, k)); }
+  // Every row of houses with its outline, measured once: nothing above `tops`, nothing to see through below `solid`.
+  strip(name, k) {
+    return this.picture(name + k, () => {
+      const c = Art.strip(name, k), x = c.getContext('2d'), W = c.width, H = c.height, L = Art.LAYERS[name], n = Math.ceil(W / CHUNK), tops = new Float64Array(n).fill(H), solid = new Float64Array(n), data = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer), foot = Math.floor((L.h - 42) * L.q);
+      for (let i = 0; i < W; i++) {
+        const j = Math.floor(i / CHUNK); let y = 0; while (y < tops[j] && !(data[y * W + i] >>> 24)) y++; tops[j] = y;
+        y = foot; while (y > solid[j] && data[(y - 1) * W + i] >>> 24 > 250) y--; solid[j] = Math.max(solid[j], y);
+      }
+      // The beginning once more behind the end: a column may cross the seam.
+      const pic = Art.surface(W + 128, H), y = pic.getContext('2d'); y.drawImage(c, 0, 0); y.drawImage(c, W, 0);
+      return { W, H, tops, solid, pic };
+    });
+  }
   wet(m) { return ['wade', 'dive', 'breach', 'crown', 'full', 'done'].includes(m.phase); }
 
   // ---------------------------------------------------------------- effects
@@ -2785,6 +2836,7 @@ class Stage {
     const S = Kaiju.Body.skeleton(q), stride = lerp(m.ostride, m.stride);
     const v = { m, t, lerp, s, px, py, L, R, low, high, D, cw, ch, S, q, level, wet, stride, view, camX, camY };
     ctx.imageSmoothingEnabled = true;
+    Art.tick();
     this.backdrop(ctx, v);
     world();
     this.lights(ctx, v);
@@ -2817,13 +2869,44 @@ class Stage {
     const horizon = v.wet ? Math.min(v.ch * .66, ground - 26 * v.s) : v.ch * Math.max(.5, Math.min(1.02, .5 + v.camY / this.cam.h * .17));
     return { q, y: horizon + (ground - horizon) * p, at: X => v.cw / 2 + (X - (v.D + v.camX) * p) * q, horizon, from: (v.D + v.camX) * p - v.cw / 2 / q, to: (v.D + v.camX) * p + v.cw / 2 / q };
   }
-  tiles(ctx, v, name, k, p, a = -Infinity, b = Infinity, from0 = 0) {
-    const L = Art.LAYERS[name], r = this.row(v, p), pic = this.strip(name, k), w = L.w * r.q, h = L.h * r.q, y = r.y - (L.h - 40) * r.q;
-    if (y > v.ch || a > r.to || b < r.from) return;
-    ctx.save();
-    if (a > r.from || b < r.to) { ctx.beginPath(); ctx.rect(r.at(Math.max(a, r.from)), 0, (Math.min(b, r.to) - Math.max(a, r.from)) * r.q, v.ch); ctx.clip(); }
-    for (let i = Math.floor((r.from - from0) / L.w); from0 + i * L.w < r.to; i++) ctx.drawImage(pic, r.at(from0 + i * L.w), y, w + 1, h);
-    ctx.restore();
+  // One row of houses, laid out for this frame: picture, place, and the part of the picture it takes.
+  layer(v, name, k, p, a = -Infinity, b = Infinity, from0 = 0) {
+    const L = Art.LAYERS[name], r = this.row(v, p), strip = this.strip(name, k), z = r.q / L.q, y = r.y - (L.h - 40) * r.q;
+    return { strip, z, x: r.at(from0), y, base: r.y, a: Math.max(0, Math.round(r.at(a))), b: Math.min(v.cw, Math.round(r.at(b))) };
+  }
+  // Calls back for each column of the picture with the first row that shows anything and the first that hides everything.
+  columns(l, call) {
+    const { strip: { tops, solid, W }, z, x, y } = l, n = tops.length;
+    for (let i = Math.floor(l.a / COLUMN); i * COLUMN < l.b; i++) {
+      const x0 = Math.max(l.a, i * COLUMN), x1 = Math.min(l.b, (i + 1) * COLUMN);
+      let top = Infinity, full = 0;
+      for (let q = Math.floor((x0 - x) / z / CHUNK), end = Math.floor((x1 - x) / z / CHUNK); q <= end; q++) {
+        const j = Math.floor((((q * CHUNK) % W + W) % W) / CHUNK), k = Math.min(n - 1, j + 1);
+        top = Math.min(top, tops[j], tops[k]); full = Math.max(full, solid[j], solid[k]);
+      }
+      call(i, x0, x1, Math.floor(y + top * z), Math.ceil(y + full * z) + 1);
+    }
+  }
+  // Rows of houses hide most of what is behind them; those columns end where the nearer row is solid.
+  hide(l, roofs) { if (l.b > l.a) this.columns(l, (i, x0, x1, top, full) => { if (x1 - x0 === COLUMN) roofs[i] = Math.min(roofs[i], full); }); }
+  tiles(ctx, l, roofs) {
+    if (l.y > this.canvas.height || l.b <= l.a) return;
+    const { pic, W, H } = l.strip, { x, y, z } = l, low = Math.min(this.canvas.height, y + (H - 1) * z);
+    this.columns(l, (i, x0, x1, top) => {
+      top = Math.max(0, top); const end = Math.floor(Math.min(low, roofs ? roofs[i] : low));
+      if (end > top) ctx.drawImage(pic, (((x0 - x) / z) % W + W) % W, (top - y) / z, (x1 - x0) / z, (end - top) / z, x0, top, x1 - x0, end - top);
+    });
+  }
+  // The sky at the size of the picture, so that it only has to be copied.
+  dome(place, z) {
+    const key = place + ':' + z, all = this.domes;
+    if (!all.has(key)) {
+      const c = Art.surface(1600 * z, 1000 * z);
+      c.getContext('2d', { alpha: false }).drawImage(this.sky(place), 0, 0, c.width, c.height);
+      if (all.size > 1) all.delete(all.keys().next().value);
+      all.set(key, c);
+    }
+    return all.get(key);
   }
   // The first gap between two houses beyond x.
   seam(name, x) {
@@ -2836,32 +2919,37 @@ class Stage {
     const paint = (place, alpha) => {
       ctx.globalAlpha = alpha;
       // The sky keeps its size when the camera zooms; that is what makes it far away.
-      const z = Math.max(cw / 1600, (r0.horizon + 5) / 1000, ch * .82 / 1000), w = 1600 * z, h = 1000 * z;
-      ctx.drawImage(this.sky(place), (cw - w) * (.5 + Math.max(-.4, Math.min(.4, v.camX / 9000))), r0.horizon - h + 4, w, h);
+      const c = this.dome(place, Math.max(cw / 1600, ch * (v.wet ? .82 : 1.03) / 1000));
+      ctx.drawImage(c, Math.round((cw - c.width) * (.5 + Math.max(-.4, Math.min(.4, v.camX / 9000)))), Math.round(r0.horizon) - c.height + 4);
       // Ground between the horizon and the first row of houses, which has gaps.
       if (!v.wet) { const f = this.row(v, .1); ctx.fillStyle = place ? '#2b4f86' : '#5f2f86'; ctx.fillRect(0, r0.horizon - 1, cw, f.y + 31 * f.q - r0.horizon + 2); }
-      if (place < 3 || v.wet) this.tiles(ctx, v, 'far', place, .1);
+      if (place < 3 || v.wet) this.tiles(ctx, this.layer(v, 'far', place, .1), roofs);
       if (!v.wet) { const f = this.row(v, .1), g = this.row(v, .34); ctx.fillStyle = Art.grad(ctx, f.y, Math.max(f.y + 10, g.y), place ? ['#2b4f86', '#2a4678'] : ['#5f2f86', '#55307e']); ctx.fillRect(0, f.y + 30 * f.q, cw, Math.min(ch, g.y + 2) - f.y - 30 * f.q); }
       ctx.globalAlpha = 1;
     };
+    const rows = [], roofs = new Float64Array(Math.ceil(cw / COLUMN)).fill(ch);
+    if (!v.wet) for (const [name, p] of [['mid', .34], ['near', .8]]) {
+      // The harbour comes in from the right, the city stays behind.
+      let edge = Infinity;
+      if (this.edge) edge = this.edge[name] ??= this.seam(name, this.row(v, p).to + 30);
+      rows.push([this.layer(v, name, 0, p, -Infinity, edge), edge < Infinity && this.layer(v, name, 1, p, edge, Infinity, edge + 11)].filter(Boolean));
+    }
+    for (const row of rows) for (const l of row) this.hide(l, roofs);
     paint(a, 1);
     if (k > .01) paint(Math.min(3, a + 1), k);
     if (v.wet) {
-      if (this.place >= 2) { ctx.globalAlpha = 1 - (this.place - 2); if (ctx.globalAlpha > .02) this.tiles(ctx, v, 'mid', 2, .3); ctx.globalAlpha = Math.max(0, this.place - 2); if (ctx.globalAlpha > .02) this.tiles(ctx, v, 'mid', 3, .3); ctx.globalAlpha = 1; }
+      if (this.place >= 2) { ctx.globalAlpha = 1 - (this.place - 2); if (ctx.globalAlpha > .02) this.tiles(ctx, this.layer(v, 'mid', 2, .3)); ctx.globalAlpha = Math.max(0, this.place - 2); if (ctx.globalAlpha > .02) this.tiles(ctx, this.layer(v, 'mid', 3, .3)); ctx.globalAlpha = 1; }
       this.water(ctx, v, r0.horizon);
     } else {
-      for (const [name, p] of [['mid', .34], ['near', .8]]) {
-        // The harbour comes in from the right, the city stays behind.
-        let edge = Infinity;
-        if (this.edge) edge = this.edge[name] ??= this.seam(name, this.row(v, p).to + 30);
-        this.tiles(ctx, v, name, 0, p, -Infinity, edge);
-        if (edge < Infinity) this.tiles(ctx, v, name, 1, p, edge, Infinity, edge + 11);
-        if (name === 'mid') { const r = this.row(v, p), q = this.row(v, .8); if (r.y < ch) { ctx.fillStyle = Art.grad(ctx, r.y, Math.max(r.y + 10, q.y), this.place > .5 ? ['#2a4678', '#1d2c5c'] : ['#55307e', '#35205e']); ctx.fillRect(0, r.y - 2, cw, Math.min(ch, q.y) - r.y + 4); } }
-      }
+      const [mid, near] = rows, r = this.row(v, .34), q = this.row(v, .8);
+      roofs.fill(ch); for (const l of near) this.hide(l, roofs);
+      for (const l of mid) this.tiles(ctx, l, roofs);
+      if (r.y < ch) { ctx.fillStyle = Art.grad(ctx, r.y, Math.max(r.y + 10, q.y), this.place > .5 ? ['#2a4678', '#1d2c5c'] : ['#55307e', '#35205e']); ctx.fillRect(0, r.y - 2, cw, Math.min(ch, q.y) - r.y + 4); }
+      for (const l of near) this.tiles(ctx, l);
       this.street(ctx, v);
     }
     // The beam lights up everything behind it.
-    if (v.q.fire > .02 || v.q.glow > .02) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, v.q.fire * .5 + v.q.glow * .1); const g = ctx.createRadialGradient(v.px(1500), v.py(1700), 0, v.px(1500), v.py(1700), 2600 * v.s); g.addColorStop(0, '#7ff0ff'); g.addColorStop(.5, '#2a7fd0'); g.addColorStop(1, '#0a2060'); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    if (v.q.fire > .02 || v.q.glow > .02) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, v.q.fire * .5 + v.q.glow * .1); let g = '#1f62a8'; if (!Pace.low) { g = ctx.createRadialGradient(v.px(1500), v.py(1700), 0, v.px(1500), v.py(1700), 2600 * v.s); g.addColorStop(0, '#7ff0ff'); g.addColorStop(.5, '#2a7fd0'); g.addColorStop(1, '#0a2060'); } ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   }
   tone(key, i) {
     const a = Math.floor(this.place), k = this.place - a, hex = w => [1, 3, 5].map(q => parseInt(w.slice(q, q + 2), 16)), A = hex(Art.PLACES[a][key][i]), B = hex(Art.PLACES[Math.min(3, a + 1)][key][i]);
@@ -2901,7 +2989,7 @@ class Stage {
     if (v.wet) return;
     const { t, m } = v;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 4; i += Pace.low ? 2 : 1) {
       const x = -1700 + i * 1150 - (v.D * .5 % 600), a = Math.sin(t * (.35 + i * .07) + i * 2) * .5, len = 3400;
       ctx.save(); ctx.translate(x, 0); ctx.rotate(a); const g = ctx.createLinearGradient(0, 0, 0, -len); g.addColorStop(0, 'rgba(190,220,255,.24)'); g.addColorStop(1, 'rgba(190,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-230, -len); ctx.lineTo(230, -len); ctx.lineTo(14, 0); ctx.fill(); ctx.restore();
     }
@@ -3016,7 +3104,7 @@ class Stage {
     if (o.balloons) { ctx.save(); ctx.translate(2, -40); Art.balloons(ctx, t, 1.15); ctx.restore(); }
     if (o.turn) ctx.rotate(o.turn);
     ctx.scale(BODY * o.sx, BODY * o.sy);
-    if (o.xray) Art.xray(ctx, p.look); else Art.climber(ctx, p.look, o);
+    if (o.xray) Art.xray(ctx, p.look); else Art.figure(ctx, p.look, o);
     if (o.mode === 'flag') { ctx.translate(16.4, -4); ctx.rotate(.1); Art.flag(ctx, t, '#ff4f8a'); }
     ctx.restore();
     if (o.mood === 'dizzy') for (let i = 0; i < 3; i++) { const b = t * 6 + i * Art.TAU / 3; Art.star(ctx, X + Math.cos(b) * 24, -y - 30 + Math.sin(b) * 6, 6, '#ffe45c', b); }
@@ -3043,7 +3131,7 @@ class Stage {
       if (g.x < v.L - 200 || g.x > v.R + 200) continue;
       if (!g.swim && (g.down || g.vy < 0 && g.y < 1000)) { ctx.save(); ctx.translate(g.down ? g.x : g.x + g.vx * .1, -14); Art.cushion(ctx, 170, g.down ? Math.max(0, 1 - g.down * 3) : 0); ctx.restore(); }
       ctx.save(); ctx.translate(g.x, -g.y); ctx.rotate(g.swim ? Math.sin(t * 4 + g.x) * .2 : g.rot * .6); ctx.scale(1.4, 1.4);
-      Art.climber(ctx, g.look, { mode: g.swim ? 'win' : g.down ? 'float' : 'fall', mood: g.down ? 'dizzy' : 'fear', t: g.t * .7, dir: 1 }); ctx.restore();
+      Art.figure(ctx, g.look, { mode: g.swim ? 'win' : g.down ? 'float' : 'fall', mood: g.down ? 'dizzy' : 'fear', t: g.t * .7, dir: 1 }); ctx.restore();
     }
     let n = 0;
     for (const p of m.players) {
@@ -3199,7 +3287,7 @@ class Stage {
     for (const b of this.bubbles) {
       if (b.t < 0) continue;
       const k = Math.min(1, b.t * 3);
-      ctx.save(); ctx.translate(b.x, -b.y); ctx.scale(k, k); ctx.save(); ctx.rotate(Math.sin(b.t * 1.4 + b.seed) * .3); ctx.scale(1.15, 1.15); Art.climber(ctx, b.look, { mode: 'float', mood: b.t % 3 < 1.4 ? 'dizzy' : 'happy', t: b.t + b.seed, dir: 1 }); ctx.restore(); Art.bubble(ctx, b.r, b.t + b.seed); ctx.restore();
+      ctx.save(); ctx.translate(b.x, -b.y); ctx.scale(k, k); ctx.save(); ctx.rotate(Math.sin(b.t * 1.4 + b.seed) * .3); ctx.scale(1.15, 1.15); Art.figure(ctx, b.look, { mode: 'float', mood: b.t % 3 < 1.4 ? 'dizzy' : 'happy', t: b.t + b.seed, dir: 1 }); ctx.restore(); Art.bubble(ctx, b.r, b.t + b.seed); ctx.restore();
     }
   }
 
@@ -3384,7 +3472,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -3882,8 +3971,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -3893,9 +3985,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

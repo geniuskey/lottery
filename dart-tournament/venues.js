@@ -155,13 +155,14 @@ const Venues = (() => {
     c.globalAlpha = 1;
   }
   let halls = {}, size = '';
-  function hall(name, w, h) {
-    const key = Math.round(w)+'x'+Math.round(h);
+  // Painted in screen pixels, so it is copied and never scaled.
+  function hall(name, w, h, k=1.25) {
+    const key = [w,h,k].join();
     if (key !== size) { size = key; halls = {}; }
     if (!halls[name]) {
-      const canvas = halls[name] = document.createElement('canvas'), k = 1.25;
-      canvas.width = Math.ceil(w*k); canvas.height = Math.ceil(h*k);
-      const c = canvas.getContext('2d');
+      const canvas = halls[name] = document.createElement('canvas');
+      canvas.width = Math.round(w*k); canvas.height = Math.round(h*k);
+      const c = canvas.getContext('2d',{alpha:false});
       c.scale(k,k);
       painters[name](c,w,h,chance(name.length*977+13));
       // Quieter towards the edges, where names and scores are written.
@@ -170,6 +171,14 @@ const Venues = (() => {
       c.fillStyle = g; c.fillRect(0,0,w,h);
     }
     return halls[name];
+  }
+  let light;
+  function lamp() {
+    if (light) return light;
+    light = document.createElement('canvas'); light.width = light.height = 128;
+    const c = light.getContext('2d'), g = c.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgb(255,196,96)'); g.addColorStop(1,'rgba(255,196,96,0)'); c.fillStyle = g; c.fillRect(0,0,128,128);
+    return light;
   }
   // What moves in the hall.
   function live(c, name, w, h, t) {
@@ -189,7 +198,7 @@ const Venues = (() => {
       c.save(); c.translate(x,y); c.rotate(Math.sin(t)*.14); c.fillStyle = '#3f6fd0'; for (const s of [-1,1]) c.fillRect(s*34*u-(s < 0 ? 40*u : 0),-10*u,40*u,20*u); c.fillStyle = '#e8ecf6'; c.beginPath(); c.roundRect(-26*u,-14*u,52*u,28*u,8*u); c.fill(); c.fillStyle = '#ff8a2a'; c.fillRect(-4*u,-28*u,8*u,14*u); c.restore();
       const k = (t*.16)%1; if (k < .13) { const p = k/.13; c.strokeStyle = '#fff'; c.globalAlpha = Math.sin(p*Math.PI); c.lineWidth = 3*u; c.beginPath(); c.moveTo(w*(.75-p*.3),h*(.05+p*.2)); c.lineTo(w*(.75-p*.3)+70*u,h*(.05+p*.2)-46*u); c.stroke(); c.globalAlpha = 1; }
     } else if (name === 'pub') {
-      for (const [i,x] of [.1,.32,.68,.9].entries()) { const g = c.createRadialGradient(w*x,h*.14,0,w*x,h*.14,150*u); g.addColorStop(0,`rgba(255,196,96,${.22+.07*Math.sin(t*3+i*2)})`); g.addColorStop(1,'rgba(255,196,96,0)'); c.fillStyle = g; c.fillRect(w*x-150*u,h*.14-150*u,300*u,300*u); }
+      for (const [i,x] of [.1,.32,.68,.9].entries()) { c.globalAlpha = .22+.07*Math.sin(t*3+i*2); c.drawImage(lamp(),w*x-150*u,h*.14-150*u,300*u,300*u); }
       c.fillStyle = '#ffe9b0';
       for (let i=0;i<26;i++) { c.globalAlpha = .18+.16*Math.sin(t+i); c.beginPath(); c.arc((i*173+t*9)%w,h*(.12+(i*37%60)/100)+Math.sin(t*.7+i)*12*u,1.8*u,0,TAU); c.fill(); }
       c.globalAlpha = 1;

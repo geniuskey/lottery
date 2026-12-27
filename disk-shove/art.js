@@ -334,25 +334,29 @@ const DiskArt = (() => {
   // is filled in from behind, so front notches show a wall and back notches show the sky.
   const SECTOR = tau / DiskBattle.SECTORS,
     INNER = DiskBattle.radius - DiskBattle.BITE;
-  let broken, brokenMask;
+  let broken = null,
+    brokenKey;
   function wedge(c, i, inner = INNER, outer = 492) {
     c.beginPath();
     c.ellipse(0, 0, outer, outer * tilt, 0, i * SECTOR, (i + 1) * SECTOR);
     c.ellipse(0, 0, inner, inner * tilt, 0, (i + 1) * SECTOR, i * SECTOR, true);
     c.closePath();
   }
-  function deckWith(sectors) {
-    let mask = 0;
+  // `need` is the size on the screen. The next larger of a few sizes is painted, so that a
+  // moving camera does not repaint it all the time. At rest it is painted at just that size.
+  function deckWith(sectors, need, exact) {
+    let mask = 0,
+      k = 2;
+    while (k / 1.2 >= need && k > 0.3) k /= 1.2;
+    if (exact) k = need;
     sectors.forEach((s, i) => (mask |= s.gone ? 1 << i : 0));
-    if (!mask) return platform();
-    if (mask === brokenMask) return broken;
-    brokenMask = mask;
-    broken ??= canvas(2160, 1580);
+    if (mask + '/' + k === brokenKey) return broken;
+    brokenKey = mask + '/' + k;
+    broken = canvas(Math.ceil(1080 * k), Math.ceil(790 * k));
     const c = broken.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'copy';
-    c.drawImage(platform(), 0, 0);
-    c.setTransform(2, 0, 0, 2, 1080, 720);
+    c.drawImage(platform(), 0, 0, broken.width, broken.height);
+    if (!mask) return broken;
+    c.setTransform(k, 0, 0, k, 540 * k, 360 * k);
     c.globalCompositeOperation = 'destination-out';
     const gone = sectors.flatMap((s, i) => (s.gone ? [i] : []));
     for (const i of gone) {
@@ -396,7 +400,7 @@ const DiskArt = (() => {
     ]) {
       c.lineWidth = width;
       c.strokeStyle = c.shadowColor = tint;
-      c.shadowBlur = blur;
+      c.shadowBlur = (blur * k) / 2;
       for (const i of gone) {
         const [a, b] = [i * SECTOR, (i + 1) * SECTOR],
           at = (r, t) => [r * Math.cos(t), r * tilt * Math.sin(t)];

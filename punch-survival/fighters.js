@@ -462,11 +462,23 @@ const Fighters = (() => {
       [light, width - 4, -0.6],
     ]) {
       ctx.fillStyle = p[color];
+      let left, right, top, bottom;
       for (let i = 0; i <= steps; i++) {
         const x = Math.round(x1 + ((x2 - x1) * i) / steps - w / 2),
           y = Math.round(y1 + ((y2 - y1) * i) / steps - w / 2 + offset);
-        ctx.fillRect(x, y, w, w);
+        // Squares in one row or column make a single bar.
+        if (i && ((x === left && x === right) || (y === top && y === bottom))) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+          continue;
+        }
+        if (i) ctx.fillRect(left, top, right - left + w, bottom - top + w);
+        left = right = x;
+        top = bottom = y;
       }
+      ctx.fillRect(left, top, right - left + w, bottom - top + w);
     }
   }
   // Pixel flames without any state: every square follows its own little loop.

@@ -390,7 +390,9 @@
     tell(e);
     if (!QA && !reduced.matches && crew < 10 && e.kind === 'hit' && e.heavy) freeze = Math.max(freeze, 0.04);
   }
+  Pace.watch(resize);
   function loop(now) {
+    Pace.tick(now);
     let dt = previous ? clamp((now - previous) / 1000, 0, 0.1) : 0,
       moved = 0;
     previous = now;

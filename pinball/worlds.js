@@ -46,6 +46,19 @@ const Brush = (() => {
     g.fillRect(x - r, y - r, r * 2, r * 2);
     g.globalAlpha = before;
   }
+  // The same light from a small image: far cheaper where it is needed in every frame.
+  const halos = new Map();
+  function halo(g, x, y, r, color, alpha = 1) {
+    let image = halos.get(color);
+    if (!image) {
+      halos.set(color, (image = sheet(128, 128)));
+      glow(image.getContext('2d'), 64, 64, 64, color);
+    }
+    const before = g.globalAlpha;
+    g.globalAlpha = before * alpha;
+    g.drawImage(image, x - r, y - r, r * 2, r * 2);
+    g.globalAlpha = before;
+  }
   function path(g, points) {
     g.beginPath();
     for (let i = 0; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
@@ -65,12 +78,12 @@ const Brush = (() => {
     g.fillStyle = fill;
     g.fill();
   }
-  return { TAU, sheet, fade, dot, star, glow, path, gear };
+  return { TAU, sheet, fade, dot, star, glow, halo, path, gear };
 })();
 
 const Worlds = (() => {
   const { W, H, CX, SIDE, FUNNEL, pegs } = Pinball;
-  const { TAU, sheet, fade, dot, star, glow, path, gear } = Brush;
+  const { TAU, sheet, fade, dot, star, glow, halo, path, gear } = Brush;
   const K = innerWidth < 600 ? 1.5 : 2;
   const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -569,16 +582,18 @@ const Worlds = (() => {
   // ------------------------------------------------------------ behind the table
   let rooms = {},
     size = '';
-  function room(name, w, h) {
-    if (size !== w + 'x' + h) {
-      size = w + 'x' + h;
+  // Painted in the pixels of the screen, so it is copied and never scaled.
+  function room(name, w, h, k) {
+    if (size !== [w, h, k].join()) {
+      size = [w, h, k].join();
       rooms = {};
     }
     if (rooms[name]) return rooms[name];
     const skin = skins[name],
-      image = (rooms[name] = sheet(Math.ceil(w), Math.ceil(h))),
-      g = image.getContext('2d'),
+      image = (rooms[name] = sheet(Math.round(w * k), Math.round(h * k))),
+      g = image.getContext('2d', { alpha: false }),
       rand = chance(5);
+    g.scale(k, k);
     g.fillStyle = fade(g.createLinearGradient(0, 0, 0, h), ...skin.room);
     g.fillRect(0, 0, w, h);
     if (name === 'sea')
@@ -980,7 +995,7 @@ const Worlds = (() => {
         const a = (i * TAU) / 28,
           on = (i + Math.floor(t * 8)) % 4 < 2;
         dot(g, CX + Math.cos(a) * 262, 350 + Math.sin(a) * 262, 4, on ? '#fff6b8' : '#8a3a2a');
-        if (on) glow(g, CX + Math.cos(a) * 262, 350 + Math.sin(a) * 262, 16, '#fff0a0', 0.6);
+        if (on) halo(g, CX + Math.cos(a) * 262, 350 + Math.sin(a) * 262, 16, '#fff0a0', 0.6);
       }
       for (let i = 0; i < 34; i++) {
         const y = ((i * 97 + t * (70 + (i % 5) * 16)) % 640) + 40,

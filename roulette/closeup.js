@@ -41,7 +41,7 @@ class Closeup {
   resize() {
     if (!this.on) return;
     const area = this.canvas.parentElement;
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = Math.min(2, devicePixelRatio || 1) * Pace.quality;
     this.w = area.clientWidth;
     this.h = area.clientHeight;
     this.canvas.width = Math.round(this.w * dpr);

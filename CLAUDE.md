@@ -238,6 +238,20 @@ const { names, labels, total, overflow } = Roster.parse(textarea.value, MAX);
 - **측정**: 방문당 첫 추첨(`draw_start`)과 결과 복사(`share`)를 GA4로 보냅니다. 참가 인원수만 보내고 이름은 절대 보내지 않습니다.
 - 고친 뒤에는 `node scripts/check_play.cjs`(Playwright 필요)를 실행합니다. 모든 게임을 끝까지 진행해 봅니다. `BROWSER=webkit`을 앞에 붙이면 Safari 엔진으로 확인합니다.
 
+## 느린 PC 대응 (공통)
+`assets/pace.js`가 맡습니다. 프레임이 밀리면 캔버스 해상도를 단계별로 낮추고, 게임별로 결과를 사흘 동안 기억합니다. 캔버스로 그리는 게임은 `roster.js` 다음에 불러와 세 곳에 연결합니다.
+
+```javascript
+const dpr = Math.min(2, devicePixelRatio || 1) * Pace.quality; // 캔버스 크기를 정할 때
+Pace.watch(() => stage.resize());                              // 단계가 바뀔 때 캔버스를 다시 맞춤
+function loop(now) { Pace.tick(now); /* … */ }                 // 프레임 루프 맨 앞
+```
+
+- 그래픽 가속이 없는 PC에서는 화면을 덮는 그림과 그라데이션, 수백 개의 선과 면으로 그리는 캐릭터가 가장 느립니다. 움직이지 않는 배경은 불투명 캔버스 하나에 미리 그려 두고, 여러 명이 나오는 캐릭터는 스프라이트로 만들어 재사용합니다.
+- `shadowBlur`, `ctx.filter`, 캔버스 위에 겹친 `backdrop-filter`는 매 프레임 쓰지 않습니다.
+- `Pace.low`가 참이면 비네트나 배경 입자처럼 없어도 되는 연출을 줄입니다. 캐릭터와 이름은 줄이지 않습니다.
+- `node --test scripts/test_pace.cjs`가 조절 규칙과 게임별 연결을 확인합니다.
+
 ## 자동 테스트
 `main` 푸시와 PR마다 GitHub Actions(`tests.yml`)가 `scripts/test_*.cjs`와 `scripts/check_*.cjs`를 모두 실행합니다. 같은 이름 형식으로 만든 새 파일도 자동으로 포함됩니다. 실패해도 사이트 배포는 막지 않으므로 푸시한 뒤 결과를 확인합니다.
 

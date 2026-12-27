@@ -885,6 +885,7 @@
   }
 
   function frame(now) {
+    Pace.tick(now);
     const dt = Math.max(0, Math.min(100, now - (lastFrame ?? now)));
     lastFrame = now;
     const running = phase === 'DRAW';

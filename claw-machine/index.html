@@ -166,7 +166,7 @@ option{background:#0b2d36}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#0d4a58;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;padding:14px 16px;pointer-events:none}
-.chip{background:#062129d1;border:2px solid #fff3dc5c;border-radius:22px;backdrop-filter:blur(8px)}
+.chip{background:#062129d1;border:2px solid #fff3dc5c;border-radius:22px}
 .score{display:grid;gap:8px;justify-items:start}
 #wins{display:grid;gap:5px;justify-items:start}
 #wins li{display:flex;align-items:center;gap:7px;max-width:190px;height:36px;padding:0 13px 0 5px;border-radius:18px;background:var(--butter);border:2.5px solid var(--ink);color:var(--ink);font:400 .98rem/1 var(--big);animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
@@ -411,6 +411,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1318,15 +1319,22 @@ const Art = (() => {
   }
 
   // ---------------------------------------------------------------- the giants outside the glass
-  function giant(c, kind, t, gaze, mood) {
+  // part 1 is everything that stays the same between two looks, part 2 the eyes on top of it.
+  function giant(c, kind, t, gaze, mood, part = 0) {
     c.lineJoin = c.lineCap = 'round';
     const joy = mood === 'joy', sad = mood === 'sad', gx = gaze[0], gy = gaze[1];
     const eye = (x, y, r, slit) => {
+      if (part === 1) return;
       if (joy) { c.strokeStyle = INK; c.lineWidth = r * .34; c.beginPath(); c.arc(x, y + r * .4, r * .8, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); return; }
       c.fillStyle = '#fffdf5'; c.strokeStyle = INK; c.lineWidth = r * .18; c.beginPath(); c.ellipse(x, y, r, r * (sad ? .8 : 1.08), 0, 0, TAU); c.fill(); c.stroke();
       c.fillStyle = INK; c.beginPath(); c.ellipse(x + gx * r * .42, y + gy * r * .42, r * (slit ? .3 : .52), r * (slit ? .78 : .58), 0, 0, TAU); c.fill();
       c.fillStyle = '#fff'; c.beginPath(); c.arc(x + gx * r * .42 - r * .14, y + gy * r * .42 - r * .2, r * .17, 0, TAU); c.fill();
     };
+    const specs = () => { c.strokeStyle = INK; c.lineWidth = 7; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 44, 8, 34, 0, TAU); c.fillStyle = `rgba(255,255,255,${.24 + .16 * Math.sin(t * 1.300)})`; c.fill(); c.stroke(); } c.beginPath(); c.moveTo(-11, 6); c.lineTo(11, 6); c.stroke(); };
+    if (part === 2) {
+      if (kind === 'cat') { eye(-56, -14, 30, true); eye(56, -14, 30, true); } else if (kind === 'octopus') { eye(-48, -12, 28); eye(48, -12, 28); } else { eye(-42, 8, 22); eye(42, 8, 22); if (kind === 'girl') { specs(); if (!sad) { c.fillStyle = '#9fe2ff'; c.beginPath(); c.ellipse(24, 78 + Math.sin(t * 2) * 5, 5, 11, 0, 0, TAU); c.fill(); } } }
+      return;
+    }
     if (kind === 'cat') {
       const fur = [255, 170, 84], stripe = '#d9772e';
       for (const s of [-1, 1]) { c.save(); c.scale(s, 1); felt(c, shape('M46-84L112-158C126-118 128-80 118-48Z'), fur, { line: 5 }); felt(c, shape('M70-92L106-130C112-108 113-88 108-66Z'), [255, 150, 160], { line: 0, dark: 0 }); c.restore(); }
@@ -1357,11 +1365,11 @@ const Art = (() => {
       }
       else { felt(c, shape('M-112-30C-116-104-66-138 0-138C66-138 116-104 112-30C70-46-70-46-112-30Z'), [64, 176, 164], { line: 5 }); felt(c, shape('M-120-34C-70-56 70-56 120-34C142-26 142-10 122-14C70-30-70-30-122-14C-142-10-142-26-120-34Z'), [255, 212, 84], { line: 5 }); star(c, 0, -92, 21, '#fff6d8', 0, 7); }
       eye(-42, 8, 22); eye(42, 8, 22);
-      if (girl) { c.strokeStyle = INK; c.lineWidth = 7; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 44, 8, 34, 0, TAU); c.fillStyle = `rgba(255,255,255,${.24 + .16 * Math.sin(t * 1.300)})`; c.fill(); c.stroke(); } c.beginPath(); c.moveTo(-11, 6); c.lineTo(11, 6); c.stroke(); }
+      if (girl && !part) specs();
       c.fillStyle = 'rgba(255,110,120,.45)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 74, 42, 17, 11, 0, 0, TAU); c.fill(); }
       if (sad) { c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(0, 78, 18, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
       else felt(c, shape(joy ? 'M-34 48C-28 92 28 92 34 48Z' : 'M-20 54C-14 78 14 78 20 54Z'), [176, 44, 70], { line: 5, dark: 0 });
-      if (girl && !sad) { c.fillStyle = '#9fe2ff'; c.beginPath(); c.ellipse(24, 78 + Math.sin(t * 2) * 5, 5, 11, 0, 0, TAU); c.fill(); }
+      if (girl && !sad && !part) { c.fillStyle = '#9fe2ff'; c.beginPath(); c.ellipse(24, 78 + Math.sin(t * 2) * 5, 5, 11, 0, 0, TAU); c.fill(); }
     }
   }
 
@@ -1503,7 +1511,11 @@ const Art = (() => {
     c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); for (const x of [-52, -34, -16]) { c.moveTo(x, -20); c.lineTo(x + 10, -2); } c.stroke();
   }
   function coin(c, r, text) {
-    felt(c, oval(0, 0, r, r), [255, 196, 48], { line: r * .035, dx: -r * .05, dy: -r * .06, dark: .1 });
+    // The coin grows far beyond the screen, so its shade is a lens on top of a dark disc instead of a clip.
+    const far = r * Math.hypot(.05, .06), turn = Math.atan2(-.06, -.05), half = Math.acos(far / 2 / r), gold = [255, 196, 48];
+    c.fillStyle = css(mix(gold, DARK, .16)); c.fill(oval(0, 0, r, r));
+    c.fillStyle = css(gold); c.beginPath(); c.arc(0, 0, r, turn - half, turn + half); c.arc(-r * .05, -r * .06, r, turn + Math.PI - half, turn + Math.PI + half); c.fill();
+    c.strokeStyle = INK; c.lineWidth = r * .035; c.stroke(oval(0, 0, r, r));
     c.strokeStyle = '#d98a14'; c.lineWidth = r * .03; c.setLineDash([r * .05, r * .05]); c.beginPath(); c.arc(0, 0, r * .85, 0, TAU); c.stroke(); c.setLineDash([]);
     star(c, 0, text ? -r * .2 : 0, r * .42, '#fff2b0', 0, r * .06);
     if (text) { c.font = r * .24 + 'px Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = r * .07; c.strokeStyle = '#fff6cc'; c.strokeText(text, 0, r * .45); c.fillStyle = '#9a4a10'; c.fillText(text, 0, r * .45); }
@@ -1521,11 +1533,9 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.pictures = new Map();
-    this.sprites = new Map();
+    this.sprites = new Map(); this.recent = new Map(); this.bytes = 0;
     this.cam = { x: 300, y: -200, s: 1 };
     this.reset();
   }
@@ -1547,23 +1557,13 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    this.tags.clear(); this.sprites.clear();
+    this.tags.clear(); this.sprites.clear(); this.recent.clear(); this.bytes = 0;
+    this.red = null;
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
   }
   picture(key, paint) {
     let c = this.pictures.get(key);
@@ -1588,8 +1588,8 @@ class Stage {
     this.key = key;
     return this.set = {
       back: layer(0, -m.H, m.W, m.H + 30, c => { Art.back(c, m.place, m.W, m.H); }),
-      rear: layer(0, -60, m.W, 100, c => Art.bed(c, m.place, ClawMachine.WALL, m.W, false)),
-      front: layer(0, -60, m.W, 100, c => Art.bed(c, m.place, ClawMachine.WALL, m.W, true)),
+      rear: layer(0, -30, m.W, 72, c => Art.bed(c, m.place, ClawMachine.WALL, m.W, false)),
+      front: layer(0, -16, m.W, 58, c => Art.bed(c, m.place, ClawMachine.WALL, m.W, true)),
       cabinet: layer(-110, -m.H - 110, m.W + 220, m.H + 320, c => Art.cabinet(c, m.place, m.W, m.H, this.exit(m)))
     };
   }
@@ -1762,21 +1762,31 @@ class Stage {
   }
   // A crowd is stamped from ready pictures, whoever matters is drawn afresh.
   stamp(ctx, look, o, s, still) {
-    const beat = still ? 0 : Math.floor(o.t * 6) % 4, up = o.gaze[1] < -.3, side = Math.abs(o.gaze[0]) < .3 ? 0 : Math.sign(o.gaze[0]), key = look.id + o.mood + o.arms + o.legs + beat + up + side, k = Math.min(3, s * this.dpr);
+    // Hanging arms move so little that one picture will do, apart from a blink.
+    const lazy = o.arms === 'idle' && o.legs === 'stand' && o.mood !== 'cry', wink = lazy && o.mood === 'calm' && (o.t * .37 + look.id * .31) % 1 < .035;
+    const beat = still || lazy ? 0 : Math.floor(o.t * 6) % 4, eyes = !['happy', 'grit', 'cry'].includes(o.mood), up = eyes && o.gaze[1] < -.3, side = !eyes || Math.abs(o.gaze[0]) < .3 ? 0 : Math.sign(o.gaze[0]);
+    const key = look.id + o.mood + o.arms + o.legs + beat + up + side + wink, k = Math.min(3, s * this.dpr);
     let c = this.sprites.get(key);
-    // A few new pictures per frame are enough; until then the last one will do.
-    if (!c && this.fresh > 10) c = this.sprites.get(look.id);
-    if (!c) {
-      this.fresh++;
-      if (this.sprites.size > 700) this.sprites.clear();
-      c = Art.surface(130 * k, 140 * k);
-      const x = c.getContext('2d');
-      x.scale(k, k); x.translate(65, 86);
-      Art.doll(x, look, { ...o, t: beat / 6 + look.id, gaze: [side * .8, up ? -.8 : .3], flap: 0 });
-      this.sprites.set(key, c);
-    }
-    this.sprites.set(look.id, c);
-    ctx.drawImage(c, -65, -86, 130, 140);
+    if (!c || c.k < k * .95) {
+      const old = c || this.recent.get(look.id);
+      // A few new pictures per frame are enough; until then the last one will do.
+      if (old && this.fresh > 3) c = old;
+      else {
+        this.fresh++;
+        if (c) this.bytes -= c.width * c.height * 4;
+        const zoom = Math.min(3, k * 1.2), x0 = look.kind === 'elephant' ? 50 : lazy ? 38 : 48, y0 = { bunny: 74, unicorn: 62, fox: 58 }[look.kind] || 54;
+        c = Object.assign(Art.surface(x0 * 2 * zoom, (y0 + 50) * zoom), { k: zoom, x0, y0 });
+        const x = c.getContext('2d');
+        x.scale(zoom, zoom); x.translate(x0, y0);
+        // The clock of the picture decides about the blink too.
+        Art.doll(x, look, { ...o, t: lazy ? ((wink ? .01 : .5) - look.id * .31 % 1 + 1) % 1 / .37 : beat / 6 + look.id, gaze: [side * .8, up ? -.8 : .3], flap: 0 });
+        this.bytes += c.width * c.height * 4;
+        this.sprites.set(key, c);
+        for (const [first, o] of this.sprites) { if (this.bytes < 4e7) break; this.sprites.delete(first); this.bytes -= o.width * o.height * 4; }
+      }
+    } else { this.sprites.delete(key); this.sprites.set(key, c); }
+    if (!wink) this.recent.set(look.id, c);
+    ctx.drawImage(c, -c.x0, -c.y0, c.width / c.k, c.height / c.k);
   }
   person(ctx, m, p, lerp, crowded, scale = 1) {
     const o = this.pose(m, p), x = lerp(p.ox ?? p.x, p.x), y = lerp(p.oy ?? p.y, p.y), sp = Math.min(1, Math.hypot(p.vx, p.vy) / 1500);
@@ -1786,7 +1796,7 @@ class Stage {
     ctx.translate(x, y + (p.state === 'pile' ? 4 + (1 - sq) * 30 : 0));
     ctx.rotate(p.a);
     ctx.scale(scale * (2 - sq) * (1 - sp * .1), scale * sq * (1 + sp * .12));
-    if (crowded && p.state === 'pile') this.stamp(ctx, p.look, o, this.cam.s, p.above); else Art.doll(ctx, p.look, o);
+    if (p.state === 'pile' && (crowded || p.ground && o.arms === 'idle')) this.stamp(ctx, p.look, o, this.cam.s, p.above); else Art.doll(ctx, p.look, o);
     ctx.restore();
   }
 
@@ -1804,10 +1814,17 @@ class Stage {
     // Room
     const room = this.picture('room' + m.place, () => Art.room(m.place)), rs = Math.max(cw / 1600, ch / 1000) * (1.04 + .1 * (this.cam.s * (m.H + 230) / h - 1)), px = Math.max(-.5, Math.min(.5, (this.cam.x / m.W - .5) * .3));
     const rw = 1600 * rs, rh = 1000 * rs;
-    ctx.drawImage(room, Math.max(cw - rw, Math.min(0, (cw - rw) / 2 - px * cw * .2)) + 0, Math.max(ch - rh, Math.min(0, (ch - rh) * .7)), rw, rh);
+    const X = Math.max(cw - rw, Math.min(0, (cw - rw) / 2 - px * cw * .2)), Y = Math.max(ch - rh, Math.min(0, (ch - rh) * .7));
+    // Only what shows around the machine: the inside of the glass and the front panel are painted over anyway.
+    const wall = (x0, y0, x1, y1) => { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cw, x1); y1 = Math.min(ch, y1); if (x1 > x0 && y1 > y0) ctx.drawImage(room, (x0 - X) / rs, (y0 - Y) / rs, (x1 - x0) / rs, (y1 - y0) / rs, x0, y0, x1 - x0, y1 - y0); };
+    const rows = [-1e5, -m.H + 3, 26, 180, 1e5].map(y => Math.round(at(0, y)[1]));
+    wall(0, rows[0], cw, rows[1]);
+    for (const [i, side] of [[1, -3], [2, 33]]) { wall(0, rows[i], Math.round(at(-side, 0)[0]), rows[i + 1]); wall(Math.round(at(m.W + side, 0)[0]), rows[i], cw, rows[i + 1]); }
+    wall(0, rows[3], cw, rows[4]);
     world();
     // Machine, back to front
     const put = l => ctx.drawImage(l.s, l.x, l.y, l.w, l.h);
+    const piece = (l, x0, y0, x1, y1) => { const k = l.s.width / l.w; ctx.drawImage(l.s, (x0 - l.x) * k, (y0 - l.y) * k, (x1 - x0) * k, (y1 - y0) * k, x0, y0, x1 - x0, y1 - y0); };
     ctx.fillStyle = 'rgba(12,8,30,.34)'; ctx.beginPath(); ctx.ellipse(m.W / 2, 204, m.W * .62, 26, 0, 0, Art.TAU); ctx.fill();
     ctx.save(); ctx.beginPath(); ctx.rect(0, -m.H, m.W, m.H + 40); ctx.clip();
     put(set.back);
@@ -1835,7 +1852,11 @@ class Stage {
     if (m.place === 'cat') { ctx.fillStyle = 'rgba(20,24,96,.17)'; ctx.fillRect(0, -m.H, m.W, m.H + 40); }
     ctx.fillStyle = 'rgba(255,255,255,.09)'; for (const [a, b] of [[.12, 60], [.3, 22], [.78, 90]]) { const x = m.W * a; ctx.beginPath(); ctx.moveTo(x + 90, -m.H); ctx.lineTo(x + 90 + b, -m.H); ctx.lineTo(x - 130 + b, 10); ctx.lineTo(x - 130, 10); ctx.fill(); }
     ctx.restore();
-    put(set.cabinet);
+    // The cabinet is a frame, so its empty middle is left out.
+    const out = m.place === 'ramen' ? 108 : 32;
+    piece(set.cabinet, -48, -m.H - 98, m.W + 48, -m.H + 12);
+    piece(set.cabinet, -out, -m.H + 12, 4, 8); piece(set.cabinet, m.W - 4, -m.H + 12, m.W + out, 8);
+    piece(set.cabinet, -48, 8, m.W + 48, 204);
     this.pit(ctx, m, t);
     this.bulbs(ctx, m, t, place);
     this.tray(ctx, m, t);
@@ -1854,7 +1875,10 @@ class Stage {
     const y = -m.H * .52 + Math.sin(this.time * 1.4) * 5, lunge = butt && ['butt'].includes(ClawMachine.PLACES[m.place].hazard) ? (butt.hit ? Math.max(0, 1 - (butt.t - butt.hit) * 5) * .22 : -Math.min(.14, butt.t * .16)) : 0;
     const d = Math.hypot(aim.x - x, aim.y - y) || 1;
     ctx.save(); ctx.translate(x + (aim.x - x) * .06, y); ctx.scale(k * (1 + lunge), k * (1 + lunge));
-    Art.giant(ctx, place.giant, this.time, [(aim.x - x) / d, (aim.y - y) / d], mood);
+    // Everything but the eyes stays the same, so it is kept as a picture.
+    const g = this.picture('giant' + place.giant + mood, () => { const c = Art.surface(340 * 1.6, 262 * 1.6), q = c.getContext('2d'); q.scale(1.6, 1.6); q.translate(170, 158); Art.giant(q, place.giant, 0, [0, 0], mood, 1); return c; });
+    ctx.drawImage(g, -170, -158, 340, 262);
+    Art.giant(ctx, place.giant, this.time, [(aim.x - x) / d, (aim.y - y) / d], mood, 2);
     ctx.restore();
     // Behind the rear glass everything is a shade further away.
     ctx.fillStyle = place.glass; ctx.fillRect(0, -m.H, m.W, m.H + 30);
@@ -2039,7 +2063,10 @@ class Stage {
   }
   overlay(ctx, m, cw, ch, t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (this.alarm > .02) { const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .36, cw / 2, ch / 2, Math.hypot(cw, ch) * .56); g.addColorStop(0, 'rgba(255,30,60,0)'); g.addColorStop(1, `rgba(255,30,60,${.62 * this.alarm * (.55 + .45 * Math.sin(t * 19))})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
+    if (this.alarm > .02) {
+      if (!this.red) { this.red = Art.surface(cw, ch); const q = this.red.getContext('2d'), g = q.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .36, cw / 2, ch / 2, Math.hypot(cw, ch) * .56); g.addColorStop(0, 'rgba(255,30,60,0)'); g.addColorStop(1, 'rgba(255,30,60,.62)'); q.fillStyle = g; q.fillRect(0, 0, cw, ch); }
+      ctx.globalAlpha = Math.min(1, this.alarm * (.55 + .45 * Math.sin(t * 19))); ctx.drawImage(this.red, 0, 0); ctx.globalAlpha = 1;
+    }
     if (this.bars > .02) {
       if (!this.still) {
         // Focus lines while time runs slow.
@@ -2104,7 +2131,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -2484,8 +2512,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -2495,9 +2526,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

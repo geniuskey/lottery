@@ -15,7 +15,9 @@ const Arena = (() => {
     shake = 0,
     before = 0,
     door = 1,
-    dusk = 0;
+    dusk = 0,
+    floor = null, // The platform at the size of the canvas.
+    wall = null; // The hall behind the girder, already dimmed.
   const cam = { x: 0.5, y: 0.5, z: 1 };
   const foundry = new Image();
   foundry.src = 'foundry.webp';
@@ -31,10 +33,11 @@ const Arena = (() => {
   function resize() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    dpr = Math.min(2, window.devicePixelRatio || 1, 2100 / w);
+    dpr = Math.min(2, window.devicePixelRatio || 1, 2100 / w) * Pace.quality;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.imageSmoothingEnabled = false;
+    floor = wall = null;
   }
   function reset(list) {
     players = list;
@@ -310,7 +313,8 @@ const Arena = (() => {
       case 'blast': {
         const b = m.bombs.find((o) => o.n === e.n);
         // On the girder the blast leaves its mark where the bomb really was.
-        const at = b.at === 'air' ? bombSpot(m, b, 1) : grip(m, m.byId[e.id], 1);
+        // So does one on the floor with nobody left standing.
+        const at = b.at === 'air' || !p ? bombSpot(m, b, 1) : grip(m, m.byId[e.id], 1);
         const s = girder(m) ? beamSize(2) : m.size;
         add('boom', at.x, at.y, e.last ? 1.25 : 0.95, { s: (s * (e.last ? 1.35 : e.giant ? 1.75 : 1.05)) / h });
         if (!girder(m)) marks.push({ ...place(e.x, e.y), k: e.giant ? 1.7 : 1, w, h });
@@ -537,7 +541,20 @@ const Arena = (() => {
 
   // ---------------------------------------------------------------- scenes
   function platform(m, a, t) {
-    if (foundry.complete && foundry.naturalWidth) {
+    const view = ctx.getTransform();
+    if (foundry.complete && foundry.naturalWidth && view.a === dpr) {
+      // Without the camera the picture is copied pixel by pixel.
+      if (!floor) {
+        floor = document.createElement('canvas');
+        floor.width = canvas.width;
+        floor.height = canvas.height;
+        floor.getContext('2d', { alpha: false }).drawImage(foundry, 0, 0, floor.width, floor.height);
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(floor, Math.round(view.e), Math.round(view.f));
+      ctx.restore();
+    } else if (foundry.complete && foundry.naturalWidth) {
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(foundry, 0, 0, w, h);
       // A strip of lava below the picture, for the camera at the front rim.
@@ -602,15 +619,22 @@ const Arena = (() => {
     ctx.fillStyle = '#070618';
     ctx.fillRect(-w, -h, 3 * w, 3 * h);
     if (foundry.naturalWidth) {
-      const H = foundry.naturalHeight * 0.262,
-        W = Math.min(foundry.naturalWidth * 0.62, (H * w) / (h * 0.86));
-      ctx.drawImage(foundry, (foundry.naturalWidth - W) / 2, 0, W, H, 0, 0, w, h * 0.86);
-      const v = ctx.createLinearGradient(0, 0, 0, h * 0.86);
-      v.addColorStop(0, '#050516d8');
-      v.addColorStop(0.55, '#0a0820a0');
-      v.addColorStop(1, '#3a0d1acc');
-      ctx.fillStyle = v;
-      ctx.fillRect(0, 0, w, h * 0.86);
+      if (!wall) {
+        const H = foundry.naturalHeight * 0.262,
+          W = Math.min(foundry.naturalWidth * 0.62, (H * w) / (h * 0.86));
+        wall = document.createElement('canvas');
+        wall.width = Math.round(W);
+        wall.height = Math.round(H);
+        const c = wall.getContext('2d', { alpha: false });
+        c.drawImage(foundry, (foundry.naturalWidth - W) / 2, 0, W, H, 0, 0, wall.width, wall.height);
+        const v = c.createLinearGradient(0, 0, 0, wall.height);
+        v.addColorStop(0, '#050516d8');
+        v.addColorStop(0.55, '#0a0820a0');
+        v.addColorStop(1, '#3a0d1acc');
+        c.fillStyle = v;
+        c.fillRect(0, 0, wall.width, wall.height);
+      }
+      ctx.drawImage(wall, 0, 0, w, h * 0.86);
     }
     // Two lamps from above.
     for (const side of [-1, 1]) {
@@ -796,6 +820,7 @@ const Arena = (() => {
     cam.x += (x - cam.x) * k;
     cam.y += (y - cam.y) * k;
     cam.z += (z - cam.z) * k;
+    if (Math.abs(cam.z - z) < 0.0005) cam.z = z;
     const half = 0.5 / cam.z;
     return { x: Math.max(half, Math.min(1 - half, cam.x)), y: Math.max(half, Math.min(1.12 - half, cam.y)), z: cam.z };
   }

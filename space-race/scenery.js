@@ -24,15 +24,35 @@ const Scenery = (() => {
       return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
     };
   }
-  function surface(w, h, scale, paint) {
+  // While this is a list, surfaces are painted later, one job at a time.
+  let later = null;
+  const dot = document.createElement('canvas').getContext('2d');
+  function surface(w, h, scale, paint, solid = false) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * scale));
     canvas.height = Math.max(1, Math.round(h * scale));
-    const c = canvas.getContext('2d');
-    c.scale(scale, scale);
-    c.lineJoin = c.lineCap = 'round';
-    paint(c);
+    const job = () => {
+      const c = canvas.getContext('2d', { alpha: !solid });
+      c.scale(scale, scale);
+      c.lineJoin = c.lineCap = 'round';
+      paint(c);
+      // Browsers put the work off until the picture is used. Use it now.
+      dot.drawImage(canvas, 0, 0, 1, 1);
+    };
+    if (later) later.push(job);
+    else job();
     return canvas;
+  }
+  const backdrop = (w, h, scale, paint) => surface(w, h, scale, paint, true);
+  // Soft colours look the same when painted at a quarter of the size.
+  function soft(c, w, h, paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(w / 4);
+    canvas.height = Math.ceil(h / 4);
+    const g = canvas.getContext('2d', { alpha: false });
+    g.scale(canvas.width / w, canvas.height / h);
+    paint(g);
+    c.drawImage(canvas, 0, 0, w, h);
   }
   function fall(c, h, stops) {
     const g = c.createLinearGradient(0, 0, 0, h);
@@ -98,7 +118,7 @@ const Scenery = (() => {
   const paint = {
     launch(w, h, k) {
       const tall = h * 2.5;
-      const sky = surface(w, tall, k, (c) => {
+      const sky = backdrop(w, tall, k, (c) => {
         const roll = dice(7);
         c.fillStyle = fall(c, tall, [[0, '#071038'], [0.26, '#0c2a72'], [0.48, '#1d5cae'], [0.68, '#3f93cf'], [0.84, '#e58c86'], [0.94, '#ff9a5c'], [1, '#ffbf69']]);
         c.fillRect(0, 0, w, tall);
@@ -165,11 +185,13 @@ const Scenery = (() => {
       return { sky, tall, near };
     },
     belt(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
+      const sky = backdrop(w, h, k, (c) => {
         const roll = dice(21);
-        c.fillStyle = fall(c, h, [[0, '#04252e'], [0.4, '#0a4a4d'], [0.75, '#12695f'], [1, '#0a3d42']]);
-        c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 11; i++) mist(c, roll() * w, roll() * h, h * (0.25 + roll() * 0.35), i % 3 ? '#23b48f' : '#d7e27a', 0.26);
+        soft(c, w, h, (c) => {
+          c.fillStyle = fall(c, h, [[0, '#04252e'], [0.4, '#0a4a4d'], [0.75, '#12695f'], [1, '#0a3d42']]);
+          c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 11; i++) mist(c, roll() * w, roll() * h, h * (0.25 + roll() * 0.35), i % 3 ? '#23b48f' : '#d7e27a', 0.26);
+        });
         stars(c, w, h, 90, roll, '#d8fff2');
         c.lineWidth = h * 0.012;
         for (let i = 0; i < 7; i++) {
@@ -239,11 +261,13 @@ const Scenery = (() => {
       return { sky, moon, rock };
     },
     hole(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
+      const sky = backdrop(w, h, k, (c) => {
         const roll = dice(33);
-        c.fillStyle = fall(c, h, [[0, '#12021f'], [0.5, '#2a0540'], [1, '#0c0118']]);
-        c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 8; i++) mist(c, roll() * w, roll() * h, h * (0.2 + roll() * 0.3), i % 2 ? '#c4249a' : '#5a20d8', 0.28);
+        soft(c, w, h, (c) => {
+          c.fillStyle = fall(c, h, [[0, '#12021f'], [0.5, '#2a0540'], [1, '#0c0118']]);
+          c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 8; i++) mist(c, roll() * w, roll() * h, h * (0.2 + roll() * 0.3), i % 2 ? '#c4249a' : '#5a20d8', 0.28);
+        });
         stars(c, w, h, 150, roll, '#ffd9f6');
       });
       const d = 900;
@@ -268,11 +292,13 @@ const Scenery = (() => {
       return { sky, spiral, d };
     },
     war(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
+      const sky = backdrop(w, h, k, (c) => {
         const roll = dice(44);
-        c.fillStyle = fall(c, h, [[0, '#23040c'], [0.45, '#5c0f16'], [0.8, '#8c2417'], [1, '#3c0a10']]);
-        c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 15; i++) mist(c, roll() * w, roll() * h, h * (0.16 + roll() * 0.34), i % 3 ? '#1b0308' : '#ff6a2a', i % 3 ? 0.5 : 0.35);
+        soft(c, w, h, (c) => {
+          c.fillStyle = fall(c, h, [[0, '#23040c'], [0.45, '#5c0f16'], [0.8, '#8c2417'], [1, '#3c0a10']]);
+          c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 15; i++) mist(c, roll() * w, roll() * h, h * (0.16 + roll() * 0.34), i % 3 ? '#1b0308' : '#ff6a2a', i % 3 ? 0.5 : 0.35);
+        });
         stars(c, w, h, 45, roll, '#ffd7b0');
       });
       const planet = surface(520, 520, k, (c) => {
@@ -313,16 +339,18 @@ const Scenery = (() => {
       return { sky, planet, wreck };
     },
     hyper(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
-        const g = c.createRadialGradient(w / 2, h * 0.1, 0, w / 2, h * 0.1, Math.hypot(w / 2, h));
-        [[0, '#ffffff'], [0.06, '#b9f1ff'], [0.2, '#2fa8ff'], [0.48, '#1a3fd0'], [1, '#0a0f55']].forEach(([t, color]) => g.addColorStop(t, color));
-        c.fillStyle = g;
-        c.fillRect(0, 0, w, h);
+      const sky = backdrop(w, h, k, (c) => {
+        soft(c, w, h, (c) => {
+          const g = c.createRadialGradient(w / 2, h * 0.1, 0, w / 2, h * 0.1, Math.hypot(w / 2, h));
+          [[0, '#ffffff'], [0.06, '#b9f1ff'], [0.2, '#2fa8ff'], [0.48, '#1a3fd0'], [1, '#0a0f55']].forEach(([t, color]) => g.addColorStop(t, color));
+          c.fillStyle = g;
+          c.fillRect(0, 0, w, h);
+        });
       });
       return { sky };
     },
     ice(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
+      const sky = backdrop(w, h, k, (c) => {
         const roll = dice(66);
         c.fillStyle = fall(c, h, [[0, '#0b1f56'], [0.45, '#2a68b3'], [0.8, '#6db5dd'], [1, '#a5dcee']]);
         c.fillRect(0, 0, w, h);
@@ -380,7 +408,7 @@ const Scenery = (() => {
       return { sky, planet, crystal };
     },
     city(w, h, k) {
-      const sky = surface(w, h, k, (c) => {
+      const sky = backdrop(w, h, k, (c) => {
         const roll = dice(77);
         c.fillStyle = fall(c, h, [[0, '#ffb45e'], [0.16, '#e0638a'], [0.42, '#6b2f92'], [0.75, '#24195f'], [1, '#110d38']]);
         c.fillRect(0, 0, w, h);
@@ -603,38 +631,50 @@ const Scenery = (() => {
 
   function create(canvas) {
     const x = canvas.getContext('2d', { alpha: false }),
-      art = new Map();
+      art = new Map(),
+      jobs = [];
     let w = 0,
       h = 0,
       k = 1;
     function resize() {
       const nw = canvas.clientWidth,
         nh = canvas.clientHeight;
-      if (nw === w && nh === h) return;
+      const size = Math.min(devicePixelRatio || 1, 1.5, 1700 / Math.max(nw, nh)) * Pace.quality;
+      if (nw === w && nh === h && size === k) return;
       w = nw;
       h = nh;
       if (!w || !h) return;
-      k = Math.min(devicePixelRatio || 1, 1.5, 1700 / Math.max(w, h));
+      k = size;
       canvas.width = Math.round(w * k);
       canvas.height = Math.round(h * k);
       art.clear();
+      jobs.length = 0;
     }
-    const get = (i) => {
+    const prepare = (i) => {
       const { id } = zones[i];
-      if (!art.has(id)) art.set(id, paint[id](w, h, k));
-      return art.get(id);
+      if (art.has(id)) return;
+      later = jobs;
+      art.set(id, paint[id](w, h, k));
+      later = null;
+    };
+    const get = (i) => {
+      prepare(i);
+      while (jobs.length) jobs.shift()();
+      return art.get(zones[i].id);
     };
     // py turns a place on the course into a height on this canvas.
     function draw(py, time, hole) {
       if (!w || !h) return;
-      x.setTransform(k, 0, 0, k, 0, 0);
+      // Slightly off k, so that pictures of the full size are copied pixel by pixel.
+      x.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       const zero = py(0),
         perScreen = h / (zero - py(1)), // share of the course one screen covers
         middle = ((zero - h / 2) / h) * perScreen;
       let shown = 0;
       zones.forEach((z, i) => {
-        const top = i === zones.length - 1 ? -1 : py(z.to),
-          bottom = i ? py(z.from) : h + 1;
+        const snap = (y) => (Math.round((y * canvas.height) / h) * h) / canvas.height,
+          top = i === zones.length - 1 ? -1 : snap(py(z.to)),
+          bottom = i ? snap(py(z.from)) : h + 1;
         if (top >= h || bottom <= 0) return;
         shown = i;
         const from = i ? z.from : 0;
@@ -659,7 +699,8 @@ const Scenery = (() => {
         x.fillRect(0, y - 1.5, w, 3);
       });
       // Have the next place ready before it comes into sight, and forget the ones behind.
-      if (shown + 1 < zones.length) get(shown + 1);
+      if (shown + 1 < zones.length) prepare(shown + 1);
+      jobs.shift()?.();
       for (const id of art.keys()) if (zones.findIndex((z) => z.id === id) < shown - 1) art.delete(id);
     }
     return { resize, draw };

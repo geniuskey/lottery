@@ -171,7 +171,7 @@
     const rect = els.scene.parentElement.getBoundingClientRect(), w = Math.floor(Math.min(rect.width, (rect.height * 3) / 2, 1500)), h = Math.floor((w * 2) / 3);
     if (w < 10) return;
     els.scene.style.setProperty('--w', `${w}px`); els.scene.style.setProperty('--h', `${h}px`);
-    Stage.resize(w, h, Math.min(devicePixelRatio || 1, 2, 2000 / w)); draw();
+    Stage.resize(w, h, Math.min(devicePixelRatio || 1, 2, 2000 / w) * Pace.quality); draw();
   }
   function draw(alpha = 1) {
     const m = match; if (!m) return;
@@ -190,8 +190,10 @@
     let steps = 0; while (state.acc >= DT && match.phase !== 'done' && steps++ < most) { tick(); state.acc -= DT; } if (state.acc > DT) state.acc = 0;
     if (match.phase !== 'done') Stage.advance(match, real * rate, real);
   }
+  Pace.watch(resize);
   function loop(now) {
     if (!state.running) return;
+    Pace.tick(now);
     const real = clamp((now - state.last) / 1000, 0, 0.1); state.last = now;
     run(real, MAX_STEPS, RATE);
     if (!state.running) return;

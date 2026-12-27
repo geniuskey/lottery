@@ -20,7 +20,7 @@ class ArenaView {
   resize() {
     this.w = this.canvas.clientWidth;
     this.h = this.canvas.clientHeight;
-    const dpr = Math.min(2, devicePixelRatio, 2000 / Math.max(this.w, this.h));
+    const dpr = Math.min(2, devicePixelRatio, 2000 / Math.max(this.w, this.h)) * Pace.quality;
     this.canvas.width = Math.ceil(this.w * dpr);
     this.canvas.height = Math.ceil(this.h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -435,6 +435,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -880,8 +881,10 @@ const Art = (() => {
     return s;
   }
   // Moods: calm, joy, shock, fear, smug, sad, strain, dizzy.
-  function face(c, mood, { t = 0, id = 0, gx = 0, gy = 0, extra } = {}) {
-    const blink = !['shock', 'fear', 'dizzy'].includes(mood) && (t * .9 + id * .37) % 3 < .1, wide = mood === 'shock' ? 1.18 : mood === 'fear' ? 1.1 : 1;
+  const blinks = (mood, t, id) => !['shock', 'fear', 'dizzy', 'joy'].includes(mood) && (t * .9 + id * .37) % 3 < .1;
+  const sweat = (c, t, id) => { c.fillStyle = '#9be8ff'; for (const s of [-1, 1]) { const d = (t * 1.6 + s * .25 + id * .1 + 1) % 1; c.globalAlpha = 1 - d; ball(c, s * (22 + d * 9), -14 + d * 16, 2.6, 4); c.fill(); } c.globalAlpha = 1; };
+  function face(c, mood, { t = 0, id = 0, gx = 0, gy = 0, extra, dry = false } = {}) {
+    const blink = blinks(mood, t, id), wide = mood === 'shock' ? 1.18 : mood === 'fear' ? 1.1 : 1;
     c.lineCap = c.lineJoin = 'round';
     c.fillStyle = '#ff5f7a66'; ball(c, -18, 8, 4.6, 3.2); c.fill(); ball(c, 18, 8, 4.6, 3.2); c.fill();
     for (const s of [-1, 1]) {
@@ -907,18 +910,21 @@ const Art = (() => {
     else if (mood === 'strain') { box(c, -8, y - 2.5, 16, 7, 3); fill(c, '#fff', 2.4); c.beginPath(); c.moveTo(-3, y - 2); c.lineTo(-3, y + 4); c.moveTo(3, y - 2); c.lineTo(3, y + 4); line(c, INK, 1.6); }
     else if (mood === 'dizzy') { ball(c, 0, y + 2, 4, 3); fill(c, '#7c1430', 2.4); }
     else { c.moveTo(-6, y); c.quadraticCurveTo(0, y + 5, 6, y); line(c, INK, 2.8); }
-    if (mood === 'fear' || mood === 'shock') { c.fillStyle = '#9be8ff'; for (const s of [-1, 1]) { const d = (t * 1.6 + s * .25 + id * .1 + 1) % 1; c.globalAlpha = 1 - d; ball(c, s * (22 + d * 9), -14 + d * 16, 2.6, 4); c.fill(); } c.globalAlpha = 1; }
+    if (!dry && (mood === 'fear' || mood === 'shock')) sweat(c, t, id);
     if (extra === 'glasses') { for (const s of [-1, 1]) { ball(c, s * 10, -4, 10.6); line(c, '#3558d8', 3); } c.beginPath(); c.moveTo(-1, -5); c.lineTo(1, -5); line(c, '#3558d8', 3); }
     if (extra === 'patch') { ball(c, 9.4, -4, 9.4, 10); c.fillStyle = INK; c.fill(); c.beginPath(); c.moveTo(-24, -16); c.lineTo(26, -8); line(c, INK, 2.4); }
   }
   const mitt = (c, x0, y0, x1, y1, bend) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2, x1, y1); line(c, INK, 5); ball(c, x1, y1, 5.4); fill(c, '#fff', 2.4); };
   // arms: 0 hold on, 1 up in the air, 2 cover the mouth, 3 none.
-  function veggie(c, look, { mood = 'calm', t = 0, id = 0, gx = 0, gy = 0, arms = 0, legs = false, crown = false } = {}) {
+  function veggie(c, look, o = {}) { limbs(c, look, o); figure(c, look, o); }
+  function limbs(c, look, { t = 0, id = 0, arms = 0, legs = false }) {
     if (legs) for (const s of [-1, 1]) { const k = Math.sin(t * 9 + (s > 0 ? Math.PI : 0)) * legs * 3; c.beginPath(); c.moveTo(s * 9, 32); c.lineTo(s * 10, 43 + k); line(c, INK, 5); ball(c, s * 12.5, 45 + k, 6.6, 4.4); fill(c, look.paint[0], 2.4); }
     const wave = Math.sin(t * 15 + id);
     if (arms === 1) { mitt(c, -26, 8, -36, -22 + wave * 4, -9); mitt(c, 26, 8, 36, -22 - wave * 4, 9); }
+  }
+  function figure(c, look, { mood = 'calm', t = 0, id = 0, gx = 0, gy = 0, arms = 0, crown = false, dry }) {
     c.drawImage(body(look.kind), -45, -66, 90, 112);
-    c.save(); c.translate(0, FACE[look.kind]); face(c, mood, { t, id, gx, gy, extra: look.extra }); c.restore();
+    c.save(); c.translate(0, FACE[look.kind]); face(c, mood, { t, id, gx, gy, extra: look.extra, dry }); c.restore();
     if (look.extra === 'bow') { c.save(); c.translate(17, -27); c.rotate(.35); path(c, 'M0 0L-11 -7L-11 7ZM0 0L11 -7L11 7Z').fill('#ff4f86', 2.4); ball(c, 0, 0, 3.4); fill(c, '#ffd23f', 2); c.restore(); }
     if (look.extra === 'band') { c.beginPath(); c.moveTo(-25, -19); c.quadraticCurveTo(0, -25, 25, -19); line(c, INK, 9); line(c, '#f4f6ff', 5); c.fillStyle = '#e8433f'; ball(c, 0, -22, 2.8); c.fill(); }
     if (look.extra === 'scarf') { c.beginPath(); c.moveTo(-24, 24); c.quadraticCurveTo(0, 33, 24, 24); line(c, INK, 11); line(c, '#e8433f', 6.5); }
@@ -1056,8 +1062,8 @@ const Art = (() => {
     for (const s of [-1, 1]) { ball(c, s * w / 2, 0, 9.5); fill(c, zone === 2 ? '#ff9d3c' : zone === 3 ? '#fff0c8' : a, 3.6); ball(c, s * w / 2, 0, 3); c.fillStyle = d; c.fill(); }
   }
   // A question mark on something that belongs to the place.
-  function cover(c, zone, w, t, id) {
-    const h = 58, sway = Math.sin(t * 3 + id) * 3;
+  function cover(c, zone, w, sway) {
+    const h = 58;
     if (zone === 0) {
       const puffs = [[-.32, 6, .2], [.32, 6, .2], [-.13, -9, .24], [.15, -8, .22], [0, 9, .25]];
       for (const [x, y, r] of puffs) { ball(c, x * w, y + sway * .4, r * w + 3); c.fillStyle = INK; c.fill(); }
@@ -1167,7 +1173,7 @@ const Art = (() => {
     }
     return s;
   }
-  return { TAU, INK, RAIL, SKY, TILE, FACE, ORDER, look, rng, surface, ball, box, line, fill, fade, poly, path, leaf, body, face, veggie, hanger, pulley, bucket, basket, goat, mole, bowlBack, bowlFront, door, label, rung, cover, cloud, tile, floor };
+  return { TAU, INK, RAIL, SKY, TILE, FACE, ORDER, look, rng, surface, ball, box, line, fill, fade, poly, path, leaf, body, face, blinks, sweat, veggie, limbs, figure, hanger, pulley, bucket, basket, goat, mole, bowlBack, bowlFront, door, label, rung, cover, cloud, tile, floor };
 })();
 </script>
 <script id="stage">
@@ -1181,10 +1187,10 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.pictures = new Map();
+    this.sprites = new Map(); this.bytes = 0;
+    this.rolls = new Map();
     this.cam = { x: 0, y: 0, w: 900 };
     this.reset();
   }
@@ -1204,34 +1210,50 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 96, 128, 128, 186);
+    this.sprites.clear(); this.rolls.clear(); this.bytes = 0;
+    // In the size of the canvas: a plain copy is much cheaper than a stretched one.
+    const v = this.vignette = Art.surface(this.canvas.width, this.canvas.height), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 96, 128, 128, 186);
     g.addColorStop(0, 'rgba(30,8,44,0)'); g.addColorStop(1, 'rgba(30,8,44,.5)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.scale(v.width / 256, v.height / 256); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
   }
   picture(key, paint) {
     let c = this.pictures.get(key);
     if (!c) this.pictures.set(key, c = paint());
     return c;
   }
+  // A small picture that is kept in about the size it is shown in. k = pixels per unit.
+  sprite(key, k, x0, y0, x1, y1, paint) {
+    let s = this.sprites.get(key);
+    if (s) this.sprites.delete(key);
+    if (!s || s.k < k || s.k > k * 2) {
+      if (s) this.bytes -= s.size;
+      const zoom = k * 1.2, img = Art.surface((x1 - x0) * zoom, (y1 - y0) * zoom), x = img.getContext('2d');
+      x.scale(zoom, zoom); x.translate(-x0, -y0); x.lineJoin = x.lineCap = 'round';
+      paint(x);
+      s = { img, k: zoom, w: img.width / zoom, h: img.height / zoom, size: img.width * img.height * 4 };
+      this.bytes += s.size;
+      for (const [old, o] of this.sprites) { if (this.bytes < 3e7) break; this.sprites.delete(old); this.bytes -= o.size; }
+    }
+    this.sprites.set(key, s);
+    return s;
+  }
+  stamp(c, key, k, x0, y0, x1, y1, paint) { const s = this.sprite(key, k, x0, y0, x1, y1, paint); c.drawImage(s.img, x0, y0, s.w, s.h); }
+  // What moves all the time is drawn on the spot, the rest is a sprite.
+  veggie(c, look, o, k) {
+    if (o.mood === 'dizzy') { Art.veggie(c, look, o); return; }
+    const { mood, t, id, gx = 0, gy = 0, crown = false } = o, arms = o.arms === 1 ? 3 : o.arms, beat = mood === 'fear' ? Math.sin(t * 34) > 0 : Art.blinks(mood, t, id);
+    Art.limbs(c, look, o);
+    this.stamp(c, [look.kind, look.extra, mood, beat, gx, gy, arms, crown].join(), k, -45, -66, 45, 46, x => Art.figure(x, look, { ...o, t: mood === 'fear' ? (beat ? .046 : .139) : t, arms, dry: true }));
+    if (mood === 'fear' || mood === 'shock') { c.save(); c.translate(0, Art.FACE[look.kind]); Art.sweat(c, t, id); c.restore(); }
+  }
   // Everything big is painted before the first match, so nothing stutters later.
   warm(m, fonts) {
-    if (fonts) this.pictures.clear();
+    if (fonts) { this.pictures.clear(); this.sprites.clear(); this.rolls.clear(); this.bytes = 0; }
     for (let z = 0; z < 4; z++) { this.picture('far' + z, () => Art.tile(z, false)); this.picture('near' + z, () => Art.tile(z, true)); if (z < 3) this.picture('floor' + z, () => Art.floor(z)); }
     for (const p of m.players) Art.body(p.look.kind);
   }
@@ -1382,9 +1404,7 @@ class Stage {
     this.view = { x0: cam.x - vw / 2 - 40, x1: cam.x + vw / 2 + 40, y0: cam.y - vh / 2 - 40, y1: cam.y + vh / 2 + 40, S, vw, vh };
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.lineJoin = c.lineCap = 'round';
-    const world = () => { c.setTransform(d, 0, 0, d, 0, 0); c.translate(this.w / 2, this.h / 2); c.rotate(this.roll + jx * .0006); c.scale(S, S); c.translate(-cam.x + jx, -cam.y + jy); };
-    world();
-    this.places(c, m);
+    this.places(c, m, jx, jy);
     const legs = m.legs.filter(l => V * l.end + 520 > this.view.y0 && V * l.from - 260 < this.view.y1);
     for (const leg of legs) this.rails(c, m, leg);
     for (const leg of legs) this.ends(c, m, leg, false);
@@ -1402,23 +1422,62 @@ class Stage {
       const [x, y] = this.spot(t.x, t.y), u = t.t / t.life, pop = u < .12 ? .5 + u * 5 : 1.1 - Math.min(.1, (u - .12) * .8), size = Math.min(t.size * clamp(S * .95, .62, 1.3), this.w * .8 / t.text.length);
       c.save(); c.globalAlpha = u > .75 ? (1 - u) * 4 : 1; c.translate(clamp(x, 60, this.w - 60), clamp(y, 90, this.h - 60) - u * 16); c.rotate(this.still ? 0 : t.tilt); c.scale(pop, pop); Art.label(c, t.text, 0, 0, size, t.color, Art.INK, size * .3); c.restore();
     }
-    c.drawImage(this.vignette, 0, 0, this.w, this.h);
+    if (!Pace.low) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.vignette, 0, 0); c.setTransform(d, 0, 0, d, 0, 0); }
     if (this.flash > .01) { c.fillStyle = `rgba(${this.flashColor},${this.flash})`; c.fillRect(0, 0, this.w, this.h); }
+  }
+  world(jx, jy) {
+    const c = this.ctx, d = this.dpr, { S } = this.view;
+    c.setTransform(d, 0, 0, d, 0, 0); c.translate(this.w / 2, this.h / 2); c.rotate(this.roll + jx * .0006); c.scale(S, S); c.translate(-this.cam.x + jx, -this.cam.y + jy);
   }
   spot(x, y) { const { S } = this.view; return [this.w / 2 + (x - this.cam.x) * S, this.h / 2 + (y - this.cam.y) * S]; }
   at(q) { return q.ox === undefined ? [q.x, q.y] : [mix(q.ox, q.x, this.alpha), mix(q.oy, q.y, this.alpha)]; }
-  places(c, m) {
-    const { x0, x1, y0, y1 } = this.view, Z = [-1e6, ...m.zones.map(t => t * V), 1e6], T = Art.TILE;
-    for (let z = 0; z < 4; z++) {
-      const a = Math.max(y0 - 60, Z[z]), b = Math.min(y1 + 60, Z[z + 1]);
-      if (b <= a) continue;
-      c.save(); c.beginPath(); c.rect(x0 - 60, a, x1 - x0 + 120, b - a); c.clip();
-      for (const [name, follow, size] of [['far', .72, .8], ['near', .42, .92]]) {
-        const img = this.picture(name + z, () => Art.tile(z, name === 'near')), w = T * size, ox = this.cam.x * follow - w / 2, oy = this.cam.y * follow;
-        for (let x = ox + Math.floor((x0 - 60 - ox) / w) * w; x < x1 + 60; x += w) for (let y = oy + Math.floor((a - oy) / w) * w; y < b; y += w) c.drawImage(img, x, y, w + 1, w + 1);
-      }
-      c.restore();
+  // A layer behind the ladder, kept at screen size. It wraps around like a roll of
+  // wallpaper, so scrolling only paints the rows that come into view.
+  paper(name, z, follow, size, top, bottom, jx, jy) {
+    const { width: W, height: H } = this.canvas, d = this.dpr, k = this.view.S * d, side = Math.ceil(24 * k), key = name + z;
+    let r = this.rolls.get(key);
+    if (!r) {
+      const img = Art.surface(W + side * 2 + 64, H + 128), x = img.getContext('2d', { alpha: name === 'near' });
+      this.rolls.set(key, r = { img, x, k: 0, rows: img.height, slack: (img.width - W) / 2 });
     }
+    const u = this.cam.x * (1 - follow), v = this.cam.y * (1 - follow);
+    if (Math.abs(r.k / k - 1) > .001 || Math.abs(u * r.k - r.u) > 32) Object.assign(r, { k, u: Math.round(u * k), from: 0, to: 0 });
+    // Rows count from the origin of the layer. dy turns a row into a line of the screen.
+    const dy = Math.round(H / 2 - v * r.k + jy * k), dx = Math.round(clamp(r.u - u * r.k + jx * k, -r.slack, r.slack) - r.slack), a = top - dy, b = bottom - dy;
+    if (a >= r.to || b <= r.from) r.from = r.to = a;
+    if (a < r.from) { this.unroll(r, key, size, a, r.from); r.from = a; r.to = Math.min(r.to, a + r.rows); }
+    if (b > r.to) { this.unroll(r, key, size, r.to, b); r.to = b; r.from = Math.max(r.from, b - r.rows); }
+    return { r, a, b, dx, dy };
+  }
+  unroll(r, key, size, from, to) {
+    const { x, img, rows, k } = r, tile = this.pictures.get(key), w = Art.TILE * size * k, left = r.u - this.canvas.width / 2 - r.slack;
+    for (let a = from; a < to;) {
+      const line = ((a % rows) + rows) % rows, n = Math.min(to - a, rows - line);
+      x.save(); x.beginPath(); x.rect(0, line, img.width, n); x.clip();
+      if (key[0] === 'n') x.clearRect(0, line, img.width, n);
+      // Tiles are centred sideways and start at the top of the layer.
+      for (let i = Math.floor(left / w + .5); (i - .5) * w - left < img.width; i++) for (let j = Math.floor(a / w); j * w < a + n; j++) x.drawImage(tile, (i - .5) * w - left, j * w - a + line, w + 1, w + 1);
+      x.restore();
+      a += n;
+    }
+  }
+  places(c, m, jx, jy) {
+    const { x0, x1, y0, y1, S } = this.view, { width: W, height: H } = this.canvas, d = this.dpr, Z = [-1e6, ...m.zones.map(t => t * V), 1e6];
+    // The sway is only worth turning the whole backdrop if it can be seen.
+    const sway = Math.abs(this.roll) > .001, spare = sway ? Math.ceil(W * .012) : 0, line = y => Math.round(H / 2 + (y - this.cam.y + jy) * S * d);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    if (sway) { c.translate(W / 2, H / 2); c.rotate(this.roll); c.translate(-W / 2, -H / 2); }
+    for (let z = 0; z < 4; z++) {
+      const top = Math.max(-spare, line(Z[z])), bottom = Math.min(H + spare, line(Z[z + 1]));
+      if (bottom <= top) { for (const name of ['far', 'near']) this.rolls.delete(name + z); continue; }
+      for (const [name, follow, size] of [['far', .72, .8], ['near', .42, .92]]) {
+        this.picture(name + z, () => Art.tile(z, name === 'near'));
+        const { r, a, b, dx, dy } = this.paper(name, z, follow, size, top, bottom, jx, jy), rows = r.rows, line = ((a % rows) + rows) % rows, n = Math.min(b - a, rows - line);
+        c.drawImage(r.img, 0, line, r.img.width, n, dx, a + dy, r.img.width, n);
+        if (n < b - a) c.drawImage(r.img, 0, 0, r.img.width, b - a - n, dx, a + dy + n, r.img.width, b - a - n);
+      }
+    }
+    this.world(jx, jy);
     for (let k = 0; k < 3; k++) { const y = m.zones[k] * V; if (y > y0 - 220 && y < y1 + 220) for (let x = Math.floor(x0 / 1000 - 1) * 1000 + 500; x < x1 + 60; x += 1000) c.drawImage(this.picture('floor' + k, () => Art.floor(k)), x, y - 150, 1001, 340); }
   }
   // A twist turns like a wheel, so nobody disappears behind the others in the middle.
@@ -1492,8 +1551,8 @@ class Stage {
       const x = (leg.x(o.lane) + leg.x(o.lane + 1)) / 2, z = this.zoneAt(m, o.y), left = o.t - t, age = o.at === undefined ? 0 : t - o.at, gap = leg.gap;
       c.save(); c.translate(x, y);
       if (o.how === 'cover') {
-        if (o.state < 2) { const near = clamp(1 - (left - o.lead) / .5, 0, 1), k = (o.final ? 1.14 : 1) * (1 + near * .09 * Math.sin(this.time * 38)); c.scale(k * s * .82, k * s * .82); Art.cover(c, z, gap * .78 / (s * .82), this.time, o.lane + o.t); }
-        else if (!o.real && age < .3) { c.globalAlpha = 1 - age / .3; c.scale((1 + age * 2) * s * .82, (1 + age * 2) * s * .82); Art.cover(c, z, gap * .78 / (s * .82), this.time, 0); }
+        if (o.state < 2) { const near = clamp(1 - (left - o.lead) / .5, 0, 1), k = (o.final ? 1.14 : 1) * (1 + near * .09 * Math.sin(this.time * 38)); c.scale(k * s * .82, k * s * .82); this.cover(c, z, gap * .78 / (s * .82), o.lane + o.t, k * s * .82); }
+        else if (!o.real && age < .3) { c.globalAlpha = 1 - age / .3; c.scale((1 + age * 2) * s * .82, (1 + age * 2) * s * .82); this.cover(c, z, gap * .78 / (s * .82), 0, s * .82 * 1.6); }
       } else if (o.how === 'hammer') {
         if (o.state < 2) {
           c.setLineDash([12, 12]); c.beginPath(); c.moveTo(-gap / 2, 0); c.lineTo(gap / 2, 0); Art.line(c, '#ffffffb0', 7); c.setLineDash([]);
@@ -1508,6 +1567,10 @@ class Stage {
         c.save(); c.translate(x, y - drop * 460 - 4); c.scale(s * .98, s * .98); Art.mole(c, { t: this.time, swing, tool: o.how, mood: o.state > 1 ? 'grin' : 'busy' }); c.restore();
       }
     }
+  }
+  cover(c, zone, w, id, k) {
+    const sway = Math.round(Math.sin(this.time * 3 + id) * 4) * .75, x = w * .56 + 6, y = w * .4 + 20;
+    this.stamp(c, 'cover' + [zone, w.toFixed(1), sway], k * this.view.S * this.dpr, -x, -y, x, y, q => Art.cover(q, zone, w, sway));
   }
   planks(c, m, leg) {
     const s = this.scale(leg), up = HANG * s, { y0, y1 } = this.view, t = this.now;
@@ -1590,7 +1653,7 @@ class Stage {
   }
   riders(c, m, leg, tracked) {
     this.planks(c, m, leg);
-    const s = this.scale(leg), { y0, y1 } = this.view, half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .62, belt = leg.items.some(o => o.type === 'belt' && o.state === 2 && this.now - o.t < Ladder.BELT + .1);
+    const unit = this.view.S * this.dpr, s = this.scale(leg), { y0, y1 } = this.view, half = (leg.lanes - 1) / 2 * leg.gap + leg.gap * .62, belt = leg.items.some(o => o.type === 'belt' && o.state === 2 && this.now - o.t < Ladder.BELT + .1);
     // Whoever crosses to the right passes in front.
     const depth = q => q.move ? Math.sign(q.move.x - q.move.from) : 0;
     for (const q of [...leg.carts].sort((a, b) => this.turn(leg, a) - this.turn(leg, b) || depth(a) - depth(b))) {
@@ -1605,7 +1668,7 @@ class Stage {
       c.save(); c.translate(x, y + bob - hop * (dir > 0 ? 30 : -8));
       // Swinging happens around the wheel on the rail.
       c.translate(0, -HANG * big); c.rotate(tilt); c.translate(0, HANG * big); c.scale(big * (1 - rush * .06), big * (1 + rush * .08));
-      if (!landed) { Art.hanger(c); Art.pulley(c, this.time * (q.move ? 2.2 : 1)); }
+      if (!landed) { Art.hanger(c); c.save(); c.translate(0, -78); c.rotate(this.time * (q.move ? 2.2 : 1) * 11); this.stamp(c, 'pulley', unit * big, -11, -11, 11, 11, x => Art.pulley(x, 0, 78)); c.restore(); }
       if (landed && !good) c.translate(0, 6);
       const here = m0.filter(p => p.state !== 'hop' && (!landed || leg === m.leg || p.state === 'bowl'));
       here.forEach((p, k) => {
@@ -1613,10 +1676,13 @@ class Stage {
         const jump = good ? Math.abs(Math.sin(this.time * 7 + p.id)) * 16 : f.mood === 'joy' && !q.move ? Math.abs(Math.sin(this.time * 12)) * 7 : 0, pop = landed ? Math.max(0, 1 - age / .5) : 0;
         c.save(); c.translate(seat.x, seat.y - jump - (landed ? 0 : 7)); c.scale(seat.s * (1 + pop * .25), seat.s * (1 - pop * .3));
         if (q.move && !crowd) c.scale(1 - hop * .05, 1 + hop * .07);
-        Art.veggie(c, p.look, { mood: f.mood, t: this.time, id: p.id, gx: f.gx || 0, gy: f.gy || 0, arms: crowd && f.arms !== 1 ? 3 : f.arms, legs: good ? 1 : 0, crown: good && leg.last });
+        this.veggie(c, p.look, { mood: f.mood, t: this.time, id: p.id, gx: f.gx || 0, gy: f.gy || 0, arms: crowd && f.arms !== 1 ? 3 : f.arms, legs: good ? 1 : 0, crown: good && leg.last }, unit * big * seat.s);
         c.restore();
       });
-      if (!landed) crowd ? Art.basket(c, leg.last ? m0[0].look.paint : this.team(q.i)) : Art.bucket(c, m0[0].look.paint);
+      if (!landed) {
+        const paint = crowd && !leg.last ? this.team(q.i) : m0[0].look.paint;
+        crowd ? this.stamp(c, 'basket' + paint, unit * big, -52, 2, 52, 56, x => Art.basket(x, paint)) : this.stamp(c, 'bucket' + paint, unit * big, -40, 8, 40, 56, x => Art.bucket(x, paint));
+      }
       c.restore();
     }
   }
@@ -1627,7 +1693,7 @@ class Stage {
     for (const p of m.players) {
       if (p.state !== 'hop') continue;
       const [x, y] = this.at(p), seat = Ladder.seat(p.seat, p.seats).s;
-      c.save(); c.translate(x, y); c.rotate(this.still ? 0 : Math.sin(this.time * 9 + p.id) * .5); c.scale(s * seat, s * seat); Art.veggie(c, p.look, { mood: 'joy', t: this.time, id: p.id, arms: 1, legs: 1 }); c.restore();
+      c.save(); c.translate(x, y); c.rotate(this.still ? 0 : Math.sin(this.time * 9 + p.id) * .5); c.scale(s * seat, s * seat); this.veggie(c, p.look, { mood: 'joy', t: this.time, id: p.id, arms: 1, legs: 1 }, this.view.S * this.dpr * s * seat); c.restore();
     }
   }
   beast(c, m) {
@@ -1739,7 +1805,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -2122,8 +2189,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -2133,9 +2203,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

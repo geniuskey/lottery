@@ -19,14 +19,21 @@ const Arena = (() => {
     bursts = [],
     chips = [];
   const abyss = 1060; // The world goes on below the picture: a tower front and the street.
+  // The roof at the size of the canvas: with the whole of it in view it is copied as it is.
+  const roof = document.createElement('canvas');
+  const veils = new Map(),
+    widths = new Map();
   const css = (px) => (px * 1200) / width;
   function resize() {
     const box = canvas.getBoundingClientRect();
     width = box.width || 1;
-    const pixel = Math.min(devicePixelRatio || 1, 2, 2500 / width);
+    const pixel = Math.min(devicePixelRatio || 1, 2, 2500 / width) * Pace.quality;
     canvas.width = Math.round(width * pixel);
     canvas.height = Math.round(box.height * pixel);
     sy = (canvas.height / canvas.width) * 1.5;
+    roof.width = 0;
+    widths.clear(); // The font may have arrived since.
+    for (const color of ['#ff1230', '#04031c']) veils.set(color, veil(color));
   }
   function reset() {
     Object.assign(camera, { x: 600, y: 400, zoom: 1 });
@@ -263,15 +270,18 @@ const Arena = (() => {
         const pop = Math.min(1, t * 11);
         ctx.scale(0.5 + 0.5 * pop, 0.5 + 0.5 * pop);
       }
-      ctx.font = s.text ? s.size + 'px Galmuri' : 'italic ' + (ko ? 49 : 34) + 'px Anton';
+      // Every new font size costs milliseconds, so there is one and the text is scaled.
+      ctx.font = s.text ? '40px Galmuri' : 'italic 40px Anton';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 7;
+      const k = (s.text ? s.size : ko ? 49 : 34) / 40;
+      ctx.lineWidth = 7 / k;
       ctx.strokeStyle = '#12132a';
       ctx.lineJoin = 'round';
       ctx.fillStyle = s.color ? s.color : block ? '#b4ecff' : ko ? '#ff493a' : '#ffdf44';
-      const top = labelY(t);
-      ctx.strokeText(label, 0, top);
-      ctx.fillText(label, 0, top);
+      ctx.translate(0, labelY(t));
+      ctx.scale(k, k);
+      ctx.strokeText(label, 0, 0);
+      ctx.fillText(label, 0, 0);
       ctx.restore();
     }
   }
@@ -343,7 +353,9 @@ const Arena = (() => {
   function follow(game, dt, win, late) {
     const to = aim(game, win, late);
     const t = 1 - Math.exp(-dt * to.rate);
-    camera.zoom += (Math.max(1, to.zoom) - camera.zoom) * t;
+    const zoom = Math.max(1, to.zoom);
+    camera.zoom += (zoom - camera.zoom) * t;
+    if (Math.abs(camera.zoom - zoom) < 0.0004) camera.zoom = zoom;
     const w = 600 / camera.zoom,
       h = 400 / camera.zoom;
     camera.x = clamp(camera.x + (to.x - camera.x) * t, w, 1200 - w);
@@ -356,7 +368,12 @@ const Arena = (() => {
     const compact = actors.length > 36 || (actors.length > 10 && width < 740);
     const font = clamp((actors.length > 10 ? 15 : 20) * zoom, css(actors.length > 10 ? 10 : 12), css(20));
     const h = font * (compact ? 1.19 : 1.43);
-    ctx.font = font + 'px Galmuri,-apple-system,system-ui,sans-serif';
+    // One size of type, scaled: the camera changes the size all the time.
+    const wide = (text) => {
+      if (!widths.has(text)) widths.set(text, ctx.measureText(text).width);
+      return (widths.get(text) * font) / 20;
+    };
+    ctx.font = '20px Galmuri,-apple-system,system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of bursts) {
@@ -399,16 +416,16 @@ const Arena = (() => {
         ? 1.99 * font
         : Math.min(actors.length > 6 ? 190 : 230, 1000 / Math.ceil(Math.sqrt(actors.length)));
       let text = compact ? String(f.id + 1) : f.label;
-      if (!compact && ctx.measureText(text).width > maxW - font) {
+      if (!compact && wide(text) > maxW - font) {
         const suffix = text.match(/ \d+$/)?.[0] || '';
         const letters = Array.from(text.slice(0, text.length - suffix.length)).slice(0, 32);
-        while (letters.length > 1 && ctx.measureText(letters.join('') + '…' + suffix).width > maxW - font)
+        while (letters.length > 1 && wide(letters.join('') + '…' + suffix) > maxW - font)
           letters.pop();
         text = letters.join('') + '…' + suffix;
       }
       const w = compact
         ? maxW
-        : Math.min(maxW, Math.max(ctx.measureText(text).width + font * 1.4, font * 3.5));
+        : Math.min(maxW, Math.max(wide(text) + font * 1.4, font * 3.5));
       const gap = h * 0.5 + font * (compact ? 0.16 : 0.35);
       const px = clamp(x, w / 2 + 5, 1195 - w / 2);
       let py = base + gap;
@@ -443,7 +460,11 @@ const Arena = (() => {
       ctx.fillStyle = Sprites.get(f.id).kit[3];
       ctx.fillRect(px - w / 2 + 3, py - font * 0.32, 4, font * 0.65);
       ctx.fillStyle = '#fff';
-      ctx.fillText(text, px + 2, py, w - 10);
+      ctx.save();
+      ctx.translate(px + 2, py);
+      ctx.scale(font / 20, font / 20);
+      ctx.fillText(text, 0, 0, ((w - 10) * 20) / font);
+      ctx.restore();
       ctx.fillStyle = '#491626';
       ctx.fillRect(px - w / 2 + 3, py + h / 2, w - 6, 4);
       ctx.fillStyle = f.hp / f.maxHp > 0.5 ? '#45ef99' : f.hp / f.maxHp > 0.25 ? '#ffda47' : '#ff4548';
@@ -657,8 +678,19 @@ const Arena = (() => {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(art, c.x - 15 * u, c.y * sy - 30 * u - c.z * sy, 30 * u, 32 * u);
   }
-  function backdrop() {
-    if (bg.naturalWidth) ctx.drawImage(bg, 0, 0, 1200, 800 * sy);
+  function backdrop(zoom) {
+    if (bg.naturalWidth && zoom === 1) {
+      if (!roof.width) {
+        roof.width = canvas.width;
+        roof.height = canvas.height;
+        roof.getContext('2d', { alpha: false }).drawImage(bg, 0, 0, roof.width, roof.height);
+      }
+      const m = ctx.getTransform();
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(roof, Math.round(m.e), Math.round(m.f));
+      ctx.restore();
+    } else if (bg.naturalWidth) ctx.drawImage(bg, 0, 0, 1200, 800 * sy);
     if (camera.y + 400 / camera.zoom < 798) return;
     // Below the ledge: windows of the tower, fading into the light of the street.
     ctx.imageSmoothingEnabled = false;
@@ -684,21 +716,26 @@ const Arena = (() => {
     } else for (const x of [-2, 7]) ctx.fillRect(x, -32, 3, 6);
     ctx.restore();
   }
-  const veil = document.createElement('canvas');
-  veil.width = veil.height = 128;
-  function vignette(color, strength) {
-    if (strength < 0.02) return;
-    const g = veil.getContext('2d');
-    g.clearRect(0, 0, 128, 128);
+  function veil(color) {
+    const image = document.createElement('canvas');
+    image.width = canvas.width;
+    image.height = canvas.height;
+    const g = image.getContext('2d');
+    g.scale(image.width / 128, image.height / 128);
     const v = g.createRadialGradient(64, 66, 26, 64, 64, 88);
     v.addColorStop(0, color + '00');
     v.addColorStop(1, color + 'ee');
     g.fillStyle = v;
     g.fillRect(0, 0, 128, 128);
+    return image;
+  }
+  function vignette(color, strength) {
+    if (strength < 0.02) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = Math.min(1, strength);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(veil, 0, 0, 1200, 800 * sy);
-    ctx.globalAlpha = 1;
+    ctx.drawImage(veils.get(color), 0, 0);
+    ctx.restore();
   }
   const idleBoss = Chase.boss();
   function draw(players, game, time, dt, win) {
@@ -734,10 +771,10 @@ const Arena = (() => {
       600 + kick * offset * Math.cos(shake * 11),
       400 * sy + offset * Math.sin(shake * 16) * 0.65,
     );
-    const zoom = camera.zoom + offset * 0.002;
+    const zoom = camera.zoom + (offset > 0.3 ? offset * 0.002 : 0);
     ctx.scale(zoom, zoom);
     ctx.translate(-camera.x, -camera.y * sy);
-    backdrop();
+    backdrop(zoom);
     if (reduced.matches) time = 0;
     if (spot > 0.02) {
       // House lights down, spotlights on whoever is still in it.

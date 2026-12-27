@@ -329,7 +329,9 @@
       setPhase('SUSPENSE');
     }
   }
+  Pace.watch(() => DiskArena.resize());
   function loop(now) {
+    Pace.tick(now);
     const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0;
     let moved = 0;
     previous = now;

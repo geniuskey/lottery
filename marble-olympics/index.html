@@ -406,6 +406,7 @@
     </dialog>
     <div id="toast" role="status" popover="manual"></div>
     <script src="../assets/roster.js"></script>
+    <script src="../assets/pace.js"></script>
     <script id="simulation">
     "use strict";
     // Physics always runs in the same 1000-unit world, independent of display and playback speed.
@@ -1011,11 +1012,12 @@
     }
 
     // Cached scenery and pinball artwork. Coordinates are in track units unless noted.
-    function surface(w,h,scale=1) {
+    function surface(w,h,scale=1,solid=false) {
         const canvas=document.createElement('canvas');
         canvas.width=Math.ceil(w*scale); canvas.height=Math.ceil(h*scale);
-        const c=canvas.getContext('2d');
-        c.scale(scale,scale);
+        const c=canvas.getContext('2d',{alpha:!solid});
+        if (solid) c.scale(canvas.width/w,canvas.height/h); // No half covered, dark edges.
+        else c.scale(scale,scale);
         return c;
     }
     function gradient(c,y,h,...colors) {
@@ -1466,10 +1468,11 @@
         disk(c,0,0,R,light);
         for(let i=0;i<36;i++) { const a=i*Math.PI/18; disk(c,Math.cos(a)*(R+23.5),Math.sin(a)*(R+23.5),3.4,i%3?'#ffffffaa':t.cool); }
     }
+    const dish=(c,map)=>stamp(c,'dish'+map,0,0,1000,1000,ctx=>dishArt(ctx,map),1.5);
     function bowlScene(c,race,map,time,clock) {
         const {x,y}=race.bowl,t=themes[map];
         c.save(); c.translate(x,y);
-        stamp(c,'dish'+map,0,0,1000,1000,ctx=>dishArt(ctx,map),1.5);
+        dish(c,map);
         if(race.quota<race.balls.length) {
             const r=(race.rim+Marbles.BOWL)/2;
             c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.strokeStyle='#05031a90'; c.lineWidth=Marbles.BOWL-race.rim; c.stroke();
@@ -1557,8 +1560,8 @@
         resize() {
             this.labels.clear();
             const w=this.canvas.clientWidth,h=this.canvas.clientHeight;
-            if(!w||!h) return;
-            const dpi=Math.min(devicePixelRatio,2,2400/w);
+            if(!w||!h||!this.map) return; // The first draw picks the map and comes back here.
+            const dpi=Math.min(devicePixelRatio,2,2400/w)*Pace.quality;
             this.canvas.width=Math.round(w*dpi); this.canvas.height=Math.round(h*dpi);
             const scale=Math.min(w/1000,h/750);
             this.unit=scale*dpi; this.scale=scale;
@@ -1566,16 +1569,20 @@
             this.pad=(this.width-1000)/2;
             this.top=Math.max(0,55/scale-55)+Math.min(75,Math.max(0,this.height-925)*.19);
             const skyH=GATE+this.top+10;
-            const bg=surface(this.width,skyH,this.unit);
+            const bg=surface(this.width,skyH,this.unit,true);
             landscape(bg,this.map,this.width,skyH);
             this.sky=bg.canvas;
             const backdrop=surface(1400,900);
             landscape(backdrop,this.map,1400,900);
             rect(backdrop,0,0,1400,900,gradient(backdrop,0,900,'#08071dcc','#08071d99','#08071dbb'));
-            this.backdrop=backdrop.canvas;
-            const tile=surface(1000,400,this.unit);
+            // It always fills the canvas, whatever the camera does.
+            const {width,height}=this.canvas, wall=surface(width,height,1,true);
+            wall.drawImage(backdrop.canvas,0,0,width,height);
+            this.backdrop=wall.canvas;
+            const tile=surface(1000,400,this.unit,true);
             trackTile(tile,this.map);
             this.tile=tile.canvas;
+            dish(surface(1,1),this.map); // Paint it now, not in the middle of a race.
         }
         effect(b,power) {
             const top=this.camera-this.top;
@@ -1632,11 +1639,21 @@
                 if (inBowl && this.docked) this.camera=target;
                 if (inBowl && Math.abs(target-this.camera)<6) this.docked=true;
             }
-            const y=this.camera;
+            // Until the view widens, the scenery is copied pixel by pixel.
+            const still=zoom===1, y=still?Math.round(this.camera*u)/u:this.camera;
+            const copy=(image,x,y)=>{
+                const m=c.getTransform();
+                c.setTransform(1,0,0,1,0,0);
+                c.drawImage(image,Math.round(m.e+x*u),Math.round(m.f+y*u));
+                c.setTransform(m);
+            };
             c.setTransform(u,0,0,u,0,0);
-            if (w>1001) c.drawImage(this.backdrop,0,0,w,h);
+            if (w>1001) copy(this.backdrop,0,0);
             else rect(c,0,0,w,h,'#0b0921');
-            if (y<GATE+offset+10) c.drawImage(this.sky,0,-y,w,GATE+offset+10);
+            if (y<GATE+offset+10) {
+                if(still) copy(this.sky,0,-y);
+                else c.drawImage(this.sky,0,-y,w,GATE+offset+10);
+            }
             this.shake=Math.max(0,this.shake-dt);
             const shake=this.shake*24;
             c.translate((w-1000)/2+shake*Math.sin(shake*6),offset-y+shake*Math.sin(shake*4));
@@ -1645,7 +1662,8 @@
             }
             const floorY=Math.max(0,Math.floor((y-GATE-offset)/400));
             for(let i=floorY;i*400+GATE<y+h;i++)
-                c.drawImage(this.tile,0,GATE+i*400,1000,400+.6/u);
+                if(still) copy(this.tile,0,GATE+i*400);
+                else c.drawImage(this.tile,0,GATE+i*400,1000,400+.6/u);
             if (y<360+offset) {
                 if(waiting) stamp(c,'gate',500,GATE,1000,90,ctx=>{ctx.translate(-500,0); startGate(ctx);});
                 else rect(c,42,GATE,916,3,'#ec88ff');
@@ -2206,8 +2224,10 @@
             $('arena').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
         frame=requestAnimationFrame(loop);
     }
+    Pace.watch(()=>view.resize());
     function loop(now) {
         if(!playing()||paused) return;
+        Pace.tick(now);
         const dt=started?clamp((now-started)/1000,0,.1):0;
         started=now;
         if(mode==='countdown') {

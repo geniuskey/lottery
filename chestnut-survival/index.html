@@ -1010,6 +1010,7 @@
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script id="simulation">
 // Rendering-free, fixed 60 Hz simulation on the forest floor. x runs across, z runs towards
 // the viewer, both in the same unit. Every random number comes from the seeded stream, so
@@ -1591,7 +1592,7 @@ const Forest = (() => {
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight;
     if (!w || !h) return;
-    sx = w / 1200; sy = h / 800; dpr = Math.min(devicePixelRatio || 1, 2, 2200 / w);
+    sx = w / 1200; sy = h / 800; dpr = Math.min(devicePixelRatio || 1, 2, 2200 / w) * Pace.quality;
     canvas.width = w * dpr; canvas.height = h * dpr; labels.clear(); cam = null;
     shade = buffer(w / 3, h / 3);
     field = buffer(canvas.width, canvas.height);
@@ -1856,7 +1857,8 @@ class Sound {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
   toggle() { this.enabled = !this.enabled; if (this.enabled) this.init(); else if (this.ctx) this.master.gain.value = 0; }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // One sound of a kind per gap, so sixty squirrels stay listenable.
   ready(key, gap) { const now = this.ctx.currentTime; if (now - (this.last[key] ?? -9) < gap) return false; this.last[key] = now; return true; }
   note(type, from, to, length, level, { delay = 0, attack = 0.005, bus = this.fx, at, cut } = {}) {
@@ -2116,6 +2118,7 @@ const Chestnut = (() => {
   }
   function idle(now) {
     if (match) return;
+    Pace.tick(now);
     if (now - lastFrame >= 40) { draw(); lastFrame = now; }
     if (!reduced.matches) frame = requestAnimationFrame(idle);
   }
@@ -2176,7 +2179,9 @@ const Chestnut = (() => {
     while (accumulator >= DT && match.phase !== 'done') { tick(); accumulator -= DT; }
     if (match.phase !== 'done') Forest.advance(match, real * rate, real);
   }
+  Pace.watch(() => { Forest.resize(); if (!match) lastFrame = 0; });
   function loop(now) {
+    Pace.tick(now);
     const real = clamp((now - lastFrame) / 1000, 0, 0.1); lastFrame = now;
     run(real);
     $('timer').textContent = Math.max(0, match.finishTime || match.time).toFixed(3);

@@ -181,7 +181,9 @@
     theatre.draw(match,clock,dt);
   }
   // Fixed steps: the same seed gives the same match at any frame rate.
+  Pace.watch(() => theatre.resize());
   function loop(now) {
+    Pace.tick(now);
     const delta = Math.max(0,Math.min(100,now-last))/1000;
     last = now; clock += delta;
     if (running) {

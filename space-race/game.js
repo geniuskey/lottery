@@ -664,6 +664,7 @@
     const tickCost = () => SpaceRace.dt / (elapsed < drag ? Math.min(game.slow, 0.4) : game.slow);
     const previous = game.ships.map((s) => ({ x: s.x, progress: 0 }));
     function loop(now) {
+      Pace.tick(now);
       const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)) * RATE;
       last = now;
       elapsed += dt;
@@ -878,10 +879,12 @@
   by('start').onclick = by('next').onclick = () => start();
   by('replay').onclick = () => start(true);
   by('resultCopy').onclick = by('copy').onclick = copy;
-  new ResizeObserver(() => {
+  const refit = () => {
     arena.resize();
     arena.draw(game, 0, countdown);
-  }).observe(by('track'));
+  };
+  new ResizeObserver(refit).observe(by('track'));
+  Pace.watch(refit);
   restore();
   const storedSeed = store.get('seed');
   prepare(/^[0-9A-F]{8}$/.test(storedSeed) ? storedSeed : newSeed());

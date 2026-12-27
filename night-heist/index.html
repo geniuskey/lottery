@@ -171,7 +171,7 @@ option{background:#141034}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#0b0926;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#1b1650c4,#0c0928cf);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#1b1650c4,#0c0928cf);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #3a1470,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.2em;color:#f8d27a;text-shadow:0 2px 5px #000}
 #clockBox{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -469,6 +469,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1450,7 +1451,7 @@ const Art = (() => {
     let gear = GEAR[(slot * 5 + turn * 3) % GEAR.length];
     if (Math.hypot(...gear.map((v, i) => v - suit[i])) < 96) gear = GEAR[(slot * 5 + turn * 3 + 1) % GEAR.length];
     const hat = (slot + turn * 3) % 8;
-    return dress(suit, gear, { hat, stripe: (slot * 7 + turn) % 4, skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cape: hat === 0 || hat === 1 || hat === 4 });
+    return dress(suit, gear, { id: slot, hat, stripe: (slot * 7 + turn) % 4, skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cape: hat === 0 || hat === 1 || hat === 4 });
   }
   // Same thief, hoping to pass for marble.
   function stone(l) {
@@ -1459,10 +1460,10 @@ const Art = (() => {
     return l.stone = dress(grey(l.suit), grey(l.gear), { hat: l.hat, stripe: l.stripe, skin: grey(l.skin), hair: '#b8c0da', boot: grey(l.boot), cape: false, accent: '#c3cbe6', marble: true });
   }
   const EXTRA = {
-    guard: dress([70, 104, 214], [54, 72, 166], { hat: 8, stripe: 4, masked: false, skin: SKIN[1], hair: '#5a3a34', boot: [58, 50, 92], accent: '#ffd84d', brows: true }),
-    inspector: dress([214, 170, 112], [176, 126, 78], { hat: 9, stripe: 5, masked: false, skin: SKIN[0], hair: '#4a3038', boot: [92, 62, 60], accent: '#ff5470', brows: true }),
-    appraiser: dress([64, 58, 104], [240, 240, 255], { hat: 10, stripe: 2, masked: false, skin: SKIN[0], hair: '#f4f4ff', boot: [40, 34, 66], accent: '#ff5470', monocle: true }),
-    mummy: dress([232, 224, 196], [232, 224, 196], { hat: 11, stripe: 6, masked: false, skin: [96, 84, 110], hair: '#eee', boot: [210, 200, 170], mummy: true })
+    guard: dress([70, 104, 214], [54, 72, 166], { id: 'guard', hat: 8, stripe: 4, masked: false, skin: SKIN[1], hair: '#5a3a34', boot: [58, 50, 92], accent: '#ffd84d', brows: true }),
+    inspector: dress([214, 170, 112], [176, 126, 78], { id: 'inspector', hat: 9, stripe: 5, masked: false, skin: SKIN[0], hair: '#4a3038', boot: [92, 62, 60], accent: '#ff5470', brows: true }),
+    appraiser: dress([64, 58, 104], [240, 240, 255], { id: 'appraiser', hat: 10, stripe: 2, masked: false, skin: SKIN[0], hair: '#f4f4ff', boot: [40, 34, 66], accent: '#ff5470', monocle: true }),
+    mummy: dress([232, 224, 196], [232, 224, 196], { id: 'mummy', hat: 11, stripe: 6, masked: false, skin: [96, 84, 110], hair: '#eee', boot: [210, 200, 170], mummy: true })
   };
   // Parts that keep their shape are painted once per thief, at up to three sizes.
   function part(ctx, l, name, px, [w, h, ox, oy], paint) {
@@ -1713,8 +1714,8 @@ const Art = (() => {
   }
   const PLUMP = 30;
   function bagAt(r) { return [-(9 + r * .72), Math.min(-4 - r * .3, 16.6 - r * .97)]; }
-  function drawSack(ctx, l, r, px, swing = 0) {
-    const k = r / PLUMP, stage = r < 15.5 ? 0 : r < 24 ? 1 : 2;
+  function drawSack(ctx, l, r, px, swing = 0, size = r) {
+    const k = r / PLUMP, stage = size < 15.5 ? 0 : size < 24 ? 1 : 2;
     ctx.save(); ctx.rotate(swing); ctx.scale(k * (1 + Math.abs(swing) * .3), k * (1 - Math.abs(swing) * .3));
     part(ctx, l, 'sack' + stage, px * k, SACKS[stage], x => sack(x, l, stage));
     ctx.restore();
@@ -1729,17 +1730,18 @@ const Art = (() => {
     { feet: [[-2, 14.2], [10, 7]], elbows: [[-24, -18], [24, -18]], hands: [[-6, -31], [6, -31]] },
     { feet: [[-10, 14.2], [9, 14.2]], elbows: [[-22, -4], [21, 4]], hands: [[-28, -10], [27, 9]] }
   ];
-  // Drawn around the centre of a thief of radius 17, feet at y = 17.
+  // Drawn around the centre of a thief of radius 17, feet at y = 17. With a `beat` from 0 to 1 every movement closes in one loop.
   function thief(ctx, look, pose) {
-    const { mode = 'idle', t = 0, dir = 1, mood = 'calm', bag = 0, owner = look, style = 0, still = false, cape = look.cape, wind = 0, cuffs = false, wrap = 0, high = false } = pose;
+    const { mode = 'idle', t = 0, dir = 1, mood = 'calm', bag = 0, owner = look, style = 0, still = false, cape = look.cape, wind = 0, cuffs = false, wrap = 0, high = false, beat, only } = pose;
     const l = mode === 'statue' ? stone(look) : pose.uniform ? disguise(look) : look;
     const q = ctx.getTransform(), px = Math.hypot(q.a, q.b), fine = px > 1.15;
-    const wave = Math.sin(t * 15), lift = Math.cos(t * 15), flail = Math.sin(t * 27);
+    const pulse = (speed, shift = 0) => Math.sin(beat === undefined ? t * speed + shift : beat * TAU + shift), QUARTER = TAU / 4;
+    const wave = pulse(15), lift = pulse(15, QUARTER), flail = pulse(27);
     ctx.lineCap = ctx.lineJoin = 'round';
     // Everything is posed for a thief facing right and mirrored; index 0 is the far side.
     let up = 0, toes = [0, 0], grip = false, strap = false;
-    let feet = [[-5.6, 14.2], [5.2, 14.2]], elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + Math.sin(t * 3) * .8], [15.4, 8.4 + Math.sin(t * 3) * .8]];
-    if (mode === 'idle') up = Math.sin(t * 3) * .45;
+    let feet = [[-5.6, 14.2], [5.2, 14.2]], elbows = [[-18, 1], [18, 1]], hands = [[-15.4, 8.4 + pulse(3) * .8], [15.4, 8.4 + pulse(3) * .8]];
+    if (mode === 'idle') up = pulse(3) * .45;
     if (mode === 'run') {
       up = -Math.abs(lift) * 1.6;
       feet = [[-1 + wave * 9.5, 14.2 - Math.max(0, lift) * 6], [1 - wave * 9.5, 14.2 - Math.max(0, -lift) * 6]];
@@ -1749,47 +1751,47 @@ const Art = (() => {
     }
     if (mode === 'tiptoe') {
       // Knees high, claws out: nobody can hear this.
-      const w = Math.sin(t * 7), c = Math.cos(t * 7); up = -Math.abs(c) * 2;
+      const w = pulse(7), c = pulse(7, QUARTER); up = -Math.abs(c) * 2;
       feet = [[-2 + w * 9, 14.2 - Math.max(0, c) * 9], [2 - w * 9, 14.2 - Math.max(0, -c) * 9]]; toes = [.5, .5];
       elbows = [[-20, -6], [22, -6]]; hands = [[-15, -13 + w * 2], [20, -14 - w * 2]];
     }
     if (bag && (mode === 'run' || mode === 'idle' || mode === 'tiptoe')) { const s = mode === 'run' ? wave * .7 : 0; elbows = [[-19, 9], [19, 9]]; hands = [[-7.4, 9.4 + s], [2.6, 10.4 + s]]; grip = strap = true; }
-    if (mode === 'grab') { const w = pose.walk ? Math.sin(t * 9) * 6 : 0; feet = pose.walk ? [[-1 + w, 14.2 - Math.max(0, Math.cos(t * 9)) * 4], [1 - w, 14.2 - Math.max(0, -Math.cos(t * 9)) * 4]] : [[-8, 14.6], [7, 14.2]]; elbows = [[12, 9], [16, 13]]; hands = [[23, 3], [23.6, 11]]; }
-    if (mode === 'pull') { const s = Math.sin(t * 24) * 1.6; feet = [[4, 14.4], [13, 13.6]]; toes = [-.2, -.3]; elbows = [[-14, 9 + s], [4, 13 + s]]; hands = [[-24 + s, 6], [-22 + s, 12]]; }
-    if (mode === 'sit') { const s = Math.sin(t * 16); up = s * 1.1; feet = [[4, 13], [9, 14.6]]; toes = [.2, .2]; elbows = [[-14, 5], [17, 6]]; hands = [[13, 6 + s], [18, 5 + s]]; }
+    if (mode === 'grab') { const w = pose.walk ? pulse(9) * 6 : 0; feet = pose.walk ? [[-1 + w, 14.2 - Math.max(0, pulse(9, QUARTER)) * 4], [1 - w, 14.2 - Math.max(0, -pulse(9, QUARTER)) * 4]] : [[-8, 14.6], [7, 14.2]]; elbows = [[12, 9], [16, 13]]; hands = [[23, 3], [23.6, 11]]; }
+    if (mode === 'pull') { const s = pulse(24) * 1.6; feet = [[4, 14.4], [13, 13.6]]; toes = [-.2, -.3]; elbows = [[-14, 9 + s], [4, 13 + s]]; hands = [[-24 + s, 6], [-22 + s, 12]]; }
+    if (mode === 'sit') { const s = pulse(16); up = s * 1.1; feet = [[4, 13], [9, 14.6]]; toes = [.2, .2]; elbows = [[-14, 5], [17, 6]]; hands = [[13, 6 + s], [18, 5 + s]]; }
     if (mode === 'jump') { feet = [[-7.4, 18.2], [6.4, 13.4]]; toes = [.75, .1]; elbows = [[-22, -3], [23, -8]]; hands = [[-20.5, 6], [15.6, -21.5]]; }
-    if (mode === 'fly') { const s = Math.sin(t * 11) * 1.6; feet = [[-6.4 + s, 18], [4.2 + s, 19]]; toes = [.8, .7]; elbows = [[-23, -6], [23, -6]]; hands = [[-16.6, -19 + s], [16.6, -20 - s]]; }
+    if (mode === 'fly') { const s = pulse(11) * 1.6; feet = [[-6.4 + s, 18], [4.2 + s, 19]]; toes = [.8, .7]; elbows = [[-23, -6], [23, -6]]; hands = [[-16.6, -19 + s], [16.6, -20 - s]]; }
     if (mode === 'fall') { feet = [[-8 + flail * 3, 13], [8 + flail * 3, 14.6]]; toes = [-.5 + flail * .3, -.4 - flail * .3]; elbows = [[-20, -3 + flail * 4], [20, -3 - flail * 4]]; hands = [[-21.5, -11 + flail * 7], [21.5, -11 - flail * 7]]; }
     if (mode === 'slide') { feet = [[4, 17], [-3, 19.4]]; toes = [1.2, 1.1]; elbows = [[-21, -8], [20, -10]]; hands = [[-25, -17], [18, -22]]; }
     if (mode === 'rope') {
-      const pull = Math.sin(t * (still ? 2 : 9)) * (still ? .3 : 1);
+      const pull = pulse(still ? 2 : 9) * (still ? .3 : 1);
       up = pull * .6; elbows = [[-25, -13 - pull * 3], [25, -13 + pull * 3]]; hands = [[-3.4, -30 - pull * 4.5], [3.4, -30 + pull * 4.5]]; feet = [[-6, 17 - pull * 3.4], [6, 17 + pull * 3.4]]; toes = [.35, .35]; grip = true;
     }
     if (mode === 'duck') { feet = [[-7.4, 14.2], [7.4, 14.2]]; elbows = [[-21, -8], [21, -8]]; hands = [[-10.5, -17.5], [10.5, -17.5]]; grip = true; }
     if (mode === 'win') { const s = Math.abs(wave) * 3.4; elbows = [[-25, -3], [25, -3]]; hands = [[-18.4, -19.5 - s], [18.4, -19.5 - s]]; }
-    if (mode === 'halt') { const s = Math.sin(t * 30) * .7; elbows = [[-25, -6], [25, -6]]; hands = [[-19 + s, -21], [19 + s, -21]]; feet = [[-6.4, 14.2], [6.4, 14.2]]; }
-    if (mode === 'show') { const s = Math.sin(t * 4); elbows = [[-20, 6], [23, 0]]; hands = [[-11, 9.4], [24, -9 + s]]; }
-    if (mode === 'point') { elbows = [[-20, 6], [22, -4]]; hands = [[-11, 9.4], [30, -7 + Math.sin(t * 9)]]; }
+    if (mode === 'halt') { const s = pulse(30) * .7; elbows = [[-25, -6], [25, -6]]; hands = [[-19 + s, -21], [19 + s, -21]]; feet = [[-6.4, 14.2], [6.4, 14.2]]; }
+    if (mode === 'show') { const s = pulse(4); elbows = [[-20, 6], [23, 0]]; hands = [[-11, 9.4], [24, -9 + s]]; }
+    if (mode === 'point') { elbows = [[-20, 6], [22, -4]]; hands = [[-11, 9.4], [30, -7 + pulse(9)]]; }
     if (mode === 'salute') { elbows = [[-20, 6], [24, -7]]; hands = [[-11, 9.4], [12.4, -15.4]]; grip = true; }
-    if (mode === 'glide') { const s = Math.sin(t * 3); feet = [[-10, 17 + s], [-3, 19.4 - s]]; toes = [.8, .7]; elbows = [[-24, -5], [24, -7]]; hands = [[-37, -13 + s * 1.6], [37, -15 - s * 1.6]]; }
+    if (mode === 'glide') { const s = pulse(3); feet = [[-10, 17 + s], [-3, 19.4 - s]]; toes = [.8, .7]; elbows = [[-24, -5], [24, -7]]; hands = [[-37, -13 + s * 1.6], [37, -15 - s * 1.6]]; }
     if (mode === 'light') { up = -Math.abs(lift) * 1.2; feet = [[-1 + wave * 8, 14.2 - Math.max(0, lift) * 5], [1 - wave * 8, 14.2 - Math.max(0, -lift) * 5]]; if (still) { feet = [[-6, 14.2], [6, 14.2]]; up = 0; } elbows = [[-20, 5], [18, 7]]; hands = [[-14, 9 + wave * 2], [20.6, 1.4]]; }
-    if (mode === 'statue') { const s = STATUES[style % 5]; feet = s.feet; elbows = s.elbows; hands = s.hands; const shiver = still ? 0 : Math.sin(t * 40) * .35; up = shiver; }
+    if (mode === 'statue') { const s = STATUES[style % 5]; feet = s.feet; elbows = s.elbows; hands = s.hands; const shiver = still ? 0 : pulse(40) * .35; up = shiver; }
     if (cuffs) { elbows = [[-13, 9], [15, 9]]; hands = [[-1, 9.6], [7, 9.6]]; grip = true; }
     if (wrap) { elbows = [[-13, 4], [13, 4]]; hands = [[-9, 9], [9, 9]]; feet = [[-3.4, 14.2], [3.4, 14.2]]; }
     ctx.save();
     ctx.scale(dir, 1);
     if (cape && mode === 'glide') {
       // Held out by both corners, it carries.
-      const f = i => Math.sin(t * 8 + i * 1.3) * 1.5, s = Math.sin(t * 3) * 1.6, pts = [[-50, 10 + f(0)], [-31, 19 + f(1)], [-11, 27 + f(2)], [11, 27 + f(3)], [31, 18 + f(4)], [50, 8 + f(5)]];
+      const f = i => pulse(8, i * 1.3) * 1.5, s = pulse(3) * 1.6, pts = [[-50, 10 + f(0)], [-31, 19 + f(1)], [-11, 27 + f(2)], [11, 27 + f(3)], [31, 18 + f(4)], [50, 8 + f(5)]];
       const c = new Path2D(), top = `M-39 ${-15 + s}Q-51-4 ${pts[0]}`;
       let d = top; for (let i = 1; i < 6; i++) d += `Q${(pts[i - 1][0] + pts[i][0]) / 2} ${(pts[i - 1][1] + pts[i][1]) / 2 - 9} ${pts[i]}`;
       c.addPath(new Path2D(d + `Q51-6 39 ${-17 - s}Q20-14 0-11Q-20-12-39 ${-15 + s}Z`));
       ctx.fillStyle = l.shade; ctx.fill(c); ctx.save(); ctx.clip(c); ctx.fillStyle = l.color; ctx.globalAlpha = .55; ctx.fill(new Path2D('M-60-30H60V-2Q20 9 0 8Q-20 9-60 0Z')); ctx.restore();
       ctx.strokeStyle = 'rgba(20,6,50,.5)'; ctx.lineWidth = 1.7; for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(pts[i][0] * .2, -9); ctx.quadraticCurveTo(pts[i][0] * .8, 0, pts[i][0], pts[i][1]); ctx.stroke(); }
       ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke(c);
-    } else if (cape && mode !== 'statue' && !wrap) {
+    } else if (cape && mode !== 'statue' && !wrap && !(bag && only === 'body')) {
       // Lags behind whoever wears it.
-      const w = Math.sin(t * 9) * 2.4, s = Math.min(1.5, wind + (mode === 'run' ? .8 : mode === 'glide' ? 1.5 : 0)), x1 = -11 - s * 17, y1 = 15 - s * 10;
+      const w = pulse(9) * 2.4, s = Math.min(1.5, wind + (mode === 'run' ? .8 : mode === 'glide' ? 1.5 : 0)), x1 = -11 - s * 17, y1 = 15 - s * 10;
       const c = new Path2D(`M9-9C2-12-6-12-10-8C${-14 - s * 5} 0 ${x1 - 1 + w} ${y1 - 7} ${x1 - 4} ${y1 + w}C${x1 + 5} ${y1 + 3 - w} ${-6 - s * 8} ${15 - s * 3 + w} ${-1 - s * 3} 14.6C3 13 9 4 9-9Z`);
       ctx.fillStyle = l.accent; ctx.fill(c); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke(c);
       ctx.strokeStyle = 'rgba(20,6,50,.4)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-9, -4); ctx.quadraticCurveTo(-12 - s * 6, 4, x1 + 4, y1 - 1 + w * .5); ctx.stroke();
@@ -1797,7 +1799,8 @@ const Art = (() => {
     if (bag && mode === 'glide') {
       const w = Math.sin(t * 2.2) * 4, y = 27 + bag * 1.55; for (const [c, q] of [[INK, 5], ['#e8d9b0', 2.2]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(-1, 13); ctx.quadraticCurveTo(-1 + w * .3, 20, -2 + w, y - bag * .95); ctx.stroke(); }
       ctx.save(); ctx.translate(-2 + w, y); ctx.rotate(-w * .02); drawSack(ctx, owner, bag, px, 0); ctx.restore();
-    } else if (bag && !high) { const [bx, by] = bagAt(bag), bounce = mode === 'run' ? Math.abs(lift) * 1.6 : 0; ctx.save(); ctx.translate(bx, by - bounce); drawSack(ctx, owner, bag, px, mode === 'run' ? wave * .05 : 0); ctx.restore(); }
+    } else if (bag && !high && !only) { const [bx, by] = bagAt(bag), bounce = mode === 'run' ? Math.abs(lift) * 1.6 : 0; ctx.save(); ctx.translate(bx, by - bounce); drawSack(ctx, owner, bag, px, mode === 'run' ? wave * .05 : 0); ctx.restore(); }
+    if (only === 'cape') { ctx.restore(); return; }
     for (const i of [0, 1]) {
       const [x, y] = feet[i];
       limb(ctx, l, l.shade, [i ? 5 : -5, 7 + up], [(x + (i ? 5 : -5)) / 2 + 1.5, (y + 7) / 2], [x - 1, y - 3.4], 5.2, false);
@@ -1822,14 +1825,14 @@ const Art = (() => {
       // Loose ends of the bandana.
       ctx.save(); ctx.scale(dir, 1); ctx.translate(-14.6, -8.6 + up);
       for (const [k, s] of [[0, 1], [1, .72]]) {
-        const w = Math.sin(t * 8 + k) * 2.6, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6 * s, -1 + k * 4 - w, -12 * s, 2 + k * 5 + w); ctx.stroke(); };
+        const w = pulse(8, k) * 2.6, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6 * s, -1 + k * 4 - w, -12 * s, 2 + k * 5 + w); ctx.stroke(); };
         ctx.strokeStyle = INK; ctx.lineWidth = 6; path(); ctx.strokeStyle = l.hat === 3 ? l.accent : l.gearCss; ctx.lineWidth = 2.9; path();
       }
       ctx.restore();
     }
     ctx.translate(0, up);
     part(ctx, l, 'torso', px, [30.2, 34.4, 15, 19.6], torso);
-    const blink = mood === 'calm' && mode !== 'statue' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
+    const blink = beat === undefined && mood === 'calm' && mode !== 'statue' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
     ctx.save();
     ctx.translate(dir * 2.3, -.9);
     ctx.scale(dir, 1);
@@ -1851,6 +1854,51 @@ const Art = (() => {
       ctx.restore();
     }
     if (bag && high) { ctx.save(); ctx.scale(dir, 1); ctx.translate(0, -Math.max(24, TOP[l.hat]) - bag * .8); drawSack(ctx, owner, bag, px, 0); ctx.restore(); }
+  }
+  // Finished pictures of whole thieves: a crowd costs one image each instead of a dozen parts and strokes.
+  // Per pose: pictures per movement, its speed and half its width.
+  const POSES = { idle: [6, 3], run: [8, 15], tiptoe: [8, 7], grab: [6, 9], pull: [4, 24, 34], sit: [4, 16], jump: [4, 8], fly: [4, 11], fall: [6, 27], slide: [4, 8, 34], rope: [6, 9], win: [8, 15], halt: [4, 30], show: [6, 4], point: [6, 9, 38], salute: [4, 8], light: [8, 15] };
+  const figures = new Map(), latest = new Map(), ROOM = 8e7;
+  let filled = 0, fresh = 0;
+  // Only a few pictures are painted per frame; until then the one before stands in.
+  function tick() { fresh = 8; }
+  const near = (a, b) => Math.abs(a / b - 1) < .02;
+  function store(key, k, w, h, ox, oy, paint) {
+    const c = surface(w * k, h * k), x = c.getContext('2d'), f = { c, k, key, ox, oy, size: c.width * c.height * 4 }, old = figures.get(key);
+    fresh--;
+    x.scale(k, k); x.translate(ox, oy); paint(x);
+    if (old) { filled -= old.size; figures.delete(key); }
+    figures.set(key, f); filled += f.size;
+    for (const [name, v] of figures) { if (filled < ROOM) break; figures.delete(name); filled -= v.size; }
+    return f;
+  }
+  // Upright and in its own size a picture goes onto whole pixels, which is many times cheaper than scaling it.
+  function stamp(ctx, q, f, x = 0, y = 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f.c, Math.round(q.e + x - f.ox * f.k), Math.round(q.f + y - f.oy * f.k)); ctx.setTransform(q); }
+  function figure(ctx, look, pose) {
+    const kind = POSES[pose.mode || 'idle'], q = ctx.getTransform(), px = Math.hypot(q.a, q.b), { bag = 0, wind = 0, lean = 0, still } = pose;
+    if (!kind || px > 6 || pose.high && bag) return thief(ctx, look, pose);
+    const [beats, speed, half = 31] = kind, dir = pose.dir < 0 ? -1 : 1, t = pose.t || 0, tilt = Math.round(lean / .03) * .03, pad = Math.abs(tilt), upright = !q.b && near(q.a, q.d);
+    const n = Math.floor((t * (still && pose.mode === 'rope' ? 2 : speed) / TAU % 1 + 1) % 1 * beats), mood = (pose.mood || 'calm') === 'calm' && (t * .37 + look.suit[0] * .11) % 1 < .035 ? 'blink' : pose.mood || 'calm';
+    if (bag) {
+      // Cape and bag swing on their own, behind everything else.
+      if (look.cape) thief(ctx, look, { ...pose, only: 'cape' });
+      const run = pose.mode === 'run', owner = pose.owner || look, swing = run ? Math.sin(t * 15) * .05 : 0, [bx, y] = bagAt(bag), x = bx * dir, by = y - (run ? Math.abs(Math.cos(t * 15)) * 1.6 : 0);
+      const a = Math.round((lean + swing * dir) / .025) * .025, r = Math.round(bag * px / 1.5) * 1.5, key = ['sack', owner.id, dir, a, r].join(), cos = Math.cos(lean), sin = Math.sin(lean);
+      let f = upright && figures.get(key);
+      if (f) { figures.delete(key); figures.set(key, f); }
+      else if (upright && fresh > 0) { const k = r / PLUMP, z = SACKS[r / px < 15.5 ? 0 : r / px < 24 ? 1 : 2]; f = store(key, 1, (z[0] + 8) * k, (z[1] + 8) * k, (dir < 0 ? z[0] - z[2] + 4 : z[2] + 4) * k, (z[3] + 4) * k, x => { x.rotate(a); x.scale(dir, 1); drawSack(x, owner, r, 1, 0, r / px); }); }
+      if (f) stamp(ctx, q, f, (x * cos - by * sin) * px, (x * sin + by * cos) * px);
+      else { ctx.save(); ctx.rotate(lean); ctx.translate(x, by); ctx.scale(dir, 1); drawSack(ctx, owner, bag, px, swing); ctx.restore(); }
+    }
+    const last = look.id + pose.mode, key = [last, mood, dir, n, bag && (pose.owner || look).id, wind, still, pose.uniform, pose.wrap, pose.walk, pose.cuffs, tilt].join();
+    let f = figures.get(key);
+    if (!f && fresh <= 0) f = figures.get(latest.get(last));
+    if (!f || fresh > 0 && !near(px, f.k)) {
+      const ox = half + pad * 44, oy = 44 + pad * half;
+      f = store(key, px, ox * 2, oy + 29 + pad * half, ox, oy, x => { x.rotate(tilt); thief(x, look, { ...pose, dir, mood, beat: n / beats, t: 0, only: 'body' }); });
+    } else { figures.delete(f.key); figures.set(f.key, f); }
+    latest.set(last, f.key);
+    if (upright && near(px, f.k)) stamp(ctx, q, f); else ctx.drawImage(f.c, -f.ox, -f.oy, f.c.width / f.k, f.c.height / f.k);
   }
   // A guard's cap and a false moustache over whatever is underneath.
   // Evening dress for the last picture.
@@ -2406,7 +2454,7 @@ const Art = (() => {
     for (let q = -40; q < w + 40;) { const a = 90 + r() * 120, b = 60 + r() * 90; x.fillStyle = '#1b1650'; x.fill(poly([[q, h], [q, h - b], [q + a * .5, h - b - 34], [q + a, h - b], [q + a, h]])); x.fillStyle = '#2b2470'; x.fill(poly([[q - 6, h - b + 3], [q + a * .5, h - b - 38], [q + a * .5, h - b - 28], [q + 6, h - b + 8]])); if (r() > .4) { x.fillStyle = '#1b1650'; x.fillRect(q + a * .7, h - b - 38, 15, 40); } for (let i = 0; i < 4; i++) if (r() > .45) { x.fillStyle = r() > .5 ? '#ffd98a' : '#ffb45a'; x.fillRect(q + 14 + i * (a - 28) / 4, h - b + 18 + (r() > .5 ? 22 : 0), 10, 13); } q += a - 6; }
     return c;
   }
-  return { TOP, TAU, H, PAD, TILE, INK, HALL, EXTRA, SIZE, rng, hash, surface, glow, cel, poly, rounded, oval, star, glint, puff, chip, look, phantom, thief, crown, torch, cone, beam, gem, treasure, stand, dome, sack: drawSack, hound, cat, knight, halberd, skull, bones, bone, bigJar, coffin, magnet, hall, rails, party, shutter, sky, city, roof, facade, street, streetlight, bubble, patrol, theatre, roofs, luna, limb };
+  return { TOP, TAU, H, PAD, TILE, INK, HALL, EXTRA, SIZE, rng, hash, surface, glow, cel, poly, rounded, oval, star, glint, puff, chip, look, phantom, thief, figure, tick, crown, torch, cone, beam, gem, treasure, stand, dome, sack: drawSack, hound, cat, knight, halberd, skull, bones, bone, bigJar, coffin, magnet, hall, rails, party, shutter, sky, city, roof, facade, street, streetlight, bubble, patrol, theatre, roofs, luna, limb };
 })();
 </script>
 <script id="stage">
@@ -2421,10 +2469,8 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
-    this.pictures = new Map();
+    this.pictures = new Map(); this.fits = new Map(); this.steady = 0;
     this.cam = { x: 500, y: 600, h: 520 };
     this.reset();
   }
@@ -2443,34 +2489,35 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.tags.clear();
-    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 122, 84, 128, 128, 186);
+    const v = this.vignette = Art.surface(this.canvas.width, this.canvas.height), x = v.getContext('2d'), g = x.createRadialGradient(128, 122, 84, 128, 128, 186);
+    x.scale(v.width / 256, v.height / 256);
     g.addColorStop(0, 'rgba(8,3,40,0)'); g.addColorStop(.62, 'rgba(8,3,40,.12)'); g.addColorStop(1, 'rgba(8,3,40,.66)');
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     this.grain = this.canvas.height / 560 > 1.6 ? 2 : 1.4;
     this.cut = true;
   }
-  // Drop resolution if the machine cannot keep up, instead of stuttering. A 30 Hz
-  // display alone is no reason for the second step; slow drawing is.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      // A new size empties the canvas: the caller has to draw again, and the camera stays where it is.
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
-  }
   picture(key, paint) {
     let c = this.pictures.get(key);
     if (!c) this.pictures.set(key, c = paint());
     return c;
+  }
+  // What only slides is scaled once and then copied onto whole pixels, which is many times cheaper.
+  fit(name, pic, w, h, solid) {
+    let c = this.fits.get(name);
+    if (!c || c.pic !== pic || Math.abs(c.wide - w) > .01) {
+      this.fits.set(name, c = Art.surface(Math.ceil(w), Math.ceil(h))); c.pic = pic; c.wide = w;
+      c.getContext('2d', { alpha: !solid }).drawImage(pic, 0, 0, w, h);
+    }
+    return c;
+  }
+  put(ctx, { s, px, py, world }, name, pic, x, y, w, h, solid) {
+    if (this.steady < 3) { ctx.drawImage(pic, x, y, w, h); return; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.fit(name, pic, w * s, h * s, solid), Math.round(px(x)), Math.round(py(-y))); world();
   }
   // The waiting room only needs the first hall; a real match gets everything before it starts.
   warm(m, all) {
@@ -2799,12 +2846,14 @@ class Stage {
     } else { this.cut = false; return; }
     h = (m.trade || m.cur.jam ? h : wide(h)) - this.punch * 26;
     const k = this.cut ? 1 : 1 - Math.exp(-dt * speed);
-    c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.h += (h - c.h) * k;
+    c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.h += (h - c.h) * k; if (Math.abs(h - c.h) < .4) c.h = h;
     this.cut = false;
   }
 
   // ---------------------------------------------------------------- drawing
   draw(m, alpha, view) {
+    this.steady = this.held === this.cam.h ? this.steady + 1 : 0; this.held = this.cam.h;
+    Art.tick();
     this.tracked = view.tracked;
     const ctx = this.ctx, cw = this.canvas.width, ch = this.canvas.height, c = this.cam, t = this.time, kind = this.scene(m), lerp = (a, b) => a === undefined ? b : a + (b - a) * alpha;
     const shake = this.trauma ** 2, sx = (Math.sin(t * 61) + Math.sin(t * 37)) * 8 * shake, sy = (Math.cos(t * 53) + Math.sin(t * 71)) * 7 * shake;
@@ -2822,7 +2871,7 @@ class Stage {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const c = this.cam, z = Math.max(ch / 560, cw / 1400), q = ch / 560, up = c.y - 190, horizon = ch * .84 + up * .12 * q;
     ctx.fillStyle = '#0d1148'; ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(this.picture('sky', () => Art.sky()), (cw - 1400 * z) / 2, horizon - 600 * z, 1400 * z, 700 * z);
+    ctx.drawImage(this.fit('sky', this.picture('sky', () => Art.sky()), 1400 * z, 700 * z, true), Math.round((cw - 1400 * z) / 2), Math.round(horizon - 600 * z));
     ctx.fillStyle = '#a08fdc'; if (horizon + 100 * z < ch) ctx.fillRect(0, horizon + 99 * z, cw, ch);
     const [mx, my, mr] = moon;
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .8; ctx.drawImage(Art.glow('170,190,255', .34), mx - mr * 2.5, my - mr * 2.5, mr * 5, mr * 5); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -2830,12 +2879,15 @@ class Stage {
     for (const [i, par, size, low] of [[0, .12, .86, .26], [1, .3, .92, .4]]) {
       const w = Art.TILE * q * size, h = 330 * q * size, y = horizon - h + 6 * q + up * low * q;
       let x = -(((c.x * par * q) % w) + w) % w;
-      for (; x < cw; x += w) ctx.drawImage(this.picture('city' + i, () => Art.city(i)), x, y, w + 1, h);
+      const pic = this.fit('city' + i, this.picture('city' + i, () => Art.city(i)), w + 1, h); for (; x < cw; x += w) ctx.drawImage(pic, Math.round(x), Math.round(y));
     }
   }
   museum(ctx, m, o) {
-    const { lerp, t, L, R, T, B, world, cw, ch, view } = o, F = NightHeist, H = Art.H, end = this.exit(m), ready = m.phase === 'ready';
-    if (T > H + 40 || L < -60 || R > end) this.outside(ctx, o, ready ? [cw * (this.w < 700 ? .5 : .74), ch * .33, Math.min(cw * .26, ch * .27)] : [cw * .8, ch * .22, ch * .08]); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1a1348'; ctx.fillRect(0, 0, cw, ch); }
+    const { lerp, t, L, R, T, B, px, py, world, cw, ch, view } = o, F = NightHeist, H = Art.H, end = this.exit(m), ready = m.phase === 'ready';
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1a1348'; ctx.fillRect(0, 0, cw, ch);
+    // The night is painted only where no hall covers it: over the roof, left of the front, right of the exit.
+    const left = Math.ceil(px(0)) + 1, right = Math.floor(px(end)) - 1, moon = ready ? [cw * (this.w < 700 ? .5 : .74), ch * .33, Math.min(cw * .26, ch * .27)] : [cw * .8, ch * .22, ch * .08];
+    for (const [on, x, w, h] of [[T > H, 0, cw, Math.ceil(py(H)) + 1], [L < 0, 0, left, ch], [R > end, right, cw - right, ch]]) if (on) { ctx.save(); ctx.beginPath(); ctx.rect(x, 0, w, h); ctx.clip(); this.outside(ctx, o, moon); ctx.restore(); }
     world();
     if (L < -60) Art.street(ctx, L, -60, B);
     if (R > end) Art.street(ctx, end, R, B);
@@ -2843,10 +2895,10 @@ class Stage {
     const rooms = m.rooms.filter(r => r.x1 + 70 > L && r.x0 - 60 < R);
     ctx.fillStyle = '#201850'; if (rooms.length) ctx.fillRect(Math.max(L, 0), Art.PAD - 2, Math.min(R, end) - Math.max(L, 0), Math.max(4, -B - Art.PAD + 60));
     for (const r of rooms) {
-      ctx.drawImage(this.hall(r), r.x0, -H, r.x1 - r.x0, H + Art.PAD);
+      this.put(ctx, o, 'hall' + r.i % 2, this.hall(r), r.x0, -H, r.x1 - r.x0, H + Art.PAD, true);
       this.sill(ctx, r.x1 - 1, F.WALL + 2);
     }
-    if (T > H) for (const r of rooms) { const w = r.x1 - r.x0; ctx.drawImage(this.picture(`roof${r.i ? 1 : 0}|${Math.round(w)}`, () => Art.roof(w, !r.i, this.grain)), r.x0 - 50, -H - 104, w + 100, 150); }
+    if (T > H) for (const r of rooms) { const w = r.x1 - r.x0; this.put(ctx, o, 'roof' + r.i % 2, this.picture(`roof${r.i ? 1 : 0}|${Math.round(w)}`, () => Art.roof(w, !r.i, this.grain)), r.x0 - 50, -H - 104, w + 100, 150); }
     for (const r of rooms) this.fittings(ctx, m, r, o);
     for (const r of rooms) this.goods(ctx, r, 1, t, m);
     this.particles(ctx, 'back');
@@ -3002,10 +3054,10 @@ class Stage {
     if (o.trail) { const r = o.trail * BODY; ctx.save(); ctx.translate(x - 34 - r * .8, -r * .72 + deep); ctx.scale(1.12, .76); Art.sack(ctx, own, r, this.canvas.height / this.cam.h); ctx.restore(); }
     ctx.save();
     ctx.translate(x, -y + (down ? 17 * BODY * (1 - o.sy) : 0) + (o.flat ? 8 : 0));
-    if (o.turn) ctx.rotate(o.turn);
+    if (o.sx === 1 && o.sy === 1 && (o.mode === 'run' || o.mode === 'tiptoe')) o.lean = o.turn; else if (o.turn) ctx.rotate(o.turn);
     ctx.scale(BODY * o.sx, BODY * o.sy);
     o.owner = own;
-    Art.thief(ctx, p.look, o);
+    Art.figure(ctx, p.look, o);
     ctx.restore();
     if (this.zapped.size && this.time - (this.zapped.get(p.slot) ?? -9) < .4 && Math.sin(t * 90) > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(Art.glow('190,250,255', .5), x - 44, -y - 48, 88, 92); ctx.globalCompositeOperation = 'source-over'; }
     if (o.mood === 'dizzy' && down) for (let i = 0; i < 3; i++) { const a = t * 6 + i * Art.TAU / 3; Art.star(ctx, x + Math.cos(a) * 22, -y - (o.flat ? 24 : Art.TOP[p.look.hat] * BODY * Math.max(.4, o.sy)) + Math.sin(a) * 5, 5.4, '#ffe45c', a); }
@@ -3025,15 +3077,15 @@ class Stage {
   phantoms(ctx, m, { t }) {
     for (const g of this.ghosts) {
       ctx.save();
-      if (g.kind === 'drop') { ctx.beginPath(); ctx.rect(g.x - 29, -260, 58, 278); ctx.clip(); ctx.translate(g.x, -g.y); ctx.rotate(Math.sin(g.t * 9) * .3); ctx.scale(BODY, BODY); Art.thief(ctx, g.look, { mode: 'fly', mood: 'fear', t: g.t * 2, dir: 1 }); }
+      if (g.kind === 'drop') { ctx.beginPath(); ctx.rect(g.x - 29, -260, 58, 278); ctx.clip(); ctx.translate(g.x, -g.y); ctx.rotate(Math.sin(g.t * 9) * .3); ctx.scale(BODY, BODY); Art.figure(ctx, g.look, { mode: 'fly', mood: 'fear', t: g.t * 2, dir: 1 }); }
       if (g.kind === 'led') {
-        ctx.globalAlpha = Math.max(0, Math.min(1, (1.4 - g.t) * 3)); ctx.translate(g.x, -22 - Math.abs(Math.sin(g.t * 12)) * 3); ctx.scale(BODY, BODY); Art.thief(ctx, g.look, { mode: 'run', mood: 'pain', t: g.t, dir: -1, cuffs: true });
-        ctx.translate(-36, 0); Art.thief(ctx, Art.EXTRA.guard, { mode: 'run', mood: 'happy', t: g.t, dir: -1 });
+        ctx.globalAlpha = Math.max(0, Math.min(1, (1.4 - g.t) * 3)); ctx.translate(g.x, -22 - Math.abs(Math.sin(g.t * 12)) * 3); ctx.scale(BODY, BODY); Art.figure(ctx, g.look, { mode: 'run', mood: 'pain', t: g.t, dir: -1, cuffs: true });
+        ctx.translate(-36, 0); Art.figure(ctx, Art.EXTRA.guard, { mode: 'run', mood: 'happy', t: g.t, dir: -1 });
       }
       if (g.kind === 'surrender') {
         const cuffs = g.t > 1.1, hop = cuffs ? 0 : Math.abs(Math.sin(t * 13 + g.slot)) * 3;
         if (g.r) { ctx.save(); ctx.translate(g.x - 24, -g.r * BODY * .9 + [-8, 6, -1, 11][g.slot % 4]); Art.sack(ctx, g.owner || g.look, g.r * BODY, 1.6); ctx.restore(); }
-        ctx.translate(g.x, -22 - hop + [-8, 6, -1, 11][g.slot % 4]); ctx.scale(BODY, BODY); Art.thief(ctx, g.look, { mode: cuffs ? 'idle' : 'halt', mood: cuffs ? 'pain' : 'fear', t: t + g.slot, dir: g.slot % 2 ? 1 : -1, cuffs });
+        ctx.translate(g.x, -22 - hop + [-8, 6, -1, 11][g.slot % 4]); ctx.scale(BODY, BODY); Art.figure(ctx, g.look, { mode: cuffs ? 'idle' : 'halt', mood: cuffs ? 'pain' : 'fear', t: t + g.slot, dir: g.slot % 2 ? 1 : -1, cuffs });
       }
       ctx.restore();
     }
@@ -3057,7 +3109,7 @@ class Stage {
       const r = k.room, w = r.x1 - r.x0, x = lerp(k.ox, k.x);
       if (k.type === 'mummy') {
         const up = k.t < 0 ? Math.max(0, 1 + k.t * 1.6) : 1; if (up <= 0) continue;
-        ctx.save(); ctx.globalAlpha = up; ctx.translate(x + (k.t < 0 ? 0 : 0), -24); ctx.scale(1.55, 1.55); if (k.state === 'walk') ctx.rotate(Math.sin(t * 9) * .07); Art.thief(ctx, Art.EXTRA.mummy, { mode: 'grab', walk: k.state === 'walk' && k.t > 0, t, dir: k.dir, mood: 'calm' }); ctx.restore(); ctx.globalAlpha = 1;
+        ctx.save(); ctx.globalAlpha = up; ctx.translate(x + (k.t < 0 ? 0 : 0), -24); ctx.scale(1.55, 1.55); if (k.state === 'walk') ctx.rotate(Math.sin(t * 9) * .07); Art.figure(ctx, Art.EXTRA.mummy, { mode: 'grab', walk: k.state === 'walk' && k.t > 0, t, dir: k.dir, mood: 'calm' }); ctx.restore(); ctx.globalAlpha = 1;
       }
       if (k.type === 'axe') k.suits.forEach((q, i) => {
         if (k.t < q.at - .1 || k.t > q.at + .95) return;
@@ -3098,7 +3150,7 @@ class Stage {
       if (g.state === 'slip') { o.mode = 'fall'; o.mood = 'dizzy'; turn = g.dir * -Math.min(1.5, g.t * 9); y = 20 + Math.max(0, Math.sin(Math.min(1, g.t * 3) * Math.PI)) * 40; }
       ctx.save(); ctx.globalAlpha = g.state === 'leave' ? Math.max(0, 1 - g.t / .8) : 1;
       ctx.fillStyle = 'rgba(12,4,44,.4)'; ctx.beginPath(); ctx.ellipse(x, 1, 23, 4.4, 0, 0, Art.TAU); ctx.fill();
-      ctx.translate(x, -y - 1); ctx.rotate(turn); ctx.scale(1.45, 1.45); Art.thief(ctx, Art.EXTRA.guard, o);
+      ctx.translate(x, -y - 1); ctx.rotate(turn); ctx.scale(1.45, 1.45); Art.figure(ctx, Art.EXTRA.guard, o);
       if (o.mode === 'light') { ctx.translate(g.dir * 23, 1.4); ctx.scale(g.dir, 1); Art.torch(ctx); }
       ctx.restore(); ctx.globalAlpha = 1;
       if (g.state === 'slip') { ctx.save(); ctx.translate(x - g.dir * 30, -4); ctx.rotate(.5); Art.cel(ctx, new Path2D('M-9 3C-6-6 4-9 11-4C5-2 1 1 0 5C-3 6-7 6-9 3Z'), '#ffe04f', '#d8961c', { dx: -2, dy: -2, line: 2.2 }); ctx.restore(); }
@@ -3213,7 +3265,7 @@ class Stage {
     // Bags on the heads, faces free.
     for (const p of [...aboard].reverse()) {
       const [dx, y] = this.seat(m, p.id), fresh = 1 - Math.min(1, (this.time - (this.boarded?.get(p.id) ?? -9)) / .25), jump = this.hop(.06) * 34 + fresh * 60, r = Math.max(8, this.bulk[p.slot] || 8) * (1 + .18 * (this.pop[p.slot] || 0));
-      ctx.save(); ctx.translate(dx, -y - jump); ctx.scale(1.12, 1.12); Art.thief(ctx, p.look, { mode: c.seats[0] === p.id && c.gone ? 'sit' : 'win', mood: this.time - this.jolt < .5 ? 'fear' : p.id === m.leader ? 'happy' : 'calm', t: t + p.slot, dir: 1, bag: p.bag.length ? r * .9 : 0, high: true, owner: this.owner[p.slot] || p.look, wind: Math.min(1.4, c.v / 500), still: true }); ctx.restore();
+      ctx.save(); ctx.translate(dx, -y - jump); ctx.scale(1.12, 1.12); Art.figure(ctx, p.look, { mode: c.seats[0] === p.id && c.gone ? 'sit' : 'win', mood: this.time - this.jolt < .5 ? 'fear' : p.id === m.leader ? 'happy' : 'calm', t: t + p.slot, dir: 1, bag: p.bag.length ? r * .9 : 0, high: true, owner: this.owner[p.slot] || p.look, wind: Math.min(1.4, c.v / 500), still: true }); ctx.restore();
     }
     Art.bubble(ctx, this.turn, true);
     if (c.v > 20) { ctx.globalCompositeOperation = 'lighter'; ctx.translate(116, -36); ctx.rotate(.06); Art.beam(ctx, 240, 46, '255,244,190', .6); ctx.globalCompositeOperation = 'source-over'; }
@@ -3288,7 +3340,7 @@ class Stage {
     else if (since < 1.15) { if (s.grade > 2) { pose.mode = 'win'; pose.mood = 'happy'; hop = Math.abs(Math.sin(t * 9)) * 13; } else if (s.grade === 2) { pose.mode = 'show'; pose.mood = 'happy'; } else { pose.mode = s.grade ? 'halt' : 'duck'; pose.mood = s.grade ? 'pain' : 'dizzy'; } }
     if (m.show.over) { const w1 = s.place < m.winners; pose.mode = w1 ? 'win' : 'idle'; pose.mood = w1 ? 'happy' : 'pain'; hop = w1 ? Math.abs(Math.sin(t * 7 + s.place)) * 15 : 0; }
     if (w > 92 && this.bulk[p.slot] > 8 && pose.mode !== 'duck') { ctx.save(); const r = Math.min(27, this.bulk[p.slot] * .86) * k * .78; ctx.translate(x - W * .31, -top - 5 - r * .92); Art.sack(ctx, this.owner[p.slot] || p.look, r, this.canvas.height / 560); ctx.restore(); }
-    ctx.save(); ctx.translate(x + (w > 92 ? W * .1 : 0), -top - 5 - 17 * k - hop); ctx.scale(k, k); Art.thief(ctx, p.look, pose); ctx.restore();
+    ctx.save(); ctx.translate(x + (w > 92 ? W * .1 : 0), -top - 5 - 17 * k - hop); ctx.scale(k, k); Art.figure(ctx, p.look, pose); ctx.restore();
     if (first) { const pop = 1 + .7 * Math.max(0, 1 - (this.time - this.crowned) * 3); Art.crown(ctx, x + (w > 92 ? W * .1 : 0), -top - 5 - (17 + Math.max(26, Art.TOP[p.look.hat])) * k - 11 - hop, (roomy ? 1.1 : .8) * pop); }
   }
   short(ctx, text, w) { if (ctx.measureText(text).width <= w) return text; let s = [...text]; while (s.length > 1 && ctx.measureText(s.join('') + '…').width > w) s.pop(); return s.join('') + '…'; }
@@ -3316,7 +3368,7 @@ class Stage {
     } else { ctx.fillStyle = '#5a4aac'; ctx.font = `${r * .62}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.show.over ? '끝!' : m.show.round < 0 ? '감정' : `${m.show.round + 1}차`, x, -y + 2); }
     ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(Art.oval(x - r * .5, -y - r * .52, r * .2, r * .12)); ctx.restore();
     ctx.strokeStyle = Art.INK; ctx.lineWidth = 15 * k; ctx.stroke(disc); ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 9 * k; ctx.stroke(disc); ctx.strokeStyle = '#fff3b8'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.arc(x, -y, r + 1.4, 3.5, 4.8); ctx.stroke();
-    ctx.save(); ctx.translate(ax, -ay - 17 * 1.75 * k); ctx.scale(1.75 * k, 1.75 * k); Art.thief(ctx, Art.EXTRA.appraiser, { mode: 'point', dir: 1, t, mood: open ? L.grade ? 'happy' : 'angry' : 'calm' }); ctx.restore();
+    ctx.save(); ctx.translate(ax, -ay - 17 * 1.75 * k); ctx.scale(1.75 * k, 1.75 * k); Art.figure(ctx, Art.EXTRA.appraiser, { mode: 'point', dir: 1, t, mood: open ? L.grade ? 'happy' : 'angry' : 'calm' }); ctx.restore();
     if (open) {
       // Bang goes the stamp.
       const q = NightHeist.GRADES[L.grade], u = Math.min(1, since / .12), pop = 2.4 - 1.4 * u, C = ['#ff3f58', '#e8782c', '#3f62c8', '#c8861c', '#c83ab0'][L.grade]; ctx.save(); ctx.translate(x, -y + r * .6); ctx.rotate(-.13); ctx.scale(pop * k, pop * k); ctx.globalAlpha = u; const text = L.grade === 0 ? '가짜! 0원' : q.name + (q.mult === .5 ? ' ½' : q.mult > 1 ? ' ×' + q.mult : ''); ctx.font = `31px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(text).width + 24, b = Art.rounded(-w / 2, -22, w, 44, 8); ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = Art.INK; ctx.lineWidth = 9; ctx.stroke(b); ctx.fill(b); ctx.strokeStyle = C; ctx.lineWidth = 4.4; ctx.stroke(Art.rounded(-w / 2 + 3, -19, w - 6, 38, 6)); ctx.fillStyle = C; ctx.fillText(text, 0, 2); ctx.restore();
@@ -3334,7 +3386,7 @@ class Stage {
   // ---------------------------------------------------------------- last picture
   moon(ctx, m, { t, world, cw, ch, R }) {
     const u = this.moonlit, W = this.unit(), slim = W < 620, cx = W * .5, cy = slim ? 334 : 318, r = Math.min(196, W * .4), who = (m.result || m.rank()).slice(0, m.winners), n = who.length, q = ch / 560;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); const z = Math.max(ch / 560, cw / 1400); ctx.drawImage(this.picture('sky', () => Art.sky()), (cw - 1400 * z) / 2, ch - 640 * z, 1400 * z, 700 * z);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); const z = Math.max(ch / 560, cw / 1400); ctx.drawImage(this.fit('sky', this.picture('sky', () => Art.sky()), 1400 * z, 700 * z, true), Math.round((cw - 1400 * z) / 2), Math.round(ch - 640 * z));
     world(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .9; ctx.drawImage(Art.glow('150,176,255', .36), cx - r * 2.3, -cy - r * 2.3, r * 4.6, r * 4.6); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     Art.luna(ctx, cx, -cy, r); this.particles(ctx, 'back');
     // Clouds slide past.
@@ -3344,7 +3396,7 @@ class Stage {
     const tags = [];
     who.map((p, i) => [p, i]).reverse().forEach(([p, i]) => {
       const e = 1 - Math.exp(-Math.max(0, u - i * .12) * 1.55), [dx, dy] = n > 1 ? spread[i].map(v => v * (slim ? .74 : 1.08)) : [0, 40], x = -140 + (cx + 8 + dx + 140) * e + Math.sin(t * .7 + i) * 7, y = 150 + (cy - 150 + dy) * Math.sin(Math.min(1, e) * Math.PI / 2) + Math.sin(t * 1.7 + i) * 6;
-      ctx.save(); ctx.translate(x, -y); ctx.rotate(-.13 + .1 * e + Math.sin(t * 1.4 + i) * .035); ctx.scale(size, size); Art.thief(ctx, Art.phantom(p.look), { mode: 'glide', mood: 'happy', t: t * .8 + i, dir: 1, bag: p.bag.length ? Math.min(20, 11 + this.money[p.slot] * .03) : 0, owner: this.owner[p.slot] || p.look, wind: 2 }); ctx.restore();
+      ctx.save(); ctx.translate(x, -y); ctx.rotate(-.13 + .1 * e + Math.sin(t * 1.4 + i) * .035); ctx.scale(size, size); Art.figure(ctx, Art.phantom(p.look), { mode: 'glide', mood: 'happy', t: t * .8 + i, dir: 1, bag: p.bag.length ? Math.min(20, 11 + this.money[p.slot] * .03) : 0, owner: this.owner[p.slot] || p.look, wind: 2 }); ctx.restore();
       if (n > 1 && e > .8) tags.push([p, x * q, ch - (y + 60 * size) * q]);
     });
     ctx.setTransform(1, 0, 0, 1, 0, 0); for (const [p, x, y] of tags) { const g = this.tag(p, true, '#ffe04f', 0); ctx.drawImage(g, x - g.w * this.dpr / 2, y); } world();
@@ -3472,7 +3524,7 @@ class Stage {
       for (let i = 0; i < 9; i++) { const u = (t * (1.5 + Art.hash(i, 21)) + Art.hash(i, 22)) % 1, y = ch * (.1 + Art.hash(i, 23 + Math.floor(t * 1.5 + Art.hash(i, 22))) * .6), w = cw * (.1 + Art.hash(i, 24) * .16), x = cw * 1.2 - u * cw * 1.6; ctx.globalAlpha = .24 * v * Math.sin(u * Math.PI); ctx.lineWidth = (1.4 + Art.hash(i, 25) * 1.6) * this.dpr; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); }
       ctx.globalAlpha = 1;
     }
-    ctx.drawImage(this.vignette, 0, 0, cw, ch);
+    if (!Pace.low) ctx.drawImage(this.vignette, 0, 0);
     if (this.bars > .02 && !this.still) {
       // Focus lines while time runs slow.
       ctx.strokeStyle = '#fff'; ctx.globalAlpha = this.bars * .15;
@@ -3531,7 +3583,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -4094,8 +4147,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -4105,9 +4161,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

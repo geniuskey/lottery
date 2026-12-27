@@ -269,8 +269,19 @@ const Stage = (() => {
     target.getContext('2d').drawImage(id == null ? chair : dancer(id), 0, 0);
   }
 
-  let w, h, cx, cy, rx, ry, track, scale;
+  let w, h, cx, cy, rx, ry, track, scale, shade;
   const disco = new Image();
+  // The floor belongs under the track, so that both are drawn in one go.
+  disco.onload = () => {
+    if (!track) return;
+    const g = track.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-over';
+    g.shadowBlur = 0;
+    g.shadowColor = '#0000';
+    g.globalAlpha = 1;
+    g.drawImage(disco, 0, 0, track.width, track.height);
+  };
   disco.src = 'disco.webp';
   const cam = { x: 0.5, y: 0.5, z: 1 };
   let fx = [],
@@ -280,7 +291,7 @@ const Stage = (() => {
   function resize() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    scale = Math.min(devicePixelRatio, 2, 1920 / Math.max(w, 1));
+    scale = Math.min(devicePixelRatio, 2, 1920 / Math.max(w, 1)) * Pace.quality;
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     ctx.scale(scale, scale);
@@ -306,6 +317,11 @@ const Stage = (() => {
       g.stroke();
     }
     track = g.canvas;
+    shade = null;
+    if (disco.complete && disco.naturalWidth) disco.onload();
+    // Looking for a font with notes takes a while, so it is done before the music starts.
+    ctx.font = 'bold 21px sans-serif';
+    ctx.measureText('♪♫');
   }
 
   function tag(p, size, short) {
@@ -436,15 +452,25 @@ const Stage = (() => {
       ctx.restore();
     }
   }
+  // Every new font size costs milliseconds, so text keeps one size and is scaled.
+  function write(weight, family, size, x, y, paint) {
+    ctx.save();
+    ctx.font = weight + ' 21px ' + family;
+    ctx.translate(x, y);
+    ctx.scale(size / 21, size / 21);
+    paint();
+    ctx.restore();
+  }
   function bang(text, x, y, size, color) {
-    ctx.font = '900 ' + Math.round(size * 0.42) + 'px Anton, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.1;
+    ctx.lineWidth = 5;
     ctx.strokeStyle = ink;
     ctx.fillStyle = color;
-    ctx.strokeText(text, x, y);
-    ctx.fillText(text, x, y);
+    write('900', 'Anton, sans-serif', size * 0.42, x, y, () => {
+      ctx.strokeText(text, 0, 0);
+      ctx.fillText(text, 0, 0);
+    });
     ctx.textAlign = 'start';
   }
   function dizzy(x, y, size, t) {
@@ -483,6 +509,7 @@ const Stage = (() => {
     cam.x += (x - cam.x) * k;
     cam.y += (y - cam.y) * k;
     cam.z += (z - cam.z) * k;
+    if (Math.abs(cam.z - z) < 0.0005) cam.z = z;
     const half = 0.5 / cam.z,
       hold = (v) => Math.max(half, Math.min(1 - half, v));
     return { x: hold(cam.x), y: hold(cam.y), z: cam.z };
@@ -542,8 +569,16 @@ const Stage = (() => {
     ctx.translate(w / 2, h / 2 + shake);
     ctx.scale(c.z, c.z);
     ctx.translate(-c.x * w, -c.y * h);
-    if (disco.complete && disco.naturalWidth) ctx.drawImage(disco, 0, 0, w, h);
-    ctx.drawImage(track, 0, 0, w, h);
+    // Without the camera the pictures of the full size are copied pixel by pixel.
+    const still = c.z === 1;
+    const copy = (image, y) => {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(image, 0, y);
+      ctx.restore();
+    };
+    if (still) copy(track, Math.round(shake * scale));
+    else ctx.drawImage(track, 0, 0, w, h);
     // House lights: up while the music plays, a single spot once it is quiet in the final.
     const want = ready ? 0 : hush ? 0.42 : game.final && !settling ? (dance ? 0.3 : win ? 0.32 : 0.62) : phase === 'rush' ? 0.16 : 0;
     dim += (want - dim) * Math.min(1, dt * 9);
@@ -552,12 +587,27 @@ const Stage = (() => {
     if (dim > 0.02) {
       const fxX = cx + focusSeat.x * rx,
         fy = cy + focusSeat.y * ry,
-        r = game.final ? size * 1.9 : w * 0.7,
-        g = ctx.createRadialGradient(fxX, fy, r * 0.25, fxX, fy, r * 1.7);
-      g.addColorStop(0, 'rgba(8,3,28,' + dim * (game.final ? 0.05 : 0.6) + ')');
-      g.addColorStop(1, 'rgba(8,3,28,' + dim * 1.25 + ')');
-      ctx.fillStyle = g;
-      ctx.fillRect(-w, -h, 3 * w, 3 * h);
+        r = game.final ? size * 1.9 : w * 0.7;
+      // Its strength is left to the canvas, so the picture lasts as long as the spot stays.
+      const gloom = (g) => {
+        const f = g.createRadialGradient(fxX, fy, r * 0.25, fxX, fy, r * 1.7);
+        f.addColorStop(0, 'rgba(8,3,28,' + (game.final ? 0.04 : 0.48) + ')');
+        f.addColorStop(1, 'rgb(8,3,28)');
+        g.fillStyle = f;
+        g.fillRect(-w, -h, 3 * w, 3 * h);
+      };
+      ctx.globalAlpha = dim * 1.25;
+      if (still) {
+        const key = [fxX, fy, r, game.final].join();
+        if (shade?.key !== key) {
+          const g = shade ? shade.g : surface(w, h, scale);
+          g.clearRect(0, 0, w, h);
+          gloom(g);
+          shade = { key, g };
+        }
+        copy(shade.g.canvas, 0);
+      } else gloom(ctx);
+      ctx.globalAlpha = 1;
       if (game.final && !settling) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -760,9 +810,10 @@ const Stage = (() => {
       ctx.drawImage(dancer(p.id, pose), -s / 2, -s, s, s);
       ctx.restore();
       if (dance && !hush && !game.final && count <= 15 && p.state === 'dance') {
-        ctx.font = 'bold ' + Math.max(13, s * 0.27) + 'px sans-serif';
         ctx.fillStyle = colors[p.id % colors.length][0];
-        ctx.fillText(p.id % 2 ? '♪' : '♫', x + s * 0.39, bottom - s * (0.82 + 0.11 * rhythm));
+        write('bold', 'sans-serif', Math.max(13, s * 0.27), x + s * 0.39, bottom - s * (0.82 + 0.11 * rhythm), () =>
+          ctx.fillText(p.id % 2 ? '♪' : '♫', 0, 0),
+        );
       }
       if (extra === '!' && count <= 24) bang('!', x + s * 0.34, bottom - s * 0.95 - jump, s, '#ff6b9a');
       else if (extra === 'stars' && motion) dizzy(x, bottom - s * (p.state === 'down' && dance ? 0.45 : 0.98), s, now / 1000);

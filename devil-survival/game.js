@@ -384,7 +384,9 @@
   function draw(dt) {
     DevilArena.draw(battle, !running && !finished, finished, clock, dt, focus);
   }
+  Pace.watch(resize);
   function loop(now) {
+    Pace.tick(now);
     const dt = previous === null ? 0 : Math.min(0.1, (now - previous) / 1000);
     if (!running && previous !== null && dt < 0.033) {
       frame = requestAnimationFrame(loop);

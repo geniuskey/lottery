@@ -408,7 +408,9 @@
     if (next !== beat) RelaySound.play(state === 'hot' ? 'urgent' : 'tick');
     beat = next;
   }
+  Pace.watch(resize);
   function loop(now) {
+    Pace.tick(now);
     if (!running || !match) {
       if (!previous || now - previous >= 48) {
         Arena.draw(match, 1, now);

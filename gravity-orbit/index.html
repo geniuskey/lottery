@@ -175,7 +175,7 @@ option{background:#1b1044}
 #gameArea{position:relative;min-width:0;min-height:0;overflow:hidden;background:#05030f;isolation:isolate}
 #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#22124ec4,#0b0626d0);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#22124ec4,#0b0626d0);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #3a1670,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.2em;color:#9fe4ff;text-shadow:0 2px 5px #000}
 #gameTimer{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -452,6 +452,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1099,7 +1100,7 @@ const Art = (() => {
 
   function background(w, h) {
       const far = surface(w, h);
-      const near = surface(w, h);
+      const near = surface(w, h), stars = [];
       const g = far.getContext('2d');
       seed = 777;
       const cx = w / 2, cy = h / 2;
@@ -1148,7 +1149,8 @@ const Art = (() => {
       const nearCount = Math.round(w * h / 9000);
       for (let i = 0; i < nearCount; i++) {
           const x = rand() * w, y = rand() * h;
-          const r = 0.8 + rand() * 1.4;
+          const r = 0.8 + rand() * 1.4, star = [x, y, r * 4 + 1];
+          stars.push(star);
           const col = colors[Math.floor(rand() * colors.length)];
           const glow = n.createRadialGradient(x, y, 0, x, y, r * 4);
           glow.addColorStop(0, col);
@@ -1162,6 +1164,7 @@ const Art = (() => {
               n.globalAlpha = 0.35;
               n.lineWidth = 0.7;
               const L = r * 9;
+              star[2] = L + 1;
               n.beginPath();
               n.moveTo(x - L, y); n.lineTo(x + L, y);
               n.moveTo(x, y - L); n.lineTo(x, y + L);
@@ -1169,7 +1172,7 @@ const Art = (() => {
           }
       }
       n.globalAlpha = 1;
-      return { far, near };
+      return { far, near, stars };
   }
   // ---------------------------------------------------------------- people
   const HUES = [344, 202, 46, 268, 146, 22, 184, 308, 84, 226, 4, 162], SKIN = ['#ffe0c4', '#f7c9a0', '#e2a777', '#b67a50'], HAIR = ['#2b2033', '#5a3524', '#c98336', '#7b3f8f', '#22496b'];
@@ -1343,8 +1346,6 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.cam = { x: 0, y: 0, h: 900 };
     this.reset();
@@ -1365,26 +1366,35 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    this.sky = Art.background(this.w, this.h);
+    const { far, near, stars } = Art.background(this.w, this.h), W = this.canvas.width, H = this.canvas.height;
+    // Whatever fills the whole picture is painted once in its size: copying is ten times cheaper than scaling.
+    const full = (paint, alpha = true) => { const c = Art.surface(W, H), x = c.getContext('2d', { alpha }); x.scale(this.dpr, this.dpr); paint(x); return c; };
+    this.sky = { near, stars, far: full(x => x.drawImage(far, 0, 0, this.w, this.h), false) };
+    this.sizes = new Map(); this.embers = null; this.full = full;
     // Seen from a little above; a narrow screen looks more steeply down and wastes less room.
     this.k = Math.max(.74, Math.min(.96, 1.16 - .3 * this.w / this.h));
     this.tags.clear();
-    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 90, 128, 128, 186);
-    g.addColorStop(0, 'rgba(2,0,14,0)'); g.addColorStop(1, 'rgba(2,0,14,.62)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    this.vignette = full(x => {
+      const v = Math.max(this.w, Math.max(this.w, this.h) * .9), g = x.createRadialGradient(128, 128, 90, 128, 128, 186);
+      g.addColorStop(0, 'rgba(2,0,14,0)'); g.addColorStop(1, 'rgba(2,0,14,.62)');
+      x.translate((this.w - v) / 2, 0); x.scale(v / 256, this.h / 256); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    });
     this.cut = true;
   }
-  // Drop resolution if the machine cannot keep up, instead of stuttering.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      this.resize();
-    }
+  // Soft round pictures around the origin, kept in the size they are shown, in steps of `step`.
+  stamp(g, name, pic, r, step) {
+    const q = g.getTransform(), n = Math.round(Math.log(r * q.a) / Math.log(step)), key = name + n, R = step ** n;
+    let c = this.sizes.get(key);
+    if (!c) {
+      c = Art.surface(R * 2, R * 2 * q.d / q.a); c.getContext('2d').drawImage(pic, 0, 0, R * 2, R * 2 * q.d / q.a);
+      if (this.sizes.size > 7) this.sizes.delete(this.sizes.keys().next().value);
+    } else this.sizes.delete(key);
+    this.sizes.set(key, c);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, Math.round(q.e - R), Math.round(q.f - R * q.d / q.a)); g.setTransform(q);
   }
   warm() {
     this.art = this.art || { halo: Art.haloSprite(), a: Art.diskSprite(0), b: Art.diskSprite(1), core: Art.coreSprite() };
@@ -1548,9 +1558,15 @@ class Stage {
     this.z = z; this.ox = ox; this.oy = oy;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    g.drawImage(this.sky.far, 0, 0, W, H);
-    g.save(); g.translate(W / 2 - c.x * z * .06, H / 2 - c.y * z * .06); g.rotate(t * .006); const far = 1.12 + Math.min(.5, z * .12); g.scale(far, far); g.drawImage(this.sky.near, -W / 2, -H / 2, W, H); g.restore();
-    if (this.fire > .01) { g.globalAlpha = this.fire * .3; g.globalCompositeOperation = 'lighter'; g.drawImage(Art.glow('255,70,60'), -W * .3, -H * .3, W * 1.6, H * 1.9); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(this.sky.far, 0, 0);
+    // The near stars turn slowly. Two hundred small patches are far less than one turned picture of mostly nothing.
+    {
+      const d = this.dpr, a = t * .006, far = (1.12 + Math.min(.5, z * .12)) * d, C = Math.cos(a) * far, S = Math.sin(a) * far, x0 = (W / 2 - c.x * z * .06) * d, y0 = (H / 2 - c.y * z * .06) * d;
+      for (const [x, y, r] of this.sky.stars) { const u = x - W / 2, v = y - H / 2, X = x0 + u * C - v * S, Y = y0 + u * S + v * C, R = r * far; if (X > -R && Y > -R && X < W * d + R && Y < H * d + R) g.drawImage(this.sky.near, x - r, y - r, r * 2, r * 2, X - R, Y - R, R * 2, R * 2); }
+    }
+    if (this.fire > .01) { this.embers ??= this.full(x => x.drawImage(Art.glow('255,70,60'), -W * .3, -H * .3, W * 1.6, H * 1.9)); g.globalAlpha = this.fire * .3; g.globalCompositeOperation = 'lighter'; g.drawImage(this.embers, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.save();
     g.translate(ox, oy); g.scale(z, z);
     if (m.flare) this.shadow(g, m);
@@ -1570,8 +1586,7 @@ class Stage {
     g.restore();
     this.names(g, m, list);
     this.shout(g);
-    const v = Math.max(W, H);
-    g.drawImage(this.vignette, (W - Math.max(W, v * .9)) / 2, 0, Math.max(W, v * .9), H);
+    if (!Pace.low) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.vignette, 0, 0); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
     if (this.bars > .01) { const b = H * .055 * this.bars; g.fillStyle = '#04020f'; g.fillRect(0, 0, W, b); g.fillRect(0, H - b, W, b); }
     if (this.flash > .01) { g.fillStyle = `rgba(${this.flashColor},${this.flash})`; g.fillRect(0, 0, W, H); }
   }
@@ -1581,10 +1596,10 @@ class Stage {
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = .85 + .08 * Math.sin(t * 1.7);
     const halo = 200 + m.hole * 2.6;
-    g.drawImage(this.art.halo, -halo, -halo, halo * 2, halo * 2);
+    this.stamp(g, 'halo', this.art.halo, halo, 1.03);
     for (const [img, w, a] of [[this.art.b, .22, .7], [this.art.a, .55 + hot * .3, .95]]) { g.save(); g.rotate(t * w); g.globalAlpha = a; g.drawImage(img, -D, -D, D * 2, D * 2); g.restore(); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    g.drawImage(this.art.core, -D, -D, D * 2, D * 2);
+    this.stamp(g, 'core', this.art.core, D, 1.01);
     // Crisp rim: the photon ring, and the line nobody comes back from.
     g.strokeStyle = `rgba(255,${230 - hot * 50},${190 - hot * 90},.95)`; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, m.hole * 1.01, 0, Art.TAU); g.stroke();
     if (!m.ring) { g.strokeStyle = `rgba(255,86,96,${.5 + .25 * Math.sin(t * 5)})`; g.lineWidth = 1.6; g.setLineDash([9, 8]); g.lineDashOffset = -t * 22; g.beginPath(); g.arc(0, 0, m.hole + 13, 0, Art.TAU); g.stroke(); g.setLineDash([]); }
@@ -1830,7 +1845,8 @@ class SoundManager {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -2256,8 +2272,11 @@ class SoundManager {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -2266,9 +2285,7 @@ class SoundManager {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, real * tempo, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, 1, { tracked });
-      stage.pace(real, performance.now() - began);
       if (now > line.until + 1900 && $('callout').textContent) $('callout').textContent = '';
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {

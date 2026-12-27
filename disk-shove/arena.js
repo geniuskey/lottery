@@ -10,6 +10,8 @@ const DiskArena = (() => {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let w,
     h,
+    dpr,
+    deckSize = 0,
     clock = 0,
     shake = 0,
     dusk = 0,
@@ -20,7 +22,7 @@ const DiskArena = (() => {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(2, Math.max(1.5, devicePixelRatio || 1), 2100 / Math.max(w, h));
+    dpr = Math.min(2, Math.max(1.25, devicePixelRatio || 1), 2100 / Math.max(w, h)) * Pace.quality;
     for (const layer of [canvas, space]) {
       layer.width = Math.round(w * dpr);
       layer.height = Math.round(h * dpr);
@@ -348,6 +350,43 @@ const DiskArena = (() => {
       for (const k of [-1, 1])
         glove(c, x + k * r * 1.28, y - r * 0.3 + k * Math.sin(p.teeter * 19) * r * 0.55, s, k * 1.2, color(id));
   }
+  // Every new font size costs milliseconds, so text keeps one size and is scaled.
+  const TYPE = 20;
+  function type(size, x, y, paint) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size / TYPE, size / TYPE);
+    paint();
+    c.restore();
+  }
+  const numbers = new Map();
+  function number(id, size, x, y) {
+    // The next larger of a few sizes, like the platform.
+    const need = (size * cam.z * dpr) / TYPE,
+      k = 1.2 ** Math.ceil(Math.log(need) / Math.log(1.2)),
+      // The outline is four units wide at every size.
+      key = id + '/' + k.toFixed(3) + '/' + Math.round(size);
+    let image = numbers.get(key);
+    if (!image) {
+      if (numbers.size > 300) numbers.clear();
+      image = document.createElement('canvas');
+      image.width = Math.ceil(52 * k);
+      image.height = Math.ceil(28 * k);
+      const g = image.getContext('2d');
+      g.scale(k, k);
+      g.font = '900 ' + TYPE + 'px Arial';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineWidth = (4 * TYPE) / size;
+      g.strokeStyle = '#ffffffad';
+      g.fillStyle = '#0a0b29';
+      g.strokeText(id + 1, 26, 14);
+      g.fillText(id + 1, 26, 14);
+      numbers.set(key, image);
+    }
+    const s = size / TYPE / k;
+    c.drawImage(image, x - (26 * size) / TYPE, y - (14 * size) / TYPE, image.width * s, image.height * s);
+  }
   function draws(game, dt) {
     for (const e of effects) {
       if (e.type === 'paper') continue;
@@ -371,20 +410,22 @@ const DiskArena = (() => {
         c.save();
         c.globalAlpha = clamp((1 - t) * 4, 0, 1);
         const size = Math.max(e.size, 17 * view) * grow;
-        c.font = `italic 900 ${size}px ${SANS}`;
+        c.font = `italic 900 ${TYPE}px ${SANS}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        const half = c.measureText(e.text).width / 2 + 8,
+        const half = (c.measureText(e.text).width * size) / TYPE / 2 + 8,
           left = cam.x + (-w / 2) * view + half,
           right = cam.x + (w / 2) * view - half;
         const x = clamp(e.x, left, Math.max(left, right)),
           y = Math.max(e.y * tilt - 62 - t * 26, cam.top + size + h * 0.13 * view);
         c.lineJoin = 'round';
-        c.lineWidth = size * 0.24;
+        c.lineWidth = TYPE * 0.24;
         c.strokeStyle = '#1c0a38';
         c.fillStyle = e.tint;
-        c.strokeText(e.text, x, y);
-        c.fillText(e.text, x, y);
+        type(size, x, y, () => {
+          c.strokeText(e.text, 0, 0);
+          c.fillText(e.text, 0, 0);
+        });
         c.restore();
       }
     }
@@ -396,15 +437,9 @@ const DiskArena = (() => {
     c.textAlign = 'center';
     if (numbered) {
       // Keep the identifier on the disk, even in a sixty-player pile-up.
-      c.font = '900 ' + Math.max(11 / scale, players[0].r * 0.86) + 'px Arial';
-      c.lineWidth = 4;
-      c.strokeStyle = '#ffffffad';
-      c.fillStyle = '#0a0b29';
-      for (const p of players) {
-        const y = p.sy * tilt - p.r * 0.45 + (p.state === 'cling' && Math.sin(p.a) > 0 ? p.r * 0.5 : 0);
-        c.strokeText(p.id + 1, p.sx, y);
-        c.fillText(p.id + 1, p.sx, y);
-      }
+      const size = Math.max(11 / scale, players[0].r * 0.86);
+      for (const p of players)
+        number(p.id, size, p.sx, p.sy * tilt - p.r * 0.45 + (p.state === 'cling' && Math.sin(p.a) > 0 ? p.r * 0.5 : 0));
       return;
     }
     const boxes = [];
@@ -412,11 +447,11 @@ const DiskArena = (() => {
     const height = font * 1.42,
       limit = players.length <= 4 ? 10 : players.length <= 8 ? 6 : 4;
     const [left, right, bottom] = [cam.x - w / scale / 2, cam.x + w / scale / 2, cam.top + h / scale];
-    c.font = '800 ' + font + 'px ' + SANS;
+    c.font = '800 ' + TYPE + 'px ' + SANS;
     for (const p of players) {
       const text = Array.from(p.label).length > limit ? '#' + (p.id + 1) : p.label;
       const pips = game && game.phase === 'battle' ? game.grips : 0;
-      const width = Math.ceil(c.measureText(text).width + font * (1 + pips * 0.42));
+      const width = Math.ceil((c.measureText(text).width * font) / TYPE + font * (1 + pips * 0.42));
       const x = clamp(p.sx, left + width / 2 + 3, right - width / 2 - 3);
       const y0 = p.sy * tilt + (p.state === 'cling' && Math.sin(p.a) > 0 ? p.r * 0.5 : 0);
       const below = Math.min(y0 + p.r * 0.61 + height * 0.52, bottom - height * 0.6);
@@ -443,7 +478,7 @@ const DiskArena = (() => {
       c.strokeStyle = color(p.id);
       c.stroke();
       c.fillStyle = '#fff';
-      c.fillText(text, x - pips * font * 0.21, y + font * 0.06);
+      type(font, x - pips * font * 0.21, y + font * 0.06, () => c.fillText(text, 0, 0));
       // One light for every time this disk may still catch the rim.
       for (let i = 0; i < pips; i++)
         ellipse(
@@ -503,6 +538,7 @@ const DiskArena = (() => {
     cam.x += (x - cam.x) * u;
     cam.y += (y * tilt - cam.y) * u;
     cam.z += (z - cam.z) * u;
+    if (Math.abs(cam.z - z) < z * 0.0005) cam.z = z;
     cam.center = ready ? 0.59 : 0.55;
     cam.top = cam.y - (h * cam.center) / cam.z;
   }
@@ -551,7 +587,17 @@ const DiskArena = (() => {
     for (const e of pieces) if (Math.sin((e.i + 0.5) * SECTOR) < 0) chunk(e);
     for (const p of hung) if (back(p)) hanging(p, numbered);
     for (const p of gone) if (back(p)) falling(p);
-    c.drawImage(DiskArt.deckWith(game.sectors), -540 * f, -360 * f, 1080 * f, 790 * f);
+    const m = c.getTransform(),
+      size = m.a * f,
+      rest = size === deckSize && !m.c && m.a === m.d,
+      deck = DiskArt.deckWith(game.sectors, size, rest);
+    deckSize = size;
+    if (rest) {
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(deck, Math.round(m.e - 540 * size), Math.round(m.f - 360 * size));
+      c.restore();
+    } else c.drawImage(deck, -540 * f, -360 * f, 1080 * f, 790 * f);
     if (!ready) floor(game);
     for (const e of pieces) if (Math.sin((e.i + 0.5) * SECTOR) >= 0) chunk(e);
     for (const p of players)

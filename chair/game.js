@@ -556,7 +556,9 @@
     if (!paused) frame = requestAnimationFrame(loop);
   }
 
+  Pace.watch(Stage.resize);
   function loop(now) {
+    Pace.tick(now);
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
     carry += dt * Chairs.HZ * +speed.value * game.slow;

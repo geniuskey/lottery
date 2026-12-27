@@ -172,7 +172,7 @@ option{background:#2c0f16}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#1d0d12;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#4a1424c4,#23090fd1);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#4a1424c4,#23090fd1);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #7a1226,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.2em;color:#ffd98a;text-shadow:0 2px 5px #000,0 0 3px #3a0a14}
 #clockBox{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -468,6 +468,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1214,6 +1215,24 @@ const Art = (() => {
   }
   // Enough painted for this picture: whatever can wait or be replaced should.
   const busy = () => !credit && took > 2;
+  // Upright sprites are copied from a second picture in exactly the size they are shown (in steps of three
+  // percent) onto whole pixels: that costs a fraction of scaling them every time.
+  const copies = new Map(), SHELF = PURSE * .3, STEP = Math.log(1.03);
+  let shelved = 0, cuts = 0, names = 0;
+  function blit(ctx, c, [w, h, ox, oy]) {
+    const q = ctx.getTransform(), k = q.a, n = Math.round(Math.log(k) / STEP), key = (c.name ??= ++names) * 1000 + n;
+    let f = !q.b && !q.c && k > 0 && Math.abs(k - q.d) < .001 && w * h * k * k > 900 && copies.get(key);
+    if (f === undefined && cuts > 0) {
+      const z = Math.exp(n * STEP); cuts--;
+      f = surface(w * z, h * z); f.x = ox * z; f.y = oy * z;
+      f.getContext('2d').drawImage(c, 0, 0, w * z, h * z);
+      shelved += f.width * f.height;
+      for (const [old, v] of copies) { if (shelved < SHELF) break; copies.delete(old); shelved -= v.width * v.height; }
+    }
+    if (!f) { ctx.drawImage(c, -ox, -oy, w, h); return; }
+    copies.delete(key); copies.set(key, f);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(q.e - f.x), Math.round(q.f - f.y)); ctx.setTransform(q);
+  }
   // Which of three poses to show: the wanted one, or another that is at hand while the brush is busy.
   function atHand(home, name, time, px) {
     const want = Math.floor(time * 11) % 3, size = px > 1.5 ? 1 : 0, has = f => home.has(name + f + size) || home.has(name + f + (size + 1));
@@ -1221,7 +1240,7 @@ const Art = (() => {
     return want;
   }
   // Called once per picture.
-  const nextTurn = () => { turn++; took = coarse = 0; };
+  const nextTurn = () => { turn++; took = coarse = 0; cuts = 24; };
   // Painted ahead: counts as drawn some seconds from now, so it is still there in the first bend.
   const paintAhead = job => { credit = 420; try { job(); } finally { credit = 0; } };
   const glows = new Map();
@@ -1437,7 +1456,7 @@ const Art = (() => {
   const BOX = [206, 148, 102.5, 136];
   function steed(ctx, l, coat, t, px, dress = 2) {
     const f = ((Math.round(t * FRAMES) % FRAMES) + FRAMES) % FRAMES, u = f / FRAMES;
-    ctx.drawImage(frame(0, coat, f, px, BOX, horse), -BOX[2], -BOX[3], BOX[0], BOX[1]);
+    blit(ctx, frame(0, coat, f, px, BOX, horse), BOX);
     if (!dress) return;
     const m = stride(u);
     ctx.save(); ctx.translate(0, m.bob - 58); ctx.rotate(m.pitch); ctx.scale(m.len, 1); part(ctx, l, 'tack', px, [104, 50, 52, 28], tack); ctx.restore();
@@ -1465,7 +1484,7 @@ const Art = (() => {
   // Parts that keep their shape are painted once per person and size.
   const SIZES = [1.5, 3, 4.5, 6];
   function part(ctx, l, name, px, box, paint) {
-    ctx.drawImage(sprite(l.cache, name, px, SIZES, box, x => paint(x, l)), -box[2], -box[3], box[0], box[1]);
+    blit(ctx, sprite(l.cache, name, px, SIZES, box, x => paint(x, l)), box);
   }
   // Looks to the right; mirrored for the other direction. Middle of the head at the origin, radius 12.
   const SKULL = new Path2D('M-12-1C-12-9-6.6-12.4 0-12.4C6.8-12.4 12-8.6 12.2-1C12.4 6.4 7 11.4 .6 11.4C-6.4 11.4-12 7-12-1Z');
@@ -2320,10 +2339,8 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
-    this.pictures = new Map();
+    this.pictures = new Map(); this.fits = new Map(); this.steady = 0;
     this.jobs = [];
     this.cam = { x: ARCH, y: 230, h: 620 };
     this.cast = { caesar: Art.extra([150, 66, 206], [255, 210, 70], 2, 0), flag: Art.extra([250, 244, 230], [216, 52, 72], 8), guard: Art.extra([190, 40, 64], [255, 210, 70], 1, 2) };
@@ -2349,34 +2366,36 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.tags.clear();
     this.discard((c, key) => key.startsWith('bend'));
     if (this.lights) for (const k of [this.lit, this.lit + 1]) if (this.lights.includes(k)) this.jobs.push(() => this.backdrop(k));
-    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 122, 88, 128, 128, 186);
+    const v = this.vignette = Art.surface(this.canvas.width, this.canvas.height), x = v.getContext('2d'), g = x.createRadialGradient(128, 122, 88, 128, 128, 186);
+    x.scale(v.width / 256, v.height / 256);
     g.addColorStop(0, 'rgba(40,8,20,0)'); g.addColorStop(.62, 'rgba(40,8,20,.07)'); g.addColorStop(1, 'rgba(40,8,20,.52)');
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     this.cut = true;
-  }
-  // Drop resolution if the machine cannot keep up, instead of stuttering. A 30 Hz
-  // display alone is no reason for the second step; slow drawing is.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      // Resizing clears the canvas, so the caller has to draw again; the camera stays where it is.
-      const cut = this.cut; this.resize(); this.cut = cut; return true;
-    }
   }
   picture(key, paint, light) {
     let c = this.pictures.get(key);
     if (!c) { this.pictures.set(key, c = paint()); c.light = light; }
     return c;
   }
-  discard(test) { for (const [key, c] of this.pictures) if (test(c, key)) { this.pictures.delete(key); c.width = c.height = 0; } }
+  discard(test) { for (const [key, c] of this.pictures) if (test(c, key)) { this.pictures.delete(key); this.fits.delete(c); c.width = c.height = 0; } }
+  // While the camera keeps its distance, the scenery only slides: scaled once, then copied onto whole pixels.
+  put(ctx, pic, x, y, w, h) {
+    const q = this.steady > 2 && ctx.getTransform();
+    if (!q || q.b) { ctx.drawImage(pic, x, y, w, h); return; }
+    let c = this.fits.get(pic);
+    if (!c || Math.abs(c.w - w * q.a) > .02 || Math.abs(c.h - h * q.d) > .02) {
+      this.fits.set(pic, c = Art.surface(w * q.a, h * q.d)); c.w = w * q.a; c.h = h * q.d;
+      c.getContext('2d').drawImage(pic, 0, 0, c.w, c.h);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(x * q.a + q.e), Math.round(y * q.d + q.f)); ctx.setTransform(q);
+  }
   // Everything big is painted before it is needed, a little at a time, so nothing stutters later.
   warm(m) {
     this.jobs = [];
@@ -2618,7 +2637,7 @@ class Stage {
     if (this.honour(m)) { const wide = 380 + m.winners * 62; h = Math.max(400, fit(tall ? Math.min(wide, 430 + m.winners * 30) : wide)); x = m.goal + CLOSE; low = tall ? 88 - h * .4 : 88 - h * .37; speed = 2.6; }
     y ??= low + h / 2;
     const k = this.cut ? 1 : 1 - Math.exp(-dt * speed);
-    c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.h += (h - c.h) * k * (this.cut ? 1 : .85);
+    c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.h += (h - c.h) * k * (this.cut ? 1 : .85); if (Math.abs(h - c.h) < .4) c.h = h;
     this.cut = false;
   }
   // The last thirty metres: everybody and the line in one picture where the screen is wide enough.
@@ -2640,6 +2659,7 @@ class Stage {
     const shake = this.trauma ** 2, sx = (Math.sin(t * 61) + Math.sin(t * 37)) * 9 * shake, sy = (Math.cos(t * 53) + Math.sin(t * 71)) * 8 * shake;
     ctx.imageSmoothingEnabled = true;
     Art.nextTurn();
+    this.steady = this.held === c.h && !this.punch ? this.steady + 1 : 0; this.held = c.h;
     if (this.lens && this.moving(m)) this.bend(ctx, m, lerp, t, view, cw, ch, sx, sy);
     else {
       const s = ch / (c.h * (1 - this.punch * .05)), camX = c.x + sx, camY = c.y + sy, px = x => (x - camX) * s + cw / 2, py = y => ch / 2 - (y - camY) * s;
@@ -2669,16 +2689,16 @@ class Stage {
     const T = Art.THEMES[light], k = this.k, W = R - L;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha;
     const roof = py(LANE + 88 + Art.STAND + 60);
-    if (roof > -ch * .4) { const pic = this.tile('sky', light), w = Math.max(cw * 1.25, ch * 1.3), h = Math.max(roof + 40 * s, w * .433); ctx.drawImage(pic, (cw - w) / 2 - (camX % 60000) * .004 * s, roof + 40 * s - h, w, h); }
+    if (roof > -ch * .4) { const pic = this.tile('sky', light), w = Math.max(cw * 1.25, ch * 1.3), h = Math.max(roof + 40 * s, w * .433); this.put(ctx, pic, (cw - w) / 2 - (camX % 60000) * .004 * s, roof + 40 * s - h, w, h); }
     world();
-    const layer = (pic, w, h, y, f) => { const o = camX * (1 - f), i0 = Math.floor((L - o) / w); for (let i = i0; i * w + o < R; i++) ctx.drawImage(pic, i * w + o, y, w + .6, h); };
+    const layer = (pic, w, h, y, f) => { const o = camX * (1 - f), i0 = Math.floor((L - o) / w); for (let i = i0; i * w + o < R; i++) this.put(ctx, pic, i * w + o, y, w + .6, h); };
     if (py(LANE + 88 + Art.STAND) > -60) layer(this.tile('rim', light), 224, 150, -LANE - 88 - Art.STAND - 144, .78);
     // The stands: a wave runs through them, and on big moments everybody is up.
     const w = 112, o = camX * .18, i0 = Math.floor((L - o) / w), clapping = m.phase === 'crawl', beat = clapping && Stage.claps(m) % 1 < .42, wave = (this.time - this.waved) * 9;
     for (let i = i0; i * w + o < R; i++) {
       const q = Art.hash(i, 3), jump = this.cheer > .15 && Math.sin(t * 11 + q * 19) > .5 - this.cheer * .9, rolling = Math.abs((i - i0) - wave) < 1.6 || Math.sin(i * .42 - t * 2.6) > .86;
       const up = beat || jump || (!clapping && rolling && m.phase !== 'loose');
-      ctx.drawImage(this.fans(light, Math.floor(q * 6), up ? 1 : 0), i * w + o, -LANE - 88 - Art.STAND, w + .6, Art.STAND + 6);
+      this.put(ctx, this.fans(light, Math.floor(q * 6), up ? 1 : 0), i * w + o, -LANE - 88 - Art.STAND, w + .6, Art.STAND + 6);
     }
     layer(this.tile('podium', light), 448, 96, -LANE - 96, 1);
     layer(this.tile('sand', light), 640, 290, -LANE - 4, 1);
@@ -2686,7 +2706,7 @@ class Stage {
     const first = Math.floor((L - 900) / LAP), end = Math.floor((R + 900) / LAP);
     for (let lap = first; lap <= end; lap++) {
       const at = (q, half) => { const x = lap * LAP + q; return x + half > L && x - half < R ? x : null; };
-      for (const q of [1020, 2360, 3120, 4400]) { const x = at(q, 70); if (x !== null) ctx.drawImage(this.tile('den', light), x - 62, -LANE - 114, 124, 118); }
+      for (const q of [1020, 2360, 3120, 4400]) { const x = at(q, 70); if (x !== null) this.put(ctx, this.tile('den', light), x - 62, -LANE - 114, 124, 118); }
       for (const q of [720, 1830, 2820, 3700, 4900, 5230]) { const x = at(q, 90); if (x !== null && !m.statues.some(s => Math.abs(s.s - q) < 520)) this.athlete(ctx, x, -LANE - 6, .74, 1); }
       let x = at(260, 160); if (x !== null) { ctx.save(); ctx.translate(x, -LANE - 92); Art.dolphins(ctx, light, m.laps, Math.max(0, Math.min(m.laps, m.phase === 'ready' ? 0 : m.lap - 1 + (this.moving(m) ? 0 : 1))), this.lapped); ctx.restore(); }
       x = at(-290, 200); if (x !== null) this.box(ctx, m, x, light, t);
@@ -3145,7 +3165,7 @@ class Stage {
       for (let i = 0; i < 10; i++) { const u = (t * (1.7 + Art.hash(i, 21)) + Art.hash(i, 22)) % 1, y = ch * (.3 + Art.hash(i, 23 + Math.floor(t * 1.7 + Art.hash(i, 22))) * .62), w = cw * (.1 + Art.hash(i, 24) * .18), x = cw * 1.2 - u * cw * 1.6; ctx.globalAlpha = .2 * v * Math.sin(u * Math.PI); ctx.lineWidth = (1.4 + Art.hash(i, 25) * 1.8) * this.dpr; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); }
       ctx.globalAlpha = 1;
     }
-    ctx.drawImage(this.vignette, 0, 0, cw, ch);
+    if (!Pace.low) ctx.drawImage(this.vignette, 0, 0);
     if (this.bars > .02 && !this.still) {
       // Focus lines while time runs slow.
       ctx.strokeStyle = '#fff'; ctx.globalAlpha = this.bars * .16;
@@ -3205,7 +3225,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -3700,8 +3721,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -3713,9 +3737,7 @@ class Sound {
       // In the bend the pack comes from the top, so announcements move down.
       $('game').classList.toggle('lens', !!stage.lens);
       sound.score(match, stage.cheer);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

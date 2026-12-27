@@ -368,7 +368,9 @@ let tape = [];
     hud();
     frame = requestAnimationFrame(loop);
   }
+  Pace.watch(Table.resize);
   function loop(now) {
+    Pace.tick(now);
     const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0;
     previous = now;
     if (!match) {

@@ -622,6 +622,7 @@
     <canvas id="celebCanvas" aria-hidden="true" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:1100; pointer-events:none;"></canvas>
 
     <script src="../assets/roster.js"></script>
+    <script src="../assets/pace.js"></script>
     <script id="simulation">
 // Rendering-free, fixed 60 Hz simulation. x runs along the road, y across it (0 to ROAD).
 // Every random number comes from the seeded stream, so one seed always replays one race.
@@ -1899,30 +1900,51 @@ const Neon = (() => {
 
             setupCanvas() {
                 const wrapper = this.canvas.parentElement;
-                this.canvas.width = Math.max(300, wrapper.clientWidth);
-                this.canvas.height = Math.max(390, wrapper.clientHeight);
-                this.trackTop = Math.round(this.canvas.height * 0.24) + 14;
-                this.trackBottom = this.canvas.height - 102;
+                // Everything is laid out in CSS pixels; the canvas has fewer on a slow machine.
+                this.wide = Math.max(300, wrapper.clientWidth);
+                this.tall = Math.max(390, wrapper.clientHeight);
+                this.grain = Pace.quality;
+                this.canvas.width = Math.round(this.wide * this.grain);
+                this.canvas.height = Math.round(this.tall * this.grain);
+                this.ctx.setTransform(this.grain, 0, 0, this.grain, 0, 0);
+                this.trackTop = Math.round(this.h * 0.24) + 14;
+                this.trackBottom = this.h - 102;
                 wrapper.style.setProperty('--top', this.trackTop + 'px');
 
                 // 축하용 캔버스 크기 (전체 화면)
                 this.celebCanvas.width = window.innerWidth;
                 this.celebCanvas.height = window.innerHeight;
 
-                const padding = this.canvas.width <= 680 ? 12 : 24;
+                const padding = this.w <= 680 ? 12 : 24;
                 this.minimapRect = {
-                    x: padding, y: this.canvas.height - 51,
-                    w: this.canvas.width - padding * 2, h: 40
+                    x: padding, y: this.h - 51,
+                    w: this.w - padding * 2, h: 40
                 };
 
                 this.clampCamera();
                 this.initBackground();
             }
 
+            get w() { return this.wide || this.canvas.width; }
+            get h() { return this.tall || this.canvas.height; }
+
+            // A cached layer in screen pixels, drawn on in CSS pixels and copied without scaling.
+            makeLayer(w, h, alpha = true) {
+                const q = this.grain || 1, c = makeCanvas(w * q, h * q);
+                c.getContext('2d', { alpha }).scale(q, q);
+                c.span = w;
+                return c;
+            }
+
+            paste(layer, x, y) {
+                const q = this.grain || 1;
+                this.ctx.drawImage(layer, Math.round(x * q) / q, Math.round(y * q) / q, layer.width / q, layer.height / q);
+            }
+
             initBackground() {
                 // 시각 전용 캐시 (물리/결과와 무관한 별도 시드 RNG 사용)
-                const w = this.canvas.width;
-                const h = this.canvas.height;
+                const w = this.w;
+                const h = this.h;
                 const horizon = this.trackTop - 14;
                 const rng = makeVisualRng(0x5eed1234);
                 this.horizonY = horizon;
@@ -1961,13 +1983,20 @@ const Neon = (() => {
                     this.curbPink.setTransform(new DOMMatrix([1, 0, 0, 1, 0, tt - 8]));
                     this.curbCyan.setTransform(new DOMMatrix([1, 0, 0, 1, 0, tb]));
                 }
-                this.hazeGrad = this.ctx.createLinearGradient(0, horizon * 0.35, 0, horizon);
-                this.hazeGrad.addColorStop(0, 'rgba(255,60,160,0)');
-                this.hazeGrad.addColorStop(1, 'rgba(255,60,160,0.3)');
+                // The haze lies over the sky and the farthest houses, so it is painted into both.
+                for (const layer of [this.skyCache, this.skylineLayers[0].canvas]) {
+                    const g = layer.getContext('2d'), haze = g.createLinearGradient(0, horizon * 0.35, 0, horizon);
+                    haze.addColorStop(0, 'rgba(255,60,160,0)');
+                    haze.addColorStop(1, 'rgba(255,60,160,0.3)');
+                    g.globalCompositeOperation = 'source-atop';
+                    g.fillStyle = haze;
+                    g.fillRect(0, horizon * 0.35, layer.span, horizon * 0.65);
+                }
+                this.finale = null;
             }
 
             buildSky(w, H, rng) {
-                const c = makeCanvas(w, H);
+                const c = this.makeLayer(w, H, false);
                 const g = c.getContext('2d');
                 const sky = g.createLinearGradient(0, 0, 0, H);
                 sky.addColorStop(0, '#04010d');
@@ -2030,7 +2059,7 @@ const Neon = (() => {
 
             buildSkylineLayer(H, depth, rng) {
                 const T = 1400;
-                const c = makeCanvas(T, H);
+                const c = this.makeLayer(T, H);
                 const g = c.getContext('2d');
                 const cfg = [
                     { minW: 34, maxW: 96, minH: 0.32, maxH: 0.86, top: '#3a1766', bot: '#251049', win: 0.08, rim: 'rgba(255,120,200,0.25)' },
@@ -2043,7 +2072,7 @@ const Neon = (() => {
                     let bw = Math.round(cfg.minW + rng() * (cfg.maxW - cfg.minW));
                     if (T - x - bw < cfg.minW) bw = T - x;
                     // 중앙의 일몰을 향해 건물이 낮아지는 스카이라인
-                    const edge = Math.min(1, Math.abs(x + bw / 2 - this.canvas.width * 0.53) / (H * 1.35));
+                    const edge = Math.min(1, Math.abs(x + bw / 2 - this.w * 0.53) / (H * 1.35));
                     const bh = Math.round(H * (cfg.minH + rng() * (cfg.maxH - cfg.minH)) * (0.33 + 0.67 * edge));
                     const top = H - bh;
                     const grad = g.createLinearGradient(0, top, 0, H);
@@ -2157,7 +2186,7 @@ const Neon = (() => {
             }
 
             buildTunnel(h) {
-                const c = makeCanvas(768, h);
+                const c = this.makeLayer(768, h);
                 const g = c.getContext('2d');
                 const wall = g.createLinearGradient(0, 0, 0, h);
                 wall.addColorStop(0, '#080621');
@@ -2165,19 +2194,19 @@ const Neon = (() => {
                 wall.addColorStop(0.66, '#100931');
                 wall.addColorStop(1, '#501094');
                 g.fillStyle = wall;
-                g.fillRect(0, 0, c.width, h);
+                g.fillRect(0, 0, c.span, h);
                 for (let i = 0; i < 12; i++) {
                     g.fillStyle = '#04031877';
-                    g.fillRect(0, i * h / 12, c.width, 2);
+                    g.fillRect(0, i * h / 12, c.span, 2);
                 }
                 for (const y of [0.1, 0.32, 0.87]) {
                     g.shadowColor = y < 0.5 ? '#794dff' : '#e817ff';
                     g.shadowBlur = 12;
                     g.fillStyle = '#ebdbff';
-                    g.fillRect(0, h * y, c.width, 3);
+                    g.fillRect(0, h * y, c.span, 3);
                 }
                 g.shadowBlur = 0;
-                for (let x = 0; x < c.width; x += 192) {
+                for (let x = 0; x < c.span; x += 192) {
                     g.fillStyle = '#0a0721';
                     g.beginPath(); g.moveTo(x + 58, 0); g.lineTo(x + 97, 0); g.lineTo(x + 39, h); g.lineTo(x, h); g.fill();
                     g.lineWidth = 4;
@@ -2199,31 +2228,31 @@ const Neon = (() => {
             }
 
             buildCoast(h) {
-                const c = makeCanvas(1200, h);
+                const c = this.makeLayer(1200, h);
                 const g = c.getContext('2d');
                 const rng = makeVisualRng(162);
                 const sky = g.createLinearGradient(0, 0, 0, h);
                 for (const [y, color] of [[0,'#07195c'],[0.42,'#595ddb'],[0.68,'#ff87b7'],
                     [0.69,'#26dae8'],[0.79,'#117bc1'],[1,'#080d45']]) sky.addColorStop(y, color);
                 g.fillStyle = sky;
-                g.fillRect(0, 0, c.width, h);
+                g.fillRect(0, 0, c.span, h);
                 g.fillStyle = '#fffbd6';
                 g.shadowColor = '#ffda9b'; g.shadowBlur = 24;
                 g.beginPath(); g.arc(413, h * 0.37, h * 0.2, 0, Math.PI * 2); g.fill();
                 g.shadowBlur = 0;
                 for (let i = 0; i < 420; i++) {
                     g.fillStyle = i % 3 ? '#8df9ff70' : '#ffcffd88';
-                    g.fillRect(rng() * c.width, h * (0.7 + rng() * 0.29), 1 + rng() * 18, 1);
+                    g.fillRect(rng() * c.span, h * (0.7 + rng() * 0.29), 1 + rng() * 18, 1);
                 }
-                for (let x = 0; x < c.width; x += 60) {
+                for (let x = 0; x < c.span; x += 60) {
                     g.fillStyle = '#322e87';
                     g.beginPath(); g.moveTo(x - 90, h * 0.69); g.lineTo(x, h * (0.44 + rng() * 0.23));
                     g.lineTo(x + 125, h * 0.69); g.fill();
                 }
                 // Suspension bridge and its reflection.
                 g.fillStyle = '#0d1343';
-                g.fillRect(0, h * 0.63, c.width, h * 0.05);
-                for (let x = 0; x <= c.width; x += 300) {
+                g.fillRect(0, h * 0.63, c.span, h * 0.05);
+                for (let x = 0; x <= c.span; x += 300) {
                     g.fillStyle = '#141342';
                     g.fillRect(x - 6, h * 0.15, 12, h * 0.64);
                     g.fillStyle = '#ff80a9';
@@ -2244,13 +2273,13 @@ const Neon = (() => {
             }
 
             buildStands(h) {
-                const c = makeCanvas(960, h);
+                const c = this.makeLayer(960, h);
                 const g = c.getContext('2d');
                 const rng = makeVisualRng(924);
                 const night = g.createLinearGradient(0, 0, 0, h);
                 night.addColorStop(0, '#160824'); night.addColorStop(0.52, '#8f145f'); night.addColorStop(1, '#24052a');
-                g.fillStyle = night; g.fillRect(0, 0, c.width, h);
-                for (let x = 0; x < c.width; x += 240) {
+                g.fillStyle = night; g.fillRect(0, 0, c.span, h);
+                for (let x = 0; x < c.span; x += 240) {
                     g.fillStyle = '#ffe7a81c';
                     g.beginPath(); g.moveTo(x + 85, h * 0.18); g.lineTo(x + 146, h * 0.18);
                     g.lineTo(x + 211, h); g.lineTo(x + 10, h); g.fill();
@@ -2262,18 +2291,18 @@ const Neon = (() => {
                 }
                 const colors = ['#fb577d', '#8ce8ff', '#ffe399', '#fff0f4', '#7a5687'];
                 for (let y = h * 0.4; y < h * 0.8; y += 8) {
-                    g.fillStyle = '#130d28'; g.fillRect(0, y, c.width, 7);
-                    for (let x = 1; x < c.width; x += 7) {
+                    g.fillStyle = '#130d28'; g.fillRect(0, y, c.span, 7);
+                    for (let x = 1; x < c.span; x += 7) {
                         if (x % 160 < 15 || rng() < 0.18) continue;
                         g.fillStyle = colors[Math.floor(rng() * colors.length)];
                         g.fillRect(x, y + rng() * 2, 4, 4);
                     }
                 }
                 const panel = h * 0.22;
-                g.fillStyle = '#220e37'; g.fillRect(0, h - panel, c.width, panel);
+                g.fillStyle = '#220e37'; g.fillRect(0, h - panel, c.span, panel);
                 g.font = 'italic 900 ' + Math.round(panel * 0.64) + 'px Arial, sans-serif';
                 g.textAlign = 'center'; g.textBaseline = 'middle';
-                for (let x = 0; x < c.width; x += 240) {
+                for (let x = 0; x < c.span; x += 240) {
                     g.fillStyle = '#ffe39a';
                     g.fillText('FINISH', x + 161, h - panel / 2, 142);
                     for (let i = 0; i < 6; i++) {
@@ -2290,7 +2319,7 @@ const Neon = (() => {
 
             buildRoad(w, h, horizon, rng) {
                 const H = h - horizon;
-                const c = makeCanvas(w, H);
+                const c = this.makeLayer(w, H, false);
                 const g = c.getContext('2d');
                 const trackTop = (this.trackTop) - horizon;
                 const trackBottom = (this.trackBottom) - horizon;
@@ -2356,7 +2385,7 @@ const Neon = (() => {
 
             buildSprites() {
                 const R = 2;
-                const S = { R, cars: {}, flames: {}, emoji: new Map() };
+                const S = { R, cars: {}, flames: {}, emoji: new Map(), crews: new Map() };
 
                 // 체커 패턴 (출발/결승선)
                 S.checker = makeCanvas(16, 16);
@@ -2610,10 +2639,11 @@ const Neon = (() => {
                     this.draw();
                 };
                 new ResizeObserver(resize).observe(this.canvas.parentElement);
+                Pace.watch(resize);
                 const seek = event => {
                     const rect = this.canvas.getBoundingClientRect();
-                    const x = (event.clientX - rect.left) * this.canvas.width / rect.width;
-                    const y = (event.clientY - rect.top) * this.canvas.height / rect.height;
+                    const x = (event.clientX - rect.left) * this.w / rect.width;
+                    const y = (event.clientY - rect.top) * this.h / rect.height;
                     const map = this.minimapRect;
                     if (!this.isDraggingMinimap && (x < map.x || x > map.x + map.w || y < map.y || y > map.y + map.h)) return;
                     this.canvas.setPointerCapture(event.pointerId);
@@ -2661,7 +2691,7 @@ const Neon = (() => {
             }
 
             get viewWidth() {
-                return this.canvas.width / this.zoom;
+                return this.w / this.zoom;
             }
 
             // Cars between two ticks: slow motion runs at a few ticks a second and must still glide.
@@ -2679,7 +2709,7 @@ const Neon = (() => {
             }
 
             trackLeader(immediate = false, dt = 1 / 60) {
-                const race = this.race, compact = this.canvas.width <= 680, width = this.canvas.width;
+                const race = this.race, compact = this.w <= 680, width = this.w;
                 const ease = rate => immediate || this.reducedMotion ? 1 : 1 - Math.exp(-dt * rate);
                 if (!this.ticks) {
                     this.zoom = Math.min(1, width * (compact ? 0.4 : 0.52) / race.start);
@@ -2969,9 +2999,20 @@ const Neon = (() => {
             }
 
             drawCar(ctx, player) {
-                const sprite = this.sprites.cars[player.color][player.model];
+                // Car and driver in one image.
+                const key = player.color + player.model + player.emoji, { crews, cars, R } = this.sprites;
+                let sprite = crews.get(key);
+                if (!sprite) {
+                    sprite = makeCanvas(CAR_SPRITE_W * R, CAR_SPRITE_H * R);
+                    const g = sprite.getContext('2d');
+                    g.scale(R, R);
+                    g.translate(CAR_SPRITE_W / 2, CAR_SPRITE_H / 2);
+                    g.drawImage(cars[player.color][player.model], -CAR_SPRITE_W / 2, -CAR_SPRITE_H / 2, CAR_SPRITE_W, CAR_SPRITE_H);
+                    g.drawImage(this.getEmojiSprite(player.emoji), -9, -12, 24, 24);
+                    if (crews.size > 120) crews.clear();
+                    crews.set(key, sprite);
+                }
                 ctx.drawImage(sprite, -CAR_SPRITE_W / 2, -CAR_SPRITE_H / 2, CAR_SPRITE_W, CAR_SPRITE_H);
-                ctx.drawImage(this.getEmojiSprite(player.emoji), -9, -12, 24, 24);
             }
 
             drawItemEffects(ctx, p) {
@@ -3073,7 +3114,7 @@ const Neon = (() => {
                     if (Math.random() < dtScale * 0.8) this.particles.push({ x: w.x + (Math.random() - 0.5) * 420, y: -30, vx: (Math.random() - 0.5) * 2, vy: 3 + Math.random() * 4, life: 1.7, size: 5 + Math.random() * 5, color: this.colors[Math.floor(Math.random() * 6)], world: true, paper: true });
                     if (w.vx > 20 || w.state !== 'wreck') this.smoke(w.x - Math.cos(w.turn) * 26, w.y - Math.sin(w.turn) * 26, '#e8e2f6', 10, 0);
                     if (Math.random() < dtScale * 0.045) {
-                        const x = Math.random() * this.canvas.width, y = this.horizonY * (0.12 + Math.random() * 0.45), color = this.colors[Math.floor(Math.random() * 6)];
+                        const x = Math.random() * this.w, y = this.horizonY * (0.12 + Math.random() * 0.45), color = this.colors[Math.floor(Math.random() * 6)];
                         for (let i = 0; i < 22; i++) this.rockets.push({ x, y, a: i / 22 * Math.PI * 2, v: 1.4 + Math.random() * 1.7, t: 0, color });
                     }
                 }
@@ -3340,11 +3381,11 @@ const Neon = (() => {
             }
 
             drawTiled(img, parallax, baseY) {
-                const T = img.width;
+                const T = img.span;
                 let off = -((this.cameraX * parallax) % T);
                 if (off > 0) off -= T;
-                for (let x = off; x < this.canvas.width; x += T) {
-                    this.ctx.drawImage(img, Math.round(x), baseY - img.height);
+                for (let x = off; x < this.w; x += T) {
+                    this.paste(img, x, baseY - img.height / (this.grain || 1));
                 }
                 return off;
             }
@@ -3352,13 +3393,13 @@ const Neon = (() => {
             drawSector(type, now) {
                 const ctx = this.ctx;
                 const horizon = this.horizonY;
-                const w = this.canvas.width;
+                const w = this.w;
                 const strip = this.strips[type];
                 if (strip) {
                     this.drawTiled(strip.canvas, strip.speed, horizon);
                     return;
                 }
-                ctx.drawImage(this.skyCache, 0, 0);
+                this.paste(this.skyCache, 0, 0);
                 this.stars.forEach(star => {
                     const alpha = 0.2 + Math.abs(Math.sin(star.brightness)) * 0.8;
                     ctx.fillStyle = `rgba(255,255,255,${alpha})`;
@@ -3366,12 +3407,8 @@ const Neon = (() => {
                 });
                 this.skylineLayers.forEach((layer, i) => {
                     const off = this.drawTiled(layer.canvas, layer.parallax, horizon);
-                    if (i === 0) {
-                        ctx.fillStyle = this.hazeGrad;
-                        ctx.fillRect(0, horizon * 0.35, w, horizon * 0.65);
-                    }
                     if (i === 2 && this.antennaLights.length) {
-                        const T = layer.canvas.width;
+                        const T = layer.canvas.span;
                         for (let x = off; x < w; x += T) {
                             this.antennaLights.forEach(light => {
                                 const lx = x + light.x;
@@ -3389,7 +3426,7 @@ const Neon = (() => {
             // Split route and broken bridge: everything that changes the road itself.
             drawRoadworks(x0, x1, yAt, now) {
                 const ctx = this.ctx, race = this.race, top = this.trackTop, bottom = this.trackBottom, k = (bottom - top) / TRACK_HEIGHT;
-                const compact = this.canvas.width <= 680, sx = this.zoom;
+                const compact = this.w <= 680, sx = this.zoom;
                 // Text and round shapes keep their proportions although x is zoomed.
                 const paint = (text, x, y, size, color) => { ctx.save(); ctx.translate(x, y); ctx.scale(1 / Math.max(sx, 0.8) * 1.0, 1); ctx.font = `${size}px "Black Han Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(text, 0, 0); ctx.restore(); };
                 for (const s of race.sections) {
@@ -3476,16 +3513,17 @@ const Neon = (() => {
             }
 
             draw() {
-                const ctx = this.ctx; const w = this.canvas.width; const h = this.canvas.height;
+                const ctx = this.ctx; const w = this.w; const h = this.h;
                 const cctx = this.celebCtx, race = this.race;
                 if (!race) return;
                 const now = this.now;
-                if (!this.skyCache || this.skyCache.width !== w || !this.roadCache) this.initBackground();
+                if (!this.skyCache || this.skyCache.span !== w || !this.roadCache) this.initBackground();
                 const S = this.sprites;
                 const horizon = this.horizonY;
 
                 // 축하용 캔버스 초기화
-                cctx.clearRect(0, 0, this.celebCanvas.width, this.celebCanvas.height);
+                if (this.celebrated) cctx.clearRect(0, 0, this.celebCanvas.width, this.celebCanvas.height);
+                this.celebrated = false;
 
                 // ===== 배경 (캐시) =====
                 const distance = this.isAutoTracking ? this.focusDistance : this.cameraX + this.viewWidth / 2;
@@ -3507,7 +3545,7 @@ const Neon = (() => {
                 }
                 ctx.globalCompositeOperation = 'source-over';
                 ctx.globalAlpha = 1;
-                ctx.drawImage(this.roadCache, 0, horizon);
+                this.paste(this.roadCache, 0, horizon);
 
                 // ===== 게임 요소 =====
                 ctx.save();
@@ -3943,10 +3981,16 @@ const Neon = (() => {
                 // 막판에는 시야가 좁아진다
                 if (race.phase === 'final' && !race.crossed) {
                     const near = Math.max(0, Math.min(1, 1 - (race.length - race.head.x - 300) / 2600));
-                    if (near > 0) {
-                        const v = ctx.createRadialGradient(w / 2, h * 0.55, h * 0.36, w / 2, h * 0.55, Math.max(w, h) * 0.7);
-                        v.addColorStop(0, 'rgba(8,0,14,0)'); v.addColorStop(1, `rgba(8,0,14,${0.62 * near})`);
-                        ctx.fillStyle = v; ctx.fillRect(0, 0, w, trackBottom + 8);
+                    if (near > 0 && !Pace.low) {
+                        if (!this.finale) {
+                            this.finale = this.makeLayer(w, trackBottom + 8);
+                            const g = this.finale.getContext('2d'), v = g.createRadialGradient(w / 2, h * 0.55, h * 0.36, w / 2, h * 0.55, Math.max(w, h) * 0.7);
+                            v.addColorStop(0, 'rgba(8,0,14,0)'); v.addColorStop(1, 'rgba(8,0,14,0.62)');
+                            g.fillStyle = v; g.fillRect(0, 0, w, trackBottom + 8);
+                        }
+                        ctx.globalAlpha = near;
+                        this.paste(this.finale, 0, 0);
+                        ctx.globalAlpha = 1;
                     }
                 }
 
@@ -3960,6 +4004,7 @@ const Neon = (() => {
                 // 축하용 파티클은 celebCanvas (화면 좌표계)
                 this.particles.forEach(part => {
                     if (part.world) return;
+                    this.celebrated = true;
                     cctx.globalAlpha = Math.max(0, Math.min(1, part.life));
                     if (part.text) {
                         cctx.font = `${part.size}px serif`;
@@ -4039,7 +4084,7 @@ const Neon = (() => {
 
             buildMinimapCache() {
                 const { w, h } = this.minimapRect;
-                const c = makeCanvas(w + 8, h + 8);
+                const c = this.makeLayer(w + 8, h + 8);
                 const g = c.getContext('2d');
                 g.translate(4, 4);
                 const pg = g.createLinearGradient(0, 0, 0, h);
@@ -4083,13 +4128,13 @@ const Neon = (() => {
 
             drawMinimap() {
                 const ctx = this.ctx; const { x, y, w, h } = this.minimapRect;
-                const key = `${w}|${h}|${this.raceLength}|${this.trackTop}|${this.trackBottom}`;
+                const key = `${w}|${h}|${this.grain}|${this.raceLength}|${this.trackTop}|${this.trackBottom}`;
                 if (!this.minimapCache || this.minimapCacheKey !== key || this.minimapObs !== this.race) {
                     this.minimapCache = this.buildMinimapCache();
                     this.minimapCacheKey = key;
                     this.minimapObs = this.race;
                 }
-                ctx.drawImage(this.minimapCache, x - 4, y - 4);
+                this.paste(this.minimapCache, x - 4, y - 4);
                 const mapX = (wx) => x + Math.max(0, Math.min(1, wx / this.raceLength)) * w;
                 const mapY = (wy) => y + 5 + Math.max(0, Math.min(1, wy / TRACK_HEIGHT)) * (h - 10);
 
@@ -4135,6 +4180,7 @@ const Neon = (() => {
             }
 
             animate(timestamp) {
+                Pace.tick(timestamp);
                 if (!this.lastUpdate) this.lastUpdate = timestamp;
                 const frameDt = Math.min((timestamp - this.lastUpdate) / 1000, 0.1);
                 this.lastUpdate = timestamp;

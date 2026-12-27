@@ -173,7 +173,7 @@ option{background:#0c2831}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#12303f;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;z-index:1;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:#102d36e0;border:3px solid var(--ink);border-radius:15px;box-shadow:0 0 0 1.5px #fff4dc3d inset,0 6px 18px #0006;backdrop-filter:blur(10px)}
+.chip{background:#102d36e0;border:3px solid var(--ink);border-radius:15px;box-shadow:0 0 0 1.5px #fff4dc3d inset,0 6px 18px #0006}
 #clockBox{min-width:206px;padding:7px 18px 13px;text-align:center;overflow:hidden;position:relative}
 #clockLabel{display:block;font-size:.78rem;font-weight:750;color:#d7ece6;white-space:nowrap}
 #clock{display:block;font:400 1.7rem/1.1 var(--big);font-variant-numeric:tabular-nums;color:var(--gold)}
@@ -418,6 +418,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1352,11 +1353,11 @@ const Stage = (() => {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', { alpha: false });
       this.still = still;
-      this.quality = 1;
-      this.slowFrames = 0;
       this.time = 0;
       this.views = new Map();
       this.sprites = new Map();
+      this.held = new Map();
+      this.bytes = 0;
       this.cam = { x: 0, y: -80, h: 600 };
       this.reset();
     }
@@ -1375,47 +1376,62 @@ const Stage = (() => {
       const box = this.canvas.parentElement.getBoundingClientRect();
       this.w = Math.max(1, box.width);
       this.h = Math.max(1, box.height);
+      this.quality = Pace.quality;
       this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
       this.canvas.width = Math.round(this.w * this.dpr);
       this.canvas.height = Math.round(this.h * this.dpr);
-      const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 92, 128, 128, 184);
+      // Painted in the size of the screen: a stretched picture costs ten times as much.
+      const { width, height } = this.canvas, v = this.vignette = Art.surface(width, height), x = v.getContext('2d'), g = x.createRadialGradient(128, 128, 92, 128, 128, 184);
       g.addColorStop(0, 'rgba(18,10,30,0)'); g.addColorStop(1, 'rgba(18,10,30,.42)');
-      x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      x.scale(width / 256, height / 256); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      this.held.clear();
       this.cut = true;
-    }
-    // Drop resolution if the machine cannot keep up, instead of stuttering.
-    pace(dt, work) {
-      this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-      if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-        this.quality = this.quality === 1 ? .75 : .55;
-        this.slowFrames = 0;
-        const cut = this.cut;
-        this.resize();
-        this.cut = cut;
-        return true;
-      }
     }
     view(name) {
       let v = this.views.get(name);
       if (!v) this.views.set(name, v = Art.view(name));
       return v;
     }
-    // In a crowd everybody is painted once per pose and then only moved about.
-    sprite(key, state, w, h, paint) {
-      const s = Math.min(2.5, Math.ceil(this.k * this.dpr * CROWD * 4) / 4), id = state + '|' + s;
+    // Sailors of a crowd and barrels are painted once, in about the size they are shown in,
+    // and then only moved about. k = pixels per unit.
+    stamp(g, key, k, x0, y0, x1, y1, paint) {
       let c = this.sprites.get(key);
-      if (!c || c.state !== id) {
-        c = c || { canvas: document.createElement('canvas') };
-        c.state = id; c.w = w; c.h = h;
-        c.canvas.width = Math.ceil(w * s); c.canvas.height = Math.ceil(h * s);
-        const g = c.canvas.getContext('2d');
-        g.scale(s, s); g.translate(w / 2, h - 26); g.lineJoin = g.lineCap = 'round';
-        paint(g);
-        this.sprites.set(key, c);
+      if (c) this.sprites.delete(key);
+      if (!c || c.k < k || c.k > k * 2.2) {
+        if (c) this.bytes -= c.size;
+        const s = k * 1.2, img = Art.surface((x1 - x0) * s, (y1 - y0) * s), x = img.getContext('2d');
+        x.scale(s, s); x.translate(-x0, -y0); x.lineJoin = x.lineCap = 'round';
+        paint(x);
+        c = { img, k: s, w: img.width / s, h: img.height / s, size: img.width * img.height * 4 };
+        this.bytes += c.size;
+        for (const [old, o] of this.sprites) { if (this.bytes < 4e7) break; this.sprites.delete(old); this.bytes -= o.size; }
       }
-      return c;
+      this.sprites.set(key, c);
+      g.drawImage(c.img, x0, y0, c.w, c.h);
     }
-    stamp(g, c) { g.drawImage(c.canvas, -c.w / 2, 26 - c.h, c.w, c.h); }
+    // Parts of a view, each [x, y, w, h]. While the camera rests, or a ship sways by less than a
+    // pixel, they are kept in the size of the screen, with a margin for shaking: copying pixels
+    // one to one costs next to nothing.
+    layer(g, key, img, parts) {
+      const M = g.getTransform(), { width, height } = this.canvas, { jx, jy } = this.jolt, pad = 34, B = Art.BACK;
+      const paint = x => { for (const [a, b, w, h] of parts) x.drawImage(img, a - B.x, b - B.y, w, h, a, b, w, h); };
+      M.e -= jx; M.f -= jy;
+      let c = this.held.get(key);
+      if (!c) this.held.set(key, c = { img: Art.surface(width + pad * 2, height + pad * 2) });
+      // How far the corners of the view have moved on the screen since then.
+      const moved = N => N && c.src === img ? Math.max(...[[B.x, B.y], [-B.x, B.y], [B.x, 500], [-B.x, 500]].map(([x, y]) => Math.hypot((M.a - N.a) * x + (M.c - N.c) * y + M.e - N.e, (M.b - N.b) * x + (M.d - N.d) * y + M.f - N.f))) : 99;
+      const speed = moved(c.last);
+      if (moved(c.at) > .7) c.at = null;
+      c.last = M; c.src = img;
+      if (!c.at && speed > .45) { paint(g); return; }
+      if (!c.at) {
+        const x = c.img.getContext('2d');
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.img.width, c.img.height);
+        x.setTransform(M.a, M.b, M.c, M.d, M.e + pad, M.f + pad); paint(x);
+        c.at = M;
+      }
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c.img, jx - pad, jy - pad); g.restore();
+    }
     warm() { for (const name of PirateRoulette.PLACES) this.view(name); }
 
     // ---------------------------------------------------------------- where things are
@@ -1569,6 +1585,8 @@ const Stage = (() => {
       const s = this.shot(m), k = this.cut ? 1 : 1 - Math.exp(-real * (m.phase === 'jump' && m.t < .85 ? 19 : 5.4)), aspect = this.w / this.h;
       const h = Math.max(s.h, s.w / aspect);
       this.cam.x += (s.x - this.cam.x) * k; this.cam.y += (s.y - this.cam.y) * k; this.cam.h += (h - this.cam.h) * k;
+      // The last hair's breadth is not worth a moving camera.
+      if (Math.abs(s.x - this.cam.x) + Math.abs(s.y - this.cam.y) + Math.abs(h - this.cam.h) < .08) { this.cam.x = s.x; this.cam.y = s.y; this.cam.h = h; }
       if (m.kind === 'dawn' && this.lastKind !== 'dawn' || m.kind !== this.lastKind || m.round !== this.lastRound) { this.cam.x = s.x; this.cam.y = s.y; this.cam.h = h; }
       this.lastKind = m.kind; this.lastRound = m.round;
       this.cut = false;
@@ -1581,7 +1599,7 @@ const Stage = (() => {
       this.alpha = alpha;
       this.layout ||= this.grid(m);
       const k = this.k = H / this.cam.h, amp = this.trauma ** 2, sway = this.still ? 0 : m.place === 'storm' ? Math.sin(t * .9) * .022 : m.place === 'ghost' ? Math.sin(t * .7) * .013 : 0;
-      const jx = Math.sin(t * 71) * amp * 15, jy = Math.cos(t * 83) * amp * 13;
+      const jolt = this.jolt = { jx: Math.round(Math.sin(t * 71) * amp * 15 * dpr), jy: Math.round(Math.cos(t * 83) * amp * 13 * dpr) }, jx = jolt.jx / dpr, jy = jolt.jy / dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.lineJoin = g.lineCap = 'round';
       g.fillStyle = '#12303f'; g.fillRect(0, 0, W, H);
@@ -1610,7 +1628,7 @@ const Stage = (() => {
       this.captions(g, world, k);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.weather(g, m.place, t);
-      g.drawImage(this.vignette, 0, 0, W, H);
+      if (!Pace.low) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.vignette, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
       if (this.panels > .01 && m.kind === 'duel') this.comic(g, m, t);
       this.porthole(g, m, t);
       if (m.phase === 'move') this.wipe(g, m.t / m.length, t);
@@ -1618,7 +1636,8 @@ const Stage = (() => {
     }
     scenery(g, place, t, z) {
       const v = this.view(place), B = Art.BACK, H = B.horizon, calm = this.still ? 0 : t;
-      g.drawImage(v.sky, B.x, B.y);
+      // Of the sky only what the deck leaves open, of the deck only planks, sail and mast.
+      this.layer(g, 'sky', v.sky, [[B.x, B.y, B.w, v.deck ? 700 : B.h]]);
       if (place === 'storm') {
         const bolt = this.still ? 0 : (t % 5.2) < .16 ? 1 : 0;
         if (bolt) { g.fillStyle = 'rgba(220,255,250,.35)'; g.fillRect(B.x, B.y, B.w, 700); const x = Math.sin(Math.floor(t / 5.2) * 9) * 260; Art.line(g, [x, -700], [x + 40, -560], [x - 14, -520], [x + 60, -360], [x + 10, -330], [x + 50, -210]); Art.ink(g, null, 13, INK); Art.ink(g, null, 7, '#fff7c0'); }
@@ -1630,7 +1649,7 @@ const Stage = (() => {
         g.fillStyle = 'rgba(255,246,190,.42)'; for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.beginPath(); g.moveTo(0, 0); g.lineTo(-82, -900); g.lineTo(82, -900); g.fill(); }
         g.restore(); Art.oval(g, 0, H - 50, 150, 150); Art.ink(g, '#fff3b0', 4.6); Art.wave(g, H - 26, calm, '#e8795a', '#8c2f45', 16, 150, 24);
       }
-      if (v.deck) g.drawImage(v.deck, B.x, B.y);
+      if (v.deck) { const mast = { storm: 0, ghost: -60 }[place], floor = [B.x, -200, B.w, 700]; this.layer(g, 'deck', v.deck, mast === undefined ? [floor] : [floor, [mast - 340, -482, 680, 284], [mast - 30, B.y, 60, 320]]); }
       if (place === 'island' && !this.still) for (let i = 0; i < 3; i++) { const x = ((t * 34 + i * 540) % 1800) - 900, y = -470 - i * 50 + Math.sin(t + i) * 14, f = Math.sin(t * 6 + i) * 9; g.beginPath(); g.moveTo(x - 24, y - f); g.quadraticCurveTo(x - 10, y - 14, x, y); g.quadraticCurveTo(x + 10, y - 14, x + 24, y - f); Art.ink(g, null, 5); }
       if (['tavern', 'cave', 'ghost'].includes(place)) for (const [i, x] of [-560, -210, 210, 560].entries()) {
         g.save(); g.translate(x, place === 'ghost' ? -400 : -460); g.translate(0, -120); g.rotate(this.still ? 0 : Math.sin(t * 1.3 + i) * .06); g.translate(0, 120);
@@ -1679,11 +1698,13 @@ const Stage = (() => {
         Art.octopus(g, kind, { mood, t: t + i * 1.7, lx, ly, tip, still: this.still });
         g.restore();
       }
-      if (!duel && m.n > 20) this.stamp(g, this.sprite('barrel' + (m.barrels.length > 4 ? '+' : ''), m.place, 200, 206, b => Art.barrel(b, m.place))); else Art.barrel(g, m.place);
-      const n = b.size, late = b.popped;
-      for (let h = 0; h < n; h++) {
-        const q = Art.hole(h, n), trap = late && b.traps.includes(h);
-        Art.slot(g, q.x, q.y, trap ? 'trap' : duel && ['reach', 'hold'].includes(m.phase) && m.chosen.includes(h) ? 'aimed' : 'free', t);
+      const n = b.size, late = b.popped, px = this.k * this.dpr;
+      this.stamp(g, 'barrel' + [m.place, n], px * size, -104, -182, 104, 16, x => { Art.barrel(x, m.place); for (let h = 0; h < n; h++) { const q = Art.hole(h, n); Art.slot(x, q.x, q.y, 'free'); } });
+      // Free slots are part of the barrel, unless a star shines out from under them.
+      for (let h = 0, lit = false; h < n; h++) {
+        const q = Art.hole(h, n), trap = late && b.traps.includes(h), aimed = duel && ['reach', 'hold'].includes(m.phase) && m.chosen.includes(h);
+        if (trap || aimed || lit) Art.slot(g, q.x, q.y, trap ? 'trap' : aimed ? 'aimed' : 'free', t);
+        lit ||= trap;
       }
       const settle = p => { const a = t - (this.stuckAt.get(p) ?? -9); return a < .5 ? Math.sin(a * 50) * .16 * (1 - a * 2) : 0; };
       if (duel) {
@@ -1713,9 +1734,10 @@ const Stage = (() => {
       this.shadow(g, q.x, q.y + 2, 24 * s);
       g.save(); g.translate(q.x, q.y - hop * s); g.scale(s, s);
       if (m.kind === 'volley' && m.n > 20) {
-        const c = this.sprite(p.id, [p.look.id, mood, pose, !!o.sword, dir].join(), 210, 176, b => Art.sailor(b, p.look, { mood, pose, dir, t: 1, still: true, ...o }));
         if (!this.still) mood === 'scared' ? g.translate(Math.sin(t * 46 + p.id) * 1.4, 0) : g.scale(1, 1 + Math.sin(t * 3 + p.look.beat) * .014);
-        this.stamp(g, c); g.restore();
+        const left = dir < 0 && o.sword ? -112 : -52, right = dir > 0 && o.sword ? 112 : 52;
+        this.stamp(g, [p.look.id, mood, pose, !!o.sword, dir].join(), this.k * this.dpr * s, left, -152, right, 10, x => Art.sailor(x, p.look, { mood, pose, dir, t: 1, still: true, ...o }));
+        g.restore();
         return;
       }
       Art.sailor(g, p.look, { mood, pose, dir, t: t + p.look.beat, tube: p.tube && !this.idle, still: this.still, lean: active ? .5 : 0, ly: duel && m.phase === 'jump' ? -1 : .1, ...o });
@@ -1749,7 +1771,7 @@ const Stage = (() => {
         const [bx, by] = this.layout.spots[i], dir = i % 2 ? 1 : -1, x = bx + dir * 300 * Math.max(0, u - .15) ** 1.3, y = by - 140 - 1050 * u + 260 * u * u, s = size * lerp(1.05, .5, ease(u));
         const lost = b.crew.filter(p => p.trap);
         const orbit = lost.map((p, j) => { const a = j / lost.length * TAU + u * 5, r = lerp(30, 74 + lost.length * 5, ease(u * 5)); return { p, x: x + Math.cos(a) * r * s * 1.3, y: y + 50 * s + Math.sin(a) * r * s * .7, back: Math.sin(a) < 0 }; });
-        const paint = q => { const k = ease(u * 7), sx = bx + q.p.x, sy = by + q.p.y; g.save(); g.translate(lerp(sx, q.x, k), lerp(sy, q.y + 40 * s, k)); g.scale(s, s); g.rotate(Math.sin(t * 7 + q.p.id) * .4 * k); m.n > 20 ? this.stamp(g, this.sprite(q.p.id, 'fly' + q.p.look.id, 170, 176, b => Art.sailor(b, q.p.look, { mood: 'shock', pose: 'fly', t: q.p.id, dir: q.p.side, still: true }))) : Art.sailor(g, q.p.look, { mood: 'shock', pose: 'fly', t: t + q.p.id, dir: q.p.side, still: this.still }); g.restore(); };
+        const paint = q => { const k = ease(u * 7), sx = bx + q.p.x, sy = by + q.p.y; g.save(); g.translate(lerp(sx, q.x, k), lerp(sy, q.y + 40 * s, k)); g.scale(s, s); g.rotate(Math.sin(t * 7 + q.p.id) * .4 * k); m.n > 20 ? this.stamp(g, 'fly' + q.p.look.id, this.k * this.dpr * size, -66, -152, 66, 26, x => Art.sailor(x, q.p.look, { mood: 'shock', pose: 'fly', t: q.p.id, dir: q.p.side, still: true })) : Art.sailor(g, q.p.look, { mood: 'shock', pose: 'fly', t: t + q.p.id, dir: q.p.side, still: this.still }); g.restore(); };
         for (const q of orbit) if (q.back) paint(q);
         g.save(); g.translate(x, y); g.scale(s, s); g.rotate(Math.sin(u * 9) * .2); Art.octopus(g, Art.MATES[(i + m.round) % Art.MATES.length], { mood: 'glee', arms: 'fly', t, still: this.still }); g.restore();
         for (const q of orbit) if (!q.back) paint(q);
@@ -1889,7 +1911,11 @@ const Stage = (() => {
       const fall = u - .1, n = s.look.length;
       if (fall > 0) s.look.forEach((l, i) => {
         const bx = (i - (n - 1) / 2) * (n > 1 ? 150 / n : 0), rise = Math.min(1, fall * 4), by = 104 - 38 * rise + Math.sin(t * 5 + i) * 5;
-        g.save(); g.translate(bx, by); const k = n > 3 ? .62 : n > 1 ? .74 : 1.12; g.scale(k, k); Art.sailor(g, l, { mood: s.saved ? 'nervous' : 'dizzy', pose: 'fly', t, tube: s.saved, still: this.still, lx: 0 }); g.restore();
+        g.save(); g.translate(bx, by); const k = n > 3 ? .62 : n > 1 ? .74 : 1.12; g.scale(k, k);
+        // Several small heads splash in four beats that are kept.
+        const swim = (x, t) => Art.sailor(x, l, { mood: s.saved ? 'nervous' : 'dizzy', pose: 'fly', t, tube: s.saved, still: this.still, lx: 0 }), beat = Math.floor(t * 10 + i) % 4;
+        n > 1 ? this.stamp(g, ['swim', l.id, beat].join(), k * q * this.dpr, -66, -152, 66, 26, x => swim(x, beat / 10)) : swim(g, t);
+        g.restore();
       });
       if (u < .7) {
         const e = Math.sin(u / .7 * Math.PI), blobs = [];
@@ -1967,7 +1993,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -2371,8 +2398,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -2382,9 +2412,8 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now(), alpha = running ? carry / DT : 1;
+      const alpha = running ? carry / DT : 1;
       stage.draw(match, alpha, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, alpha, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

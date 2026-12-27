@@ -19,10 +19,10 @@ const Stage = (() => {
     }
     resize() {
       const {width,height} = this.canvas.getBoundingClientRect();
-      this.dpr = Math.min(2,Math.max(1.25,devicePixelRatio || 1),2200/Math.max(width,height,1));
+      this.dpr = Math.min(2,Math.max(1.25,devicePixelRatio || 1),2200/Math.max(width,height,1))*Pace.quality;
       this.W = width; this.H = height;
       this.canvas.width = Math.round(width*this.dpr); this.canvas.height = Math.round(height*this.dpr);
-      this.view = '';
+      this.view = ''; this.veil = null;
     }
     look(p) { return this.colors.has(p.id) ? {...Cast.look(p.id), color:this.colors.get(p.id)} : Cast.look(p.id); }
     feel(id, mood, seconds) { this.moods.set(id,{mood, from:this.now, until:this.now+seconds}); }
@@ -84,6 +84,7 @@ const Stage = (() => {
       if (slow) { goal = {x:.5, y:W > H*1.2 ? .42 : .34, z:m.duel.heat > 2 ? 1.24 : 1.1}; dark = m.duel.heat > 2 ? .5 : .25; }
       else if (m.focus !== null && m.phase === 'ref' && ['doubt','late','tattle','unseen','steal'].includes(b.name) && this.seats.has(m.focus)) { const s = this.seats.get(m.focus); goal = {x:s.x/W, y:(s.y-s.k*70)/H, z:1.12}; }
       if (this.still) goal.z = 1;
+      if (goal.z === 1 && Math.abs(this.cam.z-1) < .001) this.cam.z = 1;
       const k = 1-Math.exp(-dt*5);
       for (const key of ['x','y','z']) this.cam[key] = mix(this.cam[key],goal[key],k);
       this.dim = mix(this.dim,dark,1-Math.exp(-dt*5));
@@ -105,7 +106,14 @@ const Stage = (() => {
       this.debris();
       c.restore();
       if (court && W > 760) this.rule(m,H*.39);
-      if (this.dim > .02) { const g = c.createRadialGradient(W/2,H*.42,Math.min(W,H)*.3,W/2,H*.42,Math.max(W,H)*.72); g.addColorStop(0,'#04061c00'); g.addColorStop(1,`rgba(4,6,28,${this.dim*1.6})`); c.fillStyle = g; c.fillRect(0,0,W,H); }
+      if (this.dim > .02) {
+        if (!this.veil) {
+          const {width,height} = this.canvas; this.veil = document.createElement('canvas'); this.veil.width = width; this.veil.height = height;
+          const v = this.veil.getContext('2d'), g = v.createRadialGradient(W/2,H*.42,Math.min(W,H)*.3,W/2,H*.42,Math.max(W,H)*.72);
+          g.addColorStop(0,'#04061c00'); g.addColorStop(1,'#04061c'); v.scale(this.dpr,this.dpr); v.fillStyle = g; v.fillRect(0,0,W,H);
+        }
+        c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha = Math.min(1,this.dim*1.6); c.drawImage(this.veil,0,0); c.restore();
+      }
       if (this.confetti.length && !this.still && m.wonAt) this.party(m);
     }
 
@@ -144,9 +152,14 @@ const Stage = (() => {
     glove(move, x, y, size, color, {turn=0, flip=1, k=1, alpha=1, grey=false}={}) {
       const c = this.c;
       c.save(); c.translate(x,y); c.scale(flip,1); c.rotate(turn); c.scale(size/200,size/200); c.globalAlpha *= alpha;
-      if (!grey) { c.shadowColor = color; c.shadowBlur = Math.min(26,size*.12); }
-      if (k >= 1) { const s = Cast.glove(move,color,Math.min(640,Math.ceil(size*this.dpr/80)*80)); c.drawImage(s,-102,-101,204,204); }
-      else Cast.hand(c,move,color,k);
+      if (k >= 1) {
+        const px = Math.min(640,Math.ceil(size*this.dpr/80)*80);
+        if (grey) c.drawImage(Cast.glove(move,color,px),-102,-101,204,204);
+        else c.drawImage(Cast.glowing(move,color,px,Math.round(Math.min(26,px/this.dpr*.12))),-142,-141,284,284);
+      } else {
+        if (!grey) { c.shadowColor = color; c.shadowBlur = Math.min(26,size*.12); }
+        Cast.hand(c,move,color,k);
+      }
       c.restore();
     }
     // ---------------------------------------------------------------- the referee
@@ -180,11 +193,21 @@ const Stage = (() => {
         this.glove(fake ? r.first : 0,x+gap,lift-pump,hs*(fake ? .92 : .86),fake ? hue(r.first) : '#ffc640',{turn:.2-pump*.004});
       }
     }
-    floor(y) {
-      const {c,W,H} = this, g = c.createLinearGradient(0,y-30,0,H);
-      g.addColorStop(0,'#070a2600'); g.addColorStop(.12,'#070a26a8'); g.addColorStop(1,'#070a26ee');
-      c.fillStyle = g; c.fillRect(-20,y-30,W+40,H-y+60);
+    // A vertical gradient over the whole width, in plain bars of equal alpha: far cheaper than a gradient.
+    fade(color, from, to, stops) {
+      const c = this.c, m = c.getTransform(), y0 = m.f+m.d*from, size = m.d*(to-from), {width,height} = this.canvas;
+      const level = y => { const t = clamp((y+.5-y0)/size,0,1), i = Math.max(1,stops.findIndex(s => s[0] >= t)), [a,u] = stops[i-1], [b,v] = stops[i]; return Math.round(255*mix(u,v,(t-a)/(b-a))); };
+      c.save(); c.setTransform(1,0,0,1,0,0); c.fillStyle = color;
+      let start = Math.max(0,Math.ceil(y0)), now = level(start);
+      for (let y=start+1;y<=height;y++) {
+        const next = y < height ? level(y) : -1;
+        if (next === now) continue;
+        c.globalAlpha = now/255; c.fillRect(0,start,width,y-start);
+        start = y; now = next;
+      }
+      c.restore();
     }
+    floor(y) { this.fade('#070a26',y-30,this.H,[[0,0],[.12,.659],[1,.933]]); }
 
     // ---------------------------------------------------------------- everybody with hearts
     grid(list, x, y, w, h) {
@@ -216,7 +239,7 @@ const Stage = (() => {
       const about = this.about(m), front = list.filter(p => about.includes(p.id));
       this.shade = mix(this.shade || 0,front.length ? .5 : 0,1-Math.exp(-dt*9));
       for (const p of list) if (!front.includes(p)) this.player(m,p);
-      if (this.shade > .02) { const g = c.createLinearGradient(0,top-10,0,top+50); g.addColorStop(0,'#04061c00'); g.addColorStop(1,`rgba(4,6,28,${this.shade})`); c.fillStyle = g; c.fillRect(-20,top-10,W+40,H-top+30); }
+      if (this.shade > .02) this.fade('#04061c',top-10,top+50,[[0,0],[1,this.shade]]);
       for (const p of front) this.player(m,p,1.07);
       this.stolen(m);
       this.talk(m,list);
@@ -327,7 +350,7 @@ const Stage = (() => {
         });
         this.view = key;
       }
-      const b = m.beat, t = clamp((this.now-b.t0)/Math.max(.01,b.dur),0,1), step = 1-Math.exp(-dt*6), u = this.unit, px = Math.max(24,Math.ceil(u*this.dpr/16)*16);
+      const b = m.beat, t = clamp((this.now-b.t0)/Math.max(.01,b.dur),0,1), step = 1-Math.exp(-dt*6), u = this.unit, px = Math.max(24,Math.round(u*this.dpr)), at = c.getTransform(), exact = this.cam.z === 1;
       const shown = !start && m.cast.length && m.cast[0].hand !== null && !b.name.startsWith('chant'), resolved = this.sweep && (b.name === 'verdict' || b.name === 'regroup');
       // Paint the raised hands during the chant, a few per frame, so that the throw does not stutter.
       if (n > 60 && b.name.startsWith('chant')) {
@@ -344,8 +367,12 @@ const Stage = (() => {
           else { mood = 'joy'; hop = Math.abs(Math.sin(this.clock*9+i))*u*.14; }
         } else if (shown) mood = 'calm';
         const img = Cast.mini(p.id,mood,shown ? p.hand : null,px), a = fall > .8 ? 1-(fall-.8)*2.6 : 1;
-        c.save(); c.globalAlpha = Math.max(.25,a); c.translate(s.x-u*.05,s.y-hop); if (turn) { c.translate(u*.2*fall,0); c.rotate(turn); }
-        c.drawImage(img,-u*.41,-u*1.07,u,u*1.12);
+        c.save(); c.globalAlpha = Math.max(.25,a);
+        if (exact && !turn) { c.setTransform(1,0,0,1,0,0); c.drawImage(img,Math.round(at.e+at.a*(s.x-u*.46)),Math.round(at.f+at.d*(s.y-hop-u*1.07))); }
+        else {
+          c.translate(s.x-u*.05,s.y-hop); if (turn) { c.translate(u*.2*fall,0); c.rotate(turn); }
+          c.drawImage(img,-u*.41,-u*1.07,u,u*1.12);
+        }
         c.restore();
       });
       // How the hall has chosen, and what that means.

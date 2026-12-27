@@ -354,7 +354,7 @@ const Show = (() => {
     clock += dt;
     const W = innerWidth,
       H = innerHeight,
-      dpr = Math.min(1.5, devicePixelRatio || 1);
+      dpr = Math.min(1.5, devicePixelRatio || 1) * Pace.quality;
     if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);

@@ -175,10 +175,34 @@ const Arena = (() => {
       soft.imageSmoothingQuality = 'high'; soft.drawImage(small.canvas,0,0,200,300);
       this.shadow = soft.canvas;
     }
+    // A dart that sticks in the board, with its shadow, as one upright image.
+    pin(id, size, left) {
+      const over = this.cam.z === 1 ? 1 : 1.25, key = [People.look(id).color,left,size.toFixed(2),over].join();
+      let pin = this.pins.get(key);
+      if (!pin) {
+        const k = this.box.u*this.dpr*over*size/300, a = TWO_OCLOCK-DART_AXIS, side = left ? -1 : 1, xs = [], ys = [];
+        for (const cx of [-10.5,189.5]) for (const cy of [-296,4]) for (const [px,py] of [[cx,cy],[cx-.19*cy,.83*cy]]) { xs.push(side*k*(px*Math.cos(a)-py*Math.sin(a))); ys.push(k*(px*Math.sin(a)+py*Math.cos(a))); }
+        const l = Math.floor(Math.min(...xs))-1, t = Math.floor(Math.min(...ys))-1, c = surface(Math.ceil(Math.max(...xs))-l+1,Math.ceil(Math.max(...ys))-t+1);
+        c.translate(-l,-t); c.scale(side,1); c.rotate(a); c.scale(k,k);
+        c.save(); c.transform(1,0,-.19,.83,0,0); c.globalAlpha = .38; c.drawImage(this.shadow,-10.5,-296); c.restore();
+        c.drawImage(this.sprite(id),-10.5,-296);
+        pin = {image:c.canvas, l, t, over};
+        if (this.pins.size > 200) this.pins.clear();
+        this.pins.set(key,pin);
+      }
+      return pin;
+    }
     drawDart(id, x, y, size, {tilt=0, flying=false, left=false, alpha=1}={}) {
       const art = this.sprite(id);
       if (!art || !this.shadow) return;
       const ctx = this.ctx;
+      if (!flying && Math.abs(tilt) < .004 && this.cam.z <= 1.3) {
+        const {image,l,t,over} = this.pin(id,size,left), m = this.view, k = this.cam.z/over;
+        ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+        ctx.drawImage(image,Math.round(m.e+m.a*x+l*k),Math.round(m.f+m.a*y+t*k),image.width*k,image.height*k);
+        ctx.restore();
+        return;
+      }
       ctx.save();
       ctx.translate(x,y);
       ctx.globalAlpha *= alpha;
@@ -199,7 +223,7 @@ const Arena = (() => {
 
     resize() {
       const {width,height} = this.canvas.getBoundingClientRect();
-      const dpr = Math.min(2,Math.max(1.5,devicePixelRatio || 1),2100/Math.max(width,height,1));
+      const dpr = Math.min(2,Math.max(1.25,devicePixelRatio || 1),2100/Math.max(width,height,1))*Pace.quality;
       this.canvas.width = Math.round(width*dpr);
       this.canvas.height = Math.round(height*dpr);
       this.dpr = dpr; this.W = width; this.H = height;
@@ -207,6 +231,7 @@ const Arena = (() => {
       const strip = this.wide ? 0 : clamp(height*.27,104,190), area = height-strip;
       const side = Math.min(width,area);
       this.box = {x:width/2, y:area/2, u:side/1000, strip, top:area, side:(width-side)/2};
+      this.pins = new Map(); this.lamps = new Map(); this.veil = null;
       const size = Math.round(side*dpr);
       if (size && this.size !== size) { this.size = size; this.boards = {}; }
     }
@@ -301,6 +326,8 @@ const Arena = (() => {
       const now = this.now = m.time, b = this.box, target = this.focus(m);
       const quick = m.turn?.stage === 'fly' ? 7 : m.turn?.stage === 'wobble' ? 9 : 5, k = 1-Math.exp(-dt*quick);
       for (const key of ['x','y','z']) this.cam[key] = mix(this.cam[key],target[key],k);
+      // At rest the board is copied pixel by pixel.
+      if (target.z === 1 && this.cam.z < 1.002 && Math.hypot(this.cam.x,this.cam.y) < .5) this.cam = {x:0, y:0, z:1};
       this.dim = mix(this.dim,target.dark,1-Math.exp(-dt*4));
       this.kick *= Math.exp(-dt*9); this.hype *= Math.exp(-dt*.9);
       ctx.setTransform(1,0,0,1,0,0);
@@ -312,7 +339,7 @@ const Arena = (() => {
       this.prepare(dt);
       // The new hall slides in behind a slanted edge of light.
       const edge = mix(-this.H*.3,this.W+this.H*.3,ease(this.moved)), half = this.H*.16;
-      const hall = name => { if (name !== 'arena') { ctx.drawImage(Venues.hall(name,this.W,this.H),0,0,this.W,this.H); if (!reduce.matches) Venues.live(ctx,name,this.W,this.H,clock); } };
+      const hall = name => { if (name !== 'arena') { ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(Venues.hall(name,this.W,this.H,this.dpr),0,0); ctx.restore(); if (!reduce.matches) Venues.live(ctx,name,this.W,this.H,clock); } };
       const behind = () => { ctx.beginPath(); ctx.moveTo(-9,-9); ctx.lineTo(edge+half,-9); ctx.lineTo(edge-half,this.H+9); ctx.lineTo(-9,this.H+9); ctx.closePath(); };
       if (this.moved < 1) {
         hall(this.before);
@@ -327,7 +354,9 @@ const Arena = (() => {
       ctx.translate(b.x,b.y);
       ctx.scale(b.u*this.cam.z,b.u*this.cam.z);
       ctx.translate(-this.cam.x-shake*Math.cos(clock*115),-this.cam.y+shake*Math.sin(clock*147));
-      const board = name => { if (!reduce.matches || name !== 'ship') Venues.rim(ctx,name,clock); ctx.drawImage(this.cam.z > 1.35 ? Venues.board(name,this.master,Darts,R) : this.face(name),-500,-500,1000,1000); };
+      this.view = ctx.getTransform();
+      const board = name => { if (!reduce.matches || name !== 'ship') Venues.rim(ctx,name,clock); if (this.cam.z === 1 && this.moved === 1) { ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(this.face(name),Math.round(this.view.e-this.size/2),Math.round(this.view.f-this.size/2)); ctx.restore(); }
+        else ctx.drawImage(this.cam.z > 1.35 ? Venues.board(name,this.master,Darts,R) : this.face(name),-500,-500,1000,1000); };
       if (this.moved < 1) {
         // One board turns away, the next one turns towards the hall.
         const turn = Math.cos(this.moved*Math.PI);
@@ -338,10 +367,14 @@ const Arena = (() => {
       this.darts(m,clock);
       this.effects(m);
       ctx.restore();
-      if (this.dim > .3) {
-        const g = ctx.createRadialGradient(b.x,b.y,b.u*330,b.x,b.y,b.u*780);
-        g.addColorStop(0,'#02050e00'); g.addColorStop(1,`rgba(2,5,14,${this.dim*.75})`);
-        ctx.fillStyle = g; ctx.fillRect(0,0,this.W,this.H);
+      if (this.dim > .3 && !Pace.low) {
+        if (!this.veil) {
+          const c = surface(canvas.width,canvas.height), g = c.createRadialGradient(b.x,b.y,b.u*330,b.x,b.y,b.u*780);
+          g.addColorStop(0,'#02050e00'); g.addColorStop(1,'#02050e');
+          c.scale(this.dpr,this.dpr); c.fillStyle = g; c.fillRect(0,0,this.W,this.H);
+          this.veil = c.canvas;
+        }
+        ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = this.dim*.75; ctx.drawImage(this.veil,0,0); ctx.restore();
       }
       this.people(m,clock);
       if (this.moved < 1) {
@@ -358,7 +391,7 @@ const Arena = (() => {
       if (this.warm > 11 || (this.wait = (this.wait || 0)+dt) < .25) return;
       this.wait = 0;
       const name = Venues.names[this.warm>>1];
-      if (name) { if (this.warm%2) Venues.hall(name,this.W,this.H); else this.face(name); }
+      if (name) { if (this.warm%2) Venues.hall(name,this.W,this.H,this.dpr); else this.face(name); }
       this.warm++;
     }
     // A slanted strip with moving lines, clipped for whatever is drawn into it.
@@ -571,10 +604,14 @@ const Arena = (() => {
     }
     label(text, x, y, size, color, align='center', plate=null, font=DISPLAY) {
       const ctx = this.ctx;
+      // One font size, scaled: every new size costs milliseconds.
+      const k = size/40;
+      ctx.save(); ctx.translate(x,y); ctx.scale(k,k); x = y = 0; size = 40;
       ctx.font = `${font === DISPLAY ? 400 : 850} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
       if (plate) { const w = ctx.measureText(text).width; ctx.fillStyle = '#070c1ae8'; ctx.beginPath(); ctx.roundRect(x-w/2-size*.35,y-size*.72,w+size*.7,size*1.4,size*.35); ctx.fill(); ctx.strokeStyle = plate; ctx.lineWidth = size*.09; ctx.stroke(); }
       else { ctx.strokeStyle = '#060a16'; ctx.lineWidth = size*.2; ctx.strokeText(text,x,y); }
       ctx.fillStyle = color; ctx.fillText(text,x,y+size*.03);
+      ctx.restore();
     }
     // Shrinks, then cuts, a name so that it always fits.
     fit(text, x, y, size, width, color='#fff', align='left', font=TEXT) {
@@ -718,9 +755,17 @@ const Arena = (() => {
       }
     }
     spot(x, y, w, color) {
-      const ctx = this.ctx, g = ctx.createRadialGradient(x,y-w*.4,10,x,y-w*.4,w*.75);
-      g.addColorStop(0,color+'4d'); g.addColorStop(1,color+'00');
-      ctx.fillStyle = g; ctx.fillRect(x-w,y-w*1.4,w*2,w*1.5);
+      const ctx = this.ctx, k = this.dpr, r = Math.ceil(w*.75*k), key = color+r;
+      let lamp = this.lamps.get(key);
+      if (!lamp) {
+        const c = surface(r*2,r+Math.ceil(w*.5*k)), g = c.createRadialGradient(r,r,10*k,r,r,r);
+        g.addColorStop(0,color+'4d'); g.addColorStop(1,color+'00');
+        c.fillStyle = g; c.fillRect(0,0,r*2,r*2);
+        lamp = c.canvas;
+        if (this.lamps.size > 5) this.lamps.clear();
+        this.lamps.set(key,lamp);
+      }
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(lamp,Math.round(x*k)-r,Math.round((y-w*.4)*k)-r); ctx.restore();
     }
     stripLadder(m, clock) {
       const b = this.box, ctx = this.ctx, room = Math.max(5,Math.min(9,Math.floor(this.W/62))), {list,start,line} = this.listed(m,room), n = list.length;

@@ -173,7 +173,7 @@ option{background:#22101f}
 #game{position:relative;min-width:0;min-height:0;overflow:hidden;background:#100a1b;isolation:isolate}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none}
-.chip{background:linear-gradient(#2a1230b8,#15081bc4);border:1px solid #ffffff2b;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0006}
+.chip{background:linear-gradient(#2a1230b8,#15081bc4);border:1px solid #ffffff2b;border-radius:15px;box-shadow:0 8px 26px #0006}
 .wordmark{font:400 clamp(1.15rem,2vw,1.8rem)/1 var(--big);letter-spacing:-.01em;text-shadow:0 3px 0 #5e0f24,0 6px 18px #000a}
 .wordmark small{display:block;margin-top:6px;font:800 .7rem/1 system-ui;letter-spacing:.2em;color:#ffb487;text-shadow:0 2px 5px #000}
 #clockBox{min-width:178px;padding:8px 20px 10px;text-align:center;overflow:hidden;position:relative}
@@ -447,6 +447,7 @@ dialog[open]{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
 </dialog>
 <div id="toast" role="status"></div>
 <script src="../assets/roster.js"></script>
+<script src="../assets/pace.js"></script>
 <script src="../assets/seeded-draw.js"></script>
 <script id="simulation">
 'use strict';
@@ -1654,18 +1655,39 @@ const Art = (() => {
     });
   }
   // Rounded puffs for dust and smoke, one picture per colour.
-  const puffs = new Map();
+  const BLOBS = [[40, 54, 25], [62, 50, 21], [48, 36, 20], [30, 44, 15], [66, 63, 13]], SHINE = BLOBS.slice(0, 4).map(([a, b, r]) => [a - r * .26, b - r * .3, r * .56]);
+  const puffs = new Map(), tints = new Map();
+  function tint(color) {
+    let c = tints.get(color);
+    if (!c) { const rgb = color.split(',').map(Number); tints.set(color, c = [css(mixes(rgb, [20, 6, 26], .34)), css(rgb), css(mixes(rgb, [255, 236, 226], .3))]); }
+    return c;
+  }
   function puff(color) {
     let c = puffs.get(color);
     if (c) return c;
     puffs.set(color, c = surface(96, 96));
-    const x = c.getContext('2d'), rgb = color.split(',').map(Number), blobs = [[40, 54, 25], [62, 50, 21], [48, 36, 20], [30, 44, 15], [66, 63, 13]];
-    const all = grow => { x.beginPath(); for (const [a, b, r] of blobs) { x.moveTo(a + r + grow, b); x.arc(a, b, r + grow, 0, TAU); } x.fill(); };
-    x.fillStyle = css(mixes(rgb, [20, 6, 26], .34)); all(2);
-    x.fillStyle = css(rgb); all(0);
-    x.fillStyle = css(mixes(rgb, [255, 236, 226], .3));
-    for (const [a, b, r] of blobs.slice(0, 4)) { x.beginPath(); x.arc(a - r * .26, b - r * .3, r * .56, 0, TAU); x.fill(); }
+    const x = c.getContext('2d');
+    [[BLOBS, 2], [BLOBS, 0], [SHINE, 0]].forEach(([blobs, grow], i) => { x.fillStyle = tint(color)[i]; x.beginPath(); for (const [a, b, r] of blobs) { x.moveTo(a + r + grow, b); x.arc(a, b, r + grow, 0, TAU); } x.fill(); });
     return c;
+  }
+  // Large ones are filled as outlines, which is far cheaper than blowing up the picture: one on top of the other while they are dense,
+  // side by side as rings once the lower ones would shine through.
+  const [HEAPS, RINGS] = (() => {
+    const hull = (blobs, cx, cy, grow) => Array.from({ length: 72 }, (_, i) => {
+      const c = Math.cos(i / 72 * TAU), s = Math.sin(i / 72 * TAU);
+      const d = Math.max(...blobs.map(([a, b, r]) => { const u = (a - cx) * c + (b - cy) * s, v = (r + grow) ** 2 - ((a - cx) * s - (b - cy) * c) ** 2; return v > 0 ? u + Math.sqrt(v) : 0; }));
+      return [cx + c * d - 48, cy + s * d - 48];
+    });
+    const path = (...hulls) => { const p = new Path2D(); for (const h of hulls) { h.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[1])); p.closePath(); } return p; };
+    const dark = hull(BLOBS, 48, 50, 2), body = hull(BLOBS, 48, 50, 0), shine = hull(SHINE, 42, 41, 0);
+    return [[path(dark), path(body), path(shine)], [path(dark, body), path(body, shine), path(shine)]];
+  })();
+  function smoke(ctx, color, x, y, s, turn) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(turn);
+    const m = ctx.getTransform(), dense = ctx.globalAlpha > .91;
+    if (Math.hypot(m.a, m.b) * s < (dense ? 18 : 36)) ctx.drawImage(puff(color), -s, -s, s * 2, s * 2);
+    else { ctx.scale(s / 48, s / 48); (dense ? HEAPS : RINGS).forEach((path, i) => { ctx.fillStyle = tint(color)[i]; ctx.fill(path, 'evenodd'); }); }
+    ctx.restore();
   }
 
   // ---------------------------------------------------------------- terrain
@@ -2128,6 +2150,18 @@ const Art = (() => {
       cel(x, ball, '#fff', '#cbbfdc', { dx: -1.6, dy: -1.6, line: 1.9 });
     }
   }
+  // Hats differ a lot in size, and empty pixels cost as much as painted ones.
+  const hatBoxes = [];
+  function hatBox(l) {
+    if (hatBoxes[l.hat]) return hatBoxes[l.hat];
+    const x = surface(100, 100).getContext('2d', { willReadFrequently: true });
+    x.translate(50, 70); x.lineJoin = x.lineCap = 'round'; hat(x, l);
+    const data = x.getImageData(0, 0, 100, 100).data, box = [100, 100, 0, 0];
+    for (let i = 0; i < 1e4; i++) if (data[i * 4 + 3]) { const a = i % 100, b = Math.floor(i / 100); box[0] = Math.min(box[0], a); box[1] = Math.min(box[1], b); box[2] = Math.max(box[2], a); box[3] = Math.max(box[3], b); }
+    // Steps of five are whole pixels at every size of a part.
+    const long = v => Math.ceil((v + 3) / 5) * 5;
+    return hatBoxes[l.hat] = [long(box[2] - box[0]), long(box[3] - box[1]), 51 - box[0], 71 - box[1]];
+  }
   // Mitten pointing right, wrist at the origin.
   function glove(x, l) {
     const palm = new Path2D('M-1-3C1-4.2 5.4-4.1 6.6-1.9C7.6 0 7.2 2.6 5 3.5C3 4.2.4 4-1 3Z');
@@ -2197,7 +2231,7 @@ const Art = (() => {
       const [x, y] = feet[i];
       limb(ctx, l, l.shade, [i ? 5 : -5, 7 + up], [(x + (i ? 5 : -5)) / 2 + 1.5, (y + 7) / 2], [x - 1, y - 3.4], 5.2, false);
       ctx.save(); ctx.translate(x, y); if (toes[i]) ctx.rotate(toes[i]);
-      part(ctx, l, 'boot', px, [18, 16, 7.5, 9], boot);
+      part(ctx, l, 'boot', px, [15, 15, 6.3, 8.5], boot);
       ctx.restore();
     }
     // On the ladder the sleeves stay behind the hat while the hands grip in front.
@@ -2207,7 +2241,7 @@ const Art = (() => {
       if (sleeve) limb(ctx, l, l.color, reach ? [i ? 4.5 : 8, (i ? 7.6 : -1) + up] : [side * 10.6, up], [ex, ey + up], [wx, wy + up], 5, fine);
       if (!hand) return;
       ctx.save(); ctx.translate(wx, wy + up); ctx.rotate(reach ? -1.25 : a); if (side * (reach ? -1 : 1) * Math.sign(Math.cos(a) || 1) < 0) ctx.scale(1, -1);
-      part(ctx, l, 'glove', px, [16, 16, 5, 8], glove);
+      part(ctx, l, 'glove', px, [15, 15, 5, 8.8], glove);
       ctx.restore();
     };
     const grip = mode === 'rope';
@@ -2224,14 +2258,14 @@ const Art = (() => {
       ctx.restore();
     }
     ctx.translate(0, up);
-    part(ctx, l, 'torso', px, [32, 36, 16, 20], torso);
+    part(ctx, l, 'torso', px, [30, 35, 15, 20], torso);
     const blink = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
     ctx.save();
     ctx.translate(dir * 2.3, -.9);
     ctx.scale(dir, 1);
     part(ctx, l, m, px, [26, 20, 13, 10], (x, q) => face(x, q, m));
     ctx.restore();
-    part(ctx, l, 'hat', px, [52, 44, 26, 40], hat);
+    part(ctx, l, 'hat', px, hatBox(l), hat);
     if (l.hat === 4) {
       const s = Math.cos(t * (mode === 'idle' ? 5 : 30));
       ctx.fillStyle = l.color; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
@@ -2425,7 +2459,7 @@ const Art = (() => {
     ctx.beginPath(); for (let d = 10; d < len; d += 19) for (const s of [-1, 1]) { ctx.moveTo(s * 9, d - 2.4); ctx.lineTo(s * 9, d + 2.4); }
     line('#fff0cc', 2.6);
   }
-  return { TOP, TAU, rng, hash, surface, glow, css, mix: mixes, cel, poly, star, flame, FIRE, JET, puff, chip, platform, wall, backWall, lavaFall, drop, sky, look, climber, thumb, crown, pack, bomb, chopper, ladder, INK };
+  return { TOP, TAU, rng, hash, surface, glow, css, mix: mixes, cel, poly, star, flame, FIRE, JET, puff, smoke, chip, platform, wall, backWall, lavaFall, drop, sky, look, climber, thumb, crown, pack, bomb, chopper, ladder, INK };
 })();
 </script>
 <script id="stage">
@@ -2439,8 +2473,6 @@ class Stage {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.still = still;
-    this.quality = 1;
-    this.slowFrames = 0;
     this.time = 0;
     this.stream = Art.lavaFall();
     this.chunks = new Map();
@@ -2464,6 +2496,7 @@ class Stage {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
+    this.quality = Pace.quality;
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
@@ -2472,39 +2505,48 @@ class Stage {
     this.chunks.clear();
     this.tags.clear();
     this.night = null;
-    const v = this.vignette = Art.surface(256, 256), x = v.getContext('2d');
-    const g = x.createRadialGradient(128, 118, 70, 128, 128, 182);
-    g.addColorStop(0, 'rgba(6,2,14,0)'); g.addColorStop(.62, 'rgba(6,2,14,.18)'); g.addColorStop(1, 'rgba(6,2,14,.78)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    const d = this.alarm = Art.surface(256, 256), y = d.getContext('2d');
-    const r = y.createRadialGradient(128, 112, 96, 128, 112, 184);
-    r.addColorStop(0, 'rgba(255,40,10,0)'); r.addColorStop(1, 'rgba(255,48,12,.95)');
-    y.fillStyle = r; y.fillRect(0, 0, 256, 256);
+    // Painted at the size of the canvas, so that they do not have to be scaled in every frame.
+    const shade = (y0, r0, y1, r1, ...stops) => {
+      const c = this.exact ? Art.surface(this.canvas.width, this.canvas.height) : Art.surface(256, 256), x = c.getContext('2d'), g = x.createRadialGradient(128, y0, r0, 128, y1, r1);
+      for (const [at, color] of stops) g.addColorStop(at, color);
+      x.scale(c.width / 256, c.height / 256); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      return c;
+    };
+    this.vignette = shade(118, 70, 128, 182, [0, 'rgba(6,2,14,0)'], [.62, 'rgba(6,2,14,.18)'], [1, 'rgba(6,2,14,.78)']);
+    this.alarm = shade(112, 96, 112, 184, [0, 'rgba(255,40,10,0)'], [1, 'rgba(255,48,12,.95)']);
+    // Smoke at the top, over the back wall only.
+    this.veil = Art.surface(this.exact ? this.canvas.width : 8, this.canvas.height * .62);
+    const y = this.veil.getContext('2d'), g = y.createLinearGradient(0, 0, 0, this.veil.height);
+    g.addColorStop(0, 'rgba(9,5,20,.75)'); g.addColorStop(1, 'rgba(9,5,20,0)');
+    y.fillStyle = g; y.fillRect(0, 0, this.veil.width, this.veil.height);
     this.cut = true;
   }
-  // Drop resolution if the machine cannot keep up, instead of stuttering. A 30 Hz
-  // display alone is no reason for the second step; slow drawing is.
-  pace(dt, work) {
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .026 ? 1 : -.6));
-    if (this.slowFrames > 45 && (this.quality === 1 || (this.quality > .6 && work > 11))) {
-      this.quality = this.quality === 1 ? .75 : .55;
-      this.slowFrames = 0;
-      // A new size empties the canvas: the caller has to draw again, and the camera stays where it is.
-      const cut = this.cut;
-      this.resize();
-      this.cut = cut;
-      return true;
-    }
-  }
-  chunk(kind, index) {
-    const key = kind + index;
+  // Very dense screens would need too much memory for pictures as large as the canvas; they keep scaling small ones.
+  get exact() { return this.canvas.width * this.canvas.height < 3.3e6; }
+  chunk(kind, index, falls = '') {
+    const key = kind + index + falls;
     let c = this.chunks.get(key);
     if (!c) {
       c = kind === 'wall' ? Art.wall(index, this.wallW, 480, this.rock) : Art.backWall(index, 860, 600, this.rock * .7);
+      if (falls) {
+        // The glow behind each fall is large and never moves on the wall, so it belongs to its picture.
+        const x = c.getContext('2d');
+        x.globalCompositeOperation = 'lighter';
+        x.globalAlpha = .26;
+        for (const i of falls.split(' ')) { const f = this.fall(Number(i)); x.drawImage(Art.glow('255,80,20', .3), f.x - f.w * 3.4 + 50, (index + 1) * 600 - f.high - 60, f.w * 6.8, f.len + 60); }
+      }
       this.chunks.set(key, c);
       if (this.chunks.size > 26) this.chunks.delete(this.chunks.keys().next().value);
     }
     return c;
+  }
+  // The lava falls on the back wall, measured on the wall itself.
+  fall(i) { return { x: 90 + Art.hash(i, 1, 70) * 560, high: (i + Art.hash(i, 2, 70) * .5) * 760, w: 22 + Art.hash(i, 3, 70) * 34, len: 760 + Art.hash(i, 4, 70) * 500 }; }
+  // Those that shine on one piece of the wall. The ones that fade out below the rim are drawn with their glow.
+  falls(index, rim) {
+    const list = [];
+    for (let i = Math.floor(index * 600 / 760) - 1; i * 760 < index * 600 + 1920; i++) { const f = this.fall(i); if (f.high <= rim - 70 && f.high + 60 > index * 600 && f.high - f.len < index * 600 + 600) list.push(i); }
+    return list.join(' ');
   }
 
   // ---------------------------------------------------------------- effects
@@ -2788,23 +2830,24 @@ class Stage {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.imageSmoothingQuality = 'medium';
+    ctx.imageSmoothingQuality = 'low';
     ctx.fillStyle = '#100a1b';
     ctx.fillRect(0, 0, cw, ch);
 
     // The crater opens to the night sky once the summit is in reach.
     const rim = m.summit ? m.summit.y : Infinity;
+    const scale = Math.max(cw / 1400, ch / 900) * 1.12, iw = 1400 * scale, ih = 900 * scale;
+    // Painted long before it is needed, at the size it is shown.
+    this.night ??= Art.sky(this.exact ? scale : Math.min(1.4, Math.max(.8, cw / 1400)));
     if (m.summit) {
-      if (!this.night) this.night = Art.sky(Math.min(1.4, Math.max(.8, cw / 1400)));
-      const scale = Math.max(cw / 1400, ch / 900) * 1.12, iw = 1400 * scale, ih = 900 * scale;
-      const drift = Math.max(-1, Math.min(1, (c.y - rim - 200) / 900));
+      const drift = Math.max(-1, Math.min(1, (c.y - rim - 200) / 900)), x = Math.round((cw - iw) / 2 - (c.x - 380) * s * .06), y = Math.round((ch - ih) * .5 + drift * ih * .05);
       ctx.globalAlpha = this.open;
-      ctx.drawImage(this.night, (cw - iw) / 2 - (c.x - 380) * s * .06, (ch - ih) * .5 + drift * ih * .05, iw, ih);
+      if (this.exact) ctx.drawImage(this.night, x, y); else ctx.drawImage(this.night, x, y, iw, ih);
       ctx.globalAlpha = 1;
     }
     world();
     // Back wall: slower than the climbers, so the shaft has depth.
-    const slide = .4 * c.y, backRim = rim - 74 - .4 * (rim + 220) + slide;
+    const slide = .4 * c.y, crest = m.summit ? rim - 74 - .4 * (rim + 220) : -Infinity, backRim = crest + slide;
     ctx.save();
     if (m.summit) {
       ctx.beginPath();
@@ -2813,24 +2856,29 @@ class Stage {
       ctx.lineTo(W + 80, -(bottom - 50));
       ctx.clip();
     }
-    for (let i = Math.floor((bottom - slide) / 600); i * 600 + slide < Math.min(top, backRim + 900); i++) {
-      ctx.drawImage(this.chunk('back', i), -50, -((i + 1) * 600 + slide) - .5, 860, 601);
+    if (m.summit) for (let i = Math.floor((bottom - slide) / 600); i * 600 + slide < Math.min(top, backRim + 900); i++) {
+      ctx.drawImage(this.chunk('back', i, this.falls(i, crest)), -50, -((i + 1) * 600 + slide) - .5, 860, 601);
     }
-    this.streams(ctx, slide, bottom, top, t, m.summit ? backRim + (1 - this.open) * 900 : Infinity);
+    this.streams(ctx, slide, bottom, top, t, m.summit ? backRim + (1 - this.open) * 900 : Infinity, crest);
     ctx.restore();
     // Smoke hides whatever is above until the sky appears.
     const dim = 1 - this.open * .92;
-    const veil = ctx.createLinearGradient(0, -top, 0, -(top - (top - bottom) * .62));
-    veil.addColorStop(0, `rgba(9,5,20,${.76 * dim})`); veil.addColorStop(1, 'rgba(9,5,20,0)');
-    ctx.fillStyle = veil;
-    ctx.fillRect(left, -top, right - left, top - bottom);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = dim;
+    if (this.exact) ctx.drawImage(this.veil, 0, 0); else ctx.drawImage(this.veil, 0, 0, cw, this.veil.height);
     ctx.globalCompositeOperation = 'lighter';
-    const heat = ctx.createLinearGradient(0, -(lava + 470), 0, -lava);
-    const pulse = .27 + Math.sin(t * 2.1) * .03 + this.danger * .05 + this.eruption * .3;
-    heat.addColorStop(0, 'rgba(255,60,20,0)'); heat.addColorStop(.6, `rgba(255,70,24,${pulse * .36})`); heat.addColorStop(1, `rgba(255,120,40,${pulse})`);
-    ctx.fillStyle = heat;
-    const lid = Math.min(lava + 470, rim + 10);
-    if (lid > lava) ctx.fillRect(-50, -lid, W + 100, lid - lava + 34);
+    // Heat above the lava, in flat rows: a gradient this large costs many times more.
+    const pulse = .27 + Math.sin(t * 2.1) * .03 + this.danger * .05 + this.eruption * .3, lid = Math.min(lava + 470, rim + 10), rows = 72;
+    const x0 = Math.max(0, Math.round(px(-50))), x1 = Math.min(cw, Math.round(px(W + 50))), foot = Math.min(ch, Math.round(py(lava - 34)));
+    for (let i = 0; i < rows; i++) {
+      const u = (i + .5) / rows, k = Math.max(0, u - .6) / .4, y0 = Math.max(0, Math.round(py(Math.min(lid, lava + 470 * (1 - i / rows))))), y1 = i === rows - 1 ? foot : Math.min(ch, Math.round(py(Math.min(lid, lava + 470 * (1 - (i + 1) / rows)))));
+      if (y1 <= y0) continue;
+      ctx.globalAlpha = Math.min(1, pulse * (u < .6 ? .6 * u : .36 + .64 * k));
+      ctx.fillStyle = `rgb(255,${70 + 50 * k | 0},${24 + 16 * k | 0})`;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    ctx.globalAlpha = 1;
+    world();
     if (m.summit) {
       const near = Math.max(0, Math.min(1, 1 - (rim - lava) / 420));
       ctx.globalAlpha = near * (.34 + this.eruption * .5);
@@ -2915,16 +2963,18 @@ class Stage {
     }
     ctx.setLineDash([]);
   }
-  streams(ctx, slide, bottom, top, t, rim) {
+  streams(ctx, slide, bottom, top, t, rim, crest) {
     for (let i = Math.floor((bottom - slide) / 760) - 1; i * 760 + slide < top + 900; i++) {
-      const x = 90 + Art.hash(i, 1, 70) * 560, high = (i + Art.hash(i, 2, 70) * .5) * 760 + slide, w = 22 + Art.hash(i, 3, 70) * 34, len = 760 + Art.hash(i, 4, 70) * 500;
+      const f = this.fall(i), { x, w, len } = f, high = f.high + slide;
       // Falls that would start above the rim fade out as it comes into view.
       const show = Math.max(0, Math.min(1, (rim - high) / 70));
       if (high < bottom || !show) continue;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = .26 * show;
-      ctx.drawImage(Art.glow('255,80,20', .3), x - w * 3.4, -high - 60, w * 6.8, len + 60);
-      ctx.globalCompositeOperation = 'source-over';
+      if (f.high > crest - 70) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = .26 * show;
+        ctx.drawImage(Art.glow('255,80,20', .3), x - w * 3.4, -high - 60, w * 6.8, len + 60);
+        ctx.globalCompositeOperation = 'source-over';
+      }
       ctx.globalAlpha = .82 * show;
       ctx.save();
       ctx.beginPath(); ctx.rect(x - w, -high, w * 2, len); ctx.clip();
@@ -3234,7 +3284,7 @@ class Stage {
       ctx.globalAlpha = p.a * Math.min(1, fade * 1.7);
       if (p.type === 'smoke' || p.type === 'dust') {
         const s = p.size * .92;
-        ctx.save(); ctx.translate(p.x, -p.y); ctx.rotate(p.rot); ctx.drawImage(Art.puff(p.color), -s, -s, s * 2, s * 2); ctx.restore();
+        Art.smoke(ctx, p.color, p.x, -p.y, s, p.rot);
       } else if (p.type === 'pow') this.pow(ctx, p);
       else if (p.type === 'rock') {
         ctx.save(); ctx.translate(p.x, -p.y);
@@ -3438,7 +3488,8 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;
@@ -3868,8 +3919,11 @@ class Sound {
     m.events = [];
     for (const e of events) react(e);
   }
+  // Fewer pixels must not move the camera, and an idle frame has to be drawn at once.
+  Pace.watch(() => { const cut = stage.cut; stage.resize(); stage.cut = cut; frameNo = 1; });
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!paused) Pace.tick(now);
     const real = Math.max(0, Math.min(.1, (now - last) / 1000));
     if (running && !paused) {
       last = now;
@@ -3879,9 +3933,7 @@ class Sound {
       while (carry >= DT && running) { carry -= DT; step(); }
       stage.advance(match, sim, real);
       sound.score(match);
-      const began = performance.now();
       stage.draw(match, running ? carry / DT : 1, { tracked });
-      if (stage.pace(real, performance.now() - began)) stage.draw(match, running ? carry / DT : 1, { tracked });
       if (now - hudAt > 110) { hudAt = now; hud(); }
     } else if (!paused && ++frameNo % 2 === 0) {
       // The waiting room and the aftermath idle at half rate.

@@ -227,6 +227,7 @@ class ZombieSurvival {
     this.celebCanvas = $('celebCanvas');
     this.celebCtx = this.celebCanvas.getContext('2d');
     this.reducedMotion = this.view.reduced;
+    Pace.watch(() => { this.view.resize(); this.draw(); });
     this.reset();
     new ResizeObserver(() => {
       this.view.resize();
@@ -532,6 +533,7 @@ class ZombieSurvival {
 
   gameLoop(timestamp) {
     if (this.paused) return;
+    Pace.tick(timestamp);
     if (!this.gameStarted) {
       if (timestamp - this.lastTimestamp >= 50) {
         this.lastTimestamp = timestamp;

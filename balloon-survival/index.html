@@ -358,6 +358,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="../assets/roster.js"></script>
+  <script src="../assets/pace.js"></script>
   <script id="simulation">
 // Rendering-free, fixed 60 Hz simulation. x runs across the sky, y is the height of the
 // basket above the rooftops. Every random number comes from the seeded stream, so one
@@ -1133,9 +1134,10 @@ const Art = (() => {
     return c;
   }
   // Clouds, hills and the distant town. Drawn wider than the screen so they can drift.
-  function distance(w, h, dpr, near) {
-    const W = w * 1.3, c = surface(W * dpr, h * dpr), g = c.getContext('2d'), random = rng(near ? 77 : 1234);
-    g.scale(dpr, dpr);
+  // tall stretches the picture beforehand, so that it can be copied pixel by pixel.
+  function distance(w, h, dpr, near, tall = 1) {
+    const W = w * 1.3, c = surface(W * dpr, h * dpr * tall), g = c.getContext('2d'), random = rng(near ? 77 : 1234);
+    g.scale(dpr, dpr * tall);
     if (!near) {
       for (const [x, y, sw] of [[-0.01, 0.31, 0.15], [0.94, 0.36, 0.14], [0.02, 0.6, 0.18], [0.87, 0.63, 0.21], [0.44, 0.66, 0.11], [0.22, 0.74, 0.17]]) {
         const size = Math.min(W * sw, h * 0.25); g.fillStyle = gradient(g, h * y - size * 0.32, h * y + size * 0.15, [[0, '#f8c6ff3c'], [1, '#ffc5de00']]); g.beginPath();
@@ -1210,7 +1212,7 @@ const Art = (() => {
 class Stage {
   constructor(canvas, still) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.still = still;
-    this.w = this.h = 0; this.dpr = 1; this.tags = new Map(); this.reset();
+    this.w = this.h = 0; this.dpr = 1; this.tags = new Map(); this.stamps = new Map(); this.bytes = 0; this.reset();
   }
   reset() {
     this.view = new Map(); this.parts = []; this.texts = []; this.wrecks = []; this.bolts = [];
@@ -1221,14 +1223,35 @@ class Stage {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.top = top; this.bottom = bottom;
-    const dpr = Math.min(devicePixelRatio || 1, 2, 3200 / w, 2400 / h);
+    const dpr = Math.min(devicePixelRatio || 1, 2, 3200 / w, 2400 / h) * Pace.quality;
     if (w === this.w && h === this.h && dpr === this.dpr) return;
     Object.assign(this, { w, h, dpr });
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
-    this.sky = Art.sky(w, h, dpr); this.far = Art.distance(w, h, dpr, false); this.town = Art.distance(w, h, dpr, true);
+    this.sky = Art.sky(w, h, dpr); this.far = Art.distance(w, h, dpr, false, 1.02); this.town = Art.distance(w, h, dpr, true, 1.06);
     this.roofs ||= Art.rooftops(); this.clouds = Art.cloudBank(Math.max(700, w * 1.25));
+    // The dark edge of the slow motion, in the size of the screen.
+    const edge = (this.edge = Art.surface(this.canvas.width, this.canvas.height)), g = edge.getContext('2d'), v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.66);
+    v.addColorStop(0, 'rgba(6,4,28,0)'); v.addColorStop(1, 'rgba(6,4,28,.75)'); g.scale(dpr, dpr); g.fillStyle = v; g.fillRect(0, 0, w, h);
     this.tags.clear(); this.cam = null;
   }
+  // Small pictures in about the size they are shown in. The big ones of Art, drawn a hundred times
+  // a frame, make the browser rasterise in the middle of a frame. k = pixels per unit.
+  stamp(key, k, x0, y0, x1, y1, paint) {
+    const g = this.ctx;
+    if (k > 3) { g.save(); paint(g); g.restore(); return; }
+    let c = this.stamps.get(key);
+    if (c) this.stamps.delete(key);
+    if (!c || c.k < k || c.k > k * 2.2) {
+      if (c) this.bytes -= c.size;
+      const z = k * 1.2, img = Art.surface((x1 - x0) * z, (y1 - y0) * z), x = img.getContext('2d');
+      x.imageSmoothingQuality = 'high'; x.scale(z, z); x.translate(-x0, -y0); paint(x);
+      c = { img, k: z, w: img.width / z, h: img.height / z, size: img.width * img.height * 4 }; this.bytes += c.size;
+      for (const [old, o] of this.stamps) { if (this.bytes < 3e7) break; this.stamps.delete(old); this.bytes -= o.size; }
+    }
+    this.stamps.set(key, c);
+    g.drawImage(c.img, x0, y0, c.w, c.h);
+  }
+  envelope(look, k) { this.stamp('envelope' + look, k, -74, -74, 74, 74, (c) => c.drawImage(Art.envelopes[look], -74, -74, 148, 148)); }
   look(p) {
     let v = this.view.get(p.id);
     if (!v) this.view.set(p.id, (v = { full: 1, tilt: 0, swing: 0, squash: 0, mood: 'calm', until: 0, act: '', actT: 0, crawl: 0, fire: 0, hot: 0 }));
@@ -1364,29 +1387,35 @@ class Stage {
   balloon(m, p, mark) {
     const g = this.ctx, v = this.look(p), s = (this.cam.s * m.r) / 69, x = this.X(p.x), y = this.Y(p.y + m.r * 1.913), t = this.time;
     if (x < -160 * s || x > this.w + 160 * s) return;
-    const leak = p.holes.length, sq = v.squash * v.squash, fx = (0.7 + v.full * 0.3) * (1 + sq * 0.14) , fy = (0.86 + v.full * 0.14) * (1 - sq * 0.12), k = p.look, detail = s > 0.28;
+    const leak = p.holes.length, sq = v.squash * v.squash, fx = (0.7 + v.full * 0.3) * (1 + sq * 0.14) , fy = (0.86 + v.full * 0.14) * (1 - sq * 0.12), k = p.look, detail = s > 0.28, px = s * this.dpr;
     g.save(); g.translate(x, y); g.scale(s, s); if (p.state === 'spin') g.rotate(Math.sin(p.orbit * 13) * 0.55); g.rotate(v.tilt);
     // Basket hangs below and lags behind.
     g.save(); g.translate(0, 66); g.rotate(v.swing); g.translate(0, -66);
     if (v.fire > 0.12) Art.flame(g, 0, 70, 10 + v.fire * 26, t + p.slot);
-    g.drawImage(Art.rigging(), -30, 64, 60, 70);
     const mood = v.until > t ? v.mood : p.state === 'spin' ? 'dizzy' : m.phase === 'final' ? 'worry' : leak ? 'effort' : p.y < 130 && p.vy < 0 ? 'worry' : p.perched ? 'worry' : 'calm', up = v.crawl;
-    if (detail) for (let i = 0; i < (m.phase === 'race' || m.phase === 'ready' ? p.bags : 0); i++) Art.sack(g, [-24, 24, -16][i], [121, 121, 130][i] + Math.sin(t * 3 + i) * 0.6, 0.86);
-    if (up < 0.6) {
+    const bags = detail && (m.phase === 'race' || m.phase === 'ready') ? p.bags : 0, sacks = (c, sway) => { for (let i = 0; i < bags; i++) Art.sack(c, [-24, 24, -16][i], [121, 121, 130][i] + sway * Math.sin(t * 3 + i) * 0.6, 0.86); };
+    const calm = up < 0.6 && !v.act && mood !== 'shock';
+    if (calm) this.stamp(['ride', k, mood, bags, detail].join(), px, -34, 62, 34, 142, (c) => {
+      c.drawImage(Art.rigging(), -30, 64, 60, 70); sacks(c, 0); Art.pilot(c, k, mood, 0, 98); c.drawImage(Art.basket(), -25, 104, 50, 100 / 3);
+      if (detail) for (const q of [-1, 1]) Art.paw(c, k, q * 12, 109);
+    });
+    else { g.drawImage(Art.rigging(), -30, 64, 60, 70); sacks(g, 1); }
+    if (calm) { /* Everything is on the picture. */ } else if (up < 0.6) {
       const hop = v.act === 'cheer' ? Math.abs(Math.sin(t * 7)) * 6 : mood === 'shock' ? Math.sin(t * 40) * 0.8 : 0;
       Art.pilot(g, k, mood, 0, 98 - hop, v.act === 'rope' ? Math.sin(t * 9) * 0.12 : 0);
       if (v.act === 'cheer') for (const q of [-1, 1]) Art.arm(g, k, q * 11, 106 - hop, q * 21, 86 - hop + Math.sin(t * 9 + q) * 4);
       else if (v.act === 'throw') { const u = 1 - v.actT / 0.45; Art.arm(g, k, 12, 107, 24 + u * 7, 92 + u * 22); Art.arm(g, k, -12, 107, -20, 96); }
       else if (v.act === 'rope') { const u = Math.sin(t * 12) * 5; Art.arm(g, k, -9, 107, -4, 84 + u); Art.arm(g, k, 9, 107, 5, 84 - u); }
     } else { g.fillStyle = '#4a1f2a'; g.beginPath(); g.ellipse(0, 108.6, 18, 2.6, 0, 0, Art.TAU); g.fill(); }
-    g.drawImage(Art.basket(), -25, 104, 50, 100 / 3);
-    if (up < 0.6 && detail && !v.act) for (const q of [-1, 1]) Art.paw(g, k, q * 12, 109);
+    if (!calm) g.drawImage(Art.basket(), -25, 104, 50, 100 / 3);
+    if (!calm && up < 0.6 && detail && !v.act) for (const q of [-1, 1]) Art.paw(g, k, q * 12, 109);
     if (p.soot > 0) { g.globalAlpha = Math.min(0.5, p.soot * 0.12); Art.circle(g, 0, 98, 16, '#17102b'); g.globalAlpha = 1; }
     g.restore();
     // Envelope, anchored at its mouth.
     g.save(); g.translate(0, 70); g.scale(fx, fy); g.translate(0, -70); if (leak) g.transform(1, 0, Math.sin(t * 6 + p.slot) * 0.035 * leak, 1, 0, 0);
-    g.drawImage(Art.envelopes[k], -74, -74, 148, 148);
-    if (detail && v.full < 0.96) Art.folds(g, 1 - v.full, t + p.slot);
+    this.envelope(k, px);
+    // The folds flutter in ten beats.
+    if (detail && v.full < 0.96) { const much = Math.max(1, Math.round((1 - v.full) * 25)), beat = Math.floor((((t + p.slot) * 9) / Art.TAU) * 10) % 10; this.stamp('folds' + much + ',' + beat, px, -70, -70, 70, 71, (c) => Art.folds(c, much / 25, ((beat + 0.5) / 10) * Art.TAU / 9)); }
     if (detail) for (const a of p.scars) Art.plaster(g, a);
     p.holes.forEach((h, i) => { Art.tear(g, h.a); if (i === 0 && h.p > 0.55 && detail) Art.plaster(g, h.a, (h.p - 0.55) / 0.45); });
     if (up > 0.05 && leak) {
@@ -1413,7 +1442,7 @@ class Stage {
     const g = this.ctx, s = (this.cam.s * w.r) / 69, x = this.X(w.x), y = this.Y(0), u = Math.min(1, w.t / 1.1), e = 1 - (1 - u) ** 3, k = w.look;
     if (x < -200 * s || x > this.w + 200 * s) return;
     g.save(); g.translate(x, y); g.scale(s, s);
-    if (e < 0.6) { g.save(); g.translate(e * 30 * w.dir, -62); g.rotate(e * 0.9 * w.dir); g.scale(1 - e * 0.25, 1 - e * 0.7); g.globalAlpha = 1 - Math.max(0, (e - 0.35) / 0.25); g.drawImage(Art.envelopes[k], -74, -144, 148, 148); g.restore(); }
+    if (e < 0.6) { g.save(); g.translate(e * 30 * w.dir, -62); g.rotate(e * 0.9 * w.dir); g.scale(1 - e * 0.25, 1 - e * 0.7); g.globalAlpha = 1 - Math.max(0, (e - 0.35) / 0.25); g.translate(0, -70); this.envelope(k, s * this.dpr); g.restore(); }
     if (e > 0.3) { g.globalAlpha = Math.min(1, (e - 0.3) / 0.3); g.beginPath(); g.moveTo(-6 * w.dir, -4); g.bezierCurveTo(14 * w.dir, -30 * e, 34 * w.dir, -6, 48 * w.dir, -18); g.bezierCurveTo(66 * w.dir, -24, 74 * w.dir, 6, 86 * w.dir, 26); g.bezierCurveTo(70 * w.dir, 22, 62 * w.dir, 38, 46 * w.dir, 20); g.bezierCurveTo(30 * w.dir, 34, 16 * w.dir, 12, -6 * w.dir, 6); g.closePath(); g.fillStyle = Art.COLORS[k]; g.fill(); g.strokeStyle = '#2a1238aa'; g.lineWidth = 2; g.stroke(); g.save(); g.clip(); g.strokeStyle = '#fff1cb'; g.lineWidth = 8; g.beginPath(); g.moveTo(8 * w.dir, 0); g.quadraticCurveTo(40 * w.dir, -8, 78 * w.dir, 26); g.stroke(); g.restore(); g.globalAlpha = 1; }
     g.save(); g.translate(-14 * w.dir * e, 0); g.rotate(-0.16 * w.dir * e); g.translate(0, -132); Art.pilot(g, k, w.t < 1.4 ? 'dizzy' : 'worry', 0, 98); g.drawImage(Art.basket(), -25, 104, 50, 100 / 3);
     if (w.t > 1.2) { const a = Math.sin(w.t * 6) * 0.35; g.save(); g.translate(14 * -w.dir, 104); g.rotate(a); g.strokeStyle = '#c98b52'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, -26); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -26); g.quadraticCurveTo(8, -30, 17, -25); g.lineTo(17, -13); g.quadraticCurveTo(8, -18, 0, -13); g.fill(); g.restore(); }
@@ -1425,9 +1454,13 @@ class Stage {
     const g = this.ctx, { w, h, dpr } = this, c = this.cam, r = m.r, s = c.s, t = this.time;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1;
     const drop = Math.max(-0.3, Math.min(1, (420 - c.y) / 420)), slide = Math.max(-1, Math.min(1, (c.x - 500) / 500));
-    g.drawImage(this.sky, 0, 0, w, h);
-    g.drawImage(this.far, -w * 0.15 - slide * w * 0.04, h * (0.05 - 0.09 * drop), w * 1.3, h * 1.02);
-    g.drawImage(this.town, -w * 0.15 - slide * w * 0.08, h * (0.1 - 0.16 * drop), w * 1.3, h * 1.06);
+    // Whole pixels, and only the strips where there is something to see.
+    const layer = (img, x, y, from) => { const cut = Math.round(img.height * from); g.drawImage(img, 0, cut, img.width, img.height - cut, Math.round(x * dpr), Math.round(y * dpr) + cut, img.width, img.height - cut); };
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    layer(this.sky, 0, 0, 0);
+    layer(this.far, -w * 0.15 - slide * w * 0.04, h * (0.05 - 0.09 * drop), 0.2);
+    layer(this.town, -w * 0.15 - slide * w * 0.08, h * (0.1 - 0.16 * drop), 0.55);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (this.dusk > 0.01) { g.fillStyle = `rgba(10,8,40,${this.dusk * 0.6})`; g.fillRect(0, 0, w, h); }
     g.save();
     if (this.trauma > 0.02) { const q = this.trauma ** 2 * 13; g.translate(Math.sin(t * 61) * q, Math.cos(t * 53) * q * 0.7); }
@@ -1467,7 +1500,7 @@ class Stage {
     this.names(m, mark, font);
     for (const q of this.texts) { const u = q.t, a = u < 0.12 ? u / 0.12 : u > 0.7 ? (1 - u) / 0.3 : 1, k = u < 0.14 ? 1.35 - u * 2.5 : 1, size = q.size * Math.max(0.72, Math.min(1.15, w / 900)); g.save(); g.globalAlpha = a; g.translate(Math.max(60, Math.min(w - 60, sx(q.x))), Math.max(this.top + 20, sy(q.y) - u * 26)); g.scale(k, k); g.rotate(-0.04); g.font = `900 ${size}px Pretendard, "Apple SD Gothic Neo", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.26; g.strokeStyle = '#1a0f34'; g.strokeText(q.text, 0, 0); g.fillStyle = q.color; g.fillText(q.text, 0, 0); g.restore(); }
     g.restore();
-    if (this.bars > 0.02) { const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.66); v.addColorStop(0, 'rgba(6,4,28,0)'); v.addColorStop(1, `rgba(6,4,28,${0.75 * this.bars})`); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+    if (this.bars > 0.02) { g.globalAlpha = this.bars; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.edge, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; }
     if (this.flash > 0.01) { g.fillStyle = `rgba(${this.flashColor},${this.flash})`; g.fillRect(0, 0, w, h); }
   }
   aim(d, m) {
@@ -1529,7 +1562,8 @@ class Sound {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
   toggle() { this.enabled = !this.enabled; if (this.enabled) this.init(); else if (this.ctx) this.master.gain.value = 0; }
-  get on() { return this.enabled && this.ctx; }
+  // Safari's clock is now and then no number, and scheduling a sound on it throws.
+  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
   // One sound of a kind per gap, so sixty balloons stay listenable.
   ready(key, gap) { const now = this.ctx.currentTime; if (now - (this.last[key] ?? -9) < gap) return false; this.last[key] = now; return true; }
   note(type, from, to, length, level, { delay = 0, attack = 0.005, bus = this.fx, at, cut } = {}) {
@@ -1891,8 +1925,10 @@ class Sound {
     match.step();
   }
   function flush() { const list = match.events; match.events = []; for (const e of list) react(e); }
+  Pace.watch(() => { const cam = stage.cam; fit(); stage.cam = cam; });
   function loop(now) {
     if (!state.running || state.paused) return;
+    Pace.tick(now);
     const dt = clamp((now - state.last) / 1000, 0, 0.1); state.last = now;
     state.slow += (match.slow - state.slow) * (1 - Math.exp(-dt * 11));
     const rate = (match.phase === 'win' ? 1 : state.speed) * state.slow;

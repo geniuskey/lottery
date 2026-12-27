@@ -242,6 +242,10 @@ const Cast = (() => {
   });
   const face = (id, mood, size) => sprite(['f',id,mood,size].join(),size,size,c => { const k = size/182; c.scale(k,k); c.translate(91,236); head(c,look(id),mood,1); });
   const glove = (move, color, size) => sprite(['h',move,color,size].join(),size,size,c => { const k = size/204; c.scale(k,k); c.translate(102,101); hand(c,move,color); });
+  // The same glove in its own light, with 40 of 204 units of room on every side.
+  const glowing = (move, color, size, blur) => sprite(['g',move,color,size,blur].join(),size*284/204,size*284/204,c => {
+    c.shadowColor = color; c.shadowBlur = blur; c.drawImage(glove(move,color,size),size*40/204,size*40/204);
+  });
 
-  return {hand, animal, head, referee, look, mini, face, glove, shade, mix, COLORS, HAND_COLORS, INK};
+  return {hand, animal, head, referee, look, mini, face, glove, glowing, shade, mix, COLORS, HAND_COLORS, INK};
 })();

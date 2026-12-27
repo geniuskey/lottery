@@ -506,8 +506,10 @@ function animateWheel(plan, contestants, grand, token) {
           closeup.open(plan, contestants);
           if (grand) call(state.targetWinners > 1 ? '마지막 한 자리!' : '이제 마지막 몇 칸!');
         }
-        if (closeup.on) closeup.draw(ms, timestamp);
-        else {
+        if (closeup.on) {
+          Pace.tick(timestamp);
+          closeup.draw(ms, timestamp);
+        } else {
           rotateWheel(state.rotation);
           bendPointer(speed > 0.5 ? closeup.lean(x, gap, speed, timestamp) : 0);
         }
@@ -826,6 +828,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 decorateStage();
+Pace.watch(() => closeup.resize());
 new ResizeObserver(() => {
   drawWheel(state.wheelPlayers);
   closeup.resize();

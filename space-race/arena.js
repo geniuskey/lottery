@@ -578,7 +578,7 @@ const Arena = (() => {
       offset = canvas.getBoundingClientRect().top - backdrop.getBoundingClientRect().top;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      dpr = Math.min(devicePixelRatio || 1, 2, 2200 / w);
+      dpr = Math.min(devicePixelRatio || 1, 2, 2200 / w) * Pace.quality;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       tags.clear();
@@ -665,15 +665,17 @@ const Arena = (() => {
         x.save();
         x.translate(clamp(u + size * 0.55, fs * 1.6, w - fs * 1.6), clamp(v - size * 0.62, fs, h - fs));
         x.rotate(e.turn);
+        // Every new font size costs milliseconds, so the word is scaled instead.
+        x.scale(fs / 32, fs / 32);
         x.globalAlpha = Math.min(1, (1 - t) * 4);
-        x.font = '900 ' + fs + 'px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+        x.font = '900 32px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
         x.textAlign = 'center';
         x.textBaseline = 'middle';
         x.lineJoin = 'round';
-        x.lineWidth = fs * 0.4;
+        x.lineWidth = 32 * 0.4;
         x.strokeStyle = '#ffffff';
         x.strokeText(e.word, 0, 0);
-        x.lineWidth = fs * 0.26;
+        x.lineWidth = 32 * 0.26;
         x.strokeStyle = '#120a2e';
         x.strokeText(e.word, 0, 0);
         x.fillStyle = e.color;

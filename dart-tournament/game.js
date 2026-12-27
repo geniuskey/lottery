@@ -304,7 +304,9 @@
     return done;
   }
   // Fixed steps: the same seed gives the same match at any frame rate.
+  Pace.watch(()=>renderer.resize());
   function loop(now) {
+    Pace.tick(now);
     const delta=Math.max(0,Math.min(100,now-last))/1000;
     last=now; clock+=delta;
     carry+=delta*(qa?50:1);
