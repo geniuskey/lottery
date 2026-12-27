@@ -32,14 +32,28 @@ async function check(browser, base, game) {
       if (window.blocked) throw Error('blocked');
       window.copied = text;
     };
+    if (!location.search.includes('faulty')) return;
+    // Safari now and then hands out audio with a sample rate of 0,
+    // and a clock that is no number. No draw may stop over that.
+    const Native = window.AudioContext, broken = new WeakSet();
+    window.AudioContext = class extends Native {
+      constructor(options) { super(options); broken.add(this); }
+    };
+    const rate = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'sampleRate');
+    Object.defineProperty(BaseAudioContext.prototype, 'sampleRate', { ...rate, get() { return broken.has(this) ? 0 : rate.get.call(this); } });
+    const clock = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime');
+    let reads = 0;
+    Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { ...clock, get() {
+      return ++reads % 90 < 30 ? [NaN, Infinity][reads % 2] : clock.get.call(this);
+    } });
   });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route((url) => url.origin !== base, (route) => route.abort());
   const list = page.locator('textarea').first(), note = page.locator('.play-note');
-  const open = async () => {
-    await page.goto(base + '/' + game + '/?qa');
+  const open = async (query = '?qa') => {
+    await page.goto(base + '/' + game + '/' + query);
     await page.waitForFunction(() => !document.querySelector('textarea').disabled);
     await page.waitForTimeout(350); // longer than any input delay
   };
@@ -48,6 +62,31 @@ async function check(browser, base, game) {
     copy.querySelectorAll('script, style, textarea, .about, .play-note').forEach((el) => el.remove());
     return copy.textContent;
   });
+  const draw = async (people) => {
+    await page.evaluate((text) => {
+      const field = document.querySelector('textarea');
+      field.value = text;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#start, #startBtn, #startButton').click();
+    }, people);
+    // Games that hash the list first keep the button off for a moment.
+    await page.clock.runFor(100);
+    await page.waitForTimeout(100);
+    await page.evaluate(() => {
+      const field = document.querySelector('textarea'), button = document.querySelector('#start, #startBtn, #startButton');
+      if (!field.matches(':disabled') && !field.readOnly && !field.closest('[inert]')) button.click();
+    });
+    const copy = () => page.evaluate(() => {
+      document.querySelectorAll('[id^="copy"], [id^="resultCopy"]').forEach((el) => el.checkVisibility() && el.click());
+      return window.copied;
+    });
+    let text = '';
+    for (let i = 0; i < 60 && !text; i++) {
+      await page.clock.runFor(3000);
+      text = await copy();
+    }
+    return text;
+  };
   const shared = () => page.evaluate(() => localStorage.getItem('playpick-roster'));
 
   await open();
@@ -82,28 +121,7 @@ async function check(browser, base, game) {
   const before = await shown();
   if (game !== 'pinball') assert.ok(before.includes('나래'), 'takes the text but not the people'); // names appear at the start
 
-  await page.evaluate((text) => {
-    const field = document.querySelector('textarea');
-    field.value = text;
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-    document.querySelector('#start, #startBtn, #startButton').click();
-  }, late);
-  // Games that hash the list first keep the button off for a moment.
-  await page.clock.runFor(100);
-  await page.waitForTimeout(100);
-  await page.evaluate(() => {
-    const field = document.querySelector('textarea'), button = document.querySelector('#start, #startBtn, #startButton');
-    if (!field.matches(':disabled') && !field.readOnly && !field.closest('[inert]')) button.click();
-  });
-  const copy = () => page.evaluate(() => {
-    document.querySelectorAll('[id^="copy"], [id^="resultCopy"]').forEach((el) => el.checkVisibility() && el.click());
-    return window.copied;
-  });
-  let text = '';
-  for (let i = 0; i < 60 && !text; i++) {
-    await page.clock.runFor(3000);
-    text = await copy();
-  }
+  const text = await draw(late);
   assert.ok(text, 'has nothing to copy after three minutes');
   assert.ok(await panelCopy.isVisible(), 'offers no result in the panel after the draw');
   // Bingo and the roulette list the winner alone.
@@ -127,6 +145,10 @@ async function check(browser, base, game) {
   });
   assert.equal(await page.evaluate(() => Play.copy('본문')), true, 'cannot copy without the Clipboard API');
   assert.equal(await page.evaluate(() => window.selected), '본문\n\n▶ ' + link);
+  assert.deepEqual(errors, []);
+
+  await open('?faulty');
+  assert.ok(await draw(late), 'does not finish with faulty audio');
   assert.deepEqual(errors, []);
   await context.close();
 }

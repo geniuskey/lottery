@@ -95,7 +95,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(120% 36% at 0% 100%,#ff8a3c26,transparent),linear-gradient(176deg,#1f6fc9f2,#12398cf5 34%,#0a1a55 72%,#081138);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -3084,7 +3084,9 @@ class Stage {
       return this.overlay(ctx, m, cw, ch, t);
     }
     const base = lerp(m.obase, m.base), H = Math.max(4, base - camY / SkyDive.PX + EYE);
-    this.backdrop(m, H, camX);
+    // From high up nobody sees a slow machine paint the world below every other frame.
+    this.kept = Pace.low && H > 500 && !this.kept && this.keptSheet === this.sheet && this.strike < .02;
+    if (!this.kept) { this.backdrop(m, H, camX); this.keptSheet = this.sheet; }
     const grow = Math.cos(R) + Math.max(cw / ch, ch / cw) * Math.abs(sin) + .012, far = () => ctx.setTransform(grow * cos, grow * sin, -grow * sin, grow * cos, cw / 2 - (cw / 2 * cos - ch / 2 * sin) * grow, ch / 2 - (cw / 2 * sin + ch / 2 * cos) * grow), L = this.lens(cw, ch);
     far(); ctx.drawImage(this.sheet, 0, 0, cw, ch);
     this.streaks(ctx, L, m, base);
@@ -3284,8 +3286,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

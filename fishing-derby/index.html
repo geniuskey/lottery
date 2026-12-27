@@ -93,7 +93,6 @@ body{height:100dvh;min-height:560px;overflow:hidden;display:grid;grid-template-c
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='24' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='3'%3E%3Cpath d='M0 18c12 0 12-12 24-12s12 12 24 12 12-12 24-12'/%3E%3C/svg%3E"),
     linear-gradient(175deg,#12506af2,#0c3249f5 46%,#0a2233);
-  backdrop-filter:blur(18px);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -2133,8 +2132,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   ready(key, gap) {
     const now = this.ctx.currentTime;
     if (now - (this.last[key] ?? -9) < gap) return false;

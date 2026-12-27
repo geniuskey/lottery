@@ -17,8 +17,7 @@ class Sound {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
   toggle() { this.enabled = !this.enabled; if (this.enabled) this.init(); else if (this.ctx) this.master.gain.value = 0; }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // One sound of a kind per gap, so a hundred people stay listenable.
   ready(key, gap) { const now = this.ctx.currentTime; if (now - (this.last[key] ?? -9) < gap) return false; this.last[key] = now; return true; }
   note(type, from, to, length, level, { delay = 0, attack = 0.005, bus = this.fx, at, cut } = {}) {

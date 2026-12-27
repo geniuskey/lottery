@@ -95,7 +95,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(130% 40% at 0% 100%,#a855f733,transparent),linear-gradient(170deg,#241552f2,#150c38f5 55%,#0a0622);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -1370,7 +1370,9 @@ class Stage {
     this.dpr = Math.min(2, devicePixelRatio || 1) * this.quality;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    const { far, near, stars } = Art.background(this.w, this.h), W = this.canvas.width, H = this.canvas.height;
+    // The space around does not depend on the resolution, only on the shape of the stage.
+    if (this.space?.w !== this.w || this.space.h !== this.h) this.space = { ...Art.background(this.w, this.h), w: this.w, h: this.h };
+    const { far, near, stars } = this.space, W = this.canvas.width, H = this.canvas.height;
     // Whatever fills the whole picture is painted once in its size: copying is ten times cheaper than scaling.
     const full = (paint, alpha = true) => { const c = Art.surface(W, H), x = c.getContext('2d', { alpha }); x.scale(this.dpr, this.dpr); paint(x); return c; };
     this.sky = { near, stars, far: full(x => x.drawImage(far, 0, 0, this.w, this.h), false) };
@@ -1845,8 +1847,7 @@ class SoundManager {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

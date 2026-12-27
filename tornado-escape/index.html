@@ -94,7 +94,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(130% 40% at 0% 100%,#ffc14a26,transparent),linear-gradient(170deg,#1c4a55f2,#11323ff5 55%,#0a1e29);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -1137,7 +1137,7 @@ const Art = (() => {
     let gear = GEAR[(slot * 5 + turn * 3 + 1) % GEAR.length];
     if (Math.hypot(...gear.map((v, i) => v - suit[i])) < 90) gear = GEAR[(slot * 5 + turn * 3 + 2) % GEAR.length];
     const pale = gear[0] + gear[1] + gear[2] > 660, gold = gear[0] > 200 && gear[2] < 90;
-    return { suit, gear, hat: (slot + turn * 3) % 8, stripe: (slot * 7 + turn) % 4, color: css(suit), light: css(mixes(suit, WHITE, .5)),
+    return { id: slot, suit, gear, hat: (slot + turn * 3) % 8, stripe: (slot * 7 + turn) % 4, color: css(suit), light: css(mixes(suit, WHITE, .5)),
       shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6)),
       gearShade: css(mixes(gear, PLUM, pale ? .2 : .28)), gearDark: css(mixes(gear, PLUM, .42)),
       accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map() };
@@ -1352,23 +1352,25 @@ const Art = (() => {
   }
   // Drawn around the centre of a rider of radius 17; the soles touch the road at y = 19.
   function rider(ctx, l, pose) {
-    const { mode = 'run', t = 0, dir = 1, mood = 'calm', lean = 0, lite = false, act = 0 } = pose, m0 = ctx.getTransform(), px = Math.hypot(m0.a, m0.b), fine = px > 1.1 && !lite;
-    const s1 = Math.sin(t * 7), s2 = Math.sin(t * 25), s3 = Math.sin(t * 15);
+    const { mode = 'run', t = 0, dir = 1, mood = 'calm', lean = 0, lite = false, act = 0, beat, speed } = pose, m0 = ctx.getTransform(), px = Math.hypot(m0.a, m0.b), fine = px > 1.1 && !lite;
+    // With a `beat` from 0 to 1 every movement closes in one loop, so that the pictures can be kept.
+    const turn = k => beat === undefined ? t * k : beat * TAU * Math.max(1, Math.round(k / speed));
+    const s1 = Math.sin(turn(7)), s2 = Math.sin(turn(25)), s3 = Math.sin(turn(15));
     ctx.lineCap = ctx.lineJoin = 'round';
     let up = 2 + s1 * .8, tilt = .1 + lean, feet = [[-12, 14.6], [11, 14.6]], knees = [[-13, 8], [14, 8]], elbows = [[-21, -5], [21, -1]], hands = [[-25.5, -10 + s1 * 1.6], [25, 3 - s1 * 1.6]];
-    if (mode === 'stand') { up = -1 + Math.sin(t * 3) * .5; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-8, 9], [8, 9]]; elbows = [[-19, 2], [19, 2]]; hands = [[-16, 9], [16, 9]]; }
+    if (mode === 'stand') { up = -1 + Math.sin(turn(3)) * .5; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-8, 9], [8, 9]]; elbows = [[-19, 2], [19, 2]]; hands = [[-16, 9], [16, 9]]; }
     if (mode === 'run' || mode === 'panic' || mode === 'throw') {
       // One stride is one turn of the wheel, the two feet half a turn apart.
-      const step = q => { const c = Math.cos(q), s = Math.sin(q); return [[c * 14 - 1, 14.6 - Math.max(0, s) * 11], [c * 8 + 5 + Math.max(0, s) * 4, 7.6 - Math.max(0, s) * 4]]; }, q = t * 14, a = step(q), b = step(q + Math.PI);
+      const step = q => { const c = Math.cos(q), s = Math.sin(q); return [[c * 14 - 1, 14.6 - Math.max(0, s) * 11], [c * 8 + 5 + Math.max(0, s) * 4, 7.6 - Math.max(0, s) * 4]]; }, q = turn(14), a = step(q), b = step(q + Math.PI);
       up = -1 - Math.abs(Math.cos(q)) * 2.6; tilt = .2 + lean; feet = [a[0], b[0]]; knees = [a[1], b[1]];
       if (mode === 'panic') { elbows = [[-20, -12], [20, -12]]; hands = [[-23 + s2 * 3, -24 + s3 * 4], [21 + s2 * 3, -26 - s3 * 4]]; }
       else { const w = Math.cos(q) * 8; elbows = [[-18 - w * .4, 5], [16 + w * .4, 6]]; hands = [[-15 + w, 7 - Math.abs(w) * .5], [21 - w, 3 - Math.abs(w) * .5]]; }
     }
     if (mode === 'throw') { up = 2; elbows = [[-21, 2], [20, -15]]; hands = [[-24, 7], [14 + act * 26, -27 + act * 18]]; }
     if (mode === 'flail' || mode === 'fall') { up = 0; tilt = s3 * .1; elbows = [[-20, -4 + s2 * 4], [20, -4 - s2 * 4]]; hands = [[-22, -12 + s2 * 7], [22, -12 - s2 * 7]]; }
-    if (mode === 'hang') { up = Math.sin(t * 9) * 1.2; tilt = 0; elbows = [[-20, -15], [22, -15]]; hands = [[-9, -30], [12, -30]]; feet = [[-8 + s3 * 3, 17], [8 - s3 * 3, 17]]; }
-    if (mode === 'flap') { const w = Math.sin(t * 15), v = Math.sin(t * 15 + 1.4); up = 0; tilt = w * .05; elbows = [[-18, -15], [18, -15]]; hands = [[-5, -31], [6, -31]]; knees = [[-5 + w * 4, 14], [6 + w * 4, 14]]; feet = [[-7 + v * 7, 21], [8 + v * 7, 21]]; }
-    if (mode === 'one') { const w = Math.sin(t * 19); up = 0; tilt = w * .12; elbows = [[-21, -3 + w * 3], [15, -17]]; hands = [[-25, 5 + w * 7], [3, -32]]; knees = [[-6 + w * 5, 14], [6 + w * 5, 14]]; feet = [[-10 + w * 8, 20], [8 + w * 8, 20]]; }
+    if (mode === 'hang') { up = Math.sin(turn(9)) * 1.2; tilt = 0; elbows = [[-20, -15], [22, -15]]; hands = [[-9, -30], [12, -30]]; feet = [[-8 + s3 * 3, 17], [8 - s3 * 3, 17]]; }
+    if (mode === 'flap') { const w = Math.sin(turn(15)), v = Math.sin(turn(15) + 1.4); up = 0; tilt = w * .05; elbows = [[-18, -15], [18, -15]]; hands = [[-5, -31], [6, -31]]; knees = [[-5 + w * 4, 14], [6 + w * 4, 14]]; feet = [[-7 + v * 7, 21], [8 + v * 7, 21]]; }
+    if (mode === 'one') { const w = Math.sin(turn(19)); up = 0; tilt = w * .12; elbows = [[-21, -3 + w * 3], [15, -17]]; hands = [[-25, 5 + w * 7], [3, -32]]; knees = [[-6 + w * 5, 14], [6 + w * 5, 14]]; feet = [[-10 + w * 8, 20], [8 + w * 8, 20]]; }
     if (mode === 'curl') { up = 2; tilt = .1; elbows = [[-20, 4], [20, 4]]; hands = [[-12, 12], [13, 12]]; knees = [[-13, 9], [14, 9]]; feet = [[-6, 14], [9, 14]]; }
     if (mode === 'cheer') { const j = Math.abs(s1) * 3; up = -1; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-9, 9], [9, 9]]; elbows = [[-24, -5], [24, -5]]; hands = [[-19, -21 - j], [19, -21 - j]]; }
     if (mode === 'float') { up = 0; tilt = 0; elbows = [[-20, -14], [20, -14]]; hands = [[-10, -29], [10, -29]]; feet = [[-10 + s1 * 2, 15], [10 + s1 * 2, 15]]; }
@@ -1393,17 +1395,46 @@ const Art = (() => {
     const wind = mode === 'stand' || mode === 'cheer' ? .35 : 1;
     ctx.save(); ctx.translate(-10, 5);
     for (const [k, s] of lite ? [[0, 1]] : [[0, 1], [1, .72]]) {
-      const w = Math.sin(t * 13 + k) * 3 * wind, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-7 * s, -3 + k * 4 - w + (1 - wind) * 5, -13 * s, 3 + k * 4 + w + (1 - wind) * 8, -21 * s * (.4 + wind * .6), -1 + k * 5 - w * .6 + (1 - wind) * 14); ctx.stroke(); };
+      const w = Math.sin(turn(13) + k) * 3 * wind, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-7 * s, -3 + k * 4 - w + (1 - wind) * 5, -13 * s, 3 + k * 4 + w + (1 - wind) * 8, -21 * s * (.4 + wind * .6), -1 + k * 5 - w * .6 + (1 - wind) * 14); ctx.stroke(); };
       ctx.strokeStyle = INK; ctx.lineWidth = 6.6; path(); ctx.strokeStyle = l.accent; ctx.lineWidth = 3.6; path();
     }
     ctx.restore();
     arm(0, true, !grip || mode === 'one'); arm(1, true, !grip);
     part(ctx, l, 'torso', px, [30, 35, 15, 20], torso);
-    const blink = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
+    const blink = beat === undefined && mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
     ctx.save(); ctx.translate(2.3, -.9); part(ctx, l, m, px, [26, 20, 13, 10], (x, q) => face(x, q, m)); ctx.restore();
     part(ctx, l, 'hat', px, hatBox(l), hat);
     if (grip) { if (mode !== 'one') arm(0, false, true); arm(1, false, true); }
     ctx.restore();
+  }
+  // Finished pictures of whole riders for slow machines, where a dozen parts and strokes per person are too many.
+  // Per pose: pictures per movement and its speed. Poses that follow something else are drawn part by part.
+  const POSES = { stand: [6, 3], run: [6, 14], panic: [6, 14], flail: [6, 15], flap: [6, 15], one: [6, 19], curl: [4, 13], cheer: [6, 7], float: [6, 7] };
+  const figures = new Map(), latest = new Map(); let fresh = 0, filled = 0;
+  // Only a few pictures are painted per frame; until then the one before stands in.
+  function tick() { fresh = 4; }
+  function figure(ctx, l, pose) {
+    const { mode = 'run', t = 0, dir = 1, mood = 'calm' } = pose, kind = POSES[mode], q = ctx.getTransform(), px = Math.hypot(q.a, q.b);
+    if (Pace.quality === 1 || !kind || pose.lean || px > 2.4) return rider(ctx, l, pose);
+    const [beats, speed] = kind, n = Math.floor((t * speed / TAU % 1 + 1) % 1 * beats), size = Math.round(Math.log(px) * 8), face = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035 ? 'blink' : mood;
+    const key = [l.id, mode, face, dir, n, pose.lite, size].join(), last = l.id + mode + dir;
+    let c = figures.get(key);
+    if (c) { figures.delete(key); figures.set(key, c); }
+    else if (fresh <= 0 && latest.has(last)) c = latest.get(last);
+    else {
+      fresh--;
+      const k = Math.exp(size / 8), x = (c = surface(104 * k, 92 * k)).getContext('2d');
+      x.scale(k, k); x.translate(52, 58); rider(x, l, { ...pose, mood: face, t: 0, beat: n / beats, speed });
+      c.k = k; c.wide = c.width / k; c.high = c.height / k; figures.set(key, c); filled += c.width * c.height;
+      for (const [name, old] of figures) { if (filled < 1.4e7) break; figures.delete(name); filled -= old.width * old.height; }
+    }
+    latest.set(last, c);
+    // Upright and about in its own size it goes onto whole pixels, which is many times cheaper than scaling it.
+    if (!q.b && !q.c && q.a > 0 && q.d > 0 && Math.abs(c.k / px - 1) < .03) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(c, Math.round(q.e - 52 * c.k), Math.round(q.f + 19 * px - 77 * c.k));
+      ctx.setTransform(q);
+    } else ctx.drawImage(c, -52, -58, c.wide, c.high);
   }
   function crown(ctx, x, y, s) {
     ctx.save();
@@ -1585,7 +1616,7 @@ const Art = (() => {
   // Signs painted before the web font arrived are painted again.
   const repaint = () => { for (const key of [...memo.keys()]) if (/^(shop|sign|bunker)/.test(key)) memo.delete(key); };
   const warm = () => { for (let k = 0; k < 3; k++) { tree(k); car(k); shop(k); block(k, 0); block(k, 1); } for (let k = 0; k < 4; k++) home(k); cow(); tub(); truck(); shoe(); brolly(0); brolly(1); barn(); silo(); mill(); pole(); tank(); fence(); bunker(0); bunker(1); post(); };
-  return { TAU, INK, FIRE, MOODS, css, mixes, rng, hash, surface, glow, cel, poly, rounded, oval, ink, star, flame, puff, smoke, look, rider, TOP, crown, chip, sky, hills, hillside, cow, tub, car, truck, shoe, brolly, block, barn, silo, mill, tree, home, shop, pole, tank, sign, fence, bunker, post, put, whirl, warm, repaint };
+  return { TAU, INK, FIRE, MOODS, css, mixes, rng, hash, surface, glow, cel, poly, rounded, oval, ink, star, flame, puff, smoke, look, rider, figure, tick, TOP, crown, chip, sky, hills, hillside, cow, tub, car, truck, shoe, brolly, block, barn, silo, mill, tree, home, shop, pole, tank, sign, fence, bunker, post, put, whirl, warm, repaint };
 })();
 </script>
 <script id="stage">
@@ -1819,6 +1850,7 @@ class Stage {
     const s = ch / (c.h * (1 - this.punch * .05)), camX = c.x + sx, camY = c.y + sy, px = x => (x - camX) * s + cw / 2, py = y => ch / 2 - (y - camY) * s;
     const L = camX - cw / 2 / s, R = camX + cw / 2 / s, low = camY - ch / 2 / s, high = camY + ch / 2 / s, front = lerp(m.ofront, m.front);
     ctx.imageSmoothingEnabled = true;
+    Art.tick();
     this.crowded = m.crew > 60;
     this.backdrop(ctx, cw, ch, camX, py(FAR * TILT), s);
     ctx.setTransform(s, 0, 0, s, px(0), py(0));
@@ -1949,7 +1981,7 @@ class Stage {
       for (const q of loose) if (q.back === back) Art.whirl(ctx, q.pic, q.x, q.y, q.k, q.turn);
       for (const p of inside) if ((p.z > Tornado.MID) === back) {
         const x = lerp(p.ox, p.x), y = lerp(p.oy, p.y), z = lerp(p.oz, p.z), T = t + p.slot * .37;
-        ctx.save(); ctx.globalAlpha = Math.min(1, (4.4 - p.spun) * 2) * out; ctx.translate(x, -y - (Tornado.MID + (z - Tornado.MID) * .4) * TILT - 23); ctx.rotate(lerp(p.oturn, p.turn)); ctx.scale(BODY * (back ? .88 : 1.04), BODY * (back ? .88 : 1.04)); Art.rider(ctx, p.look, { mode: 'flail', mood: p.spun < .5 ? 'fear' : 'dizzy', t: T, lite: this.crowded || inside.length > 25 }); ctx.restore();
+        ctx.save(); ctx.globalAlpha = Math.min(1, (4.4 - p.spun) * 2) * out; ctx.translate(x, -y - (Tornado.MID + (z - Tornado.MID) * .4) * TILT - 23); ctx.rotate(lerp(p.oturn, p.turn)); ctx.scale(BODY * (back ? .88 : 1.04), BODY * (back ? .88 : 1.04)); Art.figure(ctx, p.look, { mode: 'flail', mood: p.spun < .5 ? 'fear' : 'dizzy', t: T, lite: this.crowded || inside.length > 25 }); ctx.restore();
       }
     };
     ctx.save(); ctx.globalAlpha = out;
@@ -1959,16 +1991,16 @@ class Stage {
     for (let i = 0; i < 7; i++) { const b = i / 7 * Math.PI + t * 2 % (Math.PI / 7), q = 34 + 8 * Math.sin(t * 7 + i * 2); Art.smoke(ctx, this.dirt(m, front), cx - Math.cos(b) * 58, foot + Math.sin(b) * 16 - 8, q, t * 3 + i); }
     // The cloud it hangs from.
     ctx.globalAlpha = out;
-    for (const [color, dy] of [['52,64,92', 0], ['92,108,136', -58]]) for (let i = 0; i < 15; i++) { const s = 120 + Art.hash(i, 61) * 90, x = cx + (i - 7) * 118 + Math.sin(t * .8 + i) * 18, y = -(high - 6 + Math.abs(i - 7) * 7 - Art.hash(i, 62) * 20) + dy; Art.smoke(ctx, color, x, y, s, t * .22 + i); }
+    for (const [color, dy] of [['52,64,92', 0], ['92,108,136', -58]]) for (let i = 0; i < 15; i += Pace.low ? 2 : 1) { const s = (120 + Art.hash(i, 61) * 90) * (Pace.low ? 1.3 : 1), x = cx + (i - 7) * 118 + Math.sin(t * .8 + i) * 18, y = -(high - 6 + Math.abs(i - 7) * 7 - Art.hash(i, 62) * 20) + dy; Art.smoke(ctx, color, x, y, s, t * .22 + i); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
   // Dust round the foot, half of it behind the funnel and half in front of everybody.
   skirt(ctx, m, front, t, near) {
     const cx = front - Tornado.EYE, color = this.dirt(m, front);
     ctx.save();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 26; i += Pace.low ? 2 : 1) {
       const a = i / 26 * Art.TAU + t * 3.4, s = Math.sin(a); if (s < 0 !== near) continue;
-      const q = 34 + Art.hash(i, 71) * 34 + Math.sin(t * 6 + i) * 6, r = 78 + Art.hash(i, 72) * 40, x = cx + Math.cos(a) * r, y = -(Tornado.MID + s * 132) * TILT - 14 - Art.hash(i, 73) * 26;
+      const q = 34 + Art.hash(i, 71) * 34 + Math.sin(t * 6 + i) * 6 + (Pace.low ? 12 : 0), r = 78 + Art.hash(i, 72) * 40, x = cx + Math.cos(a) * r, y = -(Tornado.MID + s * 132) * TILT - 14 - Art.hash(i, 73) * 26;
       ctx.globalAlpha = (1 - m.fade) * .92; Art.smoke(ctx, color, x, y, q, a * 2);
     }
     ctx.restore(); ctx.globalAlpha = 1;
@@ -2009,7 +2041,7 @@ class Stage {
     ctx.save(); ctx.translate(x, -y - up); ctx.scale(BODY, BODY); ctx.translate(0, -18.5);
     if (q.brolly) { ctx.save(); ctx.translate(-5, -24); ctx.rotate(Math.sin(T * 4) * .12); Art.put(ctx, Art.brolly(0), 0, 8, .92); ctx.restore(); }
     if (q.turn) { ctx.translate(0, 2); ctx.rotate(q.turn); }
-    Art.rider(ctx, p.look, { ...q, t: T, lite, dir: p.state === 'dash' && p.vx < 0 || p.state === 'safe' && p.vx < 0 ? -1 : 1 });
+    Art.figure(ctx, p.look, { ...q, t: T, lite, dir: p.state === 'dash' && p.vx < 0 || p.state === 'safe' && p.vx < 0 ? -1 : 1 });
     if (p.zap && Math.sin(t * 60) > 0) { ctx.strokeStyle = '#fff6a0'; ctx.lineWidth = 2.6; ctx.lineJoin = 'miter'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.05 + t; ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); ctx.lineTo(Math.cos(a + .16) * 26, Math.sin(a + .16) * 26); ctx.lineTo(Math.cos(a - .05) * 30, Math.sin(a - .05) * 30); ctx.lineTo(Math.cos(a + .1) * 40, Math.sin(a + .1) * 40); } ctx.stroke(); }
     ctx.restore();
   }
@@ -2018,7 +2050,7 @@ class Stage {
     const u = m.lift * m.lift * (3 - 2 * m.lift), s = lerp(p.os, p.s), q = m.ropeAt(s), v = this.view.get(p.id) || { act: 0 }, side = p.slot % 2 ? 1 : -1, off = side * (.13 + (p.pass > 0 ? .4 : 0)) + Math.sin(T * 8) * .07 + (p.hurt > 0 ? Math.sin(T * 30) * .16 : 0), a = u * (Math.PI / 2 + off);
     const danger = m.cut && p.s > m.cut.s || p.knot > 0, mood = p.hurt > 0 ? 'pain' : p.knot ? 'fear' : v.act > 0 ? 'angry' : danger ? 'fear' : m.gust ? 'pain' : p.id === m.best ? 'angry' : 'calm';
     ctx.save(); ctx.translate(q.x, -q.y - Tornado.MID * TILT); ctx.rotate(a); ctx.scale(BODY, BODY); ctx.translate(-1, 30 - 6 * (1 - u));
-    Art.rider(ctx, p.look, { mode: p.knot ? 'one' : 'flap', mood, t: T }); ctx.restore();
+    Art.figure(ctx, p.look, { mode: p.knot ? 'one' : 'flap', mood, t: T }); ctx.restore();
   }
   cast(ctx, m, lerp, t, L, R, front) {
     const list = [], M = Tornado.MID;
@@ -2231,8 +2263,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 200 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

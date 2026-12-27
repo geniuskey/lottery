@@ -94,7 +94,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(130% 40% at 0% 100%,#5fd0ff26,transparent),linear-gradient(170deg,#1b2a66f2,#111a48f5 55%,#0a1032);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -1172,7 +1172,7 @@ const Art = (() => {
     let gear = GEAR[(slot * 5 + turn * 3 + 1) % GEAR.length];
     if (Math.hypot(...gear.map((v, i) => v - suit[i])) < 90) gear = GEAR[(slot * 5 + turn * 3 + 2) % GEAR.length];
     const pale = gear[0] + gear[1] + gear[2] > 660, gold = gear[0] > 200 && gear[2] < 90;
-    return { suit, gear, hat: (slot + turn * 3) % 8, board: (slot * 3 + turn) % 5, stripe: (slot * 7 + turn) % 4, color: css(suit), light: css(mixes(suit, WHITE, .5)),
+    return { id: slot, suit, gear, hat: (slot + turn * 3) % 8, board: (slot * 3 + turn) % 5, stripe: (slot * 7 + turn) % 4, color: css(suit), light: css(mixes(suit, WHITE, .5)),
       shade: css(mixes(suit, PLUM, .3)), dark: css(mixes(suit, PLUM, .46)), gearCss: css(gear), gearLight: css(mixes(gear, WHITE, .6)),
       gearShade: css(mixes(gear, PLUM, pale ? .2 : .28)), gearDark: css(mixes(gear, PLUM, .42)),
       accent: pale || gold ? '#ff5f66' : '#ffd84d', skin: SKIN[(slot * 3 + turn) % 4], hair: HAIR[(slot * 2 + turn) % 5], boot: BOOTS[(slot + turn) % 4], cache: new Map() };
@@ -1407,19 +1407,21 @@ const Art = (() => {
   }
   // Drawn around the centre of a rider of radius 17; the board touches the snow at y = 23.
   function rider(ctx, l, pose) {
-    const { mode = 'ride', t = 0, dir = 1, mood = 'calm', lean = 0, plank = true } = pose, m0 = ctx.getTransform(), px = Math.hypot(m0.a, m0.b), fine = px > 1.1;
-    const s1 = Math.sin(t * 7), s2 = Math.sin(t * 25), s3 = Math.sin(t * 15);
+    const { mode = 'ride', t = 0, dir = 1, mood = 'calm', lean = 0, plank = true, beat, speed } = pose, m0 = ctx.getTransform(), px = Math.hypot(m0.a, m0.b), fine = px > 1.1;
+    // With a `beat` from 0 to 1 every movement closes in one loop, so that the pictures can be kept.
+    const turn = k => beat === undefined ? t * k : beat * TAU * Math.max(1, Math.round(k / speed));
+    const s1 = Math.sin(turn(7)), s2 = Math.sin(turn(25)), s3 = Math.sin(turn(15));
     ctx.lineCap = ctx.lineJoin = 'round';
     let up = 2 + s1 * .8, tilt = .1 + lean, feet = [[-12, 14.6], [11, 14.6]], knees = [[-13, 8], [14, 8]], elbows = [[-21, -5], [21, -1]], hands = [[-25.5, -10 + s1 * 1.6], [25, 3 - s1 * 1.6]];
-    if (mode === 'stand') { up = -1 + Math.sin(t * 3) * .5; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-8, 9], [8, 9]]; elbows = [[-19, 2], [19, 2]]; hands = [[-16, 9], [16, 9]]; }
+    if (mode === 'stand') { up = -1 + Math.sin(turn(3)) * .5; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-8, 9], [8, 9]]; elbows = [[-19, 2], [19, 2]]; hands = [[-16, 9], [16, 9]]; }
     if (mode === 'tuck') { up = 5 + s2 * .5; tilt = .3; knees = [[-18, 8], [18, 7]]; elbows = [[-22, 1], [20, 8]]; hands = [[-27, 4 + s2], [25, 7]]; }
     if (mode === 'grab') { up = 4; tilt = .12; feet = [[-11, 13.4], [11, 13.4]]; knees = [[-19, 6], [19, 6]]; elbows = [[-22, -11], [19, 8]]; hands = [[-24, -24 + s3], [19, 17]]; }
     if (mode === 'air') { up = 0; tilt = -.06; elbows = [[-23, -7], [23, -7]]; hands = [[-24, -19 + s3 * 2], [24, -19 - s3 * 2]]; knees = [[-14, 9], [14, 9]]; }
     if (mode === 'brake') { up = 4 + s2 * .5; tilt = -.34; elbows = [[-22, 3], [22, -8]]; hands = [[-27, 7 + s2], [28, -14 + s2]]; knees = [[-15, 9], [17, 8]]; }
-    if (mode === 'teeter') { const a = t * 13; up = 1; tilt = Math.sin(t * 7) * .24; elbows = [[-22, -4], [22, -4]]; hands = [[-24 + Math.cos(a) * 6, -8 + Math.sin(a) * 11], [24 + Math.cos(a) * 6, -8 - Math.sin(a) * 11]]; }
+    if (mode === 'teeter') { const a = turn(13); up = 1; tilt = Math.sin(turn(7)) * .24; elbows = [[-22, -4], [22, -4]]; hands = [[-24 + Math.cos(a) * 6, -8 + Math.sin(a) * 11], [24 + Math.cos(a) * 6, -8 - Math.sin(a) * 11]]; }
     if (mode === 'throw') { up = 2; elbows = [[-21, 2], [20, -15]]; hands = [[-24, 7], [14 + t * 26, -27 + t * 18]]; }
     if (mode === 'flail' || mode === 'fall') { up = 0; tilt = s3 * .1; elbows = [[-20, -4 + s2 * 4], [20, -4 - s2 * 4]]; hands = [[-22, -12 + s2 * 7], [22, -12 - s2 * 7]]; }
-    if (mode === 'hang') { up = Math.sin(t * 9) * 1.2; tilt = 0; elbows = [[-20, -15], [22, -15]]; hands = [[-9, -30], [12, -30]]; feet = [[-8 + s3 * 3, 17], [8 - s3 * 3, 17]]; }
+    if (mode === 'hang') { up = Math.sin(turn(9)) * 1.2; tilt = 0; elbows = [[-20, -15], [22, -15]]; hands = [[-9, -30], [12, -30]]; feet = [[-8 + s3 * 3, 17], [8 - s3 * 3, 17]]; }
     if (mode === 'cheer') { const j = Math.abs(s1) * 3; up = -1; tilt = 0; feet = [[-9, 14.6], [9, 14.6]]; knees = [[-9, 9], [9, 9]]; elbows = [[-24, -5], [24, -5]]; hands = [[-19, -21 - j], [19, -21 - j]]; }
     if (mode === 'float') { up = 0; tilt = 0; elbows = [[-20, -14], [20, -14]]; hands = [[-10, -29], [10, -29]]; feet = [[-10 + s1 * 2, 15], [10 + s1 * 2, 15]]; }
     ctx.save();
@@ -1444,17 +1446,46 @@ const Art = (() => {
     const wind = mode === 'stand' || mode === 'cheer' ? .35 : 1;
     ctx.save(); ctx.translate(-10, 5);
     for (const [k, s] of [[0, 1], [1, .72]]) {
-      const w = Math.sin(t * 13 + k) * 3 * wind, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-7 * s, -3 + k * 4 - w + (1 - wind) * 5, -13 * s, 3 + k * 4 + w + (1 - wind) * 8, -21 * s * (.4 + wind * .6), -1 + k * 5 - w * .6 + (1 - wind) * 14); ctx.stroke(); };
+      const w = Math.sin(turn(13) + k) * 3 * wind, path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-7 * s, -3 + k * 4 - w + (1 - wind) * 5, -13 * s, 3 + k * 4 + w + (1 - wind) * 8, -21 * s * (.4 + wind * .6), -1 + k * 5 - w * .6 + (1 - wind) * 14); ctx.stroke(); };
       ctx.strokeStyle = INK; ctx.lineWidth = 6.6; path(); ctx.strokeStyle = l.accent; ctx.lineWidth = 3.6; path();
     }
     ctx.restore();
     arm(0, true, !grip); arm(1, true, !grip);
     part(ctx, l, 'torso', px, [30, 35, 15, 20], torso);
-    const blink = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
+    const blink = beat === undefined && mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035, m = blink ? 'blink' : mood;
     ctx.save(); ctx.translate(2.3, -.9); part(ctx, l, m, px, [26, 20, 13, 10], (x, q) => face(x, q, m)); ctx.restore();
     part(ctx, l, 'hat', px, hatBox(l), hat);
     if (grip) { arm(0, false, true); arm(1, false, true); }
     ctx.restore();
+  }
+  // Finished pictures of whole riders for slow machines, where a dozen parts and strokes per person are too many.
+  // Per pose: pictures per movement and its speed. Poses that follow something else are drawn part by part.
+  const POSES = { stand: [6, 3], ride: [6, 7], tuck: [6, 13], grab: [6, 15], air: [6, 15], brake: [6, 13], teeter: [6, 7], flail: [6, 15], hang: [6, 9], cheer: [6, 7], float: [6, 7] };
+  const figures = new Map(), latest = new Map(); let fresh = 0, filled = 0;
+  // Only a few pictures are painted per frame; until then the one before stands in.
+  function tick() { fresh = 4; }
+  function figure(ctx, l, pose) {
+    const { mode = 'ride', t = 0, dir = 1, mood = 'calm' } = pose, kind = POSES[mode], q = ctx.getTransform(), px = Math.hypot(q.a, q.b);
+    if (Pace.quality === 1 || !kind || pose.lean || px > 2.4) return rider(ctx, l, pose);
+    const [beats, speed] = kind, n = Math.floor((t * speed / TAU % 1 + 1) % 1 * beats), size = Math.round(Math.log(px) * 8), face = mood === 'calm' && (t * .37 + l.suit[0] * .11) % 1 < .035 ? 'blink' : mood;
+    const key = [l.id, mode, face, dir, n, pose.plank, size].join(), last = l.id + mode + dir;
+    let c = figures.get(key);
+    if (c) { figures.delete(key); figures.set(key, c); }
+    else if (fresh <= 0 && latest.has(last)) c = latest.get(last);
+    else {
+      fresh--;
+      const k = Math.exp(size / 8), x = (c = surface(104 * k, 92 * k)).getContext('2d');
+      x.scale(k, k); x.translate(52, 58); rider(x, l, { ...pose, mood: face, t: 0, beat: n / beats, speed });
+      c.k = k; c.wide = c.width / k; c.high = c.height / k; figures.set(key, c); filled += c.width * c.height;
+      for (const [name, old] of figures) { if (filled < 1.4e7) break; figures.delete(name); filled -= old.width * old.height; }
+    }
+    latest.set(last, c);
+    // Upright and about in its own size it goes onto whole pixels, which is many times cheaper than scaling it.
+    if (!q.b && !q.c && q.a > 0 && q.d > 0 && Math.abs(c.k / px - 1) < .03) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(c, Math.round(q.e - 52 * c.k), Math.round(q.f + 23 * px - 81 * c.k));
+      ctx.setTransform(q);
+    } else ctx.drawImage(c, -52, -58, c.wide, c.high);
   }
   // Somebody who has turned into a rolling snowball.
   function tumble(ctx, l, r, turn, t) {
@@ -1647,7 +1678,7 @@ const Art = (() => {
     if (reach >= .1) arm(1, true);
     ctx.restore();
   }
-  return { TAU, INK, FIRE, JET, MOODS, css, mixes, rng, hash, surface, glow, cel, poly, rounded, oval, star, flame, puff, smoke, look, rider, tumble, ball, chute, TOP, crown, chip, snow, sky, layer, pine, stone, frosty, parcel, spike, flag, penguin, yeti, put };
+  return { TAU, INK, FIRE, JET, MOODS, css, mixes, rng, hash, surface, glow, cel, poly, rounded, oval, star, flame, puff, smoke, look, rider, figure, tick, tumble, ball, chute, TOP, crown, chip, snow, sky, layer, pine, stone, frosty, parcel, spike, flag, penguin, yeti, put };
 })();
 </script>
 <script id="stage">
@@ -1890,6 +1921,7 @@ class Stage {
     const L = camX - cw / 2 / s, R = camX + cw / 2 / s, low = camY - ch / 2 / s, high = camY + ch / 2 / s, snow = Art.snow(this.mood);
     const world = () => ctx.setTransform(s, 0, 0, s, px(0), py(0)), front = lerp(m.ofront, m.front);
     ctx.imageSmoothingEnabled = true;
+    Art.tick();
     this.backdrop(ctx, m, cw, ch, camX, camY, t);
     world();
     this.particles(ctx, 'back');
@@ -2126,7 +2158,7 @@ class Stage {
     const x = lerp(p.ox, p.x), y = lerp(p.oy, p.y), z = lerp(p.oz, p.z), v = this.view.get(p.id) || { a: 0 }, q = this.pose(m, p), up = z * TILT, T = t + p.slot * .37;
     const gy = p.state === 'fell' ? null : m.ground(x);
     if (gy !== null && gy > m.lipY - 2000 && p.state !== 'ball' && p.state !== 'held' && p.state !== 'climb') { const k = Math.max(.3, 1 - (y - gy) / 300); ctx.save(); ctx.translate(x, -gy - up); ctx.rotate(-Math.atan(m.slope(x))); ctx.globalAlpha = .34 * k; ctx.fillStyle = p.state === 'ice' ? '#2c66b4' : snow.deep; ctx.beginPath(); ctx.ellipse(0, 1, 38 * k, 6.4 * k, 0, 0, Art.TAU); ctx.fill(); ctx.restore(); }
-    if (p.state === 'ice') { ctx.save(); ctx.globalAlpha = .17; ctx.translate(x, -y - up + 1); ctx.scale(BODY, -BODY * .7); ctx.translate(0, -23); Art.rider(ctx, p.look, { ...q, t: T }); ctx.restore(); }
+    if (p.state === 'ice') { ctx.save(); ctx.globalAlpha = .17; ctx.translate(x, -y - up + 1); ctx.scale(BODY, -BODY * .7); ctx.translate(0, -23); Art.figure(ctx, p.look, { ...q, t: T }); ctx.restore(); }
     ctx.save();
     if (p.state === 'roll') { ctx.translate(x, -y - up - 24); ctx.scale(BODY, BODY); Art.tumble(ctx, p.look, 20 + Math.min(6, (p.base - p.t) * 7), (p.turn || 0) + x / 27, T); ctx.restore(); return; }
     ctx.translate(x, -y - up); ctx.rotate(-v.a); ctx.scale(BODY, BODY);
@@ -2137,7 +2169,7 @@ class Stage {
       Art.cel(ctx, new Path2D('M-16-6.4H8C16-6 20-2 21 0C20 2 16 6 8 6.4H-16Z'), '#ff5a66', '#a8205c', { dx: 0, dy: -3, line: 2.2 }); Art.cel(ctx, new Path2D('M-16-6.4L-22-11V11L-16 6.4Z'), '#ffd84d', '#d98a1a', { dx: 0, dy: -4, line: 2 }); ctx.restore();
     }
     if (q.chute) Art.chute(ctx, p.look, T);
-    Art.rider(ctx, p.look, { ...q, t: q.at ?? T });
+    Art.figure(ctx, p.look, { ...q, t: q.at ?? T });
     ctx.restore();
   }
   cast(ctx, m, lerp, t, L, R, snow) {
@@ -2161,7 +2193,7 @@ class Stage {
       const x = lerp(g.ox, g.x), gy = lerp(g.oy, g.y), cy = gy + g.r + g.z * TILT, turn = -lerp(g.oturn, g.turn);
       ctx.fillStyle = snow.deep; ctx.globalAlpha = .4; ctx.beginPath(); ctx.ellipse(x, -gy - g.z * TILT, g.r * .9, 12, .3, 0, Art.TAU); ctx.fill(); ctx.globalAlpha = 1;
       ctx.save(); ctx.translate(x, -cy); ctx.rotate(turn); ctx.drawImage(Art.ball(), -g.r * 1.14, -g.r * 1.14, g.r * 2.28, g.r * 2.28); ctx.restore();
-      for (const s of g.stuck) { const p = m.byId[s.id], a = s.a + lerp(g.oturn, g.turn); ctx.save(); ctx.translate(x + Math.cos(a) * g.r * .8, -cy - Math.sin(a) * g.r * .8); ctx.rotate(-a + Math.PI / 2); ctx.scale(BODY * .92, BODY * .92); Art.rider(ctx, p.look, { mode: 'flail', mood: 'dizzy', t: t + p.slot }); ctx.restore(); }
+      for (const s of g.stuck) { const p = m.byId[s.id], a = s.a + lerp(g.oturn, g.turn); ctx.save(); ctx.translate(x + Math.cos(a) * g.r * .8, -cy - Math.sin(a) * g.r * .8); ctx.rotate(-a + Math.PI / 2); ctx.scale(BODY * .92, BODY * .92); Art.figure(ctx, p.look, { mode: 'flail', mood: 'dizzy', t: t + p.slot }); ctx.restore(); }
     }]);
     list.sort((a, b) => b[0] - a[0]);
     for (const q of list) q[1]();
@@ -2337,8 +2369,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

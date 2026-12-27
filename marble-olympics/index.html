@@ -1572,12 +1572,15 @@
             const bg=surface(this.width,skyH,this.unit,true);
             landscape(bg,this.map,this.width,skyH);
             this.sky=bg.canvas;
-            const backdrop=surface(1400,900);
-            landscape(backdrop,this.map,1400,900);
-            rect(backdrop,0,0,1400,900,gradient(backdrop,0,900,'#08071dcc','#08071d99','#08071dbb'));
+            if(this.scene?.map!==this.map) {
+                const backdrop=surface(1400,900);
+                landscape(backdrop,this.map,1400,900);
+                rect(backdrop,0,0,1400,900,gradient(backdrop,0,900,'#08071dcc','#08071d99','#08071dbb'));
+                this.scene={map:this.map,canvas:backdrop.canvas};
+            }
             // It always fills the canvas, whatever the camera does.
             const {width,height}=this.canvas, wall=surface(width,height,1,true);
-            wall.drawImage(backdrop.canvas,0,0,width,height);
+            wall.drawImage(this.scene.canvas,0,0,width,height);
             this.backdrop=wall.canvas;
             const tile=surface(1000,400,this.unit,true);
             trackTile(tile,this.map);

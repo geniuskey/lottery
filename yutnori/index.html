@@ -94,7 +94,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(120% 36% at 100% 0,#d8452f26,transparent),linear-gradient(168deg,#1f463af5,#12271ff5 48%,#0b1713);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .panel::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(90deg,#e2452f 0 22px,#fff3d9 22px 26px,#2f6fc0 26px 48px,#fff3d9 48px 52px,#f0b429 52px 74px,#fff3d9 74px 78px)}
 .brand{display:flex;align-items:center;gap:8px;height:78px;padding-top:5px;flex:none}
@@ -2046,8 +2046,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) { const now = this.ctx.currentTime; if (now - (this.last[key] ?? -9) < gap) return false; this.last[key] = now; return true; }
   note(type, from, to, length, level, { delay = 0, attack = .004, bus = this.fx, at, cut } = {}) {

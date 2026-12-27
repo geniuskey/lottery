@@ -94,7 +94,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(130% 40% at 0% 100%,#ff56221f,transparent),linear-gradient(170deg,#2c1630f2,#170b1cf5 55%,#130914);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -2493,7 +2493,7 @@ class Stage {
     this.cut = true;
   }
   resize() {
-    const box = this.canvas.parentElement.getBoundingClientRect();
+    const box = this.canvas.parentElement.getBoundingClientRect(), before = [this.w, this.h, this.wallW, this.rock].join();
     this.w = Math.max(1, box.width);
     this.h = Math.max(1, box.height);
     this.quality = Pace.quality;
@@ -2502,8 +2502,11 @@ class Stage {
     this.canvas.height = Math.round(this.h * this.dpr);
     this.wallW = Math.ceil(Math.min(900, Math.max(240, (1240 * this.w / this.h - 760) / 2 + 60)) / 48) * 48;
     this.rock = Math.min(1.6, Math.max(1, this.dpr * .85));
-    this.chunks.clear();
+    // Fewer pixels on the same stage: the rock can stay, and the sky only has to shrink.
+    const same = before === [this.w, this.h, this.wallW, this.rock].join();
+    if (!same) this.chunks.clear();
     this.tags.clear();
+    this.bigNight = same && this.night || null;
     this.night = null;
     // Painted at the size of the canvas, so that they do not have to be scaled in every frame.
     const shade = (y0, r0, y1, r1, ...stops) => {
@@ -2838,7 +2841,11 @@ class Stage {
     const rim = m.summit ? m.summit.y : Infinity;
     const scale = Math.max(cw / 1400, ch / 900) * 1.12, iw = 1400 * scale, ih = 900 * scale;
     // Painted long before it is needed, at the size it is shown.
-    this.night ??= Art.sky(this.exact ? scale : Math.min(1.4, Math.max(.8, cw / 1400)));
+    if (!this.night) {
+      const k = this.exact ? scale : Math.min(1.4, Math.max(.8, cw / 1400));
+      if (this.bigNight) { this.night = Art.surface(1400 * k, 900 * k); this.night.getContext('2d').drawImage(this.bigNight, 0, 0, this.night.width, this.night.height); this.bigNight = null; }
+      else this.night = Art.sky(k);
+    }
     if (m.summit) {
       const drift = Math.max(-1, Math.min(1, (c.y - rim - 200) / 900)), x = Math.round((cw - iw) / 2 - (c.x - 380) * s * .06), y = Math.round((ch - ih) * .5 + drift * ih * .05);
       ctx.globalAlpha = this.open;
@@ -2847,7 +2854,7 @@ class Stage {
     }
     world();
     // Back wall: slower than the climbers, so the shaft has depth.
-    const slide = .4 * c.y, crest = m.summit ? rim - 74 - .4 * (rim + 220) : -Infinity, backRim = crest + slide;
+    const slide = .4 * c.y, crest = m.summit ? rim - 74 - .4 * (rim + 220) : Infinity, backRim = crest + slide;
     ctx.save();
     if (m.summit) {
       ctx.beginPath();
@@ -2856,7 +2863,7 @@ class Stage {
       ctx.lineTo(W + 80, -(bottom - 50));
       ctx.clip();
     }
-    if (m.summit) for (let i = Math.floor((bottom - slide) / 600); i * 600 + slide < Math.min(top, backRim + 900); i++) {
+    for (let i = Math.floor((bottom - slide) / 600); i * 600 + slide < Math.min(top, backRim + 900); i++) {
       ctx.drawImage(this.chunk('back', i, this.falls(i, crest)), -50, -((i + 1) * 600 + slide) - .5, 860, 601);
     }
     this.streams(ctx, slide, bottom, top, t, m.summit ? backRim + (1 - this.open) * 900 : Infinity, crest);
@@ -3488,8 +3495,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

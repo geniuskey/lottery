@@ -95,7 +95,7 @@ body{
 .panel{
   position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;padding:0 20px;
   background:radial-gradient(130% 40% at 0% 100%,#22d3ee26,transparent),radial-gradient(90% 34% at 100% 0%,#ff4f9a1f,transparent),linear-gradient(170deg,#251a58f2,#130d38f5 55%,#0d0a2a);
-  border-right:1px solid var(--line);backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;height:74px;flex:none}
 .brand img{flex:none;width:42px;height:42px}
@@ -3011,7 +3011,22 @@ class Stage {
     // The one falling into the mouth is drawn between tongue and lip.
     const r = m.round;
     if (r?.stage === 'toss' && r.t > .72 && r.meal && r.meal.state === 'toss') { const M = ctx.getTransform(); o.inside = x => { x.save(); x.setTransform(M); this.person(x, v, r.meal); x.restore(); }; v.hidden = r.meal; }
-    Art.monster(ctx, S, q, o);
+    if (!Pace.low || v.hidden) { this.skin = null; Art.monster(ctx, S, q, o); return; }
+    // On a slow machine its picture is painted every other frame and only follows the camera in between.
+    const rim = 24, { cw, ch, s } = v, was = this.skin, jump = was && (Math.abs(s / was.s - 1) > .02 || Math.abs(v.px(0) - was.x) > rim || Math.abs(v.py(0) - was.y) > rim);
+    if (!was || was.shown || jump) {
+      const sheet = this.sheet?.width === cw + 2 * rim && this.sheet.height === ch + 2 * rim ? this.sheet : this.sheet = Art.surface(cw + 2 * rim, ch + 2 * rim), x = sheet.getContext('2d'), far = rim / s;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, sheet.width, sheet.height);
+      x.setTransform(s, 0, 0, s, v.px(0) + rim, v.py(0) + rim);
+      o.box = [v.L - 20 - far, v.R + 20 + far, v.low - 20 - far, v.high + 20 + far];
+      Art.monster(x, S, q, o);
+      this.skin = { s, x: v.px(0), y: v.py(0) };
+    } else this.skin.shown = true;
+    const old = this.skin, k = s / old.s;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (Math.abs(k - 1) < .0005) ctx.drawImage(this.sheet, Math.round(v.px(0) - old.x - rim), Math.round(v.py(0) - old.y - rim));
+    else ctx.drawImage(this.sheet, v.px(0) - (old.x + rim) * k, v.py(0) - (old.y + rim) * k, this.sheet.width * k, this.sheet.height * k);
+    ctx.restore();
   }
   // Place on the hide in the drawn posture, not the simulated one.
   spot(v, u, z, h = 0) {
@@ -3472,8 +3487,7 @@ class Sound {
     if (this.enabled) this.unlock();
     else if (this.ctx) this.master.gain.value = 0;
   }
-  // Safari's clock is now and then no number, and scheduling a sound on it throws.
-  get on() { return this.enabled && this.ctx && Number.isFinite(this.ctx.currentTime); }
+  get on() { return this.enabled && this.ctx; }
   // At most one sound of a kind per gap, so a crowd of 100 stays listenable.
   ready(key, gap) {
     const now = this.ctx.currentTime;

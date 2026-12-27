@@ -1,6 +1,31 @@
 // What every game shares around the draw: carrying the participant list from
 // game to game, copying a result with its link, and counting draws.
 // Names stay in this browser. Only the number of people is ever measured.
+
+// Safari now and then hands out audio with a sample rate of 0. Its buffers cannot be
+// made and its clock reads NaN or Infinity; both throw, in most games right at the
+// start or inside the frame loop, and the draw would stop. Asking for a rate instead can
+// freeze the whole page. So such a visit gets audio that is never played: a silent draw.
+if (window.AudioContext && window.BaseAudioContext) {
+  const Native = window.AudioContext;
+  window.AudioContext = class AudioContext extends Native {
+    constructor(options) {
+      super(options);
+      if (this.sampleRate) return;
+      this.close().catch(() => {});
+      const silent = new OfflineAudioContext(2, 48000, 48000), done = async () => {};
+      return Object.assign(silent, { resume: done, suspend: done, close: done });
+    }
+  };
+  // Whatever the clock says, a sound is only ever planned at a real time.
+  const clock = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime'), last = new WeakMap();
+  Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { ...clock, get() {
+    const time = clock.get.call(this);
+    if (Number.isFinite(time)) last.set(this, time);
+    return last.get(this) ?? 0;
+  } });
+}
+
 const Play = {
   link: document.querySelector('link[rel="canonical"]').href,
 

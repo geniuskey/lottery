@@ -9,16 +9,17 @@ const source = fs.readFileSync(path.join(__dirname, '../assets/pace.js'), 'utf8'
 const KEY = 'playpick-pace';
 
 function open(store = {}, game = 'pinball', at = 1e12) {
+  const marks = new Set();
   const Pace = vm.runInNewContext(source + '\nPace;', {
     location: { pathname: '/lottery/' + game + '/' },
-    document: { addEventListener() {} },
+    document: { addEventListener() {}, documentElement: { classList: { toggle: (name, on) => marks[on ? 'add' : 'delete'](name) } } },
     localStorage: { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } },
     Date: { now: () => at }
   });
   let now = 1000, resized = 0;
   Pace.watch(() => resized++);
   return {
-    Pace, store, resized: () => resized,
+    Pace, store, resized: () => resized, slow: () => marks.has('slow'),
     // cost: milliseconds from frame to frame, given the resolution
     run(seconds, cost) {
       for (const end = now + seconds * 1000; now < end;) { Pace.tick(now); now += cost(Pace.quality); }
@@ -34,6 +35,7 @@ test('keeps full resolution on a fast machine', () => {
     game.run(20, () => 1000 / hz);
     assert.equal(game.Pace.quality, 1);
     assert.equal(game.resized(), 0);
+    assert.equal(game.slow(), false);
   }
 });
 
@@ -41,6 +43,7 @@ test('lowers the resolution within two seconds and stops when it is enough', () 
   const game = open();
   game.run(2, (quality) => vsync(50 * quality * quality));
   assert.ok(game.Pace.quality < 1);
+  assert.ok(game.slow(), 'the page is not told');
   game.run(10, (quality) => vsync(50 * quality * quality));
   assert.equal(game.Pace.quality, 0.55);
   assert.equal(game.Pace.low, true);

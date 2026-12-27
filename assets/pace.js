@@ -9,6 +9,11 @@ const Pace = (() => {
   let level = recall(), resize = () => {};
   let last = 0, quiet = 0, slow = 0, capped = 0, tried = 0;
   let sum = 0, count = 0, least = Infinity, most = 0;
+  mark();
+
+  // about.css drops blurs and moving ranking rows while the page has this class:
+  // the browser puts them together again for every frame, without any help from here.
+  function mark() { document.documentElement.classList.toggle('slow', level > 0); }
 
   function stored() {
     let all = {};
@@ -26,6 +31,7 @@ const Pace = (() => {
   }
   function set(value) {
     level = value;
+    mark();
     try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [game]: [level, Date.now()] })); } catch { /* Works for this visit. */ }
     resize();
   }
@@ -53,7 +59,7 @@ const Pace = (() => {
     slow = 0;
     if (even) tried = mean;
     quiet = now + 300;
-    set(Math.min(STEPS.length - 1, level + (mean > 60 ? 2 : 1)));
+    set(Math.min(STEPS.length - 1, level + (mean > 45 ? 2 : 1)));
   }
 
   document.addEventListener('visibilitychange', () => { last = 0; });
