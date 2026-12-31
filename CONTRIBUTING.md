@@ -40,8 +40,8 @@
 
 ```bash
 # 저장소 Fork 후 클론
-git clone https://github.com/YOUR_USERNAME/lottery.git
-cd lottery
+git clone https://github.com/YOUR_USERNAME/pickplay.git
+cd pickplay
 
 # 로컬 서버 실행
 python -m http.server 8000

@@ -26,7 +26,7 @@ single page 추첨 게임들을 만듭니다. 모든 게임은 아래 플랫폼 
   },
   "urls": {
     "service": "https://playpick.euiyun.com/{id}/",
-    "repository": "https://github.com/geniuskey/lottery"
+    "repository": "https://github.com/geniuskey/pickplay"
   },
   "license": "MIT",
   "copyright": "© 2025 Euiyun Edwin Kim. Licensed under the MIT License."

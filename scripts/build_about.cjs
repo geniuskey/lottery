@@ -372,7 +372,7 @@ ${links.join('\n')}
     <p class="about-site">
       <span>PLAYPICK은 무료 오픈소스 추첨 게임입니다.</span>
       <a href="https://buymeacoffee.com/euiyun" target="_blank" rel="noopener noreferrer">커피 한 잔 후원하기</a>
-      <a href="https://github.com/geniuskey/lottery" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
+      <a href="https://github.com/geniuskey/pickplay" target="_blank" rel="noopener noreferrer">GitHub에서 코드 보기</a>
     </p>
   </section>
   ${end}`;
